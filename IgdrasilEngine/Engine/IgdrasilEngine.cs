@@ -1,0 +1,76 @@
+﻿using IgdrasilEngine.Engine.Core;
+using IgdrasilEngine.Engine.Core.Events;
+using IgdrasilEngine.Engine.Core.Graphics;
+using IgdrasilEngine.Engine.Core.SceneManagement;
+using SFML.Graphics;
+using SFML.Window;
+
+namespace IgdrasilEngine.Engine;
+
+public static class IgdrasilEngine
+{
+    private static RenderWindow? _window;
+    private static RenderContext _context;
+
+    private static float _deltaTime;
+
+    public static void Initialize(VideoMode mode, string title, Styles style)
+    {
+        _context = new RenderContext();
+        OpenWindow(mode, title, style);
+    }
+
+    public static void OpenWindow(VideoMode mode, string title, Styles styles)
+    {
+        _window?.Close();
+        _window = new RenderWindow(mode, title, styles);
+        _window.Closed += (_, _) => _window.Close();
+        _context.Target = _window;
+        
+        ReopenWindow();
+    }
+    
+
+    public static void Start()
+    {
+        if (Properties.TryGet<string>("StartScene", out var scene))
+            SceneManager.Load(scene);
+        else SceneManager.Load(Properties.Get<int>("StartSceneID"));
+        
+        if (_window == null) return;
+        while (_window.IsOpen)
+        {
+            _window.DispatchEvents();
+            var start = DateTime.Now.Ticks;
+
+            if (SceneManager.Current != null)
+                SceneManager.Current.Update();
+            
+            _window.Display();
+            
+            Input.AfterUpdate();
+            var end = DateTime.Now.Ticks;
+            _deltaTime = (start - end) * 1E-07F;
+        }
+    }
+    
+    internal static RenderWindow? GetRenderWindow()
+    {
+        return _window;
+    }
+    public static Window? GetWindow()
+    {
+        return _window;
+    }
+    public static RenderContext GetRenderContext()
+    {
+        return _context;
+    }
+
+    public static float DeltaTime()
+    {
+        return _deltaTime;
+    }
+
+    public static event GameAction ReopenWindow = Input.Initialize;
+}
