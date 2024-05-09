@@ -12,9 +12,11 @@ public class Renderer : ECS.System
         if (renderer == null) return;
         var transform = entity.GetFirstComponent<Components.Transform>();
         if (transform == null) return;
+        var drawable = renderer.GetDrawable();
+        if (drawable == null) return;
 
         var states = new RenderStates(renderer.RenderStates);
         transform.Apply(ref states.Transform);
-        target.Draw(renderer.Drawable, states);
+        target.Draw(drawable, states);
     }
 }

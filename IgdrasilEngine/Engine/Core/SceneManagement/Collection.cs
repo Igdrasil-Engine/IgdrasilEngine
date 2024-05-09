@@ -9,14 +9,19 @@ namespace IgdrasilEngine.Engine.SceneManagement;
 
 public class Collection
 {
-    [EditInInspector] public bool ExecuteParentSystems = true;
+    [EditInInspector] public bool ExecuteParentSystems;
     [EditInInspector] public readonly Dictionary<string, Collection> Collections = new();
     
     [EditInInspector] public readonly List<Entity> Entities = new();
     [EditInInspector] public readonly List<ECS.System> Systems = new();
     
     private readonly Dictionary<(Entity, ECS.System), (bool, long)> _status = new();
-    
+
+    public Collection(bool executeParentSystems = true)
+    {
+        ExecuteParentSystems = executeParentSystems;
+    }
+
     public void Start()
     {
         foreach (var system in Systems.Where(system => system.IsActive))

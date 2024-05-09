@@ -1,17 +1,27 @@
-﻿using SFML.Window;
+﻿using IgdrasilEngine.Engine.Graphics;
+using SFML.Graphics;
+using SFML.System;
+using SFML.Window;
 
 namespace IgdrasilEngine.Engine.Events;
 
 public static class Input
 {
-    private static readonly SortedSet<Keyboard.Key> KeysDown = new();
-    private static readonly SortedSet<Keyboard.Key> KeysUp = new();
+    private static Keyboard.Key? _keyDown;
+    private static Keyboard.Key? _keyUp;
     private static readonly SortedSet<Keyboard.Key> Keys = new();
+    private static Keyboard.Key? _key;
+    
     private static readonly Dictionary<string, float> TempAxis = new();
     private static readonly Dictionary<string, float> Axis = new();
+    
+    private static Mouse.Button? _buttonDown;
+    private static Mouse.Button? _buttonUp;
     private static readonly SortedSet<Mouse.Button> Buttons = new();
-    private static readonly SortedSet<Mouse.Button> ButtonsDown = new();
-    private static readonly SortedSet<Mouse.Button> ButtonsUp = new();
+    public static bool System { get; private set; }
+    public static bool Alt { get; private set; }
+    public static bool Control { get; private set; }
+    public static bool Shift { get; private set; }
     
     public static float GetAxis(string type)
     {
@@ -22,13 +32,32 @@ public static class Input
     {
         return Keys.Contains(key);
     }
+    public static Keyboard.Key? GetKey()
+    {
+        return _key;
+    }
+    public static char GetKeyChar()
+    {
+        return _key switch
+        {
+            Keyboard.Key.Enter => '\n',
+            Keyboard.Key.Tab => '\t',
+            Keyboard.Key.Space => ' ',
+            >= Keyboard.Key.A and <= Keyboard.Key.Z => (char)(_key - Keyboard.Key.A + 'a'),
+            _ => default
+        };
+    }
+    public static bool IsCharKey()
+    {
+        return _key is >= Keyboard.Key.A and <= Keyboard.Key.Z;
+    }
     public static bool GetKeyDown(Keyboard.Key key)
     {
-        return KeysDown.Contains(key);
+        return _keyDown == key;
     }
     public static bool GetKeyUp(Keyboard.Key key)
     {
-        return KeysUp.Contains(key);
+        return _keyUp == key;
     }
     
     public static bool GetButton(Mouse.Button button)
@@ -37,11 +66,11 @@ public static class Input
     }
     public static bool GetButtonDown(Mouse.Button button)
     {
-        return ButtonsDown.Contains(button);
+        return _buttonDown == button;
     }
     public static bool GetButtonUp(Mouse.Button button)
     {
-        return ButtonsUp.Contains(button);
+        return _buttonUp == button;
     }
     
     
@@ -63,33 +92,58 @@ public static class Input
         window.JoystickMoved += DetectJoystickMoved;
         window.JoystickButtonPressed += DetectJoystickButtonPressed;
         window.JoystickButtonReleased += DetectJoystickButtonReleased;
+
     }
     
     internal static void AfterUpdate()
     {
-        ButtonsDown.Clear();
-        ButtonsUp.Clear();
+        _buttonDown = null;
+        _buttonUp = null;
         
-        KeysDown.Clear();
-        KeysUp.Clear();
+        _keyDown = null;
+        _keyUp = null;
+        
+        _key = null;
         
         TempAxis.Clear();
+        
+        System = false;
+        Alt = false;
+        Control = false;
+        Shift = false;
     }
-
-
     private static void DetectKeyPressed(object? sender, KeyEventArgs e)
     {
-        KeysDown.Add(e.Code);
+        System = e.System;
+        Alt = e.Alt;
+        Control = e.Control;
+        Shift = e.Shift;
+        _key = e.Code;
+        
+        if (Keys.Contains(e.Code)) return;
+        _keyDown = e.Code;
         Keys.Add(e.Code);
     }
     private static void DetectKeyReleased(object? sender, KeyEventArgs e)
     {
-        KeysUp.Add(e.Code);
+        _keyUp = e.Code;
         Keys.Remove(e.Code);
     }
 
     private static void DetectMouseMove(object? sender, MouseMoveEventArgs mouseMoveEventArgs)
     {
+        var window = IgdrasilEngine.GetRenderWindow();
+        if (window != null)
+        {
+            var coords = window.MapPixelToCoords(
+                new Vector2i(mouseMoveEventArgs.X, mouseMoveEventArgs.Y));
+            if (Properties.TryGet<string>("ScreenX", out var xScreen))
+                Axis[xScreen] = coords.X;
+            
+            if (Properties.TryGet<string>("ScreenY", out var yScreen))
+                Axis[yScreen] = coords.Y;
+        }
+
         if (Properties.TryGet<string>("MouseX", out var xPos))
         {
             var prev = Axis.GetValueOrDefault(xPos);
@@ -125,24 +179,50 @@ public static class Input
     }
     private static void DetectMouseButtonPressed(object? sender, MouseButtonEventArgs mouseButtonEventArgs)
     {
+        if (Buttons.Contains(mouseButtonEventArgs.Button)) return;
+        
+        var window = IgdrasilEngine.GetRenderWindow();
+        if (window != null)
+        {
+            var coords = window.MapPixelToCoords(
+                new Vector2i(mouseButtonEventArgs.X, mouseButtonEventArgs.Y));
+            if (Properties.TryGet<string>("ScreenX", out var xScreen))
+                Axis[xScreen] = coords.X;
+            
+            if (Properties.TryGet<string>("ScreenY", out var yScreen))
+                Axis[yScreen] = coords.Y;
+        }
+        
         if (Properties.TryGet<string>("MouseX", out var xPos))
             Axis[xPos] = mouseButtonEventArgs.X;
         
         if (Properties.TryGet<string>("MouseY", out var yPos))
             Axis[yPos] = mouseButtonEventArgs.Y;
 
-        ButtonsDown.Add(mouseButtonEventArgs.Button);
+        _buttonDown = mouseButtonEventArgs.Button;
         Buttons.Add(mouseButtonEventArgs.Button);
     }
     private static void DetectMouseButtonReleased(object? sender, MouseButtonEventArgs mouseButtonEventArgs)
     { 
+        var window = IgdrasilEngine.GetRenderWindow();
+        if (window != null)
+        {
+            var coords = window.MapPixelToCoords(
+                new Vector2i(mouseButtonEventArgs.X, mouseButtonEventArgs.Y));
+            if (Properties.TryGet<string>("ScreenX", out var xScreen))
+                Axis[xScreen] = coords.X;
+            
+            if (Properties.TryGet<string>("ScreenY", out var yScreen))
+                Axis[yScreen] = coords.Y;
+        }
+        
         if (Properties.TryGet<string>("MouseX", out var xPos))
             Axis[xPos] = mouseButtonEventArgs.X;
         
         if (Properties.TryGet<string>("MouseY", out var yPos))
             Axis[yPos] = mouseButtonEventArgs.Y;
         
-        ButtonsUp.Add(mouseButtonEventArgs.Button);
+        _buttonUp = mouseButtonEventArgs.Button;
         Buttons.Remove(mouseButtonEventArgs.Button);
     }
     

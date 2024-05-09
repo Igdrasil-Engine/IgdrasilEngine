@@ -1,10 +1,13 @@
 ﻿using Auximun;
 using IgdrasilEngine.Engine.Components;
 using IgdrasilEngine.Engine.Components.Render;
+using IgdrasilEngine.Engine.Components.UI;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Events;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Systems;
+using IgdrasilEngine.Engine.Systems.UI;
 using SFML.Graphics;
 using SFML.System;
 using SFML.Window;
@@ -19,11 +22,12 @@ TextureBuffer.Add("coin", @"D:\Projects\C#Projects\Auximun\Auximun\coin.png");
 TextureBuffer.Add("bottle", @"D:\Projects\C#Projects\Auximun\Auximun\bottle.png");
 
 
-AddSpritefromTexture("coin");
-AddSpritefromTexture("bottle");
+AddSpriteFromTexture("coin");
+AddSpriteFromTexture("bottle");
 
 var scene = new Scene();
 scene.Systems.Add(new Renderer());
+scene.Systems.Add(new ButtonController());
 
 var collection1 = new Collection();
 var transform = AddComponent(collection1, "bottle", new Vector2f(0, 0), null);
@@ -73,10 +77,10 @@ for (int x = -3; x <= 3; x++)
     tilemap.SetTile(new Vector2i(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
 
-tilemapEntity.AddComponent(new DrawableData
+tilemapEntity.AddComponent(new SpriteRenderData
 {
     ZIndex = -1,
-    Drawable = default,
+    Sprite = default,
     RenderStates = new RenderStates
     {
         Transform = SFML.Graphics.Transform.Identity,
@@ -95,34 +99,38 @@ return;
 
 Transform AddComponent(Collection s, string tex, Vector2f pos, Transform? parent)
 {
-    var coin = new Entity();
+    var entity = new Entity();
 
-    var t = new Transform(coin, parent)
+    var t = new Transform(entity, parent)
     {
         Position = pos,
         Rotation = 0,
         Scale = new Vector2f(1.3f, 1.3f),
         RotationCenter = new Vector2f(0.5f, 0.5f)
     };
-    coin.AddComponent(t);
+    entity.AddComponent(t);
 
     var drawable = new Sprite(TextureBuffer.Get(tex));
     drawable.Scale = new Vector2f(1f / drawable.Texture.Size.X, 1f / drawable.Texture.Size.Y);
 
-    coin.AddComponent(new DrawableData
+    entity.AddComponent(new SpriteRenderData()
     {
-        Drawable = drawable,
+        Sprite = drawable,
         RenderStates = new RenderStates
         {
             Transform = SFML.Graphics.Transform.Identity,
             BlendMode = BlendMode.Alpha
         }
     });
-    s.Entities.Add(coin);
+
+    var button = new Button();
+    button.OnClick.AddListener(() => Console.WriteLine(tex + " " + t.Position));
+    entity.AddComponent(button);
+    s.Entities.Add(entity);
     return t;
 }
 
-void AddSpritefromTexture(string texture)
+void AddSpriteFromTexture(string texture)
 {
     var sprite = new Sprite(TextureBuffer.Get(texture));
     sprite.Scale = new Vector2f(1f / sprite.Texture.Size.X, 1f / sprite.Texture.Size.Y);

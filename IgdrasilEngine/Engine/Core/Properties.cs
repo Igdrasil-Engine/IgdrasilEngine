@@ -6,12 +6,16 @@ public static class Properties
 
     static Properties()
     {
+        Set<string>("ScreenX", "ScreenX");
+        Set<string>("ScreenY", "ScreenY");
+        
         Set<string>("MouseX", "X");
         Set<string>("MouseXDelta", "dX");
         Set<string>("MouseY", "Y");
         Set<string>("MouseYDelta", "dY");
         Set<string>("MouseWheelXDelta", "WheelHorizontal");
         Set<string>("MouseWheelYDelta", "Wheel");
+        Set<string>("StandardFont", "StandardFont"); // Standard font name
         Set("StartSceneID", 0);
     }
 
