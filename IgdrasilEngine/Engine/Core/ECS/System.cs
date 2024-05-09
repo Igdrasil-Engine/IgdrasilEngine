@@ -1,6 +1,6 @@
 ﻿using SFML.Graphics;
 
-namespace IgdrasilEngine.Engine.Core.ECS;
+namespace IgdrasilEngine.Engine.ECS;
 
 public abstract class System
 {

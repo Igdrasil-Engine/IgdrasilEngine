@@ -1,7 +1,6 @@
-﻿using IgdrasilEngine.Engine.Core;
-using IgdrasilEngine.Engine.Core.Events;
-using IgdrasilEngine.Engine.Core.Graphics;
-using IgdrasilEngine.Engine.Core.SceneManagement;
+﻿using IgdrasilEngine.Engine.Events;
+using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.SceneManagement;
 using SFML.Graphics;
 using SFML.Window;
 

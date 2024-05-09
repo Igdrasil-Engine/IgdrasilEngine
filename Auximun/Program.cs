@@ -1,9 +1,9 @@
 ﻿using Auximun;
 using IgdrasilEngine.Engine.Components;
 using IgdrasilEngine.Engine.Components.Render;
-using IgdrasilEngine.Engine.Core.ECS;
-using IgdrasilEngine.Engine.Core.Graphics;
-using IgdrasilEngine.Engine.Core.SceneManagement;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Systems;
 using SFML.Graphics;
 using SFML.System;
@@ -40,7 +40,7 @@ scene.Collections["next2"] = collection1;
 
 collection1 = new Collection();
 var camera = new Entity();
-camera.AddComponent(new Transform
+camera.AddComponent(new Transform(camera)
 {
 });
 camera.AddComponent(new CameraState()
@@ -58,10 +58,13 @@ scene.Collections["camera"] = collection1;
     ExecuteParentSystems = false
 };
 var tilemapEntity = new Entity();
-tilemapEntity.AddComponent(new Transform());
+tilemapEntity.AddComponent(new Transform(tilemapEntity)
+{
+    Scale = new Vector2f(3, 3)
+});
 var tilemap = new Tilemap
 {
-    GridSize = new Vector2f(0.5f, 0.5f)
+    GridSize = new Vector2f(0.6f, 0.6f)
 };
 tilemap.AddTileToTilemap("coin", "coin");
 tilemap.AddTileToTilemap("bottle", "bottle");
@@ -72,6 +75,7 @@ tilemapEntity.AddComponent(tilemap);
 
 tilemapEntity.AddComponent(new DrawableData
 {
+    ZIndex = -1,
     Drawable = default,
     RenderStates = new RenderStates
     {
@@ -83,7 +87,6 @@ collection1.Entities.Add(tilemapEntity);
 collection1.Systems.Add(new TilemapRenderer());
 scene.Collections["tilemap"] = collection1;
 
-// TODO: Z index
 
 SceneManager.Add("test", scene);
 
@@ -94,7 +97,7 @@ Transform AddComponent(Collection s, string tex, Vector2f pos, Transform? parent
 {
     var coin = new Entity();
 
-    var t = new Transform(parent)
+    var t = new Transform(coin, parent)
     {
         Position = pos,
         Rotation = 0,
@@ -125,3 +128,40 @@ void AddSpritefromTexture(string texture)
     sprite.Scale = new Vector2f(1f / sprite.Texture.Size.X, 1f / sprite.Texture.Size.Y);
     SpriteBuffer.Add(texture, sprite);
 }
+
+
+// using IgdrasilEngine.Engine.Utils;
+//
+// var tree = new SortedTree<Container>(Comparer<Container>.Create((a, b) => a.val - b.val));
+// for (var i = 0; i < 10; i++)
+//     tree.Add(new Container(Random.Shared.Next(100)));
+//
+// Console.WriteLine("Start:");
+// tree.Execute(Console.WriteLine);
+// Console.WriteLine();
+//
+// Console.WriteLine("Before Update:");
+// tree.Execute(c => c.val = Random.Shared.Next(100));
+// tree.Execute(Console.WriteLine);
+// Console.WriteLine();
+//
+// tree.Update();
+// Console.WriteLine("After Update:");
+// tree.Execute(Console.WriteLine);
+// Console.WriteLine();
+// return;
+//
+// class Container
+// {
+//     public int val;
+//
+//     public Container(int val)
+//     {
+//         this.val = val;
+//     }
+//
+//     public override string ToString()
+//     {
+//         return val.ToString();
+//     }
+// }

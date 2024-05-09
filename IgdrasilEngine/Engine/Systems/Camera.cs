@@ -1,13 +1,13 @@
 ﻿using IgdrasilEngine.Engine.Components;
-using IgdrasilEngine.Engine.Core.ECS;
-using IgdrasilEngine.Engine.Core.SceneManagement;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.SceneManagement;
 using SFML.Graphics;
 using SFML.System;
 using Transform = IgdrasilEngine.Engine.Components.Transform;
 
 namespace IgdrasilEngine.Engine.Systems;
 
-public class Camera : Core.ECS.System
+public class Camera : ECS.System
 {
     public override void Update(Entity entity, float deltaTime)
     {

@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Core.Events;
+﻿namespace IgdrasilEngine.Engine.Events;
 
 
 public delegate void GameAction();

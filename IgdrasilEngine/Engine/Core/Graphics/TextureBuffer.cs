@@ -1,7 +1,7 @@
-﻿using IgdrasilEngine.Engine.Core.IO;
+﻿using IgdrasilEngine.Engine.IO;
 using SFML.Graphics;
 
-namespace IgdrasilEngine.Engine.Core.Graphics;
+namespace IgdrasilEngine.Engine.Graphics;
 
 public static class TextureBuffer
 {

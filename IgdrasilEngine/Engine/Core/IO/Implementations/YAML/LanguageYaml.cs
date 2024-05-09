@@ -1,6 +1,6 @@
 ﻿using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilEngine.Engine.Core.IO.Implementations.YAML;
+namespace IgdrasilEngine.Engine.IO.Implementations.YAML;
 
 public class LanguageYaml : IFileFormat<Dictionary<string, Localization.Localization>>
 {

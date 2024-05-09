@@ -1,6 +1,6 @@
-﻿using IgdrasilEngine.Engine.Core.IO;
+﻿using IgdrasilEngine.Engine.IO;
 
-namespace IgdrasilEngine.Engine.Core.SceneManagement;
+namespace IgdrasilEngine.Engine.SceneManagement;
 
 public static class SceneManager
 {

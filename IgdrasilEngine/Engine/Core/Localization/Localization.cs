@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Core.Localization;
+﻿namespace IgdrasilEngine.Engine.Localization;
 
 public class Localization
 {

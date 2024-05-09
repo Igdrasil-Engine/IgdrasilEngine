@@ -1,5 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Core.ECS;
+using IgdrasilEngine.Engine.ECS;
 using SFML.System;
 
 namespace IgdrasilEngine.Engine.Components;
@@ -19,6 +19,7 @@ public class Transform : Component
             _parent?._children.Add(this);
         }
     }
+    public Entity Entity { get; private set; }
 
     [EditInInspector] public Vector2f Position;
     [EditInInspector] public Vector2f Scale = new(1, 1);
@@ -26,8 +27,9 @@ public class Transform : Component
     [EditInInspector] public float Rotation;
     [EditInInspector] public Vector2f RotationCenter;
 
-    public Transform(Transform? parent = null)
+    public Transform(Entity entity, Transform? parent = null)
     {
+        Entity = entity;
         _parent = parent;
         _parent?._children.Add(this);
     }

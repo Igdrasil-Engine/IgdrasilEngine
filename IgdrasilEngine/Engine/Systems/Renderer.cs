@@ -1,10 +1,10 @@
 ﻿using IgdrasilEngine.Engine.Components.Render;
-using IgdrasilEngine.Engine.Core.ECS;
+using IgdrasilEngine.Engine.ECS;
 using SFML.Graphics;
 
 namespace IgdrasilEngine.Engine.Systems;
 
-public class Renderer : Core.ECS.System
+public class Renderer : ECS.System
 {
     public override void Render(Entity entity, RenderTarget target)
     {

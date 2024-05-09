@@ -1,13 +1,13 @@
-﻿using IgdrasilEngine.Engine.Core.IO;
+﻿using IgdrasilEngine.Engine.IO;
 
-namespace IgdrasilEngine.Engine.Core.Localization;
+namespace IgdrasilEngine.Engine.Localization;
 
 public static class LocalizationBuffer
 {
-    private static Core.Localization.Localization? _localization;
-    private static Dictionary<string, Core.Localization.Localization> _localizations = new();
+    private static Localization? _localization;
+    private static Dictionary<string, Localization> _localizations = new();
 
-    public static void Load(string file, IFileFormat<Dictionary<string, Core.Localization.Localization>> format, string defaultLocale = "en") 
+    public static void Load(string file, IFileFormat<Dictionary<string, Localization>> format, string defaultLocale = "en") 
     {
         _localizations = format.Load(file);
 
@@ -24,12 +24,12 @@ public static class LocalizationBuffer
         enumerator.MoveNext();
         _localization = enumerator.Current;
     }
-    public static void Save(string file, IFileFormat<Dictionary<string, Core.Localization.Localization>> format) 
+    public static void Save(string file, IFileFormat<Dictionary<string, Localization>> format) 
     {
         format.Save(file, _localizations);
     }
 
-    public static void Add(string language, Core.Localization.Localization localization)
+    public static void Add(string language, Localization localization)
     {
         _localizations.Add(language, localization);
     }
@@ -39,7 +39,7 @@ public static class LocalizationBuffer
         if (_localizations.TryGetValue(language, out var localization))
             _localization =  localization;
     }
-    public static Core.Localization.Localization? Get()
+    public static Localization? Get()
     {
         return _localization;
     }

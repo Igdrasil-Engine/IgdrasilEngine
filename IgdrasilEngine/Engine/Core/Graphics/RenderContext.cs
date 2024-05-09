@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using SFML.Graphics;
 
-namespace IgdrasilEngine.Engine.Core.Graphics;
+namespace IgdrasilEngine.Engine.Graphics;
 
 public class RenderContext
 {

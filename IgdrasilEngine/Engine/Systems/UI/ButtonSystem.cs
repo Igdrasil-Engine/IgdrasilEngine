@@ -1,9 +1,8 @@
 ﻿using IgdrasilEngine.Engine.Components;
 using IgdrasilEngine.Engine.Components.Render;
 using IgdrasilEngine.Engine.Components.UI;
-using IgdrasilEngine.Engine.Core;
-using IgdrasilEngine.Engine.Core.ECS;
-using IgdrasilEngine.Engine.Core.Events;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Events;
 using SFML.Graphics;
 using SFML.System;
 using SFML.Window;
@@ -12,7 +11,7 @@ using Transform = SFML.Graphics.Transform;
 namespace IgdrasilEngine.Engine.Systems.UI;
 
 
-public class ButtonSystem : Core.ECS.System
+public class ButtonSystem : ECS.System
 {
     public override void Render(Entity entity, RenderTarget target)
     {

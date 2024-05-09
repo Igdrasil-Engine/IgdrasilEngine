@@ -1,5 +1,5 @@
-﻿using IgdrasilEngine.Engine.Core.ECS;
-using IgdrasilEngine.Engine.Core.Events;
+﻿using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Events;
 
 namespace IgdrasilEngine.Engine.Components.UI;
 

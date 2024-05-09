@@ -1,5 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Core.ECS;
+using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Utils;
 using SFML.System;
 

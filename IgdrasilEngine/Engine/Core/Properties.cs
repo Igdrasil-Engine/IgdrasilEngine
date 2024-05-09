@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Core;
+﻿namespace IgdrasilEngine.Engine;
 
 public static class Properties
 {

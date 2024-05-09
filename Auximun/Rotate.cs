@@ -1,9 +1,9 @@
 ﻿using IgdrasilEngine.Engine.Components;
-using IgdrasilEngine.Engine.Core.ECS;
+using IgdrasilEngine.Engine.ECS;
 
 namespace Auximun;
 
-public class Rotate : IgdrasilEngine.Engine.Core.ECS.System
+public class Rotate : IgdrasilEngine.Engine.ECS.System
 {
     public Rotate(bool parallelUpdate) : base(false, false, parallelUpdate)
     {

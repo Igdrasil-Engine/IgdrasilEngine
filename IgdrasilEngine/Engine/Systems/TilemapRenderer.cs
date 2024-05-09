@@ -1,14 +1,14 @@
 ﻿using IgdrasilEngine.Engine.Components;
 using IgdrasilEngine.Engine.Components.Render;
-using IgdrasilEngine.Engine.Core.ECS;
-using IgdrasilEngine.Engine.Core.Graphics;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics;
 using SFML.Graphics;
 using SFML.System;
 using Transform = SFML.Graphics.Transform;
 
 namespace IgdrasilEngine.Engine.Systems;
 
-public class TilemapRenderer : Core.ECS.System
+public class TilemapRenderer : ECS.System
 {
     public override void Render(Entity entity, RenderTarget target)
     {
@@ -28,7 +28,7 @@ public class TilemapRenderer : Core.ECS.System
             var tile = tilemap.GetTileTexture(position);
             if (tile == null) continue;
 
-            var tileState = new RenderStates(drawable.RenderStates);
+            var tileState = new RenderStates(states);
             tileState.Transform.Translate(new Vector2f(
                 position.X * tilemap.GridSize.X,
                 position.Y * tilemap.GridSize.Y

@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 
-namespace IgdrasilEngine.Engine.Core.Events;
+namespace IgdrasilEngine.Engine.Events;
 
 public class GameEvent : IGameEvent<GameAction>
 {

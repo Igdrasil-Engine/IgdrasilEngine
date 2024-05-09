@@ -1,6 +1,6 @@
 ﻿using SFML.Graphics;
 
-namespace IgdrasilEngine.Engine.Core.IO.Implementations.YAML;
+namespace IgdrasilEngine.Engine.IO.Implementations.YAML;
 
 public class TextureYaml : IFileFormat<Dictionary<string, Texture>>
 {

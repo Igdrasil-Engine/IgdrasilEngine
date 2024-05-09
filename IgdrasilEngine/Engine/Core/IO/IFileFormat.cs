@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Core.IO;
+﻿namespace IgdrasilEngine.Engine.IO;
 
 public interface IFileFormat<T>
 {

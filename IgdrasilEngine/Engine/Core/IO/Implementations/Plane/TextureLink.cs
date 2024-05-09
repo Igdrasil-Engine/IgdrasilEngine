@@ -1,6 +1,6 @@
 ﻿using SFML.Graphics;
 
-namespace IgdrasilEngine.Engine.Core.IO.Implementations.Plane;
+namespace IgdrasilEngine.Engine.IO.Implementations.Plane;
 
 public class TextureLink : IFileFormat<Dictionary<string, Texture>>
 {

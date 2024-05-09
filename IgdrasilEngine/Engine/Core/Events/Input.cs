@@ -1,7 +1,6 @@
 ﻿using SFML.Window;
-using YamlDotNet.Core.Tokens;
 
-namespace IgdrasilEngine.Engine.Core.Events;
+namespace IgdrasilEngine.Engine.Events;
 
 public static class Input
 {

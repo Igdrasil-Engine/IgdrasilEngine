@@ -1,6 +1,6 @@
-﻿using IgdrasilEngine.Engine.Core.SceneManagement;
+﻿using IgdrasilEngine.Engine.SceneManagement;
 
-namespace IgdrasilEngine.Engine.Core.IO.Implementations.YAML;
+namespace IgdrasilEngine.Engine.IO.Implementations.YAML;
 
 public class SceneYaml : IFileFormat<Scene>
 {

@@ -1,9 +1,11 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Core.ECS;
-using IgdrasilEngine.Engine.Core.Events;
+using IgdrasilEngine.Engine.Components.Render;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Events;
+using IgdrasilEngine.Engine.Graphics;
 using SFML.Graphics;
 
-namespace IgdrasilEngine.Engine.Core.SceneManagement;
+namespace IgdrasilEngine.Engine.SceneManagement;
 
 public class Collection
 {
@@ -11,9 +13,9 @@ public class Collection
     [EditInInspector] public readonly Dictionary<string, Collection> Collections = new();
     
     [EditInInspector] public readonly List<Entity> Entities = new();
-    [EditInInspector] public readonly List<Core.ECS.System> Systems = new();
+    [EditInInspector] public readonly List<ECS.System> Systems = new();
     
-    private readonly Dictionary<(Entity, Core.ECS.System), (bool, long)> _status = new();
+    private readonly Dictionary<(Entity, ECS.System), (bool, long)> _status = new();
     
     public void Start()
     {
@@ -34,6 +36,7 @@ public class Collection
             collection.End();
     }
 
+    [Obsolete("Unstable rendering priority")]
     public void Render(RenderTarget target)
     {
         foreach (var system in Systems.Where(system => system.IsActive))
@@ -41,6 +44,25 @@ public class Collection
         
         foreach (var collection in Collections.Values)
             collection.Render(target);
+    }
+
+    public void AddRenderTasks(PriorityQueue<RenderTask, DrawableData> tasks)
+    {
+        foreach (var system in Systems.Where(system => system.IsActive))
+        {
+            foreach (var entity in Entities.Where(entity => entity.IsActive))
+            {
+                var drawable = entity.GetFirstComponent<DrawableData>();
+                if (drawable == null) continue;
+                tasks.Enqueue(new RenderTask(entity, system), drawable);
+            }
+
+            foreach (var collection in Collections.Values.Where(collection => collection.ExecuteParentSystems))
+                collection.AddRenderTasksForSystem(tasks, system);
+        }
+        
+        foreach (var collection in Collections.Values)
+            collection.AddRenderTasks(tasks);
     }
     public void Update()
     {
@@ -87,6 +109,19 @@ public class Collection
 
         foreach (var collection in Collections.Values.Where(collection => collection.ExecuteParentSystems))
             collection.RenderSystem(system, target);
+    }
+
+    private void AddRenderTasksForSystem(PriorityQueue<RenderTask, DrawableData> tasks, ECS.System system)
+    {
+        foreach (var entity in Entities.Where(entity => entity.IsActive))
+        {
+            var drawable = entity.GetFirstComponent<DrawableData>();
+            if (drawable == null) continue;
+            tasks.Enqueue(new RenderTask(entity, system), drawable);
+        }
+
+        foreach (var collection in Collections.Values.Where(collection => collection.ExecuteParentSystems))
+            collection.AddRenderTasksForSystem(tasks, system);
     }
     private void Execute(ECS.System system, GameAction<Entity> action)
     {
