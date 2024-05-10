@@ -1,8 +1,8 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Components.Render;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Events;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Render.Components;
 using SFML.Graphics;
 
 namespace IgdrasilEngine.Engine.SceneManagement;

@@ -1,5 +1,5 @@
-﻿using IgdrasilEngine.Engine.Components.Render;
-using IgdrasilEngine.Engine.Graphics;
+﻿using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Render.Components;
 using SFML.Graphics;
 
 namespace IgdrasilEngine.Engine.SceneManagement;

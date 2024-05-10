@@ -1,21 +1,24 @@
 ﻿using Auximun;
-using IgdrasilEngine.Engine.Components;
-using IgdrasilEngine.Engine.Components.Render;
-using IgdrasilEngine.Engine.Components.UI;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Events;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Engine.Systems;
-using IgdrasilEngine.Engine.Systems.UI;
+using IgdrasilEngine.Engine.Tilemap;
+using IgdrasilEngine.Engine.UI.Components;
+using IgdrasilEngine.Engine.UI.Systems;
 using SFML.Graphics;
 using SFML.System;
 using SFML.Window;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
-using Transform = IgdrasilEngine.Engine.Components.Transform;
+using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
 
-Initialize(new VideoMode(1280, 720), "Game", Styles.Titlebar | Styles.Close);
+Initialize(new VideoMode(1280, 720), "Game", Styles.Titlebar | Styles.Close, new ContextSettings(0, 0)
+{
+    MajorVersion = 4,
+    MinorVersion = 6
+});
 
 
 TextureBuffer.Add("coin", @"D:\Projects\C#Projects\Auximun\Auximun\coin.png");
@@ -59,36 +62,26 @@ scene.Collections["camera"] = collection1;
 
  collection1 = new Collection
 {
-    ExecuteParentSystems = false
+    // ExecuteParentSystems = false
 };
 var tilemapEntity = new Entity();
 tilemapEntity.AddComponent(new Transform(tilemapEntity)
 {
-    Scale = new Vector2f(3, 3)
+    Scale = new Vector2f(2, 2)
 });
-var tilemap = new Tilemap
+var tilemap = new Tilemap<Tile>
 {
+    ZIndex = -1,
+    BlendMode = BlendMode.Alpha,
     GridSize = new Vector2f(0.6f, 0.6f)
 };
-tilemap.AddTileToTilemap("coin", "coin");
-tilemap.AddTileToTilemap("bottle", "bottle");
+tilemap.AddTileToTilemap("coin", new Tile("coin"));
+tilemap.AddTileToTilemap("bottle", new Tile("bottle"));
 for (int y = -3; y <= 3; y++)
 for (int x = -3; x <= 3; x++)
     tilemap.SetTile(new Vector2i(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
-
-tilemapEntity.AddComponent(new SpriteRenderData
-{
-    ZIndex = -1,
-    Sprite = default,
-    RenderStates = new RenderStates
-    {
-        Transform = SFML.Graphics.Transform.Identity,
-        BlendMode = BlendMode.Alpha
-    }
-});
 collection1.Entities.Add(tilemapEntity);
-collection1.Systems.Add(new TilemapRenderer());
 scene.Collections["tilemap"] = collection1;
 
 
@@ -116,11 +109,7 @@ Transform AddComponent(Collection s, string tex, Vector2f pos, Transform? parent
     entity.AddComponent(new SpriteRenderData()
     {
         Sprite = drawable,
-        RenderStates = new RenderStates
-        {
-            Transform = SFML.Graphics.Transform.Identity,
-            BlendMode = BlendMode.Alpha
-        }
+        BlendMode = BlendMode.Alpha
     });
 
     var button = new Button();

@@ -13,16 +13,17 @@ public static class IgdrasilEngine
 
     private static float _deltaTime;
 
-    public static void Initialize(VideoMode mode, string title, Styles style)
+        
+    public static void Initialize(VideoMode mode, string title, Styles style, ContextSettings settings)
     {
         _context = new RenderContext();
-        OpenWindow(mode, title, style);
+        OpenWindow(mode, title, style, settings);
     }
 
-    public static void OpenWindow(VideoMode mode, string title, Styles styles)
+    public static void OpenWindow(VideoMode mode, string title, Styles styles, ContextSettings settings)
     {
         _window?.Close();
-        _window = new RenderWindow(mode, title, styles);
+        _window = new RenderWindow(mode, title, styles, settings);
         _window.Closed += (_, _) => _window.Close();
         _context.Target = _window;
         

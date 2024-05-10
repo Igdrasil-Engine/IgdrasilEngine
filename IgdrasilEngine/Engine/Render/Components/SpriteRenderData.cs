@@ -1,9 +1,7 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.ECS;
 using SFML.Graphics;
-using SFML.System;
 
-namespace IgdrasilEngine.Engine.Components.Render;
+namespace IgdrasilEngine.Engine.Render.Components;
 
 public class SpriteRenderData : DrawableData
 {
@@ -13,11 +11,11 @@ public class SpriteRenderData : DrawableData
         return Sprite;
     }
 
-    public override Vector2f GetDrawableSize()
+    public override FloatRect GetDrawableSize()
     {
         if (Sprite == null) return default;
         var textureSize = Sprite.Texture.Size;
-        return new Vector2f(
+        return new FloatRect(0, 0,
             textureSize.X * Sprite.Scale.X,
             textureSize.Y * Sprite.Scale.Y
         );

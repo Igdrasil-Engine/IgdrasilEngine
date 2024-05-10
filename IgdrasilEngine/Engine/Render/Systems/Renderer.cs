@@ -1,8 +1,9 @@
-﻿using IgdrasilEngine.Engine.Components.Render;
-using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Render.Components;
 using SFML.Graphics;
+using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
-namespace IgdrasilEngine.Engine.Systems;
+namespace IgdrasilEngine.Engine.Render.Systems;
 
 public class Renderer : ECS.System
 {
@@ -10,13 +11,16 @@ public class Renderer : ECS.System
     {
         var renderer = entity.GetFirstComponent<DrawableData>();
         if (renderer == null) return;
-        var transform = entity.GetFirstComponent<Components.Transform>();
+        var transform = entity.GetFirstComponent<Transform>();
         if (transform == null) return;
         var drawable = renderer.GetDrawable();
         if (drawable == null) return;
 
         var states = new RenderStates(renderer.RenderStates);
         transform.Apply(ref states.Transform);
+        
+        renderer.Material?.Apply();
         target.Draw(drawable, states);
+        renderer.Material?.Reset();
     }
 }

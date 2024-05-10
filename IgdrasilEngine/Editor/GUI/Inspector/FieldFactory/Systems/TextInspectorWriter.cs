@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Components;
-using IgdrasilEngine.Engine.Components.Render;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Render.Components;
 
 namespace IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Systems;
 

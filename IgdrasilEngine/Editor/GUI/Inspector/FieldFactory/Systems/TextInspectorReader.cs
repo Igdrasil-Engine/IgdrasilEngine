@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel;
 using IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Components;
-using IgdrasilEngine.Engine.Components.Render;
-using IgdrasilEngine.Engine.Components.UI;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.UI.Components;
 
 namespace IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Systems;
 
@@ -20,9 +20,9 @@ public class TextInspectorReader : Engine.ECS.System
         var converter = TypeDescriptor.GetConverter(container.Info.FieldType);
         if (field.Edit)
         {
-            var value = converter.ConvertFromString(data.Text);
+            var value = converter.ConvertFromString(field.Text);
             container.Info.SetValue(container.Object, value);
         }
-        else data.Text = converter.ConvertToString(container.Object) ?? "";
+        else field.Text = converter.ConvertToString(container.Object) ?? "";
     }
 }

@@ -1,12 +1,12 @@
-﻿using IgdrasilEngine.Engine.Components.Render;
-using IgdrasilEngine.Engine.Components.UI;
-using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Events;
+using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.UI.Components;
 using SFML.Graphics;
 using SFML.System;
 using SFML.Window;
 
-namespace IgdrasilEngine.Engine.Systems.UI;
+namespace IgdrasilEngine.Engine.UI.Systems;
 
 public class TextFieldController : ECS.System
 {
@@ -16,7 +16,7 @@ public class TextFieldController : ECS.System
         if (field == null) return;
         var text = entity.GetFirstComponent<TextRenderData>();
         if (text == null) return;
-        var transform = entity.GetFirstComponent<Components.Transform>();
+        var transform = entity.GetFirstComponent<Objects.Components.Transform>();
         if (transform == null) return;
 
         if (Input.GetKeyDown(Keyboard.Key.Enter)
@@ -28,17 +28,18 @@ public class TextFieldController : ECS.System
             {
                 if (field.Time > 0.1)
                 {
-                    text.Text = text.Text[..^1];
+                    field.Text = field.Text[..^1];
                     field.Time = 0;
                 }
                 else field.Time += deltaTime;
-                field.OnTextEdited.Invoke(text.Text);
+                field.OnTextEdited.Invoke(field.Text);
             }
             else if (Input.IsCharKey())
             {
-                text.Text += Input.GetKeyChar();
-                field.OnTextEdited.Invoke(text.Text);
+                field.Text += Input.GetKeyChar();
+                field.OnTextEdited.Invoke(field.Text);
             }
+            text.Text = field.Text;
         }
 
 
@@ -53,7 +54,7 @@ public class TextFieldController : ECS.System
         ));
 
         var size = text.GetDrawableSize();
-        if (point.X <= 0 || point.X >= size.X || point.Y <= 0 || point.Y >= size.Y)
+        if (point.X <= 0 || point.X >= size.Width || point.Y <= 0 || point.Y >= size.Height)
         {
             EditEnd(field);
             return;

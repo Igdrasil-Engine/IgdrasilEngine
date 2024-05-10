@@ -1,11 +1,11 @@
-﻿using IgdrasilEngine.Engine.Components;
-using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using SFML.Graphics;
 using SFML.System;
-using Transform = IgdrasilEngine.Engine.Components.Transform;
+using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
-namespace IgdrasilEngine.Engine.Systems;
+namespace IgdrasilEngine.Engine.Render.Systems;
 
 public class Camera : ECS.System
 {

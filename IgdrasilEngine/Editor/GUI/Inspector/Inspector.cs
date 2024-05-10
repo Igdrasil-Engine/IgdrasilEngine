@@ -1,9 +1,9 @@
 ﻿using System.Reflection;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Editor.GUI.Inspector.FieldFactory;
-using IgdrasilEngine.Engine.Components;
-using IgdrasilEngine.Engine.Components.Render;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Objects.Components;
+using IgdrasilEngine.Engine.Render.Components;
 
 namespace IgdrasilEngine.Editor.GUI.Inspector;
 
@@ -32,7 +32,7 @@ public class Inspector : Engine.ECS.System
             
             var editable = Attribute.IsDefined(field, typeof(EditInInspectorAttribute));
             data.InspectorRoot.Collections.Add(Guid.NewGuid().ToString(), 
-                factory.Generate(data.Object, field, transform, position, size.Y, editable));
+                factory.Generate(data.Object, field, transform, position, size.Width, editable));
             position += factory.Size(editable) + data.LenBetweenFields;
                 
             var spaceAttribute = field.GetCustomAttribute<SpaceAttribute>();

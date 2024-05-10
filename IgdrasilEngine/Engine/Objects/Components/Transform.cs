@@ -2,7 +2,7 @@
 using IgdrasilEngine.Engine.ECS;
 using SFML.System;
 
-namespace IgdrasilEngine.Engine.Components;
+namespace IgdrasilEngine.Engine.Objects.Components;
 
 public class Transform : Component
 {

@@ -1,5 +1,5 @@
-﻿using IgdrasilEngine.Engine.Components;
-using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Objects.Components;
 
 namespace Auximun;
 

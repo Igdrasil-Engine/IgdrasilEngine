@@ -1,5 +1,4 @@
-﻿using IgdrasilEngine.Engine.Components.Render;
-using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Engine.ECS;
 
 namespace IgdrasilEngine.Engine.Graphics;
 

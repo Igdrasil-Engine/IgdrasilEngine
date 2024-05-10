@@ -1,8 +1,7 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using SFML.Graphics;
-using SFML.System;
 
-namespace IgdrasilEngine.Engine.Components.Render;
+namespace IgdrasilEngine.Engine.Render.Components;
 
 public class TextRenderData : DrawableData
 {
@@ -33,11 +32,11 @@ public class TextRenderData : DrawableData
         return _text;
     }
 
-    public override Vector2f GetDrawableSize()
+    public override FloatRect GetDrawableSize()
     {
         UpdateFont();
         var size = _text.GetGlobalBounds();
-        return new Vector2f(
+        return new FloatRect(0, 0,
             size.Width * _text.Scale.X,
             size.Height * _text.Scale.Y
         );

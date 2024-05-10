@@ -1,12 +1,12 @@
-﻿using IgdrasilEngine.Engine.Components.Render;
-using IgdrasilEngine.Engine.Components.UI;
-using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Events;
+using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.UI.Components;
 using SFML.System;
 using SFML.Window;
 using Transform = SFML.Graphics.Transform;
 
-namespace IgdrasilEngine.Engine.Systems.UI;
+namespace IgdrasilEngine.Engine.UI.Systems;
 
 
 public class ButtonController : ECS.System
@@ -18,7 +18,7 @@ public class ButtonController : ECS.System
         if (button == null) return;
         var drawable = entity.GetFirstComponent<DrawableData>();
         if (drawable == null) return;
-        var transform = entity.GetFirstComponent<Components.Transform>();
+        var transform = entity.GetFirstComponent<Objects.Components.Transform>();
         if (transform == null) return;
 
         var t = Transform.Identity;
@@ -32,8 +32,8 @@ public class ButtonController : ECS.System
         ));
         
         var size = drawable.GetDrawableSize();
-        if (point.X <= 0 || point.X >= size.X) return;
-        if (point.Y <= 0 || point.Y >= size.Y) return;
+        if (point.X <= 0 || point.X >= size.Width) return;
+        if (point.Y <= 0 || point.Y >= size.Height) return;
         button.OnClick.Invoke();
     }
 }

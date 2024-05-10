@@ -3,7 +3,7 @@ using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Editor.GUI.Inspector.FieldFactory;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.SceneManagement;
-using Transform = IgdrasilEngine.Engine.Components.Transform;
+using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
 namespace IgdrasilEngine.Editor.GUI.Inspector;
 

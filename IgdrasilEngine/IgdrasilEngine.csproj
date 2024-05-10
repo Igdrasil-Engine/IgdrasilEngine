@@ -17,6 +17,7 @@
       <Folder Include="Editor\GUI\SceneTree\" />
       <Folder Include="Editor\GUI\SceneView\" />
       <Folder Include="Engine\Core\Network\" />
+      <Folder Include="Engine\Objects\" />
     </ItemGroup>
 
 </Project>

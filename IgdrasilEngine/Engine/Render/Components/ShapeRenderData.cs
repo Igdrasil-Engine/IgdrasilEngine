@@ -1,7 +1,6 @@
 ﻿using SFML.Graphics;
-using SFML.System;
 
-namespace IgdrasilEngine.Engine.Components.Render;
+namespace IgdrasilEngine.Engine.Render.Components;
 
 public class ShapeRenderData : DrawableData
 {
@@ -11,11 +10,11 @@ public class ShapeRenderData : DrawableData
         return Shape;
     }
 
-    public override Vector2f GetDrawableSize()
+    public override FloatRect GetDrawableSize()
     {
         if (Shape == null) return default;
         var size = Shape.GetGlobalBounds();
-        return new Vector2f(
+        return new FloatRect(0, 0,
             size.Width * Shape.Scale.X,
             size.Height * Shape.Scale.Y
         );
