@@ -7,6 +7,8 @@ namespace IgdrasilEngine.Engine.Graphics;
 public class RenderContext
 {
     public Color ClearColor = Color.Black;
+    public float zNear = 0f;
+    public float zFar = 1000f;
 
     public void Clear()
     {
@@ -15,14 +17,13 @@ public class RenderContext
         
         GL.MatrixMode(MatrixMode.Projection);
         GL.LoadIdentity();
-        GL.Ortho(-1.0, 1.0, -1.0, 1.0, 0.0, 4.0);
-
+        GL.Ortho(-1.0, 1.0, -1.0, 1.0, zNear, zFar);
     }
 
-    public void Draw(Drawable drawable)
+    public void Draw(IDrawable drawable, RenderState state)
     {
-        drawable.Draw(this);
+        drawable.Draw(this, state);
     }
     
-    public virtual void Update() {}
+    public virtual void Display() {}
 }

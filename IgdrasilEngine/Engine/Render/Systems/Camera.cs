@@ -50,20 +50,20 @@ public class Camera : ECS.System
         if (transform == null) return;
         
         if (SceneManager.Current == null) return;
-        var target = state.Context.Target;
-        if (target == null) return;
+        var context = state.Context;
+        if (context == null) return;
 
         var scale = transform.GlobalScale;
         var size = new Vector2(
             scale.X,
-            scale.Y * target.Size.Y / target.Size.X
+            scale.Y //* context.Size.Y / context.Size.X
         ) * 10;
-        var view = new View(new FloatRect(-size.X, -size.Y, 2 * size.X, 2 * size.Y));
-        view.Move(transform.GlobalPosition);
-        view.Rotate(transform.GlobalRotation);
-        target.SetView(view);
-        target.Clear();
-        SceneManager.Current.Render(target);
+        var view = new Box2(-size.X, -size.Y, 2 * size.X, 2 * size.Y);
+        view.Translate(transform.GlobalPosition);
+        view.(transform.GlobalRotation);
+        context.SetView(view);
+        context.Clear();
+        SceneManager.Current.Render(context);
     }
 
     public override void End(Entity entity)

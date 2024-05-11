@@ -6,7 +6,7 @@ namespace IgdrasilEngine.Engine.Render.Components;
 public class ShapeRenderData : DrawableData
 {
     public Shape? Shape = null;
-    public override Drawable? GetDrawable()
+    public override IDrawable? GetDrawable()
     {
         return Shape;
     }

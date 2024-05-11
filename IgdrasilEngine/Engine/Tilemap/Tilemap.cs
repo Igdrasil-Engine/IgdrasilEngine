@@ -92,7 +92,7 @@ public class Tilemap<T> : DrawableData where T : Tile
     }
 
     
-    public override Drawable GetDrawable()
+    public override IDrawable GetDrawable()
     {
         return _drawable;
     }

@@ -6,7 +6,7 @@ namespace IgdrasilEngine.Engine.Render.Components;
 public class SpriteRenderData : DrawableData
 {
     [EditInInspector] public Sprite? Sprite;
-    public override Drawable? GetDrawable()
+    public override IDrawable? GetDrawable()
     {
         return Sprite;
     }

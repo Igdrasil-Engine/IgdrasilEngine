@@ -65,11 +65,11 @@ public class Transform : Component
         }
     }
 
-    // public void Apply(ref Transform transform)
-    // {
-    //     _parent?.Apply(ref transform);
-    //     transform.Translate(Position);
-    //     transform.Scale(Scale);
-    //     transform.Rotate(Rotation, RotationCenter);
-    // }
+    public void Apply(ref Matrix3 transform)
+    {
+        _parent?.Apply(ref transform);
+        transform *= new Matrix3(0, 0, Position.X, 0, 0, Position.Y, 0, 0, 0);
+        transform *= Matrix3.CreateScale(Scale.X, Scale.Y, 1);
+        transform *= Matrix3.CreateRotationZ(Rotation, RotationCenter);
+    }
 }

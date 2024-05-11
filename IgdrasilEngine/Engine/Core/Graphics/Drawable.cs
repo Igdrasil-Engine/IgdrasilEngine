@@ -1,6 +1,6 @@
 ﻿namespace IgdrasilEngine.Engine.Graphics;
 
-public interface Drawable
+public interface IDrawable
 {
-    public void Draw(RenderContext context);
+    public void Draw(RenderContext context, RenderState state);
 }

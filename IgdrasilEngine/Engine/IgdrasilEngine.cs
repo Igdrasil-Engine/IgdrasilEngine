@@ -59,6 +59,7 @@ public static class IgdrasilEngine
         if (SceneManager.Current != null)
             SceneManager.Current.Update();
             
+        _context.Display();
         _window.SwapBuffers();
         Input.AfterUpdate();
     }

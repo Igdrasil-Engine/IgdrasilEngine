@@ -3,7 +3,7 @@ using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Tilemap;
 
-public class TilemapDrawable<T> : Drawable where T : Tile
+public class TilemapDrawable<T> : IDrawable where T : Tile
 {
     private readonly Tilemap<T> _tilemap;
 
@@ -12,7 +12,7 @@ public class TilemapDrawable<T> : Drawable where T : Tile
         _tilemap = tilemap;
     }
 
-    public void Draw(RenderContext context, RenderStates states)
+    public void Draw(RenderContext context, RenderState state)
     {
         // Bounding box test
         // var size = _tilemap.GetDrawableSize();
@@ -29,7 +29,7 @@ public class TilemapDrawable<T> : Drawable where T : Tile
             var tile = _tilemap.GetTile(position);
             if (tile == null) continue;
         
-            var tileState = new RenderStates(states);
+            var tileState = new RenderState(state);
             tileState.Transform.Translate(new Vector2(
                 position.X * _tilemap.GridSize.X,
                 position.Y * _tilemap.GridSize.Y

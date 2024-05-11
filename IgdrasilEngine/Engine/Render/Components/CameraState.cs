@@ -7,6 +7,6 @@ namespace IgdrasilEngine.Engine.Render.Components;
 public class CameraState : ECS_Component
 {
     
-    [EditInInspector] public RenderContext Context;
+    [EditInInspector] public RenderContext? Context;
     
 }

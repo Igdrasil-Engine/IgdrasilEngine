@@ -1,16 +1,20 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Graphics;
 
 namespace IgdrasilEngine.Engine.Render;
 
-public class Material
+public class Material : IDisposable
 {
-    [EditInInspector] private Shader Shader;
+    [EditInInspector] private Shader _shader;
 
-    public virtual void Apply() {}
-    public virtual void Reset() {}
-
-    public Shader GetShader()
+    public void Apply()
     {
-        return Shader;
+        
+        _shader.Apply();
+    }
+
+    public void Dispose()
+    {
+        _shader.Dispose();
     }
 }

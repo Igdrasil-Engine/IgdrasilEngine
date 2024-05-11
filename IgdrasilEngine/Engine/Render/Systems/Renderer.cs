@@ -1,7 +1,6 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Render.Components;
-using SFML.Graphics;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
 namespace IgdrasilEngine.Engine.Render.Systems;
@@ -17,11 +16,7 @@ public class Renderer : ECS.System
         var drawable = renderer.GetDrawable();
         if (drawable == null) return;
 
-        var states = new RenderStates(renderer.RenderStates);
-        transform.Apply(ref states.Transform);
         
-        renderer.Material?.Apply();
-        drawable.Draw(context, states);
-        renderer.Material?.Reset();
+        context.Draw(drawable, new RenderState(renderer.Material, transform, renderer.ZIndex));
     }
 }

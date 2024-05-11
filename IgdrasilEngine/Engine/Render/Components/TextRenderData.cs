@@ -29,7 +29,7 @@ public class TextRenderData : DrawableData
         _text.OutlineThickness = OutlineThickness;
         _text.OutlineColor = OutlineColor;
     }
-    public override Drawable GetDrawable()
+    public override IDrawable GetDrawable()
     {
         UpdateFont();
         return _text;
