@@ -1,4 +1,7 @@
-﻿using IgdrasilEngine.Editor.Attributes;
+﻿using System.Drawing;
+using System.Net.Mime;
+using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Graphics;
 using SFML.Graphics;
 
 namespace IgdrasilEngine.Engine.Render.Components;
@@ -9,7 +12,7 @@ public class TextRenderData : DrawableData
     [EditInInspector] public uint Size;
     [EditInInspector] public Color Color = Color.White;
     [EditInInspector] public Font Font;
-    [EditInInspector] public Text.Styles Style;
+    [EditInInspector] public Styles Style;
     [Space]
     [EditInInspector] public float OutlineThickness;
     [EditInInspector] public Color OutlineColor;

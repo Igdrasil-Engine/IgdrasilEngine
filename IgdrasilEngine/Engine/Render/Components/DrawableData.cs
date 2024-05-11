@@ -1,6 +1,7 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
-using SFML.Graphics;
+using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Objects.Components;
 
 namespace IgdrasilEngine.Engine.Render.Components;
 

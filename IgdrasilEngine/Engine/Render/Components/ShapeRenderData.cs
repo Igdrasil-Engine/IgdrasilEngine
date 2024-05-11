@@ -1,4 +1,5 @@
-﻿using SFML.Graphics;
+﻿using IgdrasilEngine.Engine.Graphics;
+using SFML.Graphics;
 
 namespace IgdrasilEngine.Engine.Render.Components;
 

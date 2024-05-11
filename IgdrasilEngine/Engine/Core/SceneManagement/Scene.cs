@@ -1,19 +1,18 @@
 ﻿using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Render.Components;
-using SFML.Graphics;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
 public class Scene : Collection
 {
     private readonly PriorityQueue<RenderTask, DrawableData> _tasks = new();
-    public new void Render(RenderTarget target)
+    public new void Render(RenderContext context)
     {
         // Render task planner is slow process
         // Maybe in future need replaced to updatable sorted tree
         AddRenderTasks(_tasks);
         while (_tasks.TryDequeue(out var task, out _))
-            task.System.Render(task.Entity, target);
+            task.System.Render(task.Entity, context);
     }
 
 }

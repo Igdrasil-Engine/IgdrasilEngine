@@ -22,7 +22,7 @@ public abstract class System
     
     
     public virtual void Start(Entity entity) {}
-    public virtual void Render(Entity entity, RenderContext target) {}
+    public virtual void Render(Entity entity, RenderContext context) {}
     public virtual void Update(Entity entity, float deltaTime) {}
     public virtual void End(Entity entity) {}
 }

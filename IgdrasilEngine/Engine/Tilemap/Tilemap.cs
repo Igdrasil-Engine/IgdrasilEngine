@@ -1,27 +1,27 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Utils;
-using SFML.Graphics;
-using SFML.System;
+using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Tilemap;
 
 public class Tilemap<T> : DrawableData where T : Tile
 {
-    [EditInInspector] public Vector2f GridSize = new(1, 1);
+    [EditInInspector] public Vector2 GridSize = new(1, 1);
     
     private readonly Dictionary<string, int> _tileNames = new();
     private readonly Dictionary<int, T> _tiles = new();
     private readonly Dictionary<Vector2i, int> _tilemap = new();
     
     private readonly TilemapDrawable<T> _drawable;
-    private Vector2f _boxMin;
-    private Vector2f _boxMax;
+    private Vector2 _boxMin;
+    private Vector2 _boxMax;
 
     public Tilemap()
     {
-        _boxMin = new Vector2f(0, 0);
-        _boxMax = new Vector2f(0, 0);
+        _boxMin = new Vector2(0, 0);
+        _boxMax = new Vector2(0, 0);
         _drawable = new TilemapDrawable<T>(this);
     }
 
@@ -55,7 +55,7 @@ public class Tilemap<T> : DrawableData where T : Tile
     {
         if (!_tileNames.ContainsKey(tileName)) return;
         _tilemap[position] = _tileNames[tileName];
-        var pos = new Vector2f(
+        var pos = new Vector2(
             GridSize.X * (position.X + 0.33333333333f),
             GridSize.Y * (position.Y + 0.33333333333f)
         );

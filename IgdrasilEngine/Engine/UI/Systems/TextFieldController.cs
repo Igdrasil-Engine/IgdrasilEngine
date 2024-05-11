@@ -1,10 +1,10 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Events;
+using IgdrasilEngine.Engine.Objects.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.UI.Components;
-using SFML.Graphics;
-using SFML.System;
-using SFML.Window;
+using OpenTK.Mathematics;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 
 namespace IgdrasilEngine.Engine.UI.Systems;
 
@@ -19,12 +19,12 @@ public class TextFieldController : ECS.System
         var transform = entity.GetFirstComponent<Objects.Components.Transform>();
         if (transform == null) return;
 
-        if (Input.GetKeyDown(Keyboard.Key.Enter)
-            || Input.GetKeyDown(Keyboard.Key.Escape))
+        if (Input.GetKeyDown(Keys.Enter)
+            || Input.GetKeyDown(Keys.Escape))
             EditEnd(field);
         if (field.Edit)
         {
-            if (Input.GetKey(Keyboard.Key.Backspace))
+            if (Input.GetKey(Keys.Backspace))
             {
                 if (field.Time > 0.1)
                 {
@@ -43,12 +43,12 @@ public class TextFieldController : ECS.System
         }
 
 
-        if (!Input.GetButtonDown(Mouse.Button.Left)) return;
+        if (!Input.GetButtonDown(MouseButton.Left)) return;
         var t = Transform.Identity;
         t.Combine(text.RenderStates.Transform);
         transform.Apply(ref t);
         t = t.GetInverse();
-        var point = t.TransformPoint(new Vector2f(
+        var point = t.TransformPoint(new Vector2(
             Input.GetAxis(Properties.Get<string>("ScreenX")!),
             Input.GetAxis(Properties.Get<string>("ScreenY")!)
         ));

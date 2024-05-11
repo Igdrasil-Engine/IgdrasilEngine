@@ -1,10 +1,10 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Events;
+using IgdrasilEngine.Engine.Objects.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.UI.Components;
-using SFML.System;
-using SFML.Window;
-using Transform = SFML.Graphics.Transform;
+using OpenTK.Mathematics;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 
 namespace IgdrasilEngine.Engine.UI.Systems;
 
@@ -13,7 +13,7 @@ public class ButtonController : ECS.System
 {
     public override void Update(Entity entity, float deltaTime)
     {
-        if (!Input.GetButtonDown(Mouse.Button.Left)) return;
+        if (!Input.GetButtonDown(MouseButton.Left)) return;
         var button = entity.GetFirstComponent<Button>();
         if (button == null) return;
         var drawable = entity.GetFirstComponent<DrawableData>();
@@ -26,7 +26,7 @@ public class ButtonController : ECS.System
         transform.Apply(ref t);
         t = t.GetInverse();
         
-        var point = t.TransformPoint(new Vector2f(
+        var point = t.TransformPoint(new Vector2(
             Input.GetAxis(Properties.Get<string>("ScreenX")!),
             Input.GetAxis(Properties.Get<string>("ScreenY")!)
         ));

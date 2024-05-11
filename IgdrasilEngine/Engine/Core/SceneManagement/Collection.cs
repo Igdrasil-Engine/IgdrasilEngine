@@ -3,7 +3,6 @@ using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Events;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Render.Components;
-using SFML.Graphics;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
@@ -42,13 +41,13 @@ public class Collection
     }
 
     [Obsolete("Unstable rendering priority")]
-    public void Render(RenderTarget target)
+    public void Render(RenderContext context)
     {
         foreach (var system in Systems.Where(system => system.IsActive))
-            RenderSystem(system, target);
+            RenderSystem(system, context);
         
         foreach (var collection in Collections.Values)
-            collection.Render(target);
+            collection.Render(context);
     }
 
     public void AddRenderTasks(PriorityQueue<RenderTask, DrawableData> tasks)
@@ -107,13 +106,13 @@ public class Collection
     }
     
 
-    private void RenderSystem(ECS.System system, RenderTarget target)
+    private void RenderSystem(ECS.System system, RenderContext context)
     {
         foreach (var entity in Entities.Where(entity => entity.IsActive))
-            system.Render(entity, target);
+            system.Render(entity, context);
 
         foreach (var collection in Collections.Values.Where(collection => collection.ExecuteParentSystems))
-            collection.RenderSystem(system, target);
+            collection.RenderSystem(system, context);
     }
 
     private void AddRenderTasksForSystem(PriorityQueue<RenderTask, DrawableData> tasks, ECS.System system)

@@ -7,8 +7,6 @@ using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.UI.Components;
-using SFML.Graphics;
-using SFML.System;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
 namespace IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Variants;

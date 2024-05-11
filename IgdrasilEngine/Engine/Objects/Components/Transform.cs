@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
-using SFML.System;
+using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Objects.Components;
 
@@ -21,11 +21,11 @@ public class Transform : Component
     }
     public Entity Entity { get; private set; }
 
-    [EditInInspector] public Vector2f Position;
-    [EditInInspector] public Vector2f Scale = new(1, 1);
+    [EditInInspector] public Vector2 Position;
+    [EditInInspector] public Vector2 Scale = new(1, 1);
     
     [EditInInspector] public float Rotation;
-    [EditInInspector] public Vector2f RotationCenter;
+    [EditInInspector] public Vector2 RotationCenter;
 
     public Transform(Entity entity, Transform? parent = null)
     {
@@ -40,7 +40,7 @@ public class Transform : Component
         return _children[index];
     }
 
-    public Vector2f GlobalPosition
+    public Vector2 GlobalPosition
     {
         get
         {
@@ -48,7 +48,7 @@ public class Transform : Component
             return _parent.GlobalPosition + Position;
         }
     }
-    public Vector2f GlobalScale
+    public Vector2 GlobalScale
     {
         get
         {
@@ -65,11 +65,11 @@ public class Transform : Component
         }
     }
 
-    public void Apply(ref SFML.Graphics.Transform transform)
-    {
-        _parent?.Apply(ref transform);
-        transform.Translate(Position);
-        transform.Scale(Scale);
-        transform.Rotate(Rotation, RotationCenter);
-    }
+    // public void Apply(ref Transform transform)
+    // {
+    //     _parent?.Apply(ref transform);
+    //     transform.Translate(Position);
+    //     transform.Scale(Scale);
+    //     transform.Rotate(Rotation, RotationCenter);
+    // }
 }

@@ -1,9 +1,8 @@
 ﻿using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Objects.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
-using SFML.Graphics;
-using SFML.System;
-using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
+using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Render.Systems;
 
@@ -21,7 +20,7 @@ public class Camera : ECS.System
         if (target == null) return;
 
         var scale = transform.GlobalScale;
-        var size = new Vector2f(
+        var size = new Vector2(
             scale.X,
             scale.Y * target.Size.Y / target.Size.X
         ) * 10;

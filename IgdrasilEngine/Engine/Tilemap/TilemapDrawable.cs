@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Graphics;
+using OpenTK.Mathematics;
 using SFML.Graphics;
 using SFML.System;
 
@@ -13,7 +14,7 @@ public class TilemapDrawable<T> : Drawable where T : Tile
         _tilemap = tilemap;
     }
 
-    public void Draw(RenderTarget target, RenderStates states)
+    public void Draw(RenderContext context, RenderStates states)
     {
         // Bounding box test
         // var size = _tilemap.GetDrawableSize();
@@ -31,7 +32,7 @@ public class TilemapDrawable<T> : Drawable where T : Tile
             if (tile == null) continue;
         
             var tileState = new RenderStates(states);
-            tileState.Transform.Translate(new Vector2f(
+            tileState.Transform.Translate(new Vector2(
                 position.X * _tilemap.GridSize.X,
                 position.Y * _tilemap.GridSize.Y
             ));
