@@ -17,6 +17,6 @@ public class Renderer : ECS.System
         if (drawable == null) return;
 
         
-        context.Draw(drawable, new RenderState(renderer.Material, transform, renderer.ZIndex));
+        context.Draw(drawable, new RenderState(renderer.Material, transform.ToMatrix(), renderer.ZIndex));
     }
 }

@@ -2,6 +2,7 @@
 using System.Net.Mime;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics;
+using OpenTK.Mathematics;
 using SFML.Graphics;
 
 namespace IgdrasilEngine.Engine.Render.Components;
@@ -17,7 +18,7 @@ public class TextRenderData : DrawableData
     [EditInInspector] public float OutlineThickness;
     [EditInInspector] public Color OutlineColor;
     
-    private readonly Text _text = new();
+    private readonly MediaTypeNames.Text _text = new();
     
     private void UpdateFont()
     {
@@ -35,11 +36,11 @@ public class TextRenderData : DrawableData
         return _text;
     }
 
-    public override FloatRect GetDrawableSize()
+    public override Box2 GetDrawableSize()
     {
         UpdateFont();
         var size = _text.GetGlobalBounds();
-        return new FloatRect(0, 0,
+        return new Box2(0, 0,
             size.Width * _text.Scale.X,
             size.Height * _text.Scale.Y
         );

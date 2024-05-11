@@ -44,17 +44,14 @@ public class TextFieldController : ECS.System
 
 
         if (!Input.GetButtonDown(MouseButton.Left)) return;
-        var t = Transform.Identity;
-        t.Combine(text.RenderStates.Transform);
-        transform.Apply(ref t);
-        t = t.GetInverse();
-        var point = t.TransformPoint(new Vector2(
+       var t = transform.ToMatrix().Inverted();
+        var point = t * new Vector3(
             Input.GetAxis(Properties.Get<string>("ScreenX")!),
-            Input.GetAxis(Properties.Get<string>("ScreenY")!)
-        ));
+            Input.GetAxis(Properties.Get<string>("ScreenY")!),
+            1);
 
         var size = text.GetDrawableSize();
-        if (point.X <= 0 || point.X >= size.Width || point.Y <= 0 || point.Y >= size.Height)
+        if (point.X <= size.Min.X || point.X >= size.Max.X || point.Y <= size.Min.Y || point.Y >= size.Max.Y)
         {
             EditEnd(field);
             return;

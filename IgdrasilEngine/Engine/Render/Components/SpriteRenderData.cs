@@ -1,5 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics;
+using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Render.Components;
 
@@ -11,11 +12,11 @@ public class SpriteRenderData : DrawableData
         return Sprite;
     }
 
-    public override FloatRect GetDrawableSize()
+    public override Box2 GetDrawableSize()
     {
         if (Sprite == null) return default;
         var textureSize = Sprite.Texture.Size;
-        return new FloatRect(0, 0,
+        return new Box2(0, 0,
             textureSize.X * Sprite.Scale.X,
             textureSize.Y * Sprite.Scale.Y
         );

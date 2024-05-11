@@ -4,6 +4,7 @@ using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
+using OpenTK.Mathematics;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
 namespace IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Variants;
@@ -23,12 +24,11 @@ public abstract class SelectorInspector : InspectorField
             Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
             Text = name,
             Size = 16,
-            ZIndex = 1000,
-            BlendMode = BlendMode.Alpha
+            ZIndex = 1000
         });
         label.AddComponent(new Transform(label, parent)
         {
-            Position = new Vector2f()
+            Position = new Vector2()
         });
         collection.Entities.Add(label);
         

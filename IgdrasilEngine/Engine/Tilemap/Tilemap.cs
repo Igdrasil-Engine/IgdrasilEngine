@@ -97,11 +97,8 @@ public class Tilemap<T> : DrawableData where T : Tile
         return _drawable;
     }
 
-    public override FloatRect GetDrawableSize()
+    public override Box2 GetDrawableSize()
     {
-        return new FloatRect(
-            _boxMin.X, _boxMin.Y,
-            _boxMax.X - _boxMin.X,
-            _boxMax.Y - _boxMin.Y);
+        return new Box2(_boxMin, _boxMax);
     }
 }

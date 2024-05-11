@@ -60,7 +60,7 @@ public class Camera : ECS.System
         ) * 10;
         var view = new Box2(-size.X, -size.Y, 2 * size.X, 2 * size.Y);
         view.Translate(transform.GlobalPosition);
-        view.(transform.GlobalRotation);
+        view.Rotate(transform.GlobalRotation);
         context.SetView(view);
         context.Clear();
         SceneManager.Current.Render(context);

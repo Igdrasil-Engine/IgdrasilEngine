@@ -7,6 +7,7 @@ using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.UI.Components;
+using OpenTK.Mathematics;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
 namespace IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Variants;
@@ -26,12 +27,11 @@ public class TextInspector : InspectorField
             Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
             Text = name,
             Size = 16,
-            ZIndex = 1000,
-            BlendMode = BlendMode.Alpha
+            ZIndex = 1000
         });
         label.AddComponent(new Transform(label, parent)
         {
-            Position = new Vector2f()
+            Position = new Vector2()
         });
         collection.Entities.Add(label);
         
@@ -44,12 +44,11 @@ public class TextInspector : InspectorField
                 Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
                 Text = name,
                 Size = 16,
-                ZIndex = 1000,
-                BlendMode = BlendMode.Alpha
+                ZIndex = 1000
             });
             data.AddComponent(new Transform(data, parent)
             {
-                Position = new Vector2f()
+                Position = new Vector2()
             });
             collection.Entities.Add(data);
             collection.Systems.Add(new TextInspectorWriter());
@@ -63,8 +62,7 @@ public class TextInspector : InspectorField
                 Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
                 Text = "",
                 Size = 16,
-                ZIndex = 1000,
-                BlendMode = BlendMode.Alpha
+                ZIndex = 1000
             });
             data.AddComponent(new TextField
             {
@@ -72,7 +70,7 @@ public class TextInspector : InspectorField
             });
             data.AddComponent(new Transform(data, parent)
             {
-                Position = new Vector2f()
+                Position = new Vector2()
             });
             collection.Entities.Add(data);
             

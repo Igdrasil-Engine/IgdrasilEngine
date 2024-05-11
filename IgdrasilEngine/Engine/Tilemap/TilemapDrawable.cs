@@ -30,7 +30,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             if (tile == null) continue;
         
             var tileState = new RenderState(state);
-            tileState.Transform.Translate(new Vector2(
+            TransformMath.Translate(ref tileState.Transform, new Vector2(
                 position.X * _tilemap.GridSize.X,
                 position.Y * _tilemap.GridSize.Y
             ));

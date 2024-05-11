@@ -7,9 +7,6 @@ using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap;
 using IgdrasilEngine.Engine.UI.Components;
 using IgdrasilEngine.Engine.UI.Systems;
-using SFML.Graphics;
-using SFML.System;
-using SFML.Window;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
@@ -95,7 +92,7 @@ Transform AddComponent(Collection s, string tex, Vector2f pos, Transform? parent
         Position = pos,
         Rotation = 0,
         Scale = new Vector2f(1.3f, 1.3f),
-        RotationCenter = new Vector2f(0.5f, 0.5f)
+        Center = new Vector2f(0.5f, 0.5f)
     };
     entity.AddComponent(t);
 

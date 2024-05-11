@@ -1,5 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics;
 using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Objects.Components;
@@ -25,7 +26,7 @@ public class Transform : Component
     [EditInInspector] public Vector2 Scale = new(1, 1);
     
     [EditInInspector] public float Rotation;
-    [EditInInspector] public Vector2 RotationCenter;
+    [EditInInspector] public Vector2 Center;
 
     public Transform(Entity entity, Transform? parent = null)
     {
@@ -68,8 +69,16 @@ public class Transform : Component
     public void Apply(ref Matrix3 transform)
     {
         _parent?.Apply(ref transform);
-        transform *= new Matrix3(0, 0, Position.X, 0, 0, Position.Y, 0, 0, 0);
-        transform *= Matrix3.CreateScale(Scale.X, Scale.Y, 1);
-        transform *= Matrix3.CreateRotationZ(Rotation, RotationCenter);
+        
+       TransformMath.Translate(ref transform, Position);
+       TransformMath.Scale(ref transform, Scale, Center);
+       TransformMath.Rotate(ref transform, Rotation, Center);
+    }
+
+    public Matrix3 ToMatrix()
+    {
+        var matrix = Matrix3.Identity;
+        Apply(ref matrix);
+        return matrix;
     }
 }
