@@ -8,7 +8,6 @@
 
     <ItemGroup>
       <PackageReference Include="OpenTK" Version="4.8.2" />
-      <PackageReference Include="SFML.Net" Version="2.5.1" />
       <PackageReference Include="VikingErik.LuaInterface" Version="1.0.4213.34901" />
       <PackageReference Include="YamlDotNet" Version="15.1.2" />
     </ItemGroup>

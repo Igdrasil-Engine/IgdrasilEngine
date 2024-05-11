@@ -9,7 +9,7 @@ namespace IgdrasilEngine.Engine;
 
 public static class IgdrasilEngine
 {
-    private static RenderWindow? _window;
+    private static GameWindow? _window;
     private static RenderContext _context;
 
     private static float _deltaTime;
