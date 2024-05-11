@@ -132,7 +132,7 @@ public static class Input
 
     private static void DetectMouseMove(MouseMoveEventArgs e)
     {
-        var window = IgdrasilEngine.GetRenderWindow();
+        var window = IgdrasilEngine.GetWindow();
         if (window != null)
         {
             // TODO: Rewrite to remapper

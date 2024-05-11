@@ -1,13 +1,9 @@
 ﻿using System.Reflection;
-using IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Components;
-using IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Systems;
 using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
-using SFML.Graphics;
-using SFML.System;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
 namespace IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Variants;

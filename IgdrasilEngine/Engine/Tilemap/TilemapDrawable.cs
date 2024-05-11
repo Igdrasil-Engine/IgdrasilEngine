@@ -1,7 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Graphics;
 using OpenTK.Mathematics;
-using SFML.Graphics;
-using SFML.System;
 
 namespace IgdrasilEngine.Engine.Tilemap;
 
@@ -36,7 +34,7 @@ public class TilemapDrawable<T> : Drawable where T : Tile
                 position.X * _tilemap.GridSize.X,
                 position.Y * _tilemap.GridSize.Y
             ));
-            target.Draw(SpriteBuffer.Get(tile.Texture), tileState);
+            SpriteBuffer.Get(tile.Texture).Draw(context, tileState);
         }
     }
 }
