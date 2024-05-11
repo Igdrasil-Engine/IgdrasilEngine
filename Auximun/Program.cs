@@ -14,16 +14,12 @@ using static IgdrasilEngine.Engine.IgdrasilEngine;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
 
-Initialize(new VideoMode(1280, 720), "Game", Styles.Titlebar | Styles.Close, new ContextSettings(0, 0)
-{
-    MajorVersion = 4,
-    MinorVersion = 6
-});
+Initialize(new VideoMode(1280, 720), "Game", 
+    Styles.Titlebar | Styles.Close, new ContextSettings(0, 0));
 
 
 TextureBuffer.Add("coin", @"D:\Projects\C#Projects\Auximun\Auximun\coin.png");
 TextureBuffer.Add("bottle", @"D:\Projects\C#Projects\Auximun\Auximun\bottle.png");
-
 
 AddSpriteFromTexture("coin");
 AddSpriteFromTexture("bottle");
@@ -62,7 +58,7 @@ scene.Collections["camera"] = collection1;
 
  collection1 = new Collection
 {
-    // ExecuteParentSystems = false
+    // ExecuteParentSystems = false // Not need after tilemap render pipeline rewrite
 };
 var tilemapEntity = new Entity();
 tilemapEntity.AddComponent(new Transform(tilemapEntity)
@@ -77,9 +73,9 @@ var tilemap = new Tilemap<Tile>
 };
 tilemap.AddTileToTilemap("coin", new Tile("coin"));
 tilemap.AddTileToTilemap("bottle", new Tile("bottle"));
-for (int y = -3; y <= 3; y++)
-for (int x = -3; x <= 3; x++)
-    tilemap.SetTile(new Vector2i(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
+for (var y = -3; y <= 3; y++)
+    for (var x = -3; x <= 3; x++)
+        tilemap.SetTile(new Vector2i(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);
 scene.Collections["tilemap"] = collection1;

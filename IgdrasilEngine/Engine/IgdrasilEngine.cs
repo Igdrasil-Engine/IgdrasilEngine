@@ -1,6 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Events;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.SceneManagement;
+using OpenTK.Windowing.Desktop;
 using SFML.Graphics;
 using SFML.Window;
 
@@ -20,11 +21,15 @@ public static class IgdrasilEngine
         OpenWindow(mode, title, style, settings);
     }
 
+    public static void OpenWindow(VideoMode mode, string title, Styles styles)
+    {
+        OpenWindow(mode, title, styles, new ContextSettings(0, 0));
+    }
     public static void OpenWindow(VideoMode mode, string title, Styles styles, ContextSettings settings)
     {
         _window?.Close();
+            
         _window = new RenderWindow(mode, title, styles, settings);
-        _window.Closed += (_, _) => _window.Close();
         _context.Target = _window;
         
         ReopenWindow();
