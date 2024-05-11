@@ -1,5 +1,4 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using SFML.Graphics;
 
 namespace IgdrasilEngine.Engine.Graphics;
 

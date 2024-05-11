@@ -1,97 +1,47 @@
-﻿using IgdrasilEngine.Engine.Graphics;
-using SFML.Graphics;
-using SFML.System;
-using SFML.Window;
+﻿using OpenTK.Windowing.Common;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 
 namespace IgdrasilEngine.Engine.Events;
 
 public static class Input
 {
-    private static Keyboard.Key? _keyDown;
-    private static Keyboard.Key? _keyUp;
-    private static readonly SortedSet<Keyboard.Key> Keys = new();
-    private static Keyboard.Key? _key;
+    private static Keys? _keyDown;
+    private static Keys? _keyUp;
+    private static readonly SortedSet<Keys> ActiveKeys = new();
+    private static Keys? _key;
     
     private static readonly Dictionary<string, float> TempAxis = new();
     private static readonly Dictionary<string, float> Axis = new();
     
-    private static Mouse.Button? _buttonDown;
-    private static Mouse.Button? _buttonUp;
-    private static readonly SortedSet<Mouse.Button> Buttons = new();
+    private static MouseButton? _buttonDown;
+    private static MouseButton? _buttonUp;
+    private static readonly SortedSet<MouseButton> ActiveButtons = new();
     public static bool System { get; private set; }
     public static bool Alt { get; private set; }
     public static bool Control { get; private set; }
     public static bool Shift { get; private set; }
     
-    public static float GetAxis(string type)
-    {
-        return Axis.TryGetValue(type, out var axis) ? axis : TempAxis.GetValueOrDefault(type);
-    }
     
-    public static bool GetKey(Keyboard.Key key)
-    {
-        return Keys.Contains(key);
-    }
-    public static Keyboard.Key? GetKey()
-    {
-        return _key;
-    }
-    public static char GetKeyChar()
-    {
-        return _key switch
-        {
-            Keyboard.Key.Enter => '\n',
-            Keyboard.Key.Tab => '\t',
-            Keyboard.Key.Space => ' ',
-            >= Keyboard.Key.A and <= Keyboard.Key.Z => (char)(_key - Keyboard.Key.A + 'a'),
-            _ => default
-        };
-    }
-    public static bool IsCharKey()
-    {
-        return _key is >= Keyboard.Key.A and <= Keyboard.Key.Z;
-    }
-    public static bool GetKeyDown(Keyboard.Key key)
-    {
-        return _keyDown == key;
-    }
-    public static bool GetKeyUp(Keyboard.Key key)
-    {
-        return _keyUp == key;
-    }
-    
-    public static bool GetButton(Mouse.Button button)
-    {
-        return Buttons.Contains(button);
-    }
-    public static bool GetButtonDown(Mouse.Button button)
-    {
-        return _buttonDown == button;
-    }
-    public static bool GetButtonUp(Mouse.Button button)
-    {
-        return _buttonUp == button;
-    }
     
     
     internal static void Initialize()
     {
         var window = IgdrasilEngine.GetWindow();
         if (window == null) return;
-        window.KeyPressed += DetectKeyPressed;
-        window.KeyReleased += DetectKeyReleased;
+        window.KeyDown += DetectKeyPressed;
+        window.KeyUp += DetectKeyReleased;
         
-        window.MouseMoved += DetectMouseMove;
-        window.MouseWheelScrolled += DetectMouseWheelScrolled;
-        window.MouseButtonPressed += DetectMouseButtonPressed;
-        window.MouseButtonReleased += DetectMouseButtonReleased;
+        window.MouseMove += DetectMouseMove;
+        window.MouseWheel += DetectMouseWheelScrolled;
+        window.MouseDown += DetectMouseButtonPressed;
+        window.MouseUp += DetectMouseButtonReleased;
         
         
         window.JoystickConnected += DetectJoystickConnection;
-        window.JoystickDisconnected += DetectJoystickDisconnection;
-        window.JoystickMoved += DetectJoystickMoved;
-        window.JoystickButtonPressed += DetectJoystickButtonPressed;
-        window.JoystickButtonReleased += DetectJoystickButtonReleased;
+        // window.JoystickDisconnected += DetectJoystickDisconnection;
+        // window.JoystickMoved += DetectJoystickMoved;
+        // window.JoystickButtonPressed += DetectJoystickButtonPressed;
+        // window.JoystickButtonReleased += DetectJoystickButtonReleased;
 
     }
     
@@ -112,143 +62,150 @@ public static class Input
         Control = false;
         Shift = false;
     }
-    private static void DetectKeyPressed(object? sender, KeyEventArgs e)
+    
+    public static float GetAxis(string type)
     {
-        System = e.System;
+        return Axis.TryGetValue(type, out var axis) ? axis : TempAxis.GetValueOrDefault(type);
+    }
+    
+    public static bool GetKey(Keys key)
+    {
+        return ActiveKeys.Contains(key);
+    }
+    public static Keys? GetKey()
+    {
+        return _key;
+    }
+    public static char GetKeyChar()
+    {
+        return _key switch
+        {
+            Keys.Enter => '\n',
+            Keys.Tab => '\t',
+            Keys.Space => ' ',
+            >= Keys.A and <= Keys.Z => (char)(_key - Keys.A + 'a'),
+            _ => default
+        };
+    }
+    public static bool IsCharKey()
+    {
+        return _key is >= Keys.A and <= Keys.Z;
+    }
+    public static bool GetKeyDown(Keys key)
+    {
+        return _keyDown == key;
+    }
+    public static bool GetKeyUp(Keys key)
+    {
+        return _keyUp == key;
+    }
+    
+    public static bool GetButton(MouseButton button)
+    {
+        return ActiveButtons.Contains(button);
+    }
+    public static bool GetButtonDown(MouseButton button)
+    {
+        return _buttonDown == button;
+    }
+    public static bool GetButtonUp(MouseButton button)
+    {
+        return _buttonUp == button;
+    }
+    private static void DetectKeyPressed(KeyboardKeyEventArgs e)
+    {
+        System = e.Command;
         Alt = e.Alt;
         Control = e.Control;
         Shift = e.Shift;
-        _key = e.Code;
+        _key = e.Key;
         
-        if (Keys.Contains(e.Code)) return;
-        _keyDown = e.Code;
-        Keys.Add(e.Code);
+        if (ActiveKeys.Contains(e.Key)) return;
+        _keyDown = e.Key;
+        ActiveKeys.Add(e.Key);
     }
-    private static void DetectKeyReleased(object? sender, KeyEventArgs e)
+    private static void DetectKeyReleased(KeyboardKeyEventArgs e)
     {
-        _keyUp = e.Code;
-        Keys.Remove(e.Code);
+        _keyUp = e.Key;
+        ActiveKeys.Remove(e.Key);
     }
 
-    private static void DetectMouseMove(object? sender, MouseMoveEventArgs mouseMoveEventArgs)
+    private static void DetectMouseMove(MouseMoveEventArgs e)
     {
         var window = IgdrasilEngine.GetRenderWindow();
         if (window != null)
         {
-            var coords = window.MapPixelToCoords(
-                new Vector2i(mouseMoveEventArgs.X, mouseMoveEventArgs.Y));
-            if (Properties.TryGet<string>("ScreenX", out var xScreen))
-                Axis[xScreen] = coords.X;
-            
-            if (Properties.TryGet<string>("ScreenY", out var yScreen))
-                Axis[yScreen] = coords.Y;
+            // TODO: Rewrite to remapper
+            // var coords = window.MapPixelToCoords(
+            //     new Vector2i(mouseMoveEventArgs.X, mouseMoveEventArgs.Y));
+            // if (Properties.TryGet<string>("ScreenX", out var xScreen))
+            //     Axis[xScreen] = coords.X;
+            //
+            // if (Properties.TryGet<string>("ScreenY", out var yScreen))
+            //     Axis[yScreen] = coords.Y;
         }
 
         if (Properties.TryGet<string>("MouseX", out var xPos))
         {
             var prev = Axis.GetValueOrDefault(xPos);
-            Axis[xPos] = mouseMoveEventArgs.X;
+            Axis[xPos] = e.X;
 
             if (!Properties.TryGet<string>("MouseXDelta", out var xDelta)) return;
-            TempAxis[xDelta] = mouseMoveEventArgs.X - prev;
+            TempAxis[xDelta] = e.X - prev;
         }
         if (Properties.TryGet<string>("MouseY", out var yPos))
         {
             var prev = Axis.GetValueOrDefault(yPos);
-            Axis[yPos] = mouseMoveEventArgs.Y;
+            Axis[yPos] = e.Y;
 
             if (!Properties.TryGet<string>("MouseYDelta", out var yDelta)) return;
-            TempAxis[yDelta] = mouseMoveEventArgs.Y - prev;
+            TempAxis[yDelta] = e.Y - prev;
         }
     }
-    private static void DetectMouseWheelScrolled(object? sender, MouseWheelScrollEventArgs e)
+    private static void DetectMouseWheelScrolled(MouseWheelEventArgs e)
     {
-        switch (e.Wheel)
-        {
-            case Mouse.Wheel.VerticalWheel:
-                if (Properties.TryGet<string>("MouseWheelYDelta", out var yDelta))
-                    TempAxis[yDelta] = e.Delta;
-                break;
-            case Mouse.Wheel.HorizontalWheel:
-                if (Properties.TryGet<string>("MouseWheelXDelta", out var xDelta))
-                    TempAxis[xDelta] = e.Delta;
-                break;
-            default:
-                throw new ArgumentOutOfRangeException();
-        }
+        
+        if (Properties.TryGet<string>("MouseWheelYDelta", out var yDelta))
+            TempAxis[yDelta] = e.OffsetY;
+        
+        if (Properties.TryGet<string>("MouseWheelXDelta", out var xDelta))
+            TempAxis[xDelta] = e.OffsetX;
     }
-    private static void DetectMouseButtonPressed(object? sender, MouseButtonEventArgs mouseButtonEventArgs)
+    private static void DetectMouseButtonPressed(MouseButtonEventArgs e)
     {
-        if (Buttons.Contains(mouseButtonEventArgs.Button)) return;
-        
-        var window = IgdrasilEngine.GetRenderWindow();
-        if (window != null)
-        {
-            var coords = window.MapPixelToCoords(
-                new Vector2i(mouseButtonEventArgs.X, mouseButtonEventArgs.Y));
-            if (Properties.TryGet<string>("ScreenX", out var xScreen))
-                Axis[xScreen] = coords.X;
-            
-            if (Properties.TryGet<string>("ScreenY", out var yScreen))
-                Axis[yScreen] = coords.Y;
-        }
-        
-        if (Properties.TryGet<string>("MouseX", out var xPos))
-            Axis[xPos] = mouseButtonEventArgs.X;
-        
-        if (Properties.TryGet<string>("MouseY", out var yPos))
-            Axis[yPos] = mouseButtonEventArgs.Y;
-
-        _buttonDown = mouseButtonEventArgs.Button;
-        Buttons.Add(mouseButtonEventArgs.Button);
+        if (ActiveButtons.Contains(e.Button)) return;
+        _buttonDown = e.Button;
+        ActiveButtons.Add(e.Button);
     }
-    private static void DetectMouseButtonReleased(object? sender, MouseButtonEventArgs mouseButtonEventArgs)
+    private static void DetectMouseButtonReleased(MouseButtonEventArgs e)
     { 
-        var window = IgdrasilEngine.GetRenderWindow();
-        if (window != null)
-        {
-            var coords = window.MapPixelToCoords(
-                new Vector2i(mouseButtonEventArgs.X, mouseButtonEventArgs.Y));
-            if (Properties.TryGet<string>("ScreenX", out var xScreen))
-                Axis[xScreen] = coords.X;
-            
-            if (Properties.TryGet<string>("ScreenY", out var yScreen))
-                Axis[yScreen] = coords.Y;
-        }
-        
-        if (Properties.TryGet<string>("MouseX", out var xPos))
-            Axis[xPos] = mouseButtonEventArgs.X;
-        
-        if (Properties.TryGet<string>("MouseY", out var yPos))
-            Axis[yPos] = mouseButtonEventArgs.Y;
-        
-        _buttonUp = mouseButtonEventArgs.Button;
-        Buttons.Remove(mouseButtonEventArgs.Button);
+        _buttonUp = e.Button;
+        ActiveButtons.Remove(e.Button);
     }
     
-    private static void DetectJoystickConnection(object? sender, JoystickConnectEventArgs e)
+    private static void DetectJoystickConnection(JoystickEventArgs e)
     {
         // TODO: Implement Method
     }
 
-    private static void DetectJoystickDisconnection(object? sender, JoystickConnectEventArgs e)
-    {
-        // TODO: Implement Method
-    }
-
-    private static void DetectJoystickMoved(object? sender, JoystickMoveEventArgs e)
-    {
-        // TODO: Implement Method
-    }
-
-    private static void DetectJoystickButtonPressed(object? sender, JoystickButtonEventArgs e)
-    {
-        // TODO: Implement Method
-    }
-
-    private static void DetectJoystickButtonReleased(object? sender, JoystickButtonEventArgs e)
-    {
-        // TODO: Implement Method
-    }
+    // private static void DetectJoystickDisconnection(object? sender, JoystickConnectEventArgs e)
+    // {
+    //     // TODO: Implement Method
+    // }
+    //
+    // private static void DetectJoystickMoved(object? sender, JoystickMoveEventArgs e)
+    // {
+    //     // TODO: Implement Method
+    // }
+    //
+    // private static void DetectJoystickButtonPressed(object? sender, JoystickButtonEventArgs e)
+    // {
+    //     // TODO: Implement Method
+    // }
+    //
+    // private static void DetectJoystickButtonReleased(object? sender, JoystickButtonEventArgs e)
+    // {
+    //     // TODO: Implement Method
+    // }
     
 }

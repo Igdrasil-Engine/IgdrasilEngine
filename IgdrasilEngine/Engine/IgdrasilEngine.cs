@@ -1,9 +1,9 @@
 ﻿using IgdrasilEngine.Engine.Events;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.SceneManagement;
+using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
-using SFML.Graphics;
-using SFML.Window;
+using OpenTK.Windowing.GraphicsLibraryFramework;
 
 namespace IgdrasilEngine.Engine;
 
@@ -14,25 +14,21 @@ public static class IgdrasilEngine
 
     private static float _deltaTime;
 
-        
-    public static void Initialize(VideoMode mode, string title, Styles style, ContextSettings settings)
+    
+    public static void Initialize(GameWindowSettings gameWindowSettings, NativeWindowSettings nativeWindowSettings)
     {
         _context = new RenderContext();
-        OpenWindow(mode, title, style, settings);
+        OpenWindow(gameWindowSettings, nativeWindowSettings);
     }
-
-    public static void OpenWindow(VideoMode mode, string title, Styles styles)
-    {
-        OpenWindow(mode, title, styles, new ContextSettings(0, 0));
-    }
-    public static void OpenWindow(VideoMode mode, string title, Styles styles, ContextSettings settings)
+    public static void OpenWindow(GameWindowSettings gameWindowSettings, NativeWindowSettings nativeWindowSettings)
     {
         _window?.Close();
-            
-        _window = new RenderWindow(mode, title, styles, settings);
+        
+        _window = new GameWindow(gameWindowSettings, nativeWindowSettings);
         _context.Target = _window;
         
         ReopenWindow();
+        _window.UpdateFrame += Update;
     }
     
 
@@ -41,29 +37,31 @@ public static class IgdrasilEngine
         if (Properties.TryGet<string>("StartScene", out var scene))
             SceneManager.Load(scene);
         else SceneManager.Load(Properties.Get<int>("StartSceneID"));
-        
-        if (_window == null) return;
-        while (_window.IsOpen)
-        {
-            _window.DispatchEvents();
-            var start = DateTime.Now.Ticks;
 
-            if (SceneManager.Current != null)
-                SceneManager.Current.Update();
+        _window?.Run();
+    }
+    private static void Update(FrameEventArgs obj)
+    {
+        _window.ProcessEvents(_deltaTime);
+        var start = DateTime.Now.Ticks;
+
+        if (SceneManager.Current != null)
+            SceneManager.Current.Update();
             
-            _window.Display();
+        _window.SwapBuffers();
             
-            Input.AfterUpdate();
-            var end = DateTime.Now.Ticks;
-            _deltaTime = (start - end) * 1E-07F;
-        }
+        Input.AfterUpdate();
+        var end = DateTime.Now.Ticks;
+        _deltaTime = (start - end) * 1E-07F;
     }
     
-    internal static RenderWindow? GetRenderWindow()
+    
+    
+    internal static GameWindow? GetRenderWindow()
     {
         return _window;
     }
-    public static Window? GetWindow()
+    public static NativeWindow? GetWindow()
     {
         return _window;
     }
