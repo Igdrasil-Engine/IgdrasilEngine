@@ -7,12 +7,26 @@ using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap;
 using IgdrasilEngine.Engine.UI.Components;
 using IgdrasilEngine.Engine.UI.Systems;
+using OpenTK.Graphics.OpenGL4;
+using OpenTK.Mathematics;
+using OpenTK.Windowing.Common;
+using OpenTK.Windowing.Desktop;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
 
-Initialize(new VideoMode(1280, 720), "Game", 
-    Styles.Titlebar | Styles.Close, new ContextSettings(0, 0));
+Initialize(new NativeWindowSettings
+{
+    API = ContextAPI.OpenGL,
+    APIVersion = new Version(4,6),
+    ClientSize = new Vector2i(1280, 720),
+    Title = "Game",
+    WindowBorder = WindowBorder.Fixed,
+    Flags = ContextFlags.Debug,
+    Profile = ContextProfile.Core,
+    AutoIconify = true,
+    Vsync = VSyncMode.Adaptive
+});
 
 
 TextureBuffer.Add("coin", @"D:\Projects\C#Projects\Auximun\Auximun\coin.png");
@@ -26,15 +40,15 @@ scene.Systems.Add(new Renderer());
 scene.Systems.Add(new ButtonController());
 
 var collection1 = new Collection();
-var transform = AddComponent(collection1, "bottle", new Vector2f(0, 0), null);
+var transform = AddComponent(collection1, "bottle", new Vector2(0, 0), null);
 collection1.Systems.Add(new Rotate(false));
 scene.Collections["next1"] = collection1;
 var collection2 = new Collection();
-AddComponent(collection2, "coin",new Vector2f(1, 1), null);
+AddComponent(collection2, "coin",new Vector2(1, 1), null);
 collection1.Collections["next"] = collection2;
 
 collection1 = new Collection();
-AddComponent(collection1, "coin",new Vector2f(0, 2), transform);
+AddComponent(collection1, "coin",new Vector2(0, 2), transform);
 scene.Collections["next2"] = collection1;
 
 
@@ -60,13 +74,12 @@ scene.Collections["camera"] = collection1;
 var tilemapEntity = new Entity();
 tilemapEntity.AddComponent(new Transform(tilemapEntity)
 {
-    Scale = new Vector2f(2, 2)
+    Scale = new Vector2(2, 2)
 });
 var tilemap = new Tilemap<Tile>
 {
     ZIndex = -1,
-    BlendMode = BlendMode.Alpha,
-    GridSize = new Vector2f(0.6f, 0.6f)
+    GridSize = new Vector2(0.6f, 0.6f)
 };
 tilemap.AddTileToTilemap("coin", new Tile("coin"));
 tilemap.AddTileToTilemap("bottle", new Tile("bottle"));
@@ -83,7 +96,7 @@ SceneManager.Add("test", scene);
 Start();
 return;
 
-Transform AddComponent(Collection s, string tex, Vector2f pos, Transform? parent)
+Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
 {
     var entity = new Entity();
 
@@ -91,18 +104,17 @@ Transform AddComponent(Collection s, string tex, Vector2f pos, Transform? parent
     {
         Position = pos,
         Rotation = 0,
-        Scale = new Vector2f(1.3f, 1.3f),
-        Center = new Vector2f(0.5f, 0.5f)
+        Scale = new Vector2(1.3f, 1.3f),
+        Center = new Vector2(0.5f, 0.5f)
     };
     entity.AddComponent(t);
 
     var drawable = new Sprite(TextureBuffer.Get(tex));
-    drawable.Scale = new Vector2f(1f / drawable.Texture.Size.X, 1f / drawable.Texture.Size.Y);
+    drawable.Scale = new Vector2(1f / drawable.Texture.Size.X, 1f / drawable.Texture.Size.Y);
 
     entity.AddComponent(new SpriteRenderData()
     {
-        Sprite = drawable,
-        BlendMode = BlendMode.Alpha
+        Sprite = drawable
     });
 
     var button = new Button();
@@ -115,7 +127,7 @@ Transform AddComponent(Collection s, string tex, Vector2f pos, Transform? parent
 void AddSpriteFromTexture(string texture)
 {
     var sprite = new Sprite(TextureBuffer.Get(texture));
-    sprite.Scale = new Vector2f(1f / sprite.Texture.Size.X, 1f / sprite.Texture.Size.Y);
+    sprite.Scale = new Vector2(1f / sprite.Texture.Size.X, 1f / sprite.Texture.Size.Y);
     SpriteBuffer.Add(texture, sprite);
 }
 

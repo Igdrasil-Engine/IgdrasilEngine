@@ -3,7 +3,6 @@ using System.Net.Mime;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics;
 using OpenTK.Mathematics;
-using SFML.Graphics;
 
 namespace IgdrasilEngine.Engine.Render.Components;
 

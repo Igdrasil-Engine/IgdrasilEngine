@@ -32,7 +32,7 @@ public class Inspector : Engine.ECS.System
             
             var editable = Attribute.IsDefined(field, typeof(EditInInspectorAttribute));
             data.InspectorRoot.Collections.Add(Guid.NewGuid().ToString(), 
-                factory.Generate(data.Object, field, transform, position, size.Width, editable));
+                factory.Generate(data.Object, field, transform, position, size.Size.X, editable));
             position += factory.Size(editable) + data.LenBetweenFields;
                 
             var spaceAttribute = field.GetCustomAttribute<SpaceAttribute>();

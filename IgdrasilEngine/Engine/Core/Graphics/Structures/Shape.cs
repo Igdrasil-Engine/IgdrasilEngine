@@ -2,5 +2,5 @@
 
 public class Shape
 {
-    // TODO: Shape processor
+    // TODO: Shape structure
 }

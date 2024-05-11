@@ -34,7 +34,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                 position.X * _tilemap.GridSize.X,
                 position.Y * _tilemap.GridSize.Y
             ));
-            SpriteBuffer.Get(tile.Texture).Draw(context, tileState);
+            context.Draw(SpriteBuffer.Get(tile.Texture), tileState);
         }
     }
 }
