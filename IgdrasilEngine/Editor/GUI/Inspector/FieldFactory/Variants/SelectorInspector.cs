@@ -2,6 +2,7 @@
 using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Buffers;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using OpenTK.Mathematics;
@@ -19,13 +20,13 @@ public abstract class SelectorInspector : InspectorField
         name = name[..1].ToUpper() + name[1..];
         
         var label = new Entity();
-        label.AddComponent(new TextRenderData
-        {
-            Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
-            Text = name,
-            Size = 16,
-            ZIndex = 1000
-        });
+        // label.AddComponent(new TextRenderData
+        // {
+        //     Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
+        //     Text = name,
+        //     Size = 16,
+        //     ZIndex = 1000
+        // });
         label.AddComponent(new Transform(label, parent)
         {
             Position = new Vector2()

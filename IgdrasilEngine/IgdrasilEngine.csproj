@@ -8,6 +8,7 @@
 
     <ItemGroup>
       <PackageReference Include="OpenTK" Version="4.8.2" />
+      <PackageReference Include="StbImageSharp" Version="2.27.14" />
       <PackageReference Include="VikingErik.LuaInterface" Version="1.0.4213.34901" />
       <PackageReference Include="YamlDotNet" Version="15.1.2" />
     </ItemGroup>
@@ -16,7 +17,6 @@
       <Folder Include="Editor\GUI\GameExecutor\" />
       <Folder Include="Editor\GUI\SceneTree\" />
       <Folder Include="Editor\GUI\SceneView\" />
-      <Folder Include="Engine\Core\Graphics\Drawables\" />
       <Folder Include="Engine\Core\Network\" />
       <Folder Include="Engine\Objects\" />
     </ItemGroup>

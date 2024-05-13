@@ -1,13 +1,11 @@
-﻿using IgdrasilEngine.Engine.Events;
-using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Render.Systems;
+﻿using System.Drawing;
+using IgdrasilEngine.Engine.Events;
+using IgdrasilEngine.Engine.Graphics.StateProcessors;
 using IgdrasilEngine.Engine.SceneManagement;
-using OpenTK.Graphics.ES11;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
-using OpenTK.Windowing.GraphicsLibraryFramework;
-using Monitor = System.Threading.Monitor;
 
 namespace IgdrasilEngine.Engine;
 
@@ -16,17 +14,33 @@ public static class IgdrasilEngine
     private static GameWindow _window;
     private static RenderContext _context;
 
-    private static float _deltaTime;
-
-//  !!WIP!! NO CODE BETWEEN OPENGL AND RENDER CORE !!WIP!! 
     public static void Initialize(NativeWindowSettings settings)
     {
-        _context = new RenderContext();
         _window = new GameWindow(GameWindowSettings.Default, settings);
+        GL.Enable(EnableCap.DepthTest);
+        GL.Enable(EnableCap.Blend);
+        _context = new WindowRenderContext();
+        _context.Viewport = new Vector2i(_window.ClientSize.X, _window.ClientSize.Y);
+        var aspect = (float) _window.ClientSize.Y / _window.ClientSize.X;
+        _context.View = new Box3(
+            -1, -aspect, -1000, 
+            1, aspect, 1000
+        );
         
         _window.UpdateFrame += Update;
         _window.RenderFrame += Update;
-        _window.FramebufferResize += e => GL.Viewport(0, 0, e.Width, e.Height);
+        _window.FramebufferResize += e =>
+        {
+            GL.Viewport(0, 0, e.Width, e.Height);
+            _context.Viewport = new Vector2i(e.Width, e.Height);
+            aspect = (float) e.Height / e.Width;
+            _context.View = new Box3(
+                -1, -aspect, 0, 
+                1, aspect, 1000
+            );
+        };
+        
+        Input.Initialize();
     }
 
     public static void SetWindowSize(Vector2i size)
@@ -48,14 +62,13 @@ public static class IgdrasilEngine
         if (Properties.TryGet<string>("StartScene", out var scene))
             SceneManager.Load(scene);
         else SceneManager.Load(Properties.Get<int>("StartSceneID"));
-            
+        
         _window.Run();
         _window.Dispose();
     }
     
     private static void Update(FrameEventArgs obj)
     {
-        _context.Clear();
         if (SceneManager.Current != null)
             SceneManager.Current.Update();
             
@@ -77,6 +90,6 @@ public static class IgdrasilEngine
 
     public static float DeltaTime()
     {
-        return (float) _window.UpdateTime;
+        return (float) _window.TimeSinceLastUpdate();
     }
 }

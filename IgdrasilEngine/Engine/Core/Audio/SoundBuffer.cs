@@ -4,6 +4,7 @@ namespace IgdrasilEngine.Engine.Audio;
 
 public class SoundBuffer
 {
+    // TODO: Rewrite sound handling protocol
     // private static Dictionary<string, SFML.Audio.SoundBuffer> _soundBuffers = new();
     //
     // public static void Load(string file, IFileFormat<Dictionary<string, SFML.Audio.SoundBuffer>> format)

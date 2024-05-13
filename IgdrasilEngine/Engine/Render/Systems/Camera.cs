@@ -52,16 +52,8 @@ public class Camera : ECS.System
         if (SceneManager.Current == null) return;
         var context = state.Context;
         if (context == null) return;
-
-        var scale = transform.GlobalScale;
-        var size = new Vector2(
-            scale.X,
-            scale.Y //* context.Size.Y / context.Size.X
-        ) * 10;
-        var view = new Box2(-size.X, -size.Y, 2 * size.X, 2 * size.Y);
-        view.Translate(transform.GlobalPosition);
-        view.Rotate(transform.GlobalRotation);
-        context.SetView(view);
+        context.Transform = transform;
+        context.Start();
         context.Clear();
         SceneManager.Current.Render(context);
     }

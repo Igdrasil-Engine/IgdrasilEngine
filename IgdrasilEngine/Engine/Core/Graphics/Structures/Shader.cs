@@ -1,15 +1,15 @@
-﻿using OpenTK.Graphics.OpenGL4;
+﻿using OpenTK.Graphics.OpenGL;
 
-namespace IgdrasilEngine.Engine.Graphics;
+namespace IgdrasilEngine.Engine.Graphics.Structures;
 
 public class Shader : IDisposable
 {
     private int Handle;
-    public Shader((string, ShaderType)[] shaders)
+    public Shader(IReadOnlyList<(string, ShaderType)> shaders)
     {
         Handle = GL.CreateProgram();
-        var shaderPtrs = new int[shaders.Length];
-        for (var i = 0; i < shaders.Length; i++)
+        var shaderPtrs = new int[shaders.Count];
+        for (var i = 0; i < shaders.Count; i++)
         {
             var (path, type) = shaders[i];
             shaderPtrs[i] = LoadShader(path, type, out var loadStatus);
@@ -22,14 +22,14 @@ public class Shader : IDisposable
         if (linkStatus == 0)
             Console.WriteLine(GL.GetShaderInfoLog(Handle));
 
-        for (var i = 0; i < shaders.Length; i++)
+        for (var i = 0; i < shaders.Count; i++)
         {
             GL.DetachShader(Handle, shaderPtrs[i]);
             GL.DeleteShader(shaderPtrs[i]);
         }
     }
 
-    private int LoadShader(string path, ShaderType type, out int status)
+    private static int LoadShader(string path, ShaderType type, out int status)
     {
         var source = File.ReadAllText(path);
         var shader = GL.CreateShader(type);
@@ -47,6 +47,10 @@ public class Shader : IDisposable
     public int GetUniformLocation(string name)
     {
         return GL.GetUniformLocation(Handle, name);
+    }
+    public int GetAttributeLocation(string name)
+    {
+        return GL.GetAttribLocation(Handle, name);
     }
 
     public void Dispose()

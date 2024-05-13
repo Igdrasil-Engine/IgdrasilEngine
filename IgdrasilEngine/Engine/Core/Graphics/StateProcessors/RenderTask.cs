@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 
-namespace IgdrasilEngine.Engine.Graphics;
+namespace IgdrasilEngine.Engine.Graphics.StateProcessors;
 
 public class RenderTask
 {

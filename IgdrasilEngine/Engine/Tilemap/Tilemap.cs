@@ -48,7 +48,11 @@ public class Tilemap<T> : DrawableData where T : Tile
     }
     public Tile? GetTile(string tileName)
     {
-        return  _tiles.GetValueOrDefault(GetTileID(tileName));
+        return _tiles.GetValueOrDefault(GetTileID(tileName));
+    }
+    public Tile? GetTile(int id)
+    {
+        return _tiles.GetValueOrDefault(id);
     }
 
     public void SetTile(Vector2i position, string tileName)
@@ -56,8 +60,8 @@ public class Tilemap<T> : DrawableData where T : Tile
         if (!_tileNames.ContainsKey(tileName)) return;
         _tilemap[position] = _tileNames[tileName];
         var pos = new Vector2(
-            GridSize.X * (position.X + 0.33333333333f),
-            GridSize.Y * (position.Y + 0.33333333333f)
+            GridSize.X * (position.X - 0.5f),
+            GridSize.Y * (position.Y - 0.5f)
         );
         
         _boxMin.X = Math.Min(_boxMin.X, pos.X);

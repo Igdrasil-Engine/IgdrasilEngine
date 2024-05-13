@@ -67,12 +67,11 @@ public class Transform : Component
     }
 
     public void Apply(ref Matrix3 transform)
-    {
+    { 
         _parent?.Apply(ref transform);
-        
-       TransformMath.Translate(ref transform, Position);
-       TransformMath.Scale(ref transform, Scale, Center);
-       TransformMath.Rotate(ref transform, Rotation, Center);
+        TransformMath.Translate(ref transform, Position);
+        TransformMath.Scale(ref transform, Scale, Center);
+        TransformMath.Rotate(ref transform, Rotation, Center);
     }
 
     public Matrix3 ToMatrix()

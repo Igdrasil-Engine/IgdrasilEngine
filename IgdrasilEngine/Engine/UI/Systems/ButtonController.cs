@@ -2,6 +2,7 @@
 using IgdrasilEngine.Engine.Events;
 using IgdrasilEngine.Engine.Objects.Components;
 using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.UI.Components;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.GraphicsLibraryFramework;
@@ -18,7 +19,7 @@ public class ButtonController : ECS.System
         if (button == null) return;
         var drawable = entity.GetFirstComponent<DrawableData>();
         if (drawable == null) return;
-        var transform = entity.GetFirstComponent<Objects.Components.Transform>();
+        var transform = entity.GetFirstComponent<Transform>();
         if (transform == null) return;
 
         var t = transform.ToMatrix().Inverted();
@@ -26,6 +27,7 @@ public class ButtonController : ECS.System
             Input.GetAxis(Properties.Get<string>("ScreenX")!),
             Input.GetAxis(Properties.Get<string>("ScreenY")!),
             1);
+        Console.WriteLine(transform.Position + " " + point);
 
         var size = drawable.GetDrawableSize();
         if (point.X <= size.Min.X || point.X >= size.Max.X) return;

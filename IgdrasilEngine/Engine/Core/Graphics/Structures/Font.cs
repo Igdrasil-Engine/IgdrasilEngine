@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Graphics;
+﻿namespace IgdrasilEngine.Engine.Graphics.Structures;
 
 public class Font
 {

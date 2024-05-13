@@ -1,10 +1,7 @@
 ﻿using System.Reflection;
 using IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Components;
 using IgdrasilEngine.Editor.GUI.Inspector.FieldFactory.Systems;
-using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.UI.Components;
 using OpenTK.Mathematics;
@@ -22,13 +19,13 @@ public class TextInspector : InspectorField
         name = name[..1].ToUpper() + name[1..];
         
         var label = new Entity();
-        label.AddComponent(new TextRenderData
-        {
-            Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
-            Text = name,
-            Size = 16,
-            ZIndex = 1000
-        });
+        // label.AddComponent(new TextRenderData
+        // {
+        //     Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
+        //     Text = name,
+        //     Size = 16,
+        //     ZIndex = 1000
+        // });
         label.AddComponent(new Transform(label, parent)
         {
             Position = new Vector2()
@@ -39,13 +36,13 @@ public class TextInspector : InspectorField
         {
             var data = new Entity();
             data.AddComponent(new InspectorFieldContainer(obj, field));
-            data.AddComponent(new TextRenderData
-            {
-                Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
-                Text = name,
-                Size = 16,
-                ZIndex = 1000
-            });
+            // data.AddComponent(new TextRenderData
+            // {
+            //     Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
+            //     Text = name,
+            //     Size = 16,
+            //     ZIndex = 1000
+            // });
             data.AddComponent(new Transform(data, parent)
             {
                 Position = new Vector2()
@@ -57,13 +54,13 @@ public class TextInspector : InspectorField
         {
             var data = new Entity();
             data.AddComponent(new InspectorFieldContainer(obj, field));
-            data.AddComponent(new TextRenderData
-            {
-                Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
-                Text = "",
-                Size = 16,
-                ZIndex = 1000
-            });
+            // data.AddComponent(new TextRenderData
+            // {
+            //     Font = FontBuffer.Get(Properties.Get<string>("StandardFont")!),
+            //     Text = "",
+            //     Size = 16,
+            //     ZIndex = 1000
+            // });
             data.AddComponent(new TextField
             {
                 Text = field.GetValue(obj)!.ToString() ?? "",

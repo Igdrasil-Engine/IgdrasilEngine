@@ -1,6 +1,7 @@
-﻿using IgdrasilEngine.Engine.IO;
+﻿using IgdrasilEngine.Engine.Graphics.Drawables;
+using IgdrasilEngine.Engine.IO;
 
-namespace IgdrasilEngine.Engine.Graphics;
+namespace IgdrasilEngine.Engine.Graphics.Buffers;
 
 public static class SpriteBuffer
 {

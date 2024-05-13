@@ -1,7 +1,8 @@
-﻿using IgdrasilEngine.Engine.IO;
+﻿using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.IO;
 using OpenTK.Mathematics;
 
-namespace IgdrasilEngine.Engine.Graphics;
+namespace IgdrasilEngine.Engine.Graphics.Buffers;
 
 public static class TextureBuffer
 {
@@ -16,17 +17,9 @@ public static class TextureBuffer
         format.Save(file, _textures);
     }
     
-    public static void Add(string name, string filepath)
+    public static void Add(string name, Texture texture)
     {
-        _textures.Add(name, new Texture(filepath));
-    }
-    public static void Add(string name, string filepath, Box2i rect)
-    {
-        _textures.Add(name, new Texture(filepath, rect));
-    }
-    public static void Add(string name, string filepath, Box2 rect)
-    {
-        _textures.Add(name, new Texture(filepath, rect));
+        _textures.Add(name, texture);
     }
     public static bool Has(string name)
     {

@@ -1,19 +1,20 @@
 ﻿using Auximun;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Buffers;
+using IgdrasilEngine.Engine.Graphics.Drawables;
+using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap;
 using IgdrasilEngine.Engine.UI.Components;
 using IgdrasilEngine.Engine.UI.Systems;
-using OpenTK.Graphics.OpenGL4;
+using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
-
 
 Initialize(new NativeWindowSettings
 {
@@ -25,12 +26,35 @@ Initialize(new NativeWindowSettings
     Flags = ContextFlags.Debug,
     Profile = ContextProfile.Core,
     AutoIconify = true,
+    DepthBits = 32,
     Vsync = VSyncMode.Adaptive
 });
 
+var shader = new Shader(new[]
+{
+    (
+        @"D:\Projects\C#Projects\Auximun\Auximun\Shaders\test.vert", 
+        OpenTK.Graphics.OpenGL.ShaderType.VertexShader
+    ),
+    (
+        @"D:\Projects\C#Projects\Auximun\Auximun\Shaders\test.frag", 
+        OpenTK.Graphics.OpenGL.ShaderType.FragmentShader
+    )
+});
+var material = new Material
+{
+    Shader = shader
+};
 
-TextureBuffer.Add("coin", @"D:\Projects\C#Projects\Auximun\Auximun\coin.png");
-TextureBuffer.Add("bottle", @"D:\Projects\C#Projects\Auximun\Auximun\bottle.png");
+var texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png");
+texture.SetTextureMinFilter(TextureMinFilter.Nearest);
+texture.SetTextureMagFilter(TextureMagFilter.Nearest);
+TextureBuffer.Add("coin", texture);
+
+texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\bottle.png");
+texture.SetTextureMinFilter(TextureMinFilter.Nearest);
+texture.SetTextureMagFilter(TextureMagFilter.Nearest);
+TextureBuffer.Add("bottle", texture);
 
 AddSpriteFromTexture("coin");
 AddSpriteFromTexture("bottle");
@@ -41,7 +65,7 @@ scene.Systems.Add(new ButtonController());
 
 var collection1 = new Collection();
 var transform = AddComponent(collection1, "bottle", new Vector2(0, 0), null);
-collection1.Systems.Add(new Rotate(false));
+// collection1.Systems.Add(new Rotate(false, 1f));
 scene.Collections["next1"] = collection1;
 var collection2 = new Collection();
 AddComponent(collection2, "coin",new Vector2(1, 1), null);
@@ -54,9 +78,7 @@ scene.Collections["next2"] = collection1;
 
 collection1 = new Collection();
 var camera = new Entity();
-camera.AddComponent(new Transform(camera)
-{
-});
+camera.AddComponent(new Transform(camera));
 camera.AddComponent(new CameraState()
 {
     Context = GetRenderContext()
@@ -74,12 +96,13 @@ scene.Collections["camera"] = collection1;
 var tilemapEntity = new Entity();
 tilemapEntity.AddComponent(new Transform(tilemapEntity)
 {
-    Scale = new Vector2(2, 2)
+    Scale = new Vector2(1, 1)
 });
 var tilemap = new Tilemap<Tile>
 {
+    Material = material,
     ZIndex = -1,
-    GridSize = new Vector2(0.6f, 0.6f)
+    GridSize = new Vector2(1, 1)
 };
 tilemap.AddTileToTilemap("coin", new Tile("coin"));
 tilemap.AddTileToTilemap("bottle", new Tile("bottle"));
@@ -88,6 +111,7 @@ for (var y = -3; y <= 3; y++)
         tilemap.SetTile(new Vector2i(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);
+// collection1.Systems.Add(new Rotate(false, -0.1f));
 scene.Collections["tilemap"] = collection1;
 
 
@@ -105,15 +129,16 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
         Position = pos,
         Rotation = 0,
         Scale = new Vector2(1.3f, 1.3f),
-        Center = new Vector2(0.5f, 0.5f)
+        Center = new Vector2(0, 0)
     };
     entity.AddComponent(t);
 
     var drawable = new Sprite(TextureBuffer.Get(tex));
-    drawable.Scale = new Vector2(1f / drawable.Texture.Size.X, 1f / drawable.Texture.Size.Y);
+    drawable.Scale = new Vector2(1f / drawable.Texture.Width, 1f / drawable.Texture.Height);
 
     entity.AddComponent(new SpriteRenderData()
     {
+        Material = material,
         Sprite = drawable
     });
 
@@ -127,7 +152,7 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
 void AddSpriteFromTexture(string texture)
 {
     var sprite = new Sprite(TextureBuffer.Get(texture));
-    sprite.Scale = new Vector2(1f / sprite.Texture.Size.X, 1f / sprite.Texture.Size.Y);
+    sprite.Scale = new Vector2(1f / sprite.Texture.Width, 1f / sprite.Texture.Height);
     SpriteBuffer.Add(texture, sprite);
 }
 

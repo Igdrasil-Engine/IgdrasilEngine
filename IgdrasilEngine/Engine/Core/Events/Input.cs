@@ -1,4 +1,5 @@
-﻿using OpenTK.Windowing.Common;
+﻿using OpenTK.Mathematics;
+using OpenTK.Windowing.Common;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
 namespace IgdrasilEngine.Engine.Events;
@@ -27,7 +28,6 @@ public static class Input
     internal static void Initialize()
     {
         var window = IgdrasilEngine.GetWindow();
-        if (window == null) return;
         window.KeyDown += DetectKeyPressed;
         window.KeyUp += DetectKeyReleased;
         
@@ -132,36 +132,33 @@ public static class Input
 
     private static void DetectMouseMove(MouseMoveEventArgs e)
     {
-        var window = IgdrasilEngine.GetWindow();
-        if (window != null)
-        {
-            // TODO: Rewrite to remapper
-            // var coords = window.MapPixelToCoords(
-            //     new Vector2i(mouseMoveEventArgs.X, mouseMoveEventArgs.Y));
-            // if (Properties.TryGet<string>("ScreenX", out var xScreen))
-            //     Axis[xScreen] = coords.X;
-            //
-            // if (Properties.TryGet<string>("ScreenY", out var yScreen))
-            //     Axis[yScreen] = coords.Y;
-        }
+        var context = IgdrasilEngine.GetRenderContext();
+        var coords = context.ScreenToWorld(new Vector2i((int)e.X, (int)e.Y));
+        Console.WriteLine(coords);
+        if (Properties.TryGet<string>("ScreenX", out var xScreen))
+            Axis[xScreen] = coords.X;
+
+        if (Properties.TryGet<string>("ScreenY", out var yScreen))
+            Axis[yScreen] = coords.Y;
+
 
         if (Properties.TryGet<string>("MouseX", out var xPos))
         {
-            var prev = Axis.GetValueOrDefault(xPos);
             Axis[xPos] = e.X;
 
             if (!Properties.TryGet<string>("MouseXDelta", out var xDelta)) return;
-            TempAxis[xDelta] = e.X - prev;
+            TempAxis[xDelta] = e.DeltaX;
         }
+
         if (Properties.TryGet<string>("MouseY", out var yPos))
         {
-            var prev = Axis.GetValueOrDefault(yPos);
             Axis[yPos] = e.Y;
 
             if (!Properties.TryGet<string>("MouseYDelta", out var yDelta)) return;
-            TempAxis[yDelta] = e.Y - prev;
+            TempAxis[yDelta] = e.DeltaY;
         }
     }
+
     private static void DetectMouseWheelScrolled(MouseWheelEventArgs e)
     {
         

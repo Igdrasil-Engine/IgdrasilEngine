@@ -1,4 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Drawables;
+using IgdrasilEngine.Engine.Graphics.Structures;
 using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Render.Components;
@@ -14,10 +16,6 @@ public class ShapeRenderData : DrawableData
     public override Box2 GetDrawableSize()
     {
         if (Shape == null) return default;
-        var size = Shape.GetGlobalBounds();
-        return new Box2(0, 0,
-            size.Width * Shape.Scale.X,
-            size.Height * Shape.Scale.Y
-        );
+        return Shape.GetBounds();
     }
 }
