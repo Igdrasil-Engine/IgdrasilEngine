@@ -31,14 +31,14 @@ public class RenderContext : IDisposable
     {
         return new Vector2i(
             (int)((vec.X - View.Min.X) * Viewport.X / (View.Max.X - View.Min.X)),
-            (int)((vec.Y - View.Min.Y) * Viewport.Y / (View.Max.Y - View.Min.Y))
+            (int)(( View.Max.Y - vec.Y) * Viewport.Y / (View.Max.Y - View.Min.Y))
         );
     }
     public Vector3 ScreenToView(Vector2i vec)
     {
         return new Vector3(
             (View.Max.X - View.Min.X) * vec.X / Viewport.X + View.Min.X,
-            (View.Max.Y - View.Min.Y) * vec.Y / Viewport.Y + View.Min.Y,
+            View.Max.Y - (View.Max.Y - View.Min.Y) * vec.Y / Viewport.Y,
             0
         );
     }
@@ -51,7 +51,7 @@ public class RenderContext : IDisposable
         return ViewToWorld(ScreenToView(vec));
     }
 
-    public virtual void Start()
+    public void CalculateViewTransform()
     {
         _wtv = Matrix4.CreateOrthographicOffCenter(
             View.Min.X, View.Max.X,
@@ -62,6 +62,11 @@ public class RenderContext : IDisposable
         TransformMath.Scale(ref mtx, 0.1f);
         _wtv *= TransformMath.Expand(mtx);
         _vtw = _wtv.Inverted();
+    }
+
+    public virtual void Start()
+    {
+        CalculateViewTransform();
     }
     public void Clear()
     {

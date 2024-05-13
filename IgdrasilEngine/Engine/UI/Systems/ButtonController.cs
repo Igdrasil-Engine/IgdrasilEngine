@@ -12,6 +12,10 @@ namespace IgdrasilEngine.Engine.UI.Systems;
 
 public class ButtonController : ECS.System
 {
+    public ButtonController(bool parallelUpdate = false) : base(false, false, parallelUpdate)
+    {
+    }
+
     public override void Update(Entity entity, float deltaTime)
     {
         if (!Input.GetButtonDown(MouseButton.Left)) return;
@@ -27,7 +31,6 @@ public class ButtonController : ECS.System
             Input.GetAxis(Properties.Get<string>("ScreenX")!),
             Input.GetAxis(Properties.Get<string>("ScreenY")!),
             1);
-        Console.WriteLine(transform.Position + " " + point);
 
         var size = drawable.GetDrawableSize();
         if (point.X <= size.Min.X || point.X >= size.Max.X) return;

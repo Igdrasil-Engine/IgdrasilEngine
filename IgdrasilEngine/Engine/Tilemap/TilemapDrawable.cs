@@ -56,12 +56,11 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                     var b = (i & 2) == 2;
                     float b1 = b ? 0 : 1;
                     float b0 = (i & 1) == 1 ^ b ? 0 : 1;
-                    var p = new Vector3(
+                    var p = state.Transform * new Vector3(
                         (pos.X + b1 - 0.5f) * _tilemap.GridSize.X,
                         (pos.Y + b0 - 0.5f) * _tilemap.GridSize.Y,
                         1
                     );
-                    p = state.Transform * p;
                     p.Z = state.ZIndex;
                     p = context.WorldToView(p);
                     if (outside 

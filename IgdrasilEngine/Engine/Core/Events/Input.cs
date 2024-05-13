@@ -134,7 +134,6 @@ public static class Input
     {
         var context = IgdrasilEngine.GetRenderContext();
         var coords = context.ScreenToWorld(new Vector2i((int)e.X, (int)e.Y));
-        Console.WriteLine(coords);
         if (Properties.TryGet<string>("ScreenX", out var xScreen))
             Axis[xScreen] = coords.X;
 

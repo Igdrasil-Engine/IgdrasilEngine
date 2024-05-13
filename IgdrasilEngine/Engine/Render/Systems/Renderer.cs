@@ -22,7 +22,13 @@ public class Renderer : ECS.System
         if (transform == null) return;
         var drawable = renderer.GetDrawable();
         if (drawable == null) return;
-        
-        context.Draw(drawable, new RenderState(renderer.Material, transform.ToMatrix(), renderer.ZIndex));
+
+        context.Draw(drawable, new RenderState(
+            renderer.Material,
+            transform.ToMatrix(),
+            renderer.ZIndex,
+            renderer.BaseBlend,
+            renderer.DrawableBlend
+        ));
     }
 }

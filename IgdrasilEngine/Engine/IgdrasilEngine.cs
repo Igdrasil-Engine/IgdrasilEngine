@@ -32,6 +32,7 @@ public static class IgdrasilEngine
         _window.FramebufferResize += e =>
         {
             GL.Viewport(0, 0, e.Width, e.Height);
+            if (e.Width == 0 || e.Height == 0) return;
             _context.Viewport = new Vector2i(e.Width, e.Height);
             aspect = (float) e.Height / e.Width;
             _context.View = new Box3(
@@ -62,7 +63,7 @@ public static class IgdrasilEngine
         if (Properties.TryGet<string>("StartScene", out var scene))
             SceneManager.Load(scene);
         else SceneManager.Load(Properties.Get<int>("StartSceneID"));
-        
+
         _window.Run();
         _window.Dispose();
     }

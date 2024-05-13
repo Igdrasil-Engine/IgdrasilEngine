@@ -10,14 +10,16 @@ public struct RenderState
     public float ZIndex;
     public Material? Material;
     public Matrix3 Transform;
-    public BlendingFactor BaseBlend = BlendingFactor.SrcAlpha;
-    public BlendingFactor DrawableBlend = BlendingFactor.OneMinusSrcAlpha;
+    public BlendingFactor BaseBlend;
+    public BlendingFactor DrawableBlend;
 
-    public RenderState(Material? material, Matrix3 transform, float ZIndex)
+    public RenderState(Material? material, Matrix3 transform, float ZIndex, BlendingFactor baseBlend, BlendingFactor drawableBlend)
     {
         Material = material;
         Transform = transform;
         this.ZIndex = ZIndex;
+        BaseBlend = baseBlend;
+        DrawableBlend = drawableBlend;
     }
 
     public RenderState(RenderState state)
@@ -25,5 +27,7 @@ public struct RenderState
         Material = state.Material;
         Transform = state.Transform;
         ZIndex = state.ZIndex;
+        BaseBlend = state.BaseBlend;
+        DrawableBlend = state.DrawableBlend;
     }
 }

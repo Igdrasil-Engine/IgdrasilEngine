@@ -27,18 +27,18 @@ Initialize(new NativeWindowSettings
     Profile = ContextProfile.Core,
     AutoIconify = true,
     DepthBits = 32,
-    Vsync = VSyncMode.Adaptive
+    Vsync = VSyncMode.On
 });
 
 var shader = new Shader(new[]
 {
     (
         @"D:\Projects\C#Projects\Auximun\Auximun\Shaders\test.vert", 
-        OpenTK.Graphics.OpenGL.ShaderType.VertexShader
+        ShaderType.VertexShader
     ),
     (
         @"D:\Projects\C#Projects\Auximun\Auximun\Shaders\test.frag", 
-        OpenTK.Graphics.OpenGL.ShaderType.FragmentShader
+        ShaderType.FragmentShader
     )
 });
 var material = new Material
@@ -61,11 +61,11 @@ AddSpriteFromTexture("bottle");
 
 var scene = new Scene();
 scene.Systems.Add(new Renderer());
-scene.Systems.Add(new ButtonController());
+scene.Systems.Add(new ButtonController(true));
 
 var collection1 = new Collection();
 var transform = AddComponent(collection1, "bottle", new Vector2(0, 0), null);
-// collection1.Systems.Add(new Rotate(false, 1f));
+collection1.Systems.Add(new Rotate(true, 1f));
 scene.Collections["next1"] = collection1;
 var collection2 = new Collection();
 AddComponent(collection2, "coin",new Vector2(1, 1), null);
@@ -79,13 +79,13 @@ scene.Collections["next2"] = collection1;
 collection1 = new Collection();
 var camera = new Entity();
 camera.AddComponent(new Transform(camera));
-camera.AddComponent(new CameraState()
+camera.AddComponent(new CameraState
 {
     Context = GetRenderContext()
 });
 
 collection1.Entities.Add(camera);
-collection1.Systems.Add(new Camera());
+collection1.Systems.Add(new Camera(true));
 scene.Collections["camera"] = collection1;
 
 
@@ -96,7 +96,7 @@ scene.Collections["camera"] = collection1;
 var tilemapEntity = new Entity();
 tilemapEntity.AddComponent(new Transform(tilemapEntity)
 {
-    Scale = new Vector2(1, 1)
+    Scale = new Vector2(2, 2)
 });
 var tilemap = new Tilemap<Tile>
 {
@@ -111,7 +111,9 @@ for (var y = -3; y <= 3; y++)
         tilemap.SetTile(new Vector2i(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);
-// collection1.Systems.Add(new Rotate(false, -0.1f));
+collection1.Systems.Add(new Rotate(true, -0.1f));
+var button = new Button();
+tilemapEntity.AddComponent(button);
 scene.Collections["tilemap"] = collection1;
 
 
@@ -139,7 +141,8 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
     entity.AddComponent(new SpriteRenderData()
     {
         Material = material,
-        Sprite = drawable
+        Sprite = drawable,
+        ZIndex = 1
     });
 
     var button = new Button();

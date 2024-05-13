@@ -36,10 +36,9 @@ public class Sprite : IDrawable, ITransformable
             var b = (i & 2) == 2;
             float b1 = b ? 0 : 1;
             float b0 = (i & 1) == 1 ^ b ? 0 : 1;
-            var p = new Vector3(b1 - 0.5f, b0 - 0.5f, 1);
-            p = state.Transform * p;
+            var p = state.Transform * new Vector3(b1 - 0.5f, b0 - 0.5f, 1);
             p.Z = state.ZIndex;
-            p = context.WorldToView(state.Transform * p);
+            p = context.WorldToView(p);
             if (outside 
                 && context.View.Min.X - 1 <= p.X 
                 && p.X <= context.View.Max.X + 1 

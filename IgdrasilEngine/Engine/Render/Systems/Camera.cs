@@ -15,6 +15,10 @@ public class Camera : ECS.System
     public static Entity GetCamera(int index) => Cameras[index];
     public static int GetCamerasCount() => Cameras.Count;
 
+    public Camera(bool parallelUpdate = false) : base(false, false, parallelUpdate)
+    {
+    }
+
     public override void Start(Entity entity)
     {
         var state = entity.GetFirstComponent<CameraState>();
