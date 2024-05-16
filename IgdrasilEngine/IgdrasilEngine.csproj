@@ -19,7 +19,7 @@
       <Folder Include="Editor\GUI\SceneView\" />
       <Folder Include="Engine\Core\Network\" />
       <Folder Include="Engine\Objects\" />
-      <Folder Include="Engine\Physics\" />
+      <Folder Include="Engine\Physics\Systems\" />
     </ItemGroup>
 
 </Project>

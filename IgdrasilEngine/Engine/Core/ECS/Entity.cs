@@ -1,4 +1,7 @@
-﻿namespace IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Engine.Objects.Components;
+using IgdrasilEngine.Engine.SceneManagement;
+
+namespace IgdrasilEngine.Engine.ECS;
 
 public class Entity
 {
@@ -6,6 +9,22 @@ public class Entity
     private readonly Dictionary<Type, List<Component>> _components = new();
     private readonly Dictionary<string, Component> _taggedComponents = new();
 
+    private bool _sceneActive;
+    internal void StartScene()
+    {
+        _components[typeof(Transform)].ForEach(transform => 
+            SceneManager.Current?.BVH.SafeOptimizedAdd((Transform)transform));
+        
+        _sceneActive = true;
+    }
+    internal void EndScene()
+    {
+        _components[typeof(Transform)].ForEach(transform => 
+            SceneManager.Current?.BVH.SafeRemove((Transform)transform));
+        
+        _sceneActive = false;
+    }
+    
     public void AddComponent(string tag, Component component)
     {
         _taggedComponents[tag] = component;
@@ -14,6 +33,9 @@ public class Entity
     
     public void AddComponent(Component component)
     {
+        if (_sceneActive && component is Transform transform)
+            SceneManager.Current?.BVH.SafeOptimizedAdd(transform);
+        
         var type = component.GetType();
         do
         {
@@ -26,6 +48,10 @@ public class Entity
     
     public void RemoveComponent(Component component)
     {
+        if (_sceneActive && component is Transform transform)
+            SceneManager.Current?.BVH.SafeRemove(transform);
+        
+        
         var type = component.GetType();
         do
         {
@@ -47,7 +73,7 @@ public class Entity
     {
         return _taggedComponents[tag];
     }
-    public T? GetFirstComponent<T>() where T : Component
+    public T? GetFirstComponent<T>() where T : class, Component
     {
         return _components.TryGetValue(typeof(T), out var components) ? components[0] as T : null;
     }

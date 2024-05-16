@@ -21,9 +21,12 @@ public class Collection
     {
         ExecuteParentSystems = executeParentSystems;
     }
+    
 
     public void Start()
     {
+        Entities.ForEach(entity => entity.StartScene());
+        
         foreach (var system in Systems.Where(system => system.IsActive))
             Execute(system, system.Start);
         
@@ -39,6 +42,8 @@ public class Collection
         
         foreach (var collection in Collections.Values)
             collection.End();
+        
+        Entities.ForEach(entity => entity.EndScene());
     }
 
     [Obsolete("Unstable rendering priority")]

@@ -1,11 +1,12 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Math;
+using IgdrasilEngine.Engine.SceneManagement;
 using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Objects.Components;
 
-public class Transform : Component
+public class Transform : BVHTransform<Transform>, ITransformable, Component
 {
     [EditInInspector] private Transform? _parent;
     private readonly List<Transform> _children = new();
@@ -22,11 +23,52 @@ public class Transform : Component
     }
     public Entity Entity { get; private set; }
 
-    [EditInInspector] public Vector2 Position;
-    [EditInInspector] public Vector2 Scale = new(1, 1);
+    public Vector2 Position
+    {
+        get => _position;
+        set
+        {
+            if (_position == value) return;
+            _position = value;
+            Location?.Relocate();
+        }
+    }
+    public Vector2 Scale
+    {
+        get => _scale;
+        set
+        {
+            if (_scale == value) return;
+            _scale = value;
+            Location?.Relocate();
+        }
+    }
+    public float Rotation
+    {
+        get => _rotation;
+        set
+        {
+            if (System.Math.Abs(_rotation - value) < float.Epsilon) return;
+            _rotation = value;
+            Location?.Relocate();
+        }
+    }
+    public Vector2 Center
+    {
+        get => _center;
+        set
+        {
+            if (_center == value) return;
+            _center = value;
+            Location?.Relocate();
+        }
+    }
+
+    [EditInInspector] private Vector2 _position;
+    [EditInInspector] private Vector2 _scale = new(1, 1);
     
-    [EditInInspector] public float Rotation;
-    [EditInInspector] public Vector2 Center;
+    [EditInInspector] private float _rotation;
+    [EditInInspector] private Vector2 _center;
 
     public Transform(Entity entity, Transform? parent = null)
     {
@@ -45,24 +87,24 @@ public class Transform : Component
     {
         get
         {
-            if (_parent == null) return Position;
-            return _parent.GlobalPosition + Position;
+            if (_parent == null) return _position;
+            return _parent.GlobalPosition + _position;
         }
     }
     public Vector2 GlobalScale
     {
         get
         {
-            if (_parent == null) return Scale;
-            return _parent.GlobalScale + Scale;
+            if (_parent == null) return _scale;
+            return _parent.GlobalScale + _scale;
         }
     }
     public float GlobalRotation
     {
         get
         {
-            if (_parent == null) return Rotation;
-            return _parent.GlobalRotation + Rotation;
+            if (_parent == null) return _rotation;
+            return _parent.GlobalRotation + _rotation;
         }
     }
 
@@ -70,8 +112,8 @@ public class Transform : Component
     { 
         _parent?.Apply(ref transform);
         TransformMath.Translate(ref transform, Position);
-        TransformMath.Scale(ref transform, Scale, Center);
         TransformMath.Rotate(ref transform, Rotation, Center);
+        TransformMath.Scale(ref transform, Scale, Center);
     }
 
     public Matrix3 ToMatrix()
@@ -79,5 +121,11 @@ public class Transform : Component
         var matrix = Matrix3.Identity;
         Apply(ref matrix);
         return matrix;
+    }
+
+    protected internal override Vector2 TreePosition
+    {
+        get => GlobalPosition;
+        set {}
     }
 }

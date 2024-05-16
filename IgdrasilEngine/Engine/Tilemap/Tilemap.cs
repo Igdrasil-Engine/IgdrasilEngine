@@ -64,10 +64,10 @@ public class Tilemap<T> : DrawableData where T : Tile
             GridSize.Y * (position.Y - 0.5f)
         );
         
-        _boxMin.X = Math.Min(_boxMin.X, pos.X);
-        _boxMin.Y = Math.Min(_boxMin.Y, pos.Y);
-        _boxMax.X = Math.Max(_boxMax.X, pos.X + GridSize.X);
-        _boxMax.Y = Math.Max(_boxMax.Y, pos.Y + GridSize.Y);
+        _boxMin.X = MathF.Min(_boxMin.X, pos.X);
+        _boxMin.Y = MathF.Min(_boxMin.Y, pos.Y);
+        _boxMax.X = MathF.Max(_boxMax.X, pos.X + GridSize.X);
+        _boxMax.Y = MathF.Max(_boxMax.Y, pos.Y + GridSize.Y);
     }
     public void SetTile(Vector2i position, int id)
     {

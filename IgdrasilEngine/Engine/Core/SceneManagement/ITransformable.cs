@@ -1,6 +1,7 @@
-﻿using OpenTK.Mathematics;
+﻿using IgdrasilEngine.Engine.Math;
+using OpenTK.Mathematics;
 
-namespace IgdrasilEngine.Engine.Graphics;
+namespace IgdrasilEngine.Engine.SceneManagement;
 
 public interface ITransformable
 {
@@ -9,7 +10,7 @@ public interface ITransformable
     public float Rotation { get; set; }
     public Vector2 Center { get; set; }
 
-    public void Transform(ref Matrix3 mtx)
+    public void Apply(ref Matrix3 mtx)
     {
         TransformMath.Translate(ref mtx, Position);
         TransformMath.Rotate(ref mtx, Rotation, Center);

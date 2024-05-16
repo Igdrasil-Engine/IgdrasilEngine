@@ -1,3 +1,3 @@
 ﻿namespace IgdrasilEngine.Engine.ECS;
 
-public class Component {}
+public interface Component {}
