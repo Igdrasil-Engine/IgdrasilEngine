@@ -5,12 +5,12 @@ using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Utils;
 
-public class BVH<T> where T : BVHTransform<T>
+public class BVH2D<T> where T : BVH2DTransform<T>
 {
     private readonly Stack<Node> _stack = new();
     private readonly Branch _root;
 
-    public BVH()
+    public BVH2D()
     {
         _root = new Branch(null, default!);
         _root.Root = _root;
@@ -331,14 +331,14 @@ public class BVH<T> where T : BVHTransform<T>
 
         public override void FindNearestFwd(Vector2 position, float radius, List<T> result)
         {
-            if (!AABBMath.CircleIntersection(AABB, position, radius)) return;
+            if (!AABBMath.SphereIntersection(AABB, position, radius)) return;
             Left?.FindNearestFwd(position, radius, result);
             Right?.FindNearestFwd(position, radius, result);
         }
 
         public override void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack)
         {
-            if (!AABBMath.CircleIntersection(AABB, position, radius)) return;
+            if (!AABBMath.SphereIntersection(AABB, position, radius)) return;
             if (Left != null) stack.Push(Left);
             if (Right != null) stack.Push(Right);
         }

@@ -9,7 +9,7 @@ namespace IgdrasilEngine.Engine.SceneManagement;
 public class Scene : Collection
 {
     private readonly PriorityQueue<RenderTask, DrawableData> _tasks = new();
-    public readonly BVH<Transform> BVH = new();
+    public readonly BVH2D<Transform> Bvh2D = new();
     
     public new void Render(RenderContext context)
     {

@@ -13,14 +13,14 @@ public class Entity
     internal void StartScene()
     {
         _components[typeof(Transform)].ForEach(transform => 
-            SceneManager.Current?.BVH.SafeOptimizedAdd((Transform)transform));
+            SceneManager.Current?.Bvh2D.SafeOptimizedAdd((Transform)transform));
         
         _sceneActive = true;
     }
     internal void EndScene()
     {
         _components[typeof(Transform)].ForEach(transform => 
-            SceneManager.Current?.BVH.SafeRemove((Transform)transform));
+            SceneManager.Current?.Bvh2D.SafeRemove((Transform)transform));
         
         _sceneActive = false;
     }
@@ -34,7 +34,7 @@ public class Entity
     public void AddComponent(Component component)
     {
         if (_sceneActive && component is Transform transform)
-            SceneManager.Current?.BVH.SafeOptimizedAdd(transform);
+            SceneManager.Current?.Bvh2D.SafeOptimizedAdd(transform);
         
         var type = component.GetType();
         do
@@ -49,7 +49,7 @@ public class Entity
     public void RemoveComponent(Component component)
     {
         if (_sceneActive && component is Transform transform)
-            SceneManager.Current?.BVH.SafeRemove(transform);
+            SceneManager.Current?.Bvh2D.SafeRemove(transform);
         
         
         var type = component.GetType();

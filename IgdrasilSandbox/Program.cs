@@ -99,7 +99,7 @@ Thread.CurrentThread.CurrentCulture = customCulture;
 //
 // File.WriteAllText(@"D:\Projects\C#Projects\Auximun\IgdrasilSandbox\test.csv", csv);
 
-var tree = new BVH<Element>();
+var tree = new BVH2D<Element>();
 var elements = new List<Element>();
 Element element;
 for (var j = 0; j < 100000; j++)
@@ -140,7 +140,7 @@ elements[r].Position = new Vector2(
 stopwatch.Stop();
 Console.WriteLine(stopwatch.Elapsed);
 
-internal class Element : BVHTransform<Element>
+internal class Element : BVH2DTransform<Element>
 {
     private readonly int _index;
 

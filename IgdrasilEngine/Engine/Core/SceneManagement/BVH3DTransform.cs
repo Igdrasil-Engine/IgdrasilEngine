@@ -3,10 +3,10 @@ using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
-public abstract class BVHTransform<T> where T : BVHTransform<T>
+public abstract class BVH3DTransform<T> where T : BVH3DTransform<T>
 {
-    protected internal abstract Vector2 TreePosition { get; set; }
-    protected internal BVH<T>.Leaf? Location;
+    protected internal abstract Vector3 TreePosition { get; set; }
+    protected internal BVH3D<T>.Leaf? Location;
 
     public void FindNearest(float radius, ref List<T> result)
     {

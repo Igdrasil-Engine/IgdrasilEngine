@@ -6,7 +6,7 @@ using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Objects.Components;
 
-public class Transform : BVHTransform<Transform>, ITransformable, Component
+public class Transform : BVH2DTransform<Transform>, ITransformable, Component
 {
     [EditInInspector] private Transform? _parent;
     private readonly List<Transform> _children = new();
