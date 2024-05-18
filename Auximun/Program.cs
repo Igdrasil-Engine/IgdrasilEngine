@@ -3,6 +3,9 @@ using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Buffers;
 using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.IO.Containing;
+using IgdrasilEngine.Engine.IO.Implementations.YAML;
+using IgdrasilEngine.Engine.Localization;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
@@ -13,6 +16,7 @@ using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
+using YamlDotNet.Serialization;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
@@ -46,15 +50,20 @@ var material = new Material
     Shader = shader
 };
 
-var texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png");
-texture.SetTextureMinFilter(TextureMinFilter.Nearest);
-texture.SetTextureMagFilter(TextureMagFilter.Nearest);
+var texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png")
+{
+    MinFilter = TextureMinFilter.Nearest,
+    MagFilter = TextureMagFilter.Nearest
+};
 TextureBuffer.Add("coin", texture);
 
-texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\bottle.png");
-texture.SetTextureMinFilter(TextureMinFilter.Nearest);
-texture.SetTextureMagFilter(TextureMagFilter.Nearest);
+texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\bottle.png")
+{
+    MinFilter = TextureMinFilter.Nearest,
+    MagFilter = TextureMagFilter.Nearest
+};
 TextureBuffer.Add("bottle", texture);
+// TextureBuffer.Load(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());
 
 AddSpriteFromTexture("coin");
 AddSpriteFromTexture("bottle");
@@ -118,6 +127,28 @@ scene.Collections["tilemap"] = collection1;
 
 
 SceneManager.Add("test", scene);
+
+
+var container = new Container();
+container.AddContent(new EngineRequest("AddTex", "coin", TextureBuffer.Get("coin")));
+container.AddContent(new EngineRequest("AddTex", "bottle", TextureBuffer.Get("bottle")));
+container.Save(@"D:\Projects\C#Projects\Auximun\Auximun\container.yaml", new ContainerYaml());
+
+TextureBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());
+
+
+
+var localization = new Localization();
+localization.AddTranslation("slime", "Slime");
+localization.AddTranslation("stone", "Stone");
+localization.AddTranslation("wood", "Wood");
+LocalizationBuffer.Add("en", localization);
+localization = new Localization();
+localization.AddTranslation("slime", "Слизь");
+localization.AddTranslation("stone", "Камень");
+localization.AddTranslation("wood", "Дерево");
+LocalizationBuffer.Add("ru", localization);
+LocalizationBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\locale.yaml", new LanguageYaml());
 
 Start();
 return;

@@ -1,6 +1,6 @@
 ﻿using OpenTK.Mathematics;
 
-namespace IgdrasilEngine.Engine.Math;
+namespace IgdrasilEngine.Engine.Utils.Math;
 
 public static class TransformMath
 {

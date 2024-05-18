@@ -1,9 +1,10 @@
-﻿using IgdrasilEngine.Engine.Utils;
+﻿using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Utils;
 using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
-public abstract class BVH2DTransform<T> where T : BVH2DTransform<T>
+public abstract class BVH2DTransform<T> : Component where T : BVH2DTransform<T>
 {
     protected internal abstract Vector2 TreePosition { get; set; }
     protected internal BVH2D<T>.Leaf? Location;

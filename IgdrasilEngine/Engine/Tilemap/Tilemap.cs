@@ -1,5 +1,7 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.IO;
+using IgdrasilEngine.Engine.IO.Containing;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Utils;
 using OpenTK.Mathematics;
@@ -8,15 +10,15 @@ namespace IgdrasilEngine.Engine.Tilemap;
 
 public class Tilemap<T> : DrawableData where T : Tile
 {
-    [EditInInspector] public Vector2 GridSize = new(1, 1);
+    [SerializableField] [EditInInspector] public Vector2 GridSize = new(1, 1);
     
-    private readonly Dictionary<string, int> _tileNames = new();
-    private readonly Dictionary<int, T> _tiles = new();
-    private readonly Dictionary<Vector2i, int> _tilemap = new();
+    [SerializableField] private readonly Dictionary<string, int> _tileNames = new();
+    [SerializableField] private readonly Dictionary<int, T> _tiles = new();
+    [SerializableField] private readonly Dictionary<Vector2i, int> _tilemap = new();
     
     private readonly TilemapDrawable<T> _drawable;
-    private Vector2 _boxMin;
-    private Vector2 _boxMax;
+    [SerializableField] private Vector2 _boxMin;
+    [SerializableField] private Vector2 _boxMax;
 
     public Tilemap()
     {
@@ -104,5 +106,15 @@ public class Tilemap<T> : DrawableData where T : Tile
     public override Box2 GetDrawableSize()
     {
         return new Box2(_boxMin, _boxMax);
+    }
+
+    public override Content Serialize(Container container)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override object Deserialize(Content data, Container container)
+    {
+        throw new NotImplementedException();
     }
 }

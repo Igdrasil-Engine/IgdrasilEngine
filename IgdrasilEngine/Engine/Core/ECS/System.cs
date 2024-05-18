@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Graphics.StateProcessors;
 
 namespace IgdrasilEngine.Engine.ECS;
 
-public abstract class System
+public abstract class System : GameObject
 {
     public bool IsActive = true;
     

@@ -7,7 +7,7 @@ using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
-public class Sprite : IDrawable, ITransformable
+public class Sprite : GameObject, IDrawable, ITransformable
 {
     private readonly uint[] _triangles = {
         0, 1, 3,   // first triangle
@@ -79,7 +79,7 @@ public class Sprite : IDrawable, ITransformable
         GL.BlendFunc(state.BaseBlend, state.DrawableBlend);
         
         GL.ActiveTexture(TextureUnit.Texture0);
-        GL.BindTexture(TextureTarget.Texture2D, Texture.Handle);
+        Texture.Bind();
         if (state.Material?.Shader == null)
             GL.UseProgram(0);
         else
@@ -87,7 +87,7 @@ public class Sprite : IDrawable, ITransformable
             state.Material.Shader.Apply();
             state.Material.SetProperties(context);
         }
-        ctx.Vertices.BindVAO();
+        ctx.Attributes.BindVAO();
         GL.DrawElements(BeginMode.Triangles, 6, DrawElementsType.UnsignedInt, 0);
     }
 

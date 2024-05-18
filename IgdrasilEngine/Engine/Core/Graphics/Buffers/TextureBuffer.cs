@@ -12,6 +12,11 @@ public static class TextureBuffer
     {
         _textures = format.Load(file);
     }
+    public static void Append(string file, IFileFormat<Dictionary<string, Texture>> format)
+    {
+        foreach (var (key, value) in format.Load(file))
+            _textures.Add(key, value);
+    }
     public static void Save(string file, IFileFormat<Dictionary<string, Texture>> format) 
     {
         format.Save(file, _textures);

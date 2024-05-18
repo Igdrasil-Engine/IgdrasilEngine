@@ -1,6 +1,6 @@
 ﻿namespace IgdrasilEngine.Engine.Localization;
 
-public class Localization
+public class Localization : GameObject
 {
     private readonly Dictionary<string, string> _translations = new();
     

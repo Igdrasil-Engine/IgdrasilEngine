@@ -7,7 +7,7 @@ using IgdrasilEngine.Engine.Render.Components;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
-public class Collection
+public class Collection : GameObject
 {
     [EditInInspector] public bool ExecuteParentSystems;
     [EditInInspector] public readonly Dictionary<string, Collection> Collections = new();

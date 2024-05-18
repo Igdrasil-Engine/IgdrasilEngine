@@ -6,27 +6,24 @@ public class LanguageYaml : IFileFormat<Dictionary<string, Localization.Localiza
 {
     public void Save(string file, Dictionary<string, Localization.Localization> data)
     {
-        var localizations = new Dictionary<YamlNode, YamlNode>();
-        foreach (var pair in data)
+        var localizations = new YamlMappingNode();
+        foreach (var (key, value) in data)
         {
-            var language = new YamlScalarNode(pair.Key);
-            var translations = new Dictionary<YamlNode, YamlNode>();
-            foreach (var tag in pair.Value.TranslationTags())
-            {
-                var tagNode = new YamlScalarNode(tag);
-                var translationNode = new YamlScalarNode(pair.Value.Translate(tag));
-                translations.Add(tagNode, translationNode);
-            }
-            localizations.Add(language, new YamlMappingNode(translations));
+            var translations = new YamlMappingNode();
+            foreach (var tag in value.TranslationTags())
+                translations.Add(tag, value.Translate(tag));
+            localizations.Add(key, translations);
         }
-        var yaml = new YamlStream(new YamlDocument(new YamlMappingNode(localizations)));
-        yaml.Save(File.CreateText(file));
+        var yaml = new YamlStream(new YamlDocument(localizations));
+        using var writer = File.CreateText(file);
+        yaml.Save(writer, false);
     }
 
     public Dictionary<string, Localization.Localization> Load(string file)
     {
         var yaml = new YamlStream();
-        yaml.Load(File.OpenText(file));
+        using var reader = File.OpenText(file);
+        yaml.Load(reader);
         if (yaml.Documents[0].RootNode is not YamlMappingNode root)
             throw new IOException("Language YAML parsing error! Languages is not key-value pairs!");
         var data = new Dictionary<string, Localization.Localization>();

@@ -1,7 +1,7 @@
 ﻿using System.Drawing;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math;
 using IgdrasilEngine.Engine.Objects.Components;
+using IgdrasilEngine.Engine.Utils.Math;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 

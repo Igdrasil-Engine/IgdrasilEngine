@@ -11,6 +11,11 @@ public static class SpriteBuffer
     {
         _sprites = format.Load(file);
     }
+    public static void Append(string file, IFileFormat<Dictionary<string, Sprite>> format)
+    {
+        foreach (var (key, value) in format.Load(file))
+            _sprites.Add(key, value);
+    }
     public static void Save(string file, IFileFormat<Dictionary<string, Sprite>> format) 
     {
         format.Save(file, _sprites);

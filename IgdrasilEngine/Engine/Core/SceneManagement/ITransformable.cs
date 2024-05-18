@@ -1,4 +1,4 @@
-﻿using IgdrasilEngine.Engine.Math;
+﻿using IgdrasilEngine.Engine.Utils.Math;
 using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.SceneManagement;

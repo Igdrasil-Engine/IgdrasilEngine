@@ -1,6 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Buffers;
 using IgdrasilEngine.Engine.Graphics.StateProcessors;
+using IgdrasilEngine.Engine.IO;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 
@@ -38,8 +39,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         {
             var tile = _tilemap.GetTile(id);
             if (tile == null || !TextureBuffer.Has(tile.Texture)) continue;
-            var texture = TextureBuffer.Get(tile.Texture);
-            GL.BindTexture(TextureTarget.Texture2D, texture.Handle);
+            TextureBuffer.Get(tile.Texture).Bind();
             
             var queue = _generator[id];
             var count = 0;
@@ -102,7 +102,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                 state.Material.Shader.Apply();
                 state.Material.SetProperties(context);
             }
-            ctx.Vertices.BindVAO();
+            ctx.Attributes.BindVAO();
             GL.DrawElements(BeginMode.Triangles, count, DrawElementsType.UnsignedInt, 0);
         }
         

@@ -1,6 +1,5 @@
-﻿
-using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.SceneManagement;
+﻿using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Engine.Utils.Math;
 using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Utils;

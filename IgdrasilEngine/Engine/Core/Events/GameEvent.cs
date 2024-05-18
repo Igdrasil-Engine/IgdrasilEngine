@@ -1,10 +1,11 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.IO;
 
 namespace IgdrasilEngine.Engine.Events;
 
 public class GameEvent : IGameEvent<GameAction>
 {
-    [EditInInspector] private readonly List<GameAction> _actions = new();
+    [SerializableField] [EditInInspector] private readonly List<GameAction> _actions = new();
 
     public void AddListener(GameAction action)
     {
@@ -23,7 +24,7 @@ public class GameEvent : IGameEvent<GameAction>
 }
 public class GameEvent<T0> : GameEvent, IGameEvent<GameAction<T0>>
 {
-    [EditInInspector] private readonly List<GameAction<T0>> _actionsT0 = new();
+    [SerializableField] [EditInInspector] private readonly List<GameAction<T0>> _actionsT0 = new();
     
     public void AddListener(GameAction<T0> action)
     {
@@ -44,7 +45,7 @@ public class GameEvent<T0> : GameEvent, IGameEvent<GameAction<T0>>
 }
 public class GameEvent<T0, T1> : GameEvent<T0>, IGameEvent<GameAction<T0, T1>>
 {
-    [EditInInspector] private readonly List<GameAction<T0, T1>> _actionsT1 = new();
+    [SerializableField] [EditInInspector] private readonly List<GameAction<T0, T1>> _actionsT1 = new();
     
     public void AddListener(GameAction<T0, T1> action)
     {
@@ -65,7 +66,7 @@ public class GameEvent<T0, T1> : GameEvent<T0>, IGameEvent<GameAction<T0, T1>>
 }
 public class GameEvent<T0, T1, T2> : GameEvent<T0, T1>, IGameEvent<GameAction<T0, T1, T2>>
 {
-    [EditInInspector] private readonly List<GameAction<T0, T1, T2>> _actionsT2 = new();
+    [SerializableField] [EditInInspector] private readonly List<GameAction<T0, T1, T2>> _actionsT2 = new();
     
     public void AddListener(GameAction<T0, T1, T2> action)
     {
@@ -86,7 +87,7 @@ public class GameEvent<T0, T1, T2> : GameEvent<T0, T1>, IGameEvent<GameAction<T0
 }
 public class GameEvent<T0, T1, T2, T3> : GameEvent<T0, T1, T2>, IGameEvent<GameAction<T0, T1, T2, T3>>
 {
-    [EditInInspector] private readonly List<GameAction<T0, T1, T2, T3>> _actionsT3 = new();
+    [SerializableField] [EditInInspector] private readonly List<GameAction<T0, T1, T2, T3>> _actionsT3 = new();
     
     public void AddListener(GameAction<T0, T1, T2, T3> action)
     {

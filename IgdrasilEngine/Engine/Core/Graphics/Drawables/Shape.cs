@@ -5,7 +5,7 @@ using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
-public class Shape : IDrawable, ITransformable
+public class Shape : GameObject, IDrawable, ITransformable
 {
     public Vertex[] Vertices;
     public Vector2 Scale { get; set; }

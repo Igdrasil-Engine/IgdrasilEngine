@@ -1,8 +1,11 @@
-﻿namespace IgdrasilEngine.Engine.Tilemap;
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.IO;
+
+namespace IgdrasilEngine.Engine.Tilemap;
 
 public class Tile
 {
-    public readonly string Texture;
+    [SerializableField] [EditInInspector] public readonly string Texture;
 
     public Tile(string texture)
     {

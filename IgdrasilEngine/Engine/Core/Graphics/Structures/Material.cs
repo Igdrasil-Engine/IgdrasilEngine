@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Graphics.StateProcessors;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
 
-public class Material : IDisposable
+public class Material : GameObject, IDisposable
 {
     [EditInInspector] public Shader? Shader = null;
 

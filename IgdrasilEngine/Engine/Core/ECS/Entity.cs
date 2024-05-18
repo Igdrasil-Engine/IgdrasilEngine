@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.SceneManagement;
 
 namespace IgdrasilEngine.Engine.ECS;
 
-public class Entity
+public sealed class Entity : GameObject
 {
     public bool IsActive = true;
     private readonly Dictionary<Type, List<Component>> _components = new();
@@ -73,7 +73,7 @@ public class Entity
     {
         return _taggedComponents[tag];
     }
-    public T? GetFirstComponent<T>() where T : class, Component
+    public T? GetFirstComponent<T>() where T : Component
     {
         return _components.TryGetValue(typeof(T), out var components) ? components[0] as T : null;
     }
@@ -87,6 +87,15 @@ public class Entity
         if (_components.TryGetValue(typeof(T), out var components))
             return components.GetEnumerator();
         return null;
+    }
+
+    public IEnumerator<string> GetTags()
+    {
+        return _taggedComponents.Keys.GetEnumerator();
+    }
+    public IEnumerator<List<Component>> GetComponents()
+    {
+        return _components.Values.GetEnumerator();
     }
     
 }

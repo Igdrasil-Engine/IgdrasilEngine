@@ -1,6 +1,6 @@
 ﻿namespace IgdrasilEngine.Engine.Graphics.Structures;
 
-public class Font
+public class Font : GameObject
 {
     public Font(string filepath)
     {

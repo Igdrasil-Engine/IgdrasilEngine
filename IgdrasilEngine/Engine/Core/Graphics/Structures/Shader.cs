@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
 
-public class Shader : IDisposable
+public class Shader : GameObject, IDisposable
 {
     private int Handle;
     public Shader(IReadOnlyList<(string, ShaderType)> shaders)

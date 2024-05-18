@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using IgdrasilEngine.Engine.IO.Containing;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Utils;
 using OpenTK.Mathematics;
@@ -163,6 +164,16 @@ internal class Element : BVH2DTransform<Element>
             TreePosition = value;
             Location?.Relocate();
         }
+    }
+
+    public override Content Serialize(Container container)
+    {
+        throw new NotImplementedException();
+    }
+
+    public override object Deserialize(Content data, Container container)
+    {
+        throw new NotImplementedException();
     }
 }
 
