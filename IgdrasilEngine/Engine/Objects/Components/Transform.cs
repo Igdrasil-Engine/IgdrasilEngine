@@ -156,8 +156,31 @@ public class Transform : BVH2DTransform<Transform>, ITransformable
         if (container.GetObjectByGUID(entityGuid.Value) is not Entity entity)
             throw new IOException("Transform parsing error! Entity value is incorrect!");
         var transform = new Transform(entity, parent);
-
-
+        
+        if (!data.Links.TryGetValue("Position", out var positionGuid) || !positionGuid.HasValue)
+            throw new IOException("Transform parsing error! Position value is incorrect!");
+        if (container.GetObjectByGUID(positionGuid.Value) is not Vector2 position)
+            throw new IOException("Transform parsing error! Position value is incorrect!");
+        transform.Position = position;
+        
+        if (!data.Links.TryGetValue("Scale", out var scaleGuid) || !scaleGuid.HasValue)
+            throw new IOException("Transform parsing error! Scale value is incorrect!");
+        if (container.GetObjectByGUID(scaleGuid.Value) is not Vector2 scale)
+            throw new IOException("Transform parsing error! Scale value is incorrect!");
+        transform.Scale = scale;
+        
+        if (!data.Links.TryGetValue("Rotation", out var rotationGuid) || !rotationGuid.HasValue)
+            throw new IOException("Transform parsing error! Rotation value is incorrect!");
+        if (container.GetObjectByGUID(rotationGuid.Value) is not float rotation)
+            throw new IOException("Transform parsing error! Rotation value is incorrect!");
+        transform.Rotation = rotation;
+        
+        if (!data.Links.TryGetValue("Center", out var centerGuid) || !centerGuid.HasValue)
+            throw new IOException("Transform parsing error! Center value is incorrect!");
+        if (container.GetObjectByGUID(centerGuid.Value) is not Vector2 center)
+            throw new IOException("Transform parsing error! Center value is incorrect!");
+        transform.Center = center;
+        
         return transform;
     }
 }

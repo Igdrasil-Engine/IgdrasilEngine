@@ -1,15 +1,16 @@
 ﻿using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.StateProcessors;
+using IgdrasilEngine.Engine.IO;
 
 namespace IgdrasilEngine.Engine.ECS;
 
 public abstract class System : GameObject
 {
-    public bool IsActive = true;
+    [SerializableField] public bool IsActive = true;
     
-    public bool IsParallelStart { get; private set; }
-    public bool IsParallelUpdate { get; private set; }
-    public bool IsParallelEnd { get; private set; }
+    [SerializableField] public bool IsParallelStart { get; private set; }
+    [SerializableField] public bool IsParallelUpdate { get; private set; }
+    [SerializableField] public bool IsParallelEnd { get; private set; }
 
     protected System(
         bool parallelStart = false, 

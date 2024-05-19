@@ -7,8 +7,6 @@ namespace IgdrasilEngine.Engine.IO.Implementations.YAML;
 
 public class ContainerYaml : IFileFormat<Container>
 {
-
-    private const BindingFlags Flag = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
     public void Save(string file, Container data)
     {
         var nodes = new YamlMappingNode();
@@ -109,14 +107,14 @@ public class ContainerYaml : IFileFormat<Container>
                     default:
                         foreach (var (name, value) in content.Links)
                         {
-                            var field = content.Type.GetField(name, Flag);
+                            var field = content.Type.GetField(name, Container.Flag);
                             if (field != null)
                             {
                                 field.SetValue(from, value.HasValue ? container.GetObjectByGUID(value.Value) : null);
                                 continue;
                             }
 
-                            var property = content.Type.GetProperty(name, Flag);
+                            var property = content.Type.GetProperty(name, Container.Flag);
                             if (property != null)
                             {
                                 property.SetValue(from, value.HasValue ? container.GetObjectByGUID(value.Value) : null);
@@ -128,14 +126,14 @@ public class ContainerYaml : IFileFormat<Container>
                         }
                         foreach (var (name, value) in content.Data)
                         {
-                            var field = content.Type.GetField(name, Flag);
+                            var field = content.Type.GetField(name, Container.Flag);
                             if (field != null)
                             {
                                 field.SetValue(from, Convert.ChangeType(value, field.GetType()));
                                 continue;
                             }
 
-                            var property = content.Type.GetProperty(name, Flag);
+                            var property = content.Type.GetProperty(name, Container.Flag);
                             if (property != null)
                             {
                                 property.SetValue(from, Convert.ChangeType(value, property.GetType()));

@@ -3,17 +3,18 @@ using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Events;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.StateProcessors;
+using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.Render.Components;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
 public class Collection : GameObject
 {
-    [EditInInspector] public bool ExecuteParentSystems;
-    [EditInInspector] public readonly Dictionary<string, Collection> Collections = new();
+    [SerializableField] [EditInInspector] public bool ExecuteParentSystems;
+    [SerializableField] [EditInInspector] public readonly Dictionary<string, Collection> Collections = new();
     
-    [EditInInspector] public readonly List<Entity> Entities = new();
-    [EditInInspector] public readonly List<ECS.System> Systems = new();
+    [SerializableField] [EditInInspector] public readonly List<Entity> Entities = new();
+    [SerializableField] [EditInInspector] public readonly List<ECS.System> Systems = new();
     
     private readonly Dictionary<(Entity, ECS.System), (bool, long)> _status = new();
 

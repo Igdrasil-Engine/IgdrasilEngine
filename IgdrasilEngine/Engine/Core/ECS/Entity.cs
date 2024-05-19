@@ -1,13 +1,14 @@
-﻿using IgdrasilEngine.Engine.Objects.Components;
+﻿using IgdrasilEngine.Engine.IO;
+using IgdrasilEngine.Engine.Objects.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 
 namespace IgdrasilEngine.Engine.ECS;
 
 public sealed class Entity : GameObject
 {
-    public bool IsActive = true;
-    private readonly Dictionary<Type, List<Component>> _components = new();
-    private readonly Dictionary<string, Component> _taggedComponents = new();
+    [SerializableField] public bool IsActive = true;
+    [SerializableField] private readonly Dictionary<Type, List<Component>> _components = new();
+    [SerializableField] private readonly Dictionary<string, Component> _taggedComponents = new();
 
     private bool _sceneActive;
     internal void StartScene()
