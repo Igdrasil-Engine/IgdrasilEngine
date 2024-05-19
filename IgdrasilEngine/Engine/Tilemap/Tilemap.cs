@@ -110,7 +110,7 @@ public class Tilemap<T> : DrawableData where T : Tile
 
     public override Content Serialize(Container container)
     {
-        throw new NotImplementedException();
+        return new Content(GetType(), GUID);
     }
 
     public override object Deserialize(Content data, Container container)

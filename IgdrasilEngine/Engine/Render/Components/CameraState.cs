@@ -14,7 +14,7 @@ public class CameraState : ECS_Component
 
     public override Content Serialize(Container container)
     {
-        throw new NotImplementedException();
+        return new Content(GetType(), GUID);
     }
 
     public override object Deserialize(Content data, Container container)

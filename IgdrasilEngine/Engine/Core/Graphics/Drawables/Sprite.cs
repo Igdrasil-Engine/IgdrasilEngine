@@ -1,13 +1,17 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System.Drawing;
+using System.Globalization;
 using IgdrasilEngine.Engine.Graphics.StateProcessors;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.IO;
+using IgdrasilEngine.Engine.IO.Containing;
 using IgdrasilEngine.Engine.SceneManagement;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
-public class Sprite : GameObject, IDrawable, ITransformable
+public class Sprite : GameObject, IDrawable, ITransformable, ISerialiable
 {
     private readonly uint[] _triangles = {
         0, 1, 3,   // first triangle
@@ -23,7 +27,7 @@ public class Sprite : GameObject, IDrawable, ITransformable
         Texture = texture;
     }
 
-    public Vector2 Scale { get; set; }
+    public Vector2 Scale { get; set; } = Vector2.One;
     public Vector2 Position { get; set; }
     public float Rotation { get; set; }
     public Vector2 Center { get; set; }
@@ -94,5 +98,58 @@ public class Sprite : GameObject, IDrawable, ITransformable
     public Box2 GetBounds()
     {
         return new Box2(-0.5f, -0.5f, 0.5f, 0.5f);
+    }
+
+    public Content Serialize(Container container)
+    {
+        var content = new Content(GetType(), GUID);
+        content.Links.Add("Texture", container.AddContent(Texture));
+        content.Links.Add("Color", container.AddContent(Color));
+        
+        content.Links.Add("Position", container.AddContent(Position));
+        content.Data.Add("Rotation", Rotation.ToString(CultureInfo.InvariantCulture));
+        content.Links.Add("Scale", container.AddContent(Scale));
+        content.Links.Add("Center", container.AddContent(Center));
+        return content;
+    }
+
+    public object Deserialize(Content data, Container container)
+    {
+        if (!data.Links.TryGetValue("Texture", out var guid) || !guid.HasValue)
+            throw new IOException("Sprite parsing error! Texture value is incorrect!");
+        if (container.GetObjectByGUID(guid.Value) is not Texture texture)
+            throw new IOException("Sprite parsing error! Texture value is incorrect!");
+        
+        var sprite = new Sprite(texture)
+        {
+            GUID = data.GUID
+        };
+        
+        if (!data.Links.TryGetValue("Position", out var positionGuid) || !positionGuid.HasValue)
+            throw new IOException("Sprite parsing error! Position value is incorrect!");
+        if (container.GetObjectByGUID(positionGuid.Value) is Vector2 position)
+            sprite.Position = position;
+        
+        if (!data.Links.TryGetValue("Scale", out var scaleGuid) || !scaleGuid.HasValue)
+            throw new IOException("Sprite parsing error! Scale value is incorrect!");
+        if (container.GetObjectByGUID(scaleGuid.Value) is Vector2 scale)
+            sprite.Scale = scale;
+        
+        if (!data.Data.TryGetValue("Rotation", out var rotationStr))
+            throw new IOException("Transform parsing error! Rotation value is incorrect!");
+        if (float.TryParse(rotationStr, out var rotation))
+            sprite.Rotation = rotation;
+        
+        if (!data.Links.TryGetValue("Center", out var centerGuid) || !centerGuid.HasValue)
+            throw new IOException("Sprite parsing error! Center value is incorrect!");
+        if (container.GetObjectByGUID(centerGuid.Value) is Vector2 center)
+            sprite.Center = center;
+        
+        if (!data.Links.TryGetValue("Color", out var colorGuid) || !colorGuid.HasValue)
+            throw new IOException("Sprite parsing error! Center value is incorrect!");
+        if (container.GetObjectByGUID(centerGuid.Value) is Color4 color)
+            sprite.Color = color;
+        
+        return sprite;
     }
 }

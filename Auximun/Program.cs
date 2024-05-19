@@ -130,8 +130,8 @@ SceneManager.Add("test", scene);
 
 
 var container = new Container();
-container.AddContent(new EngineRequest("AddTex", "coin", TextureBuffer.Get("coin")));
-container.AddContent(new EngineRequest("AddTex", "bottle", TextureBuffer.Get("bottle")));
+// container.AddContent(new EngineRequest("AddTex", "coin", TextureBuffer.Get("coin")));
+// container.AddContent(new EngineRequest("AddTex", "bottle", TextureBuffer.Get("bottle")));
 container.AddContent(scene);
 container.Save(@"D:\Projects\C#Projects\Auximun\Auximun\container.yaml", new ContainerYaml());
 TextureBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());

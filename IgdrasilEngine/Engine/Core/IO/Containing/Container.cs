@@ -1,6 +1,4 @@
 ﻿using System.Collections;
-using System.Diagnostics;
-using System.Drawing;
 using System.Globalization;
 using System.Reflection;
 using OpenTK.Mathematics;
@@ -29,183 +27,181 @@ public class Container
                 return AddContent(serialiable);
             default:
             {
-                var content = SerializeField(obj);
-                return content == null ? null : AddContent(content, obj);
+                if (OtC.TryGetValue(obj, out var content))
+                    return content.GUID;
+                Guid guid;
+                if (obj is GameObject gameObject)
+                    guid = gameObject.GUID;
+                else guid = Guid.NewGuid();
+                return AddContent(SerializeClass(obj, guid), obj);
             }
         }
     }
     public Guid AddContent(ISerialiable serialiable)
     {
-        return AddContent(serialiable.Serialize(this), serialiable);
+        if (OtC.TryGetValue(serialiable, out var content))
+            return content.GUID;
+        content = serialiable.Serialize(this);
+        Link(content, serialiable);
+        return AddContent(content, serialiable);
     }
 
     public Guid AddContent(Content content, object from)
     {
-        if (CtG.TryGetValue(content, out var value) || !OtC.TryAdd(from, content))
+        if (CtG.TryGetValue(content, out var value))
             return value;
-        CtO[content] = from;
+        // Link(content, from);
         
         GtC[content.GUID] = content;
         CtG[content] = content.GUID;
         return content.GUID;
     }
 
-    private Content SerializeFields(object obj, Guid guid)
+    private bool Link(Content content, object from)
     {
-        var type = obj.GetType();
-        var content = new Content(type, guid);
-        foreach (var field in type.GetFields(Flag).Where(info =>
-                     Attribute.IsDefined(info, typeof(SerializableField))))
-        {
-            var value = field.GetValue(obj);
-            if (value == null)
-                throw new UnreachableException("WTF???");
-            content.Links.Add(field.Name, AddContent(value));
-        }
-        foreach (var field in type.GetProperties(Flag).Where(info =>
-                     Attribute.IsDefined(info, typeof(SerializableField))))
-        {
-            var value = field.GetValue(obj);
-            if (value == null)
-                throw new UnreachableException("WTF???");
-            var c = SerializeField(value);
-            if (c != null) content.Links.Add(field.Name, AddContent(value));
-        }
-        
-        return content;
+        if (!OtC.TryAdd(from, content)) return false;
+        CtO[content] = from;
+        return true;
     }
-    private Content? SerializeField(object? obj)
+
+    private Content SerializeClass(object obj, Guid guid)
     {
-        Content content;
+        var content = new Content(obj.GetType(), guid);
+        if (!Link(content, obj)) return OtC[obj];
+        
         switch (obj)
         {
-            case null:
-                return null;
             case Vector2h value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Vector2 value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Vector2d value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Vector2i value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 return content;
-            
+
             case Vector3h value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Z", value.Z.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Vector3 value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Z", value.Z.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Vector3d value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Z", value.Z.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Vector3i value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Z", value.Z.ToString(CultureInfo.InvariantCulture));
                 return content;
-            
+
             case Vector4h value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Z", value.Z.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("W", value.W.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Vector4 value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Z", value.Z.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("W", value.W.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Vector4d value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Z", value.Z.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("W", value.W.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Vector4i value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Z", value.Z.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("W", value.W.ToString(CultureInfo.InvariantCulture));
                 return content;
-            
+
             case Quaternion value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Z", value.Z.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("W", value.W.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Quaterniond value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("X", value.X.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Y", value.Y.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("Z", value.Z.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("W", value.W.ToString(CultureInfo.InvariantCulture));
                 return content;
             case Color4 value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 content.Data.Add("R", value.R.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("G", value.G.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("B", value.B.ToString(CultureInfo.InvariantCulture));
                 content.Data.Add("A", value.A.ToString(CultureInfo.InvariantCulture));
                 return content;
             case IEnumerable enumerable:
-                content = new Content(obj.GetType(), Guid.NewGuid());
                 var index = 0;
                 foreach (var o in enumerable)
                 {
                     var type = o.GetType();
+
                     if (type.Name.StartsWith("KeyValuePair"))
                     {
-                        content.Links.Add(
-                            type.GetProperty("Key", Flag)!.GetValue(o)!.ToString()!,
-                            AddContent(type.GetProperty("Value", Flag)!.GetValue(o))
-                        );
+                        SerializeField(content,
+                            type.GetProperty("Value", Flag)!.GetValue(o),
+                            type.GetProperty("Key", Flag)!.GetValue(o)!.ToString()!);
                         continue;
                     }
 
-                    content.Links.Add(index.ToString(), AddContent(o));
+                    SerializeField(content, o, index.ToString());
                     index++;
                 }
                 return content;
-            
-            case GameObject gameObject:
-                return SerializeFields(gameObject, gameObject.GUID);
-            
-            case IConvertible value:
-                content = new Content(obj.GetType(), Guid.NewGuid());
-                content.Data.Add("m_value", value.ToString(CultureInfo.InvariantCulture));
-                return content;
             default:
-                return SerializeFields(obj, Guid.NewGuid());
+
+                foreach (var field in obj.GetType().GetFields(Flag).Where(info =>
+                             Attribute.IsDefined(info, typeof(SerializableField))))
+                {
+                    var value = field.GetValue(obj);
+                    SerializeField(content, value, field.Name);
+                }
+
+                foreach (var field in obj.GetType().GetProperties(Flag).Where(info =>
+                             Attribute.IsDefined(info, typeof(SerializableField))))
+                {
+                    var value = field.GetValue(obj);
+                    SerializeField(content, value, field.Name);
+                }
+
+                return content;
+        }
+    }
+    private void SerializeField(Content content, object? obj, string name)
+    {
+        switch (obj)
+        {
+            case null:
+                content.Links.Add(name, null);
+                break;
+            case IConvertible value:
+                content.Data.Add(name, value.ToString(CultureInfo.InvariantCulture));
+                break;
+            default:
+                content.Links.Add(name, AddContent(obj));
+                break;
         }
     }
 

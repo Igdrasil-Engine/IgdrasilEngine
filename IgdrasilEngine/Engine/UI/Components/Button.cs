@@ -11,7 +11,7 @@ public class Button : Component
     [SerializableField] [EditInInspector] public readonly GameEvent OnClick = new();
     public override Content Serialize(Container container)
     {
-        throw new NotImplementedException();
+        return new Content(GetType(), GUID);
     }
 
     public override object Deserialize(Content data, Container container)

@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Editor.Attributes;
+﻿using System.Globalization;
+using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.Containing;
@@ -138,8 +139,8 @@ public class Transform : BVH2DTransform<Transform>, ITransformable
             content.Links.Add("Parent", container.AddContent(Parent));
         content.Links.Add("Entity", container.AddContent(Entity));
         content.Links.Add("Position", container.AddContent(Position));
+        content.Data.Add("Rotation", Rotation.ToString(CultureInfo.InvariantCulture));
         content.Links.Add("Scale", container.AddContent(Scale));
-        content.Links.Add("Rotation", container.AddContent(Rotation));
         content.Links.Add("Center", container.AddContent(Center));
         
         return content;
@@ -150,37 +151,33 @@ public class Transform : BVH2DTransform<Transform>, ITransformable
         Transform? parent = null;
         if (data.Links.TryGetValue("Parent", out var link) && link.HasValue)
             parent = container.GetObjectByGUID(link.Value) as Transform;
-        
+
         if (!data.Links.TryGetValue("Entity", out var entityGuid) || !entityGuid.HasValue)
             throw new IOException("Transform parsing error! Entity value is incorrect!");
         if (container.GetObjectByGUID(entityGuid.Value) is not Entity entity)
             throw new IOException("Transform parsing error! Entity value is incorrect!");
         var transform = new Transform(entity, parent);
-        
+
         if (!data.Links.TryGetValue("Position", out var positionGuid) || !positionGuid.HasValue)
             throw new IOException("Transform parsing error! Position value is incorrect!");
-        if (container.GetObjectByGUID(positionGuid.Value) is not Vector2 position)
-            throw new IOException("Transform parsing error! Position value is incorrect!");
-        transform.Position = position;
-        
+        if (container.GetObjectByGUID(positionGuid.Value) is Vector2 position)
+            transform.Position = position;
+
         if (!data.Links.TryGetValue("Scale", out var scaleGuid) || !scaleGuid.HasValue)
             throw new IOException("Transform parsing error! Scale value is incorrect!");
-        if (container.GetObjectByGUID(scaleGuid.Value) is not Vector2 scale)
-            throw new IOException("Transform parsing error! Scale value is incorrect!");
-        transform.Scale = scale;
-        
-        if (!data.Links.TryGetValue("Rotation", out var rotationGuid) || !rotationGuid.HasValue)
+        if (container.GetObjectByGUID(scaleGuid.Value) is Vector2 scale)
+            transform.Scale = scale;
+
+        if (!data.Data.TryGetValue("Rotation", out var rotationStr))
             throw new IOException("Transform parsing error! Rotation value is incorrect!");
-        if (container.GetObjectByGUID(rotationGuid.Value) is not float rotation)
-            throw new IOException("Transform parsing error! Rotation value is incorrect!");
-        transform.Rotation = rotation;
-        
+        if (float.TryParse(rotationStr, out var rotation))
+            transform.Rotation = rotation;
+
         if (!data.Links.TryGetValue("Center", out var centerGuid) || !centerGuid.HasValue)
             throw new IOException("Transform parsing error! Center value is incorrect!");
-        if (container.GetObjectByGUID(centerGuid.Value) is not Vector2 center)
-            throw new IOException("Transform parsing error! Center value is incorrect!");
-        transform.Center = center;
-        
+        if (container.GetObjectByGUID(centerGuid.Value) is Vector2 center)
+            transform.Center = center;
+
         return transform;
     }
 }

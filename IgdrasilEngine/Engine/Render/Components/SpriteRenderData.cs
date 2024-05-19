@@ -17,17 +17,29 @@ public class SpriteRenderData : DrawableData
 
     public override Box2 GetDrawableSize()
     {
-        if (Sprite == null) return default;
-        return Sprite.GetBounds();
+        return Sprite?.GetBounds() ?? default;
     }
 
     public override Content Serialize(Container container)
     {
-        throw new NotImplementedException();
+        var content = new Content(GetType(), GUID);
+        if (Sprite != null) 
+            content.Links.Add("Sprite", container.AddContent(Sprite));
+        return content;
     }
 
     public override object Deserialize(Content data, Container container)
     {
-        throw new NotImplementedException();
+        var spriteRenderData = new SpriteRenderData
+        {
+            Sprite = null,
+            GUID = data.GUID
+        };
+        if (!data.Links.TryGetValue("Sprite", out var guid) || !guid.HasValue)
+            throw new IOException("SpriteRenderData parsing error! Sprite value is incorrect!");
+        if (container.GetObjectByGUID(guid.Value) is Sprite sprite)
+            spriteRenderData.Sprite = sprite;
+
+        return spriteRenderData;
     }
 }

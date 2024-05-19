@@ -24,7 +24,7 @@ public class ShapeRenderData : DrawableData
 
     public override Content Serialize(Container container)
     {
-        throw new NotImplementedException();
+        return new Content(GetType(), GUID);
     }
 
     public override object Deserialize(Content data, Container container)
