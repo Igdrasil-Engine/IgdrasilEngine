@@ -1,5 +1,5 @@
-﻿using System.Reflection;
-using System.Runtime.InteropServices;
+﻿using System.Collections;
+using System.Globalization;
 using IgdrasilEngine.Engine.IO.Containing;
 using YamlDotNet.RepresentationModel;
 
@@ -22,14 +22,10 @@ public class ContainerYaml : IFileFormat<Container>
                 if (value.HasValue)
                     linksDict.Add(key, value.Value.ToString());
 
-            nodes.Add(content.GUID.ToString(), new YamlMappingNode(
-                "Type",
-                content.Type.AssemblyQualifiedName!,
-                "Data",
-                dataDict,
-                "Links",
-                linksDict
-            ));
+            var nodeData = new YamlMappingNode { { "Type", content.Type.AssemblyQualifiedName! } };
+            if (dataDict.Children.Count > 0) nodeData.Add("Data", dataDict);
+            if (linksDict.Children.Count > 0) nodeData.Add("Links", linksDict);
+            nodes.Add(content.GUID.ToString(), nodeData);
         }
 
         var yaml = new YamlStream(new YamlDocument(nodes));
@@ -66,45 +62,114 @@ public class ContainerYaml : IFileFormat<Container>
                     throw new IOException($"Container YAML parsing error! Wrong type node {contentShell["Type"]}!");
                 if (typeNode.Value == null)
                     throw new IOException("Container YAML parsing error! Type value is null!");
-                if (contentShell["Data"] is not YamlMappingNode fieldsNode)
-                    throw new IOException($"Container YAML parsing error! Wrong data node {contentShell["Fields"]}!");
-
+                
                 var type = Type.GetType(typeNode.Value);
                 if (type == null)
                     throw new IOException("Container YAML parsing error! Type is not found!");
                 var content = new Content(type, guid);
-
-                foreach (var (key, value) in fieldsNode)
+                if (contentShell.Children.ContainsKey("Data"))
                 {
-                    if (key is not YamlScalarNode keyStr)
+                    if (contentShell["Data"] is not YamlMappingNode fieldsNode)
                         throw new IOException(
-                            $"Container YAML parsing error! Wrong field node {key} in content {guidStr.Value}!");
-                    if (keyStr.Value == null)
-                        throw new IOException(
-                            $"Container YAML parsing error! Field value in content {guidStr.Value} is null!");
+                            $"Container YAML parsing error! Wrong data node {contentShell["Fields"]}!");
+                    foreach (var (key, value) in fieldsNode)
+                    {
+                        if (key is not YamlScalarNode keyStr)
+                            throw new IOException(
+                                $"Container YAML parsing error! Wrong field node {key} in content {guidStr.Value}!");
+                        if (keyStr.Value == null)
+                            throw new IOException(
+                                $"Container YAML parsing error! Field value in content {guidStr.Value} is null!");
 
-                    if (value is not YamlScalarNode valueStr)
+                        if (value is not YamlScalarNode valueStr)
+                            throw new IOException(
+                                $"Container YAML parsing error! Wrong string node {value} in content {guidStr.Value}!");
+                        if (valueStr.Value == null)
+                            throw new IOException(
+                                $"Container YAML parsing error! String value in content {guidStr.Value} is null!");
+                        content.Data.Add(keyStr.Value, valueStr.Value);
+                    }
+                }
+                if (contentShell.Children.ContainsKey("Links"))
+                {
+                    if (contentShell["Links"] is not YamlMappingNode fieldsNode)
                         throw new IOException(
-                            $"Container YAML parsing error! Wrong guid node {value} in content {guidStr.Value}!");
-                    if (valueStr.Value == null)
-                        throw new IOException(
-                            $"Container YAML parsing error! GUID value in content {guidStr.Value} is null!");
-                    if (!Guid.TryParse(valueStr.Value, out var val))
-                        throw new IOException(
-                            $"Container YAML parsing error! GUID value in content {guidStr.Value} wrong format!");
+                            $"Container YAML parsing error! Wrong data node {contentShell["Fields"]}!");
+                    foreach (var (key, value) in fieldsNode)
+                    {
+                        if (key is not YamlScalarNode keyStr)
+                            throw new IOException(
+                                $"Container YAML parsing error! Wrong field node {key} in content {guidStr.Value}!");
+                        if (keyStr.Value == null)
+                            throw new IOException(
+                                $"Container YAML parsing error! Field value in content {guidStr.Value} is null!");
 
-                    content.Links.Add(keyStr.Value, val);
+                        if (value is not YamlScalarNode valueStr)
+                            throw new IOException(
+                                $"Container YAML parsing error! Wrong guid node {value} in content {guidStr.Value}!");
+                        Guid? val;
+                        if (valueStr.Value == null) val = null;
+                        else
+                        {
+                            if (!Guid.TryParse(valueStr.Value, out var g))
+                                throw new IOException(
+                                    $"Container YAML parsing error! GUID value in content {guidStr.Value} wrong format!");
+                            val = g;
+                        }
+
+                        content.Links.Add(keyStr.Value, val);
+                    }
                 }
 
                 var from = Activator.CreateInstance(content.Type);
+                
                 switch (from)
                 {
                     case null:
                         throw new IOException($"Container YAML parsing error! Object instance in content {guidStr.Value} construction error!");
                     case ISerialiable serialiable:
-                        container.AddContent(content, serialiable.Deserialize(content, container));
+                        container.Link(content, serialiable.Deserialize(content, container));
+                        container.AddContent(content);
+                        break;
+                    case IEnumerable enumerable:
+                        switch (enumerable)
+                        {
+                            case IDictionary dictionary:
+                                foreach (var (key, value) in content.Links)
+                                {
+                                    dictionary.Add(
+                                        Guid.TryParse(key, out var keyGuid)
+                                            ? container.GetObjectByGUID(keyGuid)
+                                            : key,
+                                        value.HasValue
+                                            ? container.GetObjectByGUID(value.Value)
+                                            : null
+                                    );
+                                }
+                                if (content.Data.Count == 0) break; 
+                                if (dictionary.GetType().IsGenericType)
+                                {
+                                    var valueType = dictionary.GetType().GenericTypeArguments[1];
+                                    foreach (var (key, value) in content.Data)
+                                    {
+                                        dictionary.Add(
+                                            Guid.TryParse(key, out var keyGuid)
+                                                ? container.GetObjectByGUID(keyGuid)
+                                                : key,
+                                            Convert.ChangeType(value, valueType)
+                                        );
+                                    }
+                                }
+                                else 
+                                    throw new InvalidCastException("Unpredictable dictionary type!");
+                                break;
+                            default:
+                                // TODO: List and array deserialization
+                                break;
+                        }
                         break;
                     default:
+                        container.Link(content, from);
                         foreach (var (name, value) in content.Links)
                         {
                             var field = content.Type.GetField(name, Container.Flag);
@@ -129,22 +194,21 @@ public class ContainerYaml : IFileFormat<Container>
                             var field = content.Type.GetField(name, Container.Flag);
                             if (field != null)
                             {
-                                field.SetValue(from, Convert.ChangeType(value, field.GetType()));
+                                field.SetValue(from, Convert.ChangeType(value, field.FieldType, CultureInfo.InvariantCulture));
                                 continue;
                             }
 
                             var property = content.Type.GetProperty(name, Container.Flag);
                             if (property != null)
                             {
-                                property.SetValue(from, Convert.ChangeType(value, property.GetType()));
+                                property.SetValue(from, Convert.ChangeType(value, property.PropertyType, CultureInfo.InvariantCulture));
                                 continue;
                             }
 
                             throw new IOException(
                                 $"Container YAML parsing error! Object field or property in content {guidStr.Value} not found!");
                         }
-
-                        container.AddContent(content, from);
+                        container.AddContent(content);
                         break;
                 }
             }

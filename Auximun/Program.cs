@@ -113,8 +113,8 @@ var tilemap = new Tilemap<Tile>
     ZIndex = -1,
     GridSize = new Vector2(1, 1)
 };
-tilemap.AddTileToTilemap("coin", new Tile("coin"));
-tilemap.AddTileToTilemap("bottle", new Tile("bottle"));
+tilemap.AddTileToTilemap("coin", new Tile(TextureBuffer.Get("coin")));
+tilemap.AddTileToTilemap("bottle", new Tile(TextureBuffer.Get("bottle")));
 for (var y = -3; y <= 3; y++)
     for (var x = -3; x <= 3; x++)
         tilemap.SetTile(new Vector2i(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
@@ -133,7 +133,9 @@ var container = new Container();
 // container.AddContent(new EngineRequest("AddTex", "coin", TextureBuffer.Get("coin")));
 // container.AddContent(new EngineRequest("AddTex", "bottle", TextureBuffer.Get("bottle")));
 container.AddContent(scene);
+container.AddContent(new[] {1, 2, 3});
 container.Save(@"D:\Projects\C#Projects\Auximun\Auximun\container.yaml", new ContainerYaml());
+container = Container.Load(@"D:\Projects\C#Projects\Auximun\Auximun\container.yaml", new ContainerYaml());
 TextureBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());
 
 

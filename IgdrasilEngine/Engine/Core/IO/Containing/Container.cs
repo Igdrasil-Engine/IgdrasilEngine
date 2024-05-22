@@ -8,66 +8,63 @@ namespace IgdrasilEngine.Engine.IO.Containing;
 public class Container
 {
     public const BindingFlags Flag = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
-    private readonly Dictionary<object, Content> OtC = new();
-    private readonly Dictionary<Content, object> CtO = new();
-    private readonly Dictionary<Guid, Content> GtC = new();
-    private readonly Dictionary<Content, Guid> CtG = new();
-
-    public Container()
-    {
-    }
-
+    private readonly Dictionary<object, Content> _otc = new();
+    private readonly Dictionary<Content, object> _cto = new();
+    private readonly Dictionary<Guid, Content> _gtc = new();
+    private readonly List<Content> _order = new();
     public Guid? AddContent(object? obj)
+    {
+        return obj switch
+        {
+            ISerialiable serializable => AddContent(serializable),
+            _ => AddObjectContent(obj)
+        };
+    }
+    private Guid? AddObjectContent(object? obj)
     {
         switch (obj)
         {
             case null:
                 return null;
-            case ISerialiable serialiable:
-                return AddContent(serialiable);
             default:
             {
-                if (OtC.TryGetValue(obj, out var content))
+                if (_otc.TryGetValue(obj, out var content))
                     return content.GUID;
                 Guid guid;
                 if (obj is GameObject gameObject)
                     guid = gameObject.GUID;
                 else guid = Guid.NewGuid();
-                return AddContent(SerializeClass(obj, guid), obj);
+                return AddContent(SerializeClass(obj, guid));
             }
         }
     }
     public Guid AddContent(ISerialiable serialiable)
     {
-        if (OtC.TryGetValue(serialiable, out var content))
+        if (_otc.TryGetValue(serialiable, out var content))
             return content.GUID;
         content = serialiable.Serialize(this);
         Link(content, serialiable);
-        return AddContent(content, serialiable);
+        return AddContent(content);
     }
 
-    public Guid AddContent(Content content, object from)
+    public Guid AddContent(Content content)
     {
-        if (CtG.TryGetValue(content, out var value))
-            return value;
-        // Link(content, from);
-        
-        GtC[content.GUID] = content;
-        CtG[content] = content.GUID;
+        _order.Add(content);
+        _gtc[content.GUID] = content;
         return content.GUID;
     }
 
-    private bool Link(Content content, object from)
+    public bool Link(Content content, object from)
     {
-        if (!OtC.TryAdd(from, content)) return false;
-        CtO[content] = from;
+        if (!_otc.TryAdd(from, content)) return false;
+        _cto[content] = from;
         return true;
     }
 
-    private Content SerializeClass(object obj, Guid guid)
+    public Content SerializeClass(object obj, Guid guid)
     {
         var content = new Content(obj.GetType(), guid);
-        if (!Link(content, obj)) return OtC[obj];
+        if (!Link(content, obj)) return _otc[obj];
         
         switch (obj)
         {
@@ -160,9 +157,17 @@ public class Container
 
                     if (type.Name.StartsWith("KeyValuePair"))
                     {
+                        var keyValue = type.GetProperty("Key", Flag)!.GetValue(o);
+                        var key = keyValue switch
+                        {
+                            null => "null",
+                            IConvertible convertible => convertible.ToString(CultureInfo.InvariantCulture),
+                            Type t => t.AssemblyQualifiedName!,
+                            _ => AddContent(keyValue)!.Value.ToString()
+                        };
                         SerializeField(content,
                             type.GetProperty("Value", Flag)!.GetValue(o),
-                            type.GetProperty("Key", Flag)!.GetValue(o)!.ToString()!);
+                            key);
                         continue;
                     }
 
@@ -207,20 +212,28 @@ public class Container
 
     public Content GetContentByGUID(Guid guid)
     {
-        return GtC[guid];
+        return _gtc[guid];
     }
     public object GetObjectByGUID(Guid guid)
     {
-        return CtO[GetContentByGUID(guid)];
+        return GetObjectByContent(GetContentByGUID(guid));
+    }
+    public Content GetContentByObject(object obj)
+    {
+        return _otc[obj];
+    }
+    public object GetObjectByContent(Content content)
+    {
+        return _cto[content];
     }
     
     public IEnumerable<Content> GetContent()
     {
-        return OtC.Values;
+        return _order;
     }
     public IEnumerable<object> GetObjects()
     {
-        return OtC.Keys;
+        return _otc.Keys;
     }
 
     public void Save(string file, IFileFormat<Container> format)

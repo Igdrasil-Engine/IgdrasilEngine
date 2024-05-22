@@ -73,6 +73,10 @@ public class Transform : BVH2DTransform<Transform>, ITransformable
     private float _rotation;
     private Vector2 _center;
 
+    public Transform() : this(default)
+    {
+    }
+
     public Transform(Entity entity, Transform? parent = null)
     {
         Entity = entity;

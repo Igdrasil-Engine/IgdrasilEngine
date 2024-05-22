@@ -110,7 +110,10 @@ public class Tilemap<T> : DrawableData where T : Tile
 
     public override Content Serialize(Container container)
     {
-        return new Content(GetType(), GUID);
+        return container.SerializeClass(this, GUID);
+        // var content = new Content(GetType(), GUID);
+        //
+        // return content;
     }
 
     public override object Deserialize(Content data, Container container)

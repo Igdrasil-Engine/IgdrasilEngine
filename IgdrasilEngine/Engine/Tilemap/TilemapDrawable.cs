@@ -38,8 +38,8 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         foreach (var id in _generator.Keys)
         {
             var tile = _tilemap.GetTile(id);
-            if (tile == null || !TextureBuffer.Has(tile.Texture)) continue;
-            TextureBuffer.Get(tile.Texture).Bind();
+            if (tile == null) continue;
+            tile.Texture.Bind();
             
             var queue = _generator[id];
             var count = 0;
