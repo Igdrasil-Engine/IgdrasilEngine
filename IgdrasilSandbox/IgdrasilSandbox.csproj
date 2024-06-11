@@ -9,6 +9,15 @@
 
     <ItemGroup>
       <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
+      <ProjectReference Include="..\OmnioFramework\OmnioFramework.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="dataset\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="System.Drawing.Common" Version="8.0.6" />
     </ItemGroup>
 
 </Project>

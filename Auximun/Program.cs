@@ -3,9 +3,7 @@ using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Buffers;
 using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.IO.Containing;
-using IgdrasilEngine.Engine.IO.Implementations.YAML;
-using IgdrasilEngine.Engine.Localization;
+using IgdrasilEngine.Engine.Materials;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
@@ -16,7 +14,6 @@ using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
-using YamlDotNet.Serialization;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
 using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
 
@@ -27,28 +24,15 @@ Initialize(new NativeWindowSettings
     ClientSize = new Vector2i(1280, 720),
     Title = "Game",
     WindowBorder = WindowBorder.Fixed,
-    Flags = ContextFlags.Debug,
+    Flags = ContextFlags.Default,
     Profile = ContextProfile.Core,
     AutoIconify = true,
     DepthBits = 32,
-    Vsync = VSyncMode.On
+    Vsync = VSyncMode.Adaptive
 });
 
-var shader = new Shader(new[]
-{
-    (
-        @"D:\Projects\C#Projects\Auximun\Auximun\Shaders\test.vert", 
-        ShaderType.VertexShader
-    ),
-    (
-        @"D:\Projects\C#Projects\Auximun\Auximun\Shaders\test.frag", 
-        ShaderType.FragmentShader
-    )
-});
-var material = new Material
-{
-    Shader = shader
-};
+// var font = new MeshTTF().Load(@"D:\Projects\C#Projects\Auximun\Auximun\Roboto\Roboto-Regular.ttf");
+var material = new UnlitSpriteMaterial();
 
 var texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png")
 {
@@ -82,6 +66,24 @@ collection1.Collections["next"] = collection2;
 
 collection1 = new Collection();
 AddComponent(collection1, "coin",new Vector2(0, 2), transform);
+// var text = new Entity();
+// text.AddComponent(new TextRenderData()
+// {
+//     Text =
+//     {
+//         Font = font,
+//         Content = "Hello world!"
+//     }
+// });
+// var t = new Transform(text)
+// {
+//     Position = new Vector2(3, 3),
+//     Rotation = 0,
+//     Scale = new Vector2(1.3f, 1.3f),
+//     Center = new Vector2(0, 0)
+// };
+// text.AddComponent(t);
+// collection1.Entities.Add(text);
 scene.Collections["next2"] = collection1;
 
 
@@ -129,28 +131,26 @@ scene.Collections["tilemap"] = collection1;
 SceneManager.Add("test", scene);
 
 
-var container = new Container();
-// container.AddContent(new EngineRequest("AddTex", "coin", TextureBuffer.Get("coin")));
-// container.AddContent(new EngineRequest("AddTex", "bottle", TextureBuffer.Get("bottle")));
-container.AddContent(scene);
-container.AddContent(new[] {1, 2, 3});
-container.Save(@"D:\Projects\C#Projects\Auximun\Auximun\container.yaml", new ContainerYaml());
-container = Container.Load(@"D:\Projects\C#Projects\Auximun\Auximun\container.yaml", new ContainerYaml());
-TextureBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());
+// var container = new Container();
+// // container.AddContent(new EngineRequest("AddTex", "coin", TextureBuffer.Get("coin")));
+// // container.AddContent(new EngineRequest("AddTex", "bottle", TextureBuffer.Get("bottle")));
+// container.AddContent(scene);
+// container.AddContent(new[] {1, 2, 3});
+// container.Save(@"D:\Projects\C#Projects\Auximun\Auximun\container.yaml", new ContainerYaml());
+// container = Container.Load(@"D:\Projects\C#Projects\Auximun\Auximun\container.yaml", new ContainerYaml());
+// TextureBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());
 
-
-
-var localization = new Localization();
-localization.AddTranslation("slime", "Slime");
-localization.AddTranslation("stone", "Stone");
-localization.AddTranslation("wood", "Wood");
-LocalizationBuffer.Add("en", localization);
-localization = new Localization();
-localization.AddTranslation("slime", "Слизь");
-localization.AddTranslation("stone", "Камень");
-localization.AddTranslation("wood", "Дерево");
-LocalizationBuffer.Add("ru", localization);
-LocalizationBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\locale.yaml", new LanguageYaml());
+// var localization = new Localization();
+// localization.AddTranslation("slime", "Slime");
+// localization.AddTranslation("stone", "Stone");
+// localization.AddTranslation("wood", "Wood");
+// LocalizationBuffer.Add("en", localization);
+// localization = new Localization();
+// localization.AddTranslation("slime", "Слизь");
+// localization.AddTranslation("stone", "Камень");
+// localization.AddTranslation("wood", "Дерево");
+// LocalizationBuffer.Add("ru", localization);
+// LocalizationBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\locale.yaml", new LanguageYaml());
 
 Start();
 return;
@@ -171,7 +171,7 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
     var drawable = new Sprite(TextureBuffer.Get(tex));
     drawable.Scale = new Vector2(1f / drawable.Texture.Width, 1f / drawable.Texture.Height);
 
-    entity.AddComponent(new SpriteRenderData()
+    entity.AddComponent(new SpriteRenderData
     {
         Material = material,
         Sprite = drawable,

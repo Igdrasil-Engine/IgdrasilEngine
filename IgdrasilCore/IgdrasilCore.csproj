@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net7.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="OpenTK" Version="5.0.0-pre.10" />
+      <PackageReference Include="StbImageSharp" Version="2.27.14" />
+      <PackageReference Include="VulkanSharp" Version="0.1.10" />
+      <PackageReference Include="YamlDotNet" Version="15.1.6" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="Structure\Shaders\Font\Font.frag" />
+      <None Remove="Structure\Shaders\Font\Font.vert" />
+      <None Remove="Structure\Shaders\TextureUnlit\TextureUnlit.frag" />
+      <None Remove="Structure\Shaders\TextureUnlit\TextureUnlit.vert" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Include="Old\Structure\Shaders\Font\Font.frag" />
+      <EmbeddedResource Include="Old\Structure\Shaders\Font\Font.vert" />
+      <EmbeddedResource Include="Old\Structure\Shaders\TextureUnlit\TextureUnlit.frag" />
+      <EmbeddedResource Include="Old\Structure\Shaders\TextureUnlit\TextureUnlit.vert" />
+    </ItemGroup>
+
+</Project>

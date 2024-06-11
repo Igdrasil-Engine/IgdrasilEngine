@@ -7,7 +7,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
+      <Folder Include="Magic\Components\" />
+      <Folder Include="Magic\Systems\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
     </ItemGroup>
 
 </Project>
