@@ -12,9 +12,6 @@ public class UnlitSpriteMaterial : Material
     static UnlitSpriteMaterial()
     {
         var assembly = typeof(UnlitSpriteMaterial).Assembly;
-        foreach (var name in assembly.GetManifestResourceNames())
-            Console.WriteLine(name);
-        
         UnlitSpriteShader = new Shader(new []
         {
             (
