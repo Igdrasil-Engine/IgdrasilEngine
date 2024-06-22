@@ -124,9 +124,8 @@
 // Start();
 
 using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.Container;
-using IgdrasilEngine.Engine.IO.Serializers;
+using IgdrasilEngine.Engine.IO.Container.Serializers;
 
 var container = new UniversalObjectContainer();
 container.Serialize(Guid.NewGuid(), new A("Object A1", 174, -17));
@@ -136,12 +135,12 @@ var b = new B("Object B", 13.774f, a);
 a.Val = b;
 container.Serialize(Guid.NewGuid(), b);
 
-var serializer = new PropertyContainerSerializer();
+var serializer = new XmlContainerSerializer();
 ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test", serializer, container);
-Console.WriteLine(container.ToString(new YamlContainerSerializer()));
+Console.WriteLine(container.ToString(new XmlContainerSerializer()));
 
 container = ContainerIO.Load(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test", serializer);
-Console.WriteLine(container?.ToString(new YamlContainerSerializer()));
+Console.WriteLine(container?.ToString(new XmlContainerSerializer()));
 
 class A
 {

@@ -1,10 +1,9 @@
 ﻿using System.Globalization;
-using IgdrasilEngine.Engine.IO.Container;
 using IgdrasilEngine.Engine.IO.Container.References;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilEngine.Engine.IO.Serializers;
+namespace IgdrasilEngine.Engine.IO.Container.Serializers;
 
 public class YamlContainerSerializer : IContainerSerializer
 {

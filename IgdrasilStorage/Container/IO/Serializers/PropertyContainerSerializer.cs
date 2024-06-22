@@ -1,12 +1,7 @@
 ﻿using System.Globalization;
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using IgdrasilEngine.Engine.IO.Container;
 using IgdrasilEngine.Engine.IO.Container.References;
-using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilEngine.Engine.IO.Serializers;
+namespace IgdrasilEngine.Engine.IO.Container.Serializers;
 
 public class PropertyContainerSerializer : IContainerSerializer
 {

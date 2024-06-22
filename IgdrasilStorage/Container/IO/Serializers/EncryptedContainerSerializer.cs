@@ -1,8 +1,7 @@
 ﻿using System.IO.Compression;
-using IgdrasilEngine.Engine.IO.Container;
 using IgdrasilEngine.Engine.Utils;
 
-namespace IgdrasilEngine.Engine.IO.Serializers;
+namespace IgdrasilEngine.Engine.IO.Container.Serializers;
 
 public class EncryptedContainerSerializer : CompressedContainerSerializer
 {

@@ -1,7 +1,6 @@
-﻿using IgdrasilEngine.Engine.IO.Container;
-using IgdrasilEngine.Engine.IO.Container.References;
+﻿using IgdrasilEngine.Engine.IO.Container.References;
 
-namespace IgdrasilEngine.Engine.IO.Serializers;
+namespace IgdrasilEngine.Engine.IO.Container.Serializers;
 
 public class BinaryContainerSerializer : IContainerSerializer
 {

@@ -1,6 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.IO;
-
-using Container;
+﻿namespace IgdrasilEngine.Engine.IO.Container;
 
 public interface IContainerSerializer
 {
