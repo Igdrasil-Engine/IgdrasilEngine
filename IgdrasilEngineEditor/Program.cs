@@ -127,33 +127,61 @@ using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.IO.Container;
 using IgdrasilEngine.Engine.IO.Container.Serializers;
 
+
 var container = new UniversalObjectContainer();
-container.Serialize(Guid.NewGuid(), new A("Object A1", 174, -17));
+var guid1 = Guid.NewGuid();
+var a1 = new A("Object A1", 174, new []{ -17, 32, 44 });
+container.Serialize(guid1, a1);
 
-var a = new A("Object A2", 133, 24);
-var b = new B("Object B", 13.774f, a);
-a.Val = b;
-container.Serialize(Guid.NewGuid(), b);
+var a2 = new A("Object A2", 133, new []{ 24, 15, -22 });
+var b = new B("Object B", 13.774f, a2);
+a2.Val = b;
+var guid2 = Guid.NewGuid();
+container.Serialize(guid2, b);
 
-var serializer = new XmlContainerSerializer();
-ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test", serializer, container);
+// var dec = container.Deserialize<A>(guid1);
+//
+// if (Equals(a1, dec)) Console.WriteLine("Equals!");
+
+
+var serializer = new YamlContainerSerializer();
+ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer, container);
 Console.WriteLine(container.ToString(new XmlContainerSerializer()));
 
-container = ContainerIO.Load(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test", serializer);
+container = ContainerIO.Load(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer);
 Console.WriteLine(container?.ToString(new XmlContainerSerializer()));
+
 
 class A
 {
     [SerializableField] public string Text;
     [SerializableField] public uint Number;
-    [SerializableField] public int Metrics;
+    [SerializableField] public int[] Metrics;
     [SerializableField] public B Val;
 
-    public A(string text, uint number, int metrics)
+    public A(string text, uint number, int[] metrics)
     {
         Text = text;
         Number = number;
         Metrics = metrics;
+    }
+
+    protected bool Equals(A other)
+    {
+        return Text == other.Text && Number == other.Number && Metrics == other.Metrics && Val.Equals(other.Val);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (ReferenceEquals(null, obj)) return false;
+        if (ReferenceEquals(this, obj)) return true;
+        if (obj.GetType() != this.GetType()) return false;
+        return Equals((A)obj);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Text, Number, Metrics);
     }
 }
 class B
@@ -167,5 +195,23 @@ class B
         Text = text;
         Module = module;
         Val = val;
+    }
+
+    protected bool Equals(B other)
+    {
+        return Text == other.Text && Module.Equals(other.Module) && Val.Equals(other.Val);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (ReferenceEquals(null, obj)) return false;
+        if (ReferenceEquals(this, obj)) return true;
+        if (obj.GetType() != this.GetType()) return false;
+        return Equals((B)obj);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Text, Module);
     }
 }

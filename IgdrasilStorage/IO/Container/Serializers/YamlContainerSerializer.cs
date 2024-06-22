@@ -94,7 +94,26 @@ public class YamlContainerSerializer : IContainerSerializer
                     value.Value.ToString(CultureInfo.InvariantCulture)
                 }
             },
+            ArrayReference value => SerializeArrayReference(value),
             _ => throw new NotImplementedException("Reference not implemented!")
+        };
+    }
+
+    private static YamlMappingNode SerializeArrayReference(ArrayReference reference)
+    {
+        var refs = new YamlSequenceNode();
+        foreach (var subReference in reference.References)
+            refs.Add(SerializeReference(subReference));
+        return new YamlMappingNode
+        {
+            {
+                "Type", 
+                "Array"
+            },
+            {
+                "Value", 
+                refs
+            }
         };
     }
 
@@ -126,7 +145,7 @@ public class YamlContainerSerializer : IContainerSerializer
                         throw new YamlException(nameYaml.Start, nameYaml.End,"Name is not scalar!");
                     if (nameScalar.Value == null)
                         throw new YamlException(nameYaml.Start, nameYaml.End,"Name is null!");
-                    block.References.Add(nameScalar.Value, ReferenceDeserialize(referenceYaml));
+                    block.References.Add(nameScalar.Value, DeserializeReference(referenceYaml));
                 }
                 
                 container.Add(block);
@@ -137,7 +156,7 @@ public class YamlContainerSerializer : IContainerSerializer
         return decoded ? container : null;
     }
 
-    private static Reference ReferenceDeserialize(YamlNode referenceYaml)
+    private static Reference DeserializeReference(YamlNode referenceYaml)
     {
         switch (referenceYaml)
         {
@@ -157,11 +176,21 @@ public class YamlContainerSerializer : IContainerSerializer
                         as YamlScalarNode)?.Value ?? throw new FormatException(), CultureInfo.InvariantCulture)),
                     "String" => new StringReference((node["Value"] 
                         as YamlScalarNode)?.Value ?? throw new FormatException()),
+                    "Array" => DeserializeArrayReference(node["Value"] as YamlSequenceNode 
+                                                         ?? throw new FormatException()),
                     null => throw new NotImplementedException("Type is null!"),
                     _ => throw new NotImplementedException("Reference not implemented!")
                 };
             default:
                 throw new NotImplementedException("Reference not implemented!");
         }
+    }
+
+    private static ArrayReference DeserializeArrayReference(YamlSequenceNode node)
+    {
+        var reference = new ArrayReference();
+        foreach (var yamlNode in node)
+            reference.References.Add(DeserializeReference(yamlNode));
+        return reference;
     }
 }

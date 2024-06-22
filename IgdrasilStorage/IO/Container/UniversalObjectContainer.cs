@@ -1,0 +1,141 @@
+﻿using System.Collections;
+using System.Globalization;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using IgdrasilEngine.Editor.Attributes;
+using static System.Text.Encoding;
+using Convert = System.Convert;
+
+namespace IgdrasilEngine.Engine.IO.Container;
+using References;
+
+public class UniversalObjectContainer
+{
+    private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+
+    private readonly Dictionary<Guid, ContainerDataBlock> _blocks = new();
+
+    public void Add(ContainerDataBlock block)
+    {
+        _blocks.Add(block.GUID, block);
+    }
+    public void Remove(Guid uuid)
+    {
+        _blocks.Remove(uuid);
+    }
+    public ContainerDataBlock this[Guid guid] => _blocks[guid];
+    public int Length => _blocks.Count;
+    public IEnumerable<Guid> GUIDs => _blocks.Keys;
+
+    public void Serialize<T>(T value) where T : GameObject
+    {
+        Serialize(value.GUID, value);
+    }
+    public void Serialize<T>(Guid guid, T value)
+    {
+        var blocks = new Dictionary<object, ContainerDataBlock>();
+        Serialize(typeof(T), guid, value, blocks);
+        blocks.Clear();
+    }
+    public void Serialize(Guid guid, object value)
+    {
+        var blocks = new Dictionary<object, ContainerDataBlock>();
+        Serialize(value.GetType(), guid, value, blocks);
+        blocks.Clear();
+    }
+    public void Serialize(Type type, Guid guid, object value, IDictionary<object, ContainerDataBlock> blocks)
+    {
+        var block = new ContainerDataBlock(guid);
+        blocks.Add(value, block);
+        foreach (var info in type.GetFields(Flags))
+        {
+            if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
+            block.References.Add(info.Name, GenerateReference(info.GetValue(value), blocks));
+        }
+        foreach (var info in type.GetProperties(Flags))
+        {
+            if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
+            block.References.Add(info.Name, GenerateReference(info.GetValue(value), blocks));
+        }
+        _blocks.Add(guid, block);
+    }
+
+    private Reference GenerateReference(object? obj, IDictionary<object, ContainerDataBlock> blocks)
+    {
+        if (obj != null && blocks.TryGetValue(obj, out var b))
+            return new LinkReference(b.GUID);
+        
+        return obj switch
+        {
+            null => new NullReference(),
+            short value => new SignedNumberReference(value),
+            int value => new SignedNumberReference(value),
+            long value => new SignedNumberReference(value),
+            
+            ushort value => new UnsignedNumberReference(value),
+            uint value => new UnsignedNumberReference(value),
+            ulong value => new UnsignedNumberReference(value),
+            
+            float value => new RealNumberReference(value),
+            double value => new RealNumberReference(value),
+            
+            IConvertible value => new StringReference(value.ToString(CultureInfo.InvariantCulture)),
+            IEnumerable value => GenerateArrayReference(value, blocks),
+            GameObject value => GenerateLinkReference(value, blocks, value.GUID),
+            _ => GenerateLinkReference(obj, blocks, Guid.NewGuid())
+        };
+    }
+
+    private ArrayReference GenerateArrayReference(IEnumerable value,
+        IDictionary<object, ContainerDataBlock> blocks)
+    {
+        var reference = new ArrayReference();
+        foreach (var obj in value)
+            reference.References.Add(GenerateReference(obj, blocks));
+        
+        return reference;
+    }
+
+    private Reference GenerateLinkReference(object fieldValue, 
+        IDictionary<object, ContainerDataBlock> blocks, Guid guid)
+    {
+        var reference = new LinkReference(guid);
+        Serialize(fieldValue.GetType(), guid, fieldValue, blocks);
+        return reference; 
+    }
+
+    public T Deserialize<T>(Guid guid)
+    {
+        var dictionary = new Dictionary<Guid, object>();
+        var value = (T) Deserialize(typeof(T), guid, dictionary);
+        dictionary.Clear();
+        return value;
+    }
+    private object Deserialize(Type type, Guid guid, IDictionary<Guid, object> objects)
+    {
+        if (objects.TryGetValue(guid, out var obj)) return obj;
+        var block = this[guid];
+        obj = RuntimeHelpers.GetUninitializedObject(type);
+        if (obj is GameObject gameObject) gameObject.GUID = guid;
+        
+        objects.Add(guid, obj);
+        foreach (var info in type.GetFields(Flags))
+        {
+            if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
+            info.SetValue(obj, Convert.ChangeType(block.References[info.Name].Get(g => 
+                Deserialize(info.FieldType, g, objects)), info.FieldType));
+        }
+        foreach (var info in type.GetProperties(Flags))
+        {
+            if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
+            info.SetValue(obj, Convert.ChangeType(block.References[info.Name].Get(g => 
+                Deserialize(info.PropertyType, g, objects)), info.PropertyType));
+        }
+        return obj;
+    }
+
+    public string ToString(IContainerSerializer serializer)
+    {
+        return Default.GetString(serializer.Serialize(this));
+    }
+}

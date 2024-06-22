@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Runtime.InteropServices.JavaScript;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using IgdrasilEngine.Engine.IO.Container.References;
 
@@ -99,7 +100,27 @@ public class JsonContainerSerializer : IContainerSerializer
                     value.Value
                 }
             },
+            ArrayReference value => SerializeArrayReference(value),
             _ => throw new NotImplementedException("Reference not implemented!")
+        };
+    }
+
+    private static JsonObject SerializeArrayReference(ArrayReference value)
+    {
+        var json = new JsonArray();
+        foreach (var reference in value.References)
+            json.Add(SerializeReference(reference));
+        
+        return new JsonObject
+        {
+            {
+                "Type", 
+                "Array"
+            },
+            {
+                "Value", 
+                json
+            }
         };
     }
 
@@ -128,7 +149,7 @@ public class JsonContainerSerializer : IContainerSerializer
                         throw new JsonException("Name is null!");
                     if (referenceYaml == null)
                         throw new JsonException("Reference is null!");
-                    block.References.Add(name, ReferenceDeserialize(referenceYaml));
+                    block.References.Add(name, DeserializeReference(referenceYaml));
                 }
 
                 container.Add(block);
@@ -136,7 +157,7 @@ public class JsonContainerSerializer : IContainerSerializer
             return container;
         }
     }
-    private static Reference ReferenceDeserialize(JsonNode referenceNode)
+    private static Reference DeserializeReference(JsonNode referenceNode)
     {
         switch (referenceNode)
         {
@@ -156,11 +177,22 @@ public class JsonContainerSerializer : IContainerSerializer
                         as JsonValue)?.GetValue<ulong>() ?? throw new FormatException()), 
                     "String" => new StringReference((node["Value"] 
                         as JsonValue)?.GetValue<string>() ?? throw new FormatException()),
+                    "Array" => DeserializeArrayReference(node["Value"] as JsonArray
+                                                         ?? throw new FormatException()),
                     null => throw new NotImplementedException("Type is null!"),
                     _ => throw new NotImplementedException("Reference not implemented!")
                 };
             default:
                 throw new NotImplementedException("Reference not implemented!");
         }
+    }
+
+    private static ArrayReference DeserializeArrayReference(JsonArray array)
+    {
+        var reference = new ArrayReference();
+        foreach (var node in array)
+            reference.References.Add(DeserializeReference(node ?? throw new FormatException()));
+        
+        return reference;
     }
 }
