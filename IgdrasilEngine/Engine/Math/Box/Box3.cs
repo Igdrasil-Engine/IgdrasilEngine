@@ -4,6 +4,7 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math.Box;
 
+[Serializable]
 public struct Box3
 {
     [SerializableField] public Vector3 Min;

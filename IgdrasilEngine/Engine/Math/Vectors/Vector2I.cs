@@ -2,6 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Math.Vectors;
 
+[Serializable]
 public struct Vector2I
 {
     [SerializableField] public int X;

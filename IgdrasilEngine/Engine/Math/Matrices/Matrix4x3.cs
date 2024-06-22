@@ -1,5 +1,8 @@
 using IgdrasilEngine.Editor.Attributes;
 
+namespace IgdrasilEngine.Engine.Math.Matrices;
+
+[Serializable]
 public struct Matrix4x3
 {
 	[SerializableField] public readonly float M11;

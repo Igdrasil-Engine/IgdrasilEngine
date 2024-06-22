@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using IgdrasilEngine.Engine.IO.Container.References;
+using IgdrasilStorage.IO;
 
 namespace IgdrasilEngine.Engine.IO.Container.Serializers;
 
@@ -91,7 +92,7 @@ public class PropertyContainerSerializer : IContainerSerializer
 
     public UniversalObjectContainer Deserialize(byte[] data)
     {
-        var containerTree = new PropertyTree();
+        var containerTree = new PropertiesUtils.PropertyTree();
         using var stream = new MemoryStream(data);
         using (var reader = new StreamReader(stream))
         {
@@ -122,7 +123,7 @@ public class PropertyContainerSerializer : IContainerSerializer
         return container;
     }
 
-    private static Reference DeserializeReference(PropertyTree referenceTree)
+    private static Reference DeserializeReference(PropertiesUtils.PropertyTree referenceTree)
     {
         return referenceTree["type"].Value switch
         {
@@ -140,54 +141,11 @@ public class PropertyContainerSerializer : IContainerSerializer
         };
     }
 
-    private static ArrayReference DeserializeArrayReference(PropertyTree tree)
+    private static ArrayReference DeserializeArrayReference(PropertiesUtils.PropertyTree tree)
     {
         var reference = new ArrayReference();
         foreach (var key in tree.Keys)
             reference.References.Add(DeserializeReference(tree[key]));
         return reference;
-    }
-
-    private class PropertyTree
-    {
-        public string? Value { get; private set; }
-        private readonly Dictionary<string, PropertyTree> _branches = new();
-        public PropertyTree this[string str] => _branches[str];
-        public IEnumerable<string> Keys => _branches.Keys;
-
-        public void Add(string path, string value)
-        {
-            var pos = path.IndexOf('.');
-            if (pos < 0)
-            {
-                if (!_branches.ContainsKey(path))
-                    _branches.Add(path, new PropertyTree());
-                _branches[path].Value = value;
-            }
-            else
-            {
-                var key = path[..pos];
-                if (!_branches.ContainsKey(key))
-                    _branches.Add(key, new PropertyTree());
-                _branches[key].Add(path[(pos + 1)..], value);
-            }
-        }
-        public void Remove(string path)
-        {
-            var pos = path.IndexOf('.');
-            if (pos < 0)
-            {
-                _branches[path].Value = null;
-                if (_branches[path].Value == null && _branches[path]._branches.Count == 0)
-                    _branches.Remove(path);
-            }
-            else
-            {
-                var key = path[..pos];
-                _branches[key].Remove(path[(pos + 1)..]);
-                if (_branches[key].Value == null && _branches[key]._branches.Count == 0)
-                    _branches.Remove(key);
-            }
-        }
     }
 }

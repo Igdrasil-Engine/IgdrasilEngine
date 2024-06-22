@@ -144,7 +144,7 @@ container.Serialize(guid2, b);
 // if (Equals(a1, dec)) Console.WriteLine("Equals!");
 
 
-var serializer = new YamlContainerSerializer();
+var serializer = new JsonContainerSerializer();
 ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer, container);
 Console.WriteLine(container.ToString(new XmlContainerSerializer()));
 

@@ -1,0 +1,20 @@
+﻿using IgdrasilEngine.Editor.Attributes;
+
+namespace IgdrasilEngine.Engine.Math.Vectors;
+
+[Serializable]
+public struct Vector4I
+{
+    [SerializableField] public int X;
+    [SerializableField] public int Y;
+    [SerializableField] public int Z;
+    [SerializableField] public int W;
+    
+    public Vector4I(int x, int y, int z, int w)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+        W = w;
+    }
+}
