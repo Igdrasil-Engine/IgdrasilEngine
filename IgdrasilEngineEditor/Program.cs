@@ -123,7 +123,6 @@
 //
 // Start();
 
-using System.IO.Compression;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.Container;
@@ -134,10 +133,10 @@ container.Serialize(Guid.NewGuid(), new A("Object A1", 174, -17));
 
 var a = new A("Object A2", 133, 24);
 var b = new B("Object B", 13.774f, a);
-a.val = b;
+a.Val = b;
 container.Serialize(Guid.NewGuid(), b);
 
-var serializer = new JsonContainerSerializer();
+var serializer = new PropertyContainerSerializer();
 ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test", serializer, container);
 Console.WriteLine(container.ToString(new YamlContainerSerializer()));
 
@@ -146,28 +145,28 @@ Console.WriteLine(container?.ToString(new YamlContainerSerializer()));
 
 class A
 {
-    [SerializableField] public string text;
-    [SerializableField] public uint number;
-    [SerializableField] public int metrics;
-    [SerializableField] public B val;
+    [SerializableField] public string Text;
+    [SerializableField] public uint Number;
+    [SerializableField] public int Metrics;
+    [SerializableField] public B Val;
 
     public A(string text, uint number, int metrics)
     {
-        this.text = text;
-        this.number = number;
-        this.metrics = metrics;
+        Text = text;
+        Number = number;
+        Metrics = metrics;
     }
 }
 class B
 {
-    [SerializableField] public string text;
-    [SerializableField] public float module;
-    [SerializableField] public A val;
+    [SerializableField] public string Text;
+    [SerializableField] public float Module;
+    [SerializableField] public A Val;
 
     public B(string text, float module, A val)
     {
-        this.text = text;
-        this.module = module;
-        this.val = val;
+        Text = text;
+        Module = module;
+        Val = val;
     }
 }

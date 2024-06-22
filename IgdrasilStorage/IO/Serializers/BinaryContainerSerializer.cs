@@ -50,6 +50,7 @@ public class BinaryContainerSerializer : IContainerSerializer
                 }
             }
             writer.Flush();
+            writer.Close();
         }
         return stream.ToArray();
     }
