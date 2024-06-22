@@ -1,0 +1,168 @@
+﻿using System.Globalization;
+using IgdrasilEngine.Engine.IO.Container;
+using IgdrasilEngine.Engine.IO.Container.References;
+using YamlDotNet.Core;
+using YamlDotNet.RepresentationModel;
+
+namespace IgdrasilEngine.Engine.IO.Serializers;
+
+public class YamlContainerSerializer : IContainerSerializer
+{
+    public byte[] Serialize(UniversalObjectContainer container)
+    {
+        var containerYaml = new YamlMappingNode();
+        foreach (var guid in container.GUIDs)
+        {
+            var block = container[guid];
+            var referencesYaml = new YamlMappingNode();
+            foreach (var (key, value) in block.References)
+                referencesYaml.Add(key, SerializeReference(value));
+            
+            containerYaml.Add(guid.ToString(), referencesYaml);
+        }
+
+        var stream = new YamlStream(new YamlDocument(containerYaml));
+        using var memoryStream = new MemoryStream();
+        using (var writer = new StreamWriter(memoryStream))
+            stream.Save(writer, false);
+            
+        return memoryStream.ToArray();
+    }
+
+    private static YamlNode SerializeReference(Reference reference)
+    {
+        return reference switch
+        {
+            LinkReference value => new YamlMappingNode
+            {
+                {
+                    "Type", 
+                    "Link"
+                },
+                {
+                    "Value", 
+                    value.GUID.ToString()
+                }
+            },
+            NullReference => new YamlMappingNode
+            {
+                {
+                    "Type", 
+                    "Null"
+                }
+            },
+            RealNumberReference value => new YamlMappingNode
+            {
+                {
+                    "Type", 
+                    "RealNumber"
+                },
+                {
+                    "Value", 
+                    value.Value.ToString(CultureInfo.InvariantCulture)
+                }
+            },
+            SignedNumberReference value => new YamlMappingNode
+            {
+                {
+                    "Type", 
+                    "SignedNumber"
+                },
+                {
+                    "Value", 
+                    value.Value.ToString(CultureInfo.InvariantCulture)
+                }
+            },
+            StringReference value => new YamlMappingNode
+            {
+                {
+                    "Type",
+                    "String"
+                },
+                {
+                    "Value", 
+                    value.Value
+                }
+            },
+            UnsignedNumberReference value => new YamlMappingNode
+            {
+                {
+                    "Type", 
+                    "UnsignedNumber"
+                },
+                {
+                    "Value", 
+                    value.Value.ToString(CultureInfo.InvariantCulture)
+                }
+            },
+            _ => throw new NotImplementedException("Reference not implemented!")
+        };
+    }
+
+    public UniversalObjectContainer? Deserialize(byte[] data)
+    {
+        var yaml = new YamlStream();
+        using(var memoryStream = new MemoryStream(data, false))
+        {
+            yaml.Load(new StreamReader(memoryStream));
+        }
+        var container = new UniversalObjectContainer();
+        var decoded = false;
+        foreach (var document in yaml.Documents)
+        {
+            if (document.RootNode is not YamlMappingNode node) continue;
+            foreach (var (key, value) in node.Children)
+            {
+                if (key is not YamlScalarNode guidYaml)
+                    throw new YamlException(key.Start, key.End,"GUID is not scalar!");
+                if (!Guid.TryParse(guidYaml.Value, out var guid))
+                    throw new YamlException(key.Start, key.End,"GUID parsing error!");
+                
+                if (value is not YamlMappingNode referencesYaml)
+                    throw new YamlException(value.Start, value.End,"References is not mapping!");
+                var block = new ContainerDataBlock(guid);
+                foreach (var (nameYaml, referenceYaml) in referencesYaml)
+                {
+                    if (nameYaml is not YamlScalarNode nameScalar)
+                        throw new YamlException(nameYaml.Start, nameYaml.End,"Name is not scalar!");
+                    if (nameScalar.Value == null)
+                        throw new YamlException(nameYaml.Start, nameYaml.End,"Name is null!");
+                    block.References.Add(nameScalar.Value, ReferenceDeserialize(referenceYaml));
+                }
+                
+                container.Add(block);
+            }
+            decoded = true;
+        }
+
+        return decoded ? container : null;
+    }
+
+    private static Reference ReferenceDeserialize(YamlNode referenceYaml)
+    {
+        switch (referenceYaml)
+        {
+            case YamlMappingNode node:
+                if (node["Type"] is not YamlScalarNode typeYaml)
+                    throw new NotImplementedException("Type is not scalar!");
+                return typeYaml.Value switch
+                {
+                    "Link" => new LinkReference(Guid.Parse((node["Value"] 
+                        as YamlScalarNode)?.Value ?? throw new FormatException())),
+                    "Null" => new NullReference(),
+                    "RealNumber" => new RealNumberReference(double.Parse((node["Value"] 
+                        as YamlScalarNode)?.Value ?? throw new FormatException(), CultureInfo.InvariantCulture)),
+                    "SignedNumber" => new SignedNumberReference(long.Parse((node["Value"] 
+                        as YamlScalarNode)?.Value ?? throw new FormatException(), CultureInfo.InvariantCulture)),
+                    "UnsignedNumber" => new UnsignedNumberReference(ulong.Parse((node["Value"] 
+                        as YamlScalarNode)?.Value ?? throw new FormatException(), CultureInfo.InvariantCulture)),
+                    "String" => new StringReference((node["Value"] 
+                        as YamlScalarNode)?.Value ?? throw new FormatException()),
+                    null => throw new NotImplementedException("Type is null!"),
+                    _ => throw new NotImplementedException("Reference not implemented!")
+                };
+            default:
+                throw new NotImplementedException("Reference not implemented!");
+        }
+    }
+}

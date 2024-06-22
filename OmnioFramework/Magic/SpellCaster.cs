@@ -1,4 +1,6 @@
-﻿using IgdrasilEngine.Engine.SceneManagement;
+﻿
+
+using IgdrasilEngine.Engine.SceneManagement;
 
 namespace OmnioFramework.Magic;
 

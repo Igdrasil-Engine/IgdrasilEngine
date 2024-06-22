@@ -1,0 +1,19 @@
+﻿namespace IgdrasilEngine.Engine.IO.Container.References;
+
+public class UnsignedNumberReference : Reference
+{
+    public ulong Value { get; }
+    public uint ToInt => (uint) Value;
+    public ushort ToShort => (ushort) Value;
+
+    public UnsignedNumberReference(ulong value)
+    {
+        Value = value;
+    }
+
+
+    public object Get(Func<Guid, object> deserialize)
+    {
+        return Value;
+    }
+}

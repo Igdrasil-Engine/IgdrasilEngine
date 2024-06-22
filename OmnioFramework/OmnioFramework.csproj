@@ -12,7 +12,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
+      <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
     </ItemGroup>
 
 </Project>
