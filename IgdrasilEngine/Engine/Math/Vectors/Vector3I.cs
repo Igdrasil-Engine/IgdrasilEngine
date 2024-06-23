@@ -15,4 +15,8 @@ public struct Vector3I
         Y = y;
         Z = z;
     }
+    public override string ToString()
+    {
+        return $"({X:f4}, {Y:f4}, {Z:f4})";
+    }
 }

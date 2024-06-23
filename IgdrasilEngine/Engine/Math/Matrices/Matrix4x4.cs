@@ -91,7 +91,15 @@ public struct Matrix4x4
 			a.M41 - b.M41, a.M42 - b.M42, a.M43 - b.M43, a.M44 - b.M44
 		);
 	}
-
+	public static Vector4 operator *(Matrix4x4 a, Vector4 b)
+	{
+		return new Vector4(
+			a.M11 * b.X + a.M12 * b.Y + a.M13 * b.Z + a.M14 * b.W,
+			a.M21 * b.X + a.M22 * b.Y + a.M23 * b.Z + a.M24 * b.W,
+			a.M31 * b.X + a.M32 * b.Y + a.M33 * b.Z + a.M34 * b.W,
+			a.M41 * b.X + a.M42 * b.Y + a.M43 * b.Z + a.M44 * b.W
+		);
+	}
 	public static Matrix2x4 operator *(Matrix4x4 a, Matrix2x4 b)
 	{
 		return new Matrix2x4(
@@ -266,5 +274,12 @@ public struct Matrix4x4
 		    0, sin, cos, center.Z * (1 - cos) - center.Y * sin,
 		    0, 0, 0, 1
 	    );
+    }
+    public override string ToString()
+    {
+	    return $"|{M11:f4}, {M12:f4}, {M13:f4}, {M14:f4}|\n" +
+	           $"|{M21:f4}, {M22:f4}, {M23:f4}, {M24:f4}|\n" +
+	           $"|{M31:f4}, {M32:f4}, {M33:f4}, {M34:f4}|\n" +
+	           $"|{M41:f4}, {M42:f4}, {M43:f4}, {M44:f4}|";
     }
 }

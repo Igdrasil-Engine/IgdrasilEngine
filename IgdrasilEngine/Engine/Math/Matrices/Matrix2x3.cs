@@ -1,4 +1,5 @@
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math.Matrices;
 
@@ -55,7 +56,15 @@ public struct Matrix2x3
 			a.M31 - b.M31, a.M32 - b.M32
 		);
 	}
-
+	
+	public static Vector3 operator *(Matrix2x3 a, Vector2 b)
+	{
+		return new Vector3(
+			a.M11 * b.X + a.M12 * b.Y,
+			a.M21 * b.X + a.M22 * b.Y,
+			a.M31 * b.X + a.M32 * b.Y
+		);
+	}
 	public static Matrix2x3 operator *(Matrix2x3 a, Matrix2x2 b)
 	{
 		return new Matrix2x3(
@@ -99,5 +108,11 @@ public struct Matrix2x3
 			a.M31 * b.M13 + a.M32 * b.M23,
 			a.M31 * b.M14 + a.M32 * b.M24
 		);
+	}
+	public override string ToString()
+	{
+		return $"|{M11:f4}, {M12:f4}|\n" +
+		       $"|{M21:f4}, {M22:f4}|\n" +
+		       $"|{M31:f4}, {M32:f4}|";
 	}
 }

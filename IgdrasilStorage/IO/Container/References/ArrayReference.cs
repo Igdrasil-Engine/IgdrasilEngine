@@ -1,4 +1,6 @@
-﻿namespace IgdrasilEngine.Engine.IO.Container.References;
+﻿using System.Collections;
+
+namespace IgdrasilEngine.Engine.IO.Container.References;
 
 public class ArrayReference : Reference
 {
@@ -11,8 +13,21 @@ public class ArrayReference : Reference
 
     public ArrayReference() : this(new List<Reference>()) { }
 
-    public object Get(Func<Guid, object> deserialize)
+    public object? Get(Type type, Func<Guid, object> deserialize)
     {
-        return References.Select(reference => reference.Get(deserialize)).ToList();
+        if (type.IsArray)
+        {
+            var array = References.Select(reference => reference.Get(type.GetElementType()!, deserialize)).ToArray();
+            var wrappedArray = Array.CreateInstance(type.GetElementType()!, array.Length);
+            array.CopyTo(wrappedArray, 0);
+            return wrappedArray;
+        }
+
+        if (type.IsAssignableFrom(typeof(IList)))
+        {
+            return References.Select(reference => reference.Get(type.GenericTypeArguments[0], deserialize)).ToList();
+        }
+
+        return null;
     }
 }

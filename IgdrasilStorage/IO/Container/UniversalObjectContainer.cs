@@ -111,25 +111,45 @@ public class UniversalObjectContainer
         dictionary.Clear();
         return value;
     }
+    public object Deserialize(Guid guid, Type type)
+    {
+        var dictionary = new Dictionary<Guid, object>();
+        var value = Deserialize(type, guid, dictionary);
+        dictionary.Clear();
+        return value;
+    }
     private object Deserialize(Type type, Guid guid, IDictionary<Guid, object> objects)
     {
         if (objects.TryGetValue(guid, out var obj)) return obj;
         var block = this[guid];
-        obj = RuntimeHelpers.GetUninitializedObject(type);
+        try {
+            obj = Activator.CreateInstance(type);
+        }catch (MissingMethodException) {
+            obj = RuntimeHelpers.GetUninitializedObject(type);
+        }
+
         if (obj is GameObject gameObject) gameObject.GUID = guid;
         
         objects.Add(guid, obj);
         foreach (var info in type.GetFields(Flags))
         {
             if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-            info.SetValue(obj, Convert.ChangeType(block.References[info.Name].Get(g => 
-                Deserialize(info.FieldType, g, objects)), info.FieldType));
+            var o = block.References[info.Name].Get(info.FieldType, g => Deserialize(info.FieldType, g, objects));
+            try {
+                info.SetValue(obj, o);
+            } catch (Exception) {
+                info.SetValue(obj, Convert.ChangeType(o, info.FieldType));
+            }
         }
         foreach (var info in type.GetProperties(Flags))
         {
             if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-            info.SetValue(obj, Convert.ChangeType(block.References[info.Name].Get(g => 
-                Deserialize(info.PropertyType, g, objects)), info.PropertyType));
+            var o = block.References[info.Name].Get(info.PropertyType, g => Deserialize(info.PropertyType, g, objects));
+            try {
+                info.SetValue(obj, o);
+            } catch (Exception) {
+                info.SetValue(obj, Convert.ChangeType(0, info.PropertyType));
+            }
         }
         return obj;
     }

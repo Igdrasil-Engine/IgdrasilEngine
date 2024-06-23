@@ -66,7 +66,14 @@ public struct Matrix3x3
 			a.M31 - b.M31, a.M32 - b.M32, a.M33 - b.M33
 		);
 	}
-
+	public static Vector3 operator *(Matrix3x3 a, Vector3 b)
+	{
+		return new Vector3(
+			a.M11 * b.X + a.M12 * b.Y + a.M13 * b.Z,
+			a.M21 * b.X + a.M22 * b.Y + a.M23 * b.Z,
+			a.M31 * b.X + a.M32 * b.Y + a.M33 * b.Z
+		);
+	}
 	public static Matrix2x3 operator *(Matrix3x3 a, Matrix2x3 b)
 	{
 		return new Matrix2x3(
@@ -175,5 +182,11 @@ public struct Matrix3x3
             0,       0,       1, 0, 
             mtx.M31, mtx.M32, 0, mtx.M33
         );
+    }
+    public override string ToString()
+    {
+	    return $"|{M11:f4}, {M12:f4}, {M13:f4}|\n" +
+	           $"|{M21:f4}, {M22:f4}, {M23:f4}|\n" +
+	           $"|{M31:f4}, {M32:f4}, {M33:f4}|";
     }
 }

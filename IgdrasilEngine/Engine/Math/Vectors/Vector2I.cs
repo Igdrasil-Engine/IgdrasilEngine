@@ -13,4 +13,8 @@ public struct Vector2I
         X = x;
         Y = y;
     }
+    public override string ToString()
+    {
+        return $"({X:f4}, {Y:f4})";
+    }
 }

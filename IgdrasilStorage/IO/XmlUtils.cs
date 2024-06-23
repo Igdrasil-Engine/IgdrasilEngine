@@ -9,6 +9,7 @@ public static class XmlUtils
         var serializer = new XmlSerializer(value.GetType());
         using var stream = new MemoryStream();
         serializer.Serialize(stream, value);
+        stream.Position = 0;
 
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
@@ -19,6 +20,7 @@ public static class XmlUtils
         using var stream = new MemoryStream();
         using(var writer = new StreamWriter(stream))
             writer.Write(value);
+        stream.Position = 0;
         return serializer.Deserialize(stream);
     }
 }

@@ -1,21 +1,11 @@
 ﻿using Auximun;
-using IgdrasilEngine.w_Old.Engine.ECS;
-using IgdrasilEngine.w_Old.Engine.Graphics.Buffers;
-using IgdrasilEngine.w_Old.Engine.Graphics.Drawables;
-using IgdrasilEngine.w_Old.Engine.Graphics.Structures;
-using IgdrasilEngine.w_Old.Engine.SceneManagement;
-using IgdrasilEngine.w_Old.Structure.Materials;
-using IgdrasilEngine.w_Old.Structure.Render.Components;
-using IgdrasilEngine.w_Old.Structure.Render.Systems;
-using IgdrasilEngine.w_Old.Structure.Tilemap;
-using IgdrasilEngine.w_Old.Structure.UI.Components;
-using IgdrasilEngine.w_Old.Structure.UI.Systems;
-using OpenTK.Graphics.OpenGL;
-using OpenTK.Mathematics;
-using OpenTK.Windowing.Common;
-using OpenTK.Windowing.Desktop;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics.Drawables;
+using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.SceneManagement;
+using Veldrid;
+using Veldrid.OpenGLBinding;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
-using Transform = IgdrasilEngine.w_Old.Structure.Objects.Components.Transform;
 
 Initialize(new NativeWindowSettings
 {

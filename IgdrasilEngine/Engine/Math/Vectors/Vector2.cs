@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Math.Matrices;
 
 namespace IgdrasilEngine.Engine.Math.Vectors;
 
@@ -23,6 +24,11 @@ public struct Vector2
     {
         X = x;
         Y = y;
+    }
+    public Vector2(Vector3 vec)
+    {
+        X = vec.X / vec.Z;
+        Y = vec.Y / vec.Z;
     }
     
     
@@ -68,6 +74,58 @@ public struct Vector2
             a.Y / b
         );
     }
+
+    public static Matrix3x2 operator *(Vector2 a, Vector3 b)
+    {
+        return new Matrix3x2(
+            a.X * b.X,
+            a.X * b.Y,
+            a.X * b.Z,
+            a.Y * b.X,
+            a.Y * b.Y,
+            a.Y * b.Z
+        );
+    }
+
+    public static Matrix4x2 operator *(Vector2 a, Vector4 b)
+    {
+        return new Matrix4x2(
+            a.X * b.X,
+            a.X * b.Y,
+            a.X * b.Z,
+            a.X * b.W,
+            a.Y * b.X,
+            a.Y * b.Y,
+            a.Y * b.Z,
+            a.Y * b.W
+        );
+    }
+    public static Vector2 operator *(Vector2 a, Matrix2x2 b)
+    {
+        return new Vector2(
+            a.X * b.M11 + a.Y * b.M21,
+            a.X * b.M12 + a.Y * b.M22
+        );
+    }
+
+    public static Vector3 operator *(Vector2 a, Matrix3x2 b)
+    {
+        return new Vector3(
+            a.X * b.M11 + a.Y * b.M21,
+            a.X * b.M12 + a.Y * b.M22,
+            a.X * b.M13 + a.Y * b.M23
+        );
+    }
+
+    public static Vector4 operator *(Vector2 a, Matrix4x2 b)
+    {
+        return new Vector4(
+            a.X * b.M11 + a.Y * b.M21,
+            a.X * b.M12 + a.Y * b.M22,
+            a.X * b.M13 + a.Y * b.M23,
+            a.X * b.M14 + a.Y * b.M24
+        );
+    }
     
     public static float DistanceSquared(Vector2 a, Vector2 b)
     {
@@ -82,6 +140,13 @@ public struct Vector2
     public static float Dot(Vector2 a, Vector2 b)
     {
         return a.X * b.X + a.Y * b.Y;
+    }
+    public static Matrix2x2 CombinationMatrix(Vector2 a, Vector2 b)
+    {
+        return new Matrix2x2(
+            a.X * b.X, a.X * b.Y,
+            a.Y * b.X, a.Y * b.Y
+        );
     }
     
     public static float Cross(Vector2 a, Vector2 b)
@@ -103,5 +168,10 @@ public struct Vector2
             MathF.Max(a.X, b.X),
             MathF.Max(a.Y, b.Y)
         );
+    }
+
+    public override string ToString()
+    {
+        return $"({X:f4}, {Y:f4})";
     }
 }

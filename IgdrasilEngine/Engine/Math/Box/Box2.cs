@@ -69,4 +69,8 @@ public struct Box2
         return point.X > Min.X && point.X < Max.X 
                && point.Y > Min.Y && point.Y < Max.Y;
     }
+    public override string ToString()
+    {
+        return $"[{Min}, {Max}]";
+    }
 }

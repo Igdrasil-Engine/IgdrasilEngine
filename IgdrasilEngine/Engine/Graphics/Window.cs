@@ -1,4 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Runtime;
+using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Game.Components;
 using Veldrid;
 using Veldrid.Sdl2;
 using Veldrid.StartupUtilities;
@@ -9,24 +11,14 @@ namespace IgdrasilEngine.Engine.Graphics;
 
 public class GameWindow
 {
-    private RenderContext? _context;
     private CommandList _commandList;
     
     public Sdl2Window Window { get; }
     public GraphicsDevice Device { get; private set; }
     public ResourceFactory Factory { get; private set;  }
 
-    public RenderContext? Context
-    {
-        get => _context;
-        set
-        {
-            _context = value;
-            _context?.Create();
-        }
-    }
-
     public event Action Update;
+    public event Action EngineChanged;
 
     public GameWindow(WindowCreateInfo info, GraphicsBackend engine, GraphicsDeviceOptions options)
     {
@@ -35,11 +27,10 @@ public class GameWindow
     }
     private void SetEngine(GraphicsBackend engine, GraphicsDeviceOptions options)
     {
-        _context?.Dispose();
         Device = VeldridStartup.CreateGraphicsDevice(Window, options, engine);
         Factory = Device.ResourceFactory;
         _commandList = Factory.CreateCommandList();
-        _context?.Create();
+        EngineChanged.Invoke();
     }
     
     public void Run()
@@ -51,15 +42,18 @@ public class GameWindow
             Render();
         }
         
-        _context?.Dispose();
+        SceneManager.Current?.Camera?.Context?.Dispose();
         _commandList.Dispose();
         Device.Dispose();
     }
 
     private void Render()
     {
+        if (SceneManager.Current?.Camera?.Context == null) return;
+        SceneManager.Current.Camera.Context.Framebuffer = Device.SwapchainFramebuffer;
+        
         _commandList.Begin();
-        _context?.Render(_commandList);
+        SceneManager.Current.Render(_commandList);
         _commandList.End();
         
         Device.SubmitCommands(_commandList);

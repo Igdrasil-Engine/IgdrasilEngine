@@ -10,7 +10,7 @@ public class StringReference : Reference
     }
 
 
-    public object Get(Func<Guid, object> deserialize)
+    public object? Get(Type type, Func<Guid, object> deserialize)
     {
         return Value;
     }

@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Math.Matrices;
 
 namespace IgdrasilEngine.Engine.Math.Vectors;
 
@@ -29,6 +30,19 @@ public struct Vector3
         Y = y;
         Z = z;
     }
+    
+    public Vector3(Vector2 vec)
+    {
+        X = vec.X;
+        Y = vec.Y;
+        Z = 1;
+    }
+    public Vector3(Vector4 vec)
+    {
+        X = vec.X / vec.W;
+        Y = vec.Y / vec.W;
+        Z = vec.Z / vec.W;
+    }
 
     public static Vector3 operator+(Vector3 a, Vector3 b)
     {
@@ -54,6 +68,7 @@ public struct Vector3
             a.Z * b.Z
         );
     }
+    
     public static Vector3 operator*(Vector3 a, float b)
     {
         return new Vector3(
@@ -78,6 +93,61 @@ public struct Vector3
             a.Z / b
         );
     }
+    public static Matrix2x3 operator *(Vector3 a, Vector2 b)
+    {
+        return new Matrix2x3(
+            a.X * b.X,
+            a.X * b.Y,
+            a.Y * b.X,
+            a.Y * b.Y,
+            a.Z * b.X,
+            a.Z * b.Y
+        );
+    }
+
+    public static Matrix4x3 operator *(Vector3 a, Vector4 b)
+    {
+        return new Matrix4x3(
+            a.X * b.X,
+            a.X * b.Y,
+            a.X * b.Z,
+            a.X * b.W,
+            a.Y * b.X,
+            a.Y * b.Y,
+            a.Y * b.Z,
+            a.Y * b.W,
+            a.Z * b.X,
+            a.Z * b.Y,
+            a.Z * b.Z,
+            a.Z * b.W
+        );
+    }
+    public static Vector2 operator *(Vector3 a, Matrix2x3 b)
+    {
+        return new Vector2(
+            a.X * b.M11 + a.Y * b.M21 + a.Z * b.M31,
+            a.X * b.M12 + a.Y * b.M22 + a.Z * b.M32
+        );
+    }
+
+    public static Vector3 operator *(Vector3 a, Matrix3x3 b)
+    {
+        return new Vector3(
+            a.X * b.M11 + a.Y * b.M21 + a.Z * b.M31,
+            a.X * b.M12 + a.Y * b.M22 + a.Z * b.M32,
+            a.X * b.M13 + a.Y * b.M23 + a.Z * b.M33
+        );
+    }
+
+    public static Vector4 operator *(Vector3 a, Matrix4x3 b)
+    {
+        return new Vector4(
+            a.X * b.M11 + a.Y * b.M21 + a.Z * b.M31,
+            a.X * b.M12 + a.Y * b.M22 + a.Z * b.M32,
+            a.X * b.M13 + a.Y * b.M23 + a.Z * b.M33,
+            a.X * b.M14 + a.Y * b.M24 + a.Z * b.M34
+        );
+    }
     
     public static float DistanceSquared(Vector3 a, Vector3 b)
     {
@@ -92,6 +162,14 @@ public struct Vector3
     public static float Dot(Vector3 a, Vector3 b)
     {
         return a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+    }
+    public static Matrix3x3 CombinationMatrix(Vector3 a, Vector3 b)
+    {
+        return new Matrix3x3(
+            a.X * b.X, a.X * b.Y, a.X * b.Z,
+            a.Y * b.X, a.Y * b.Y, a.Y * b.Z,
+            a.Z * b.X, a.Z * b.Y, a.Z * b.Z
+        );
     }
 
     public static Vector3 Cross(Vector3 a, Vector3 b)
@@ -120,5 +198,9 @@ public struct Vector3
             MathF.Max(a.Y, b.Y),
             MathF.Max(a.Z, b.Z)
         );
+    }
+    public override string ToString()
+    {
+        return $"({X:f4}, {Y:f4}, {Z:f4})";
     }
 }

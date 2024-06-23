@@ -2,7 +2,7 @@
 
 public class NullReference : Reference
 {
-    public object? Get(Func<Guid, object> deserialize)
+    public object? Get(Type type, Func<Guid, object> deserialize)
     {
         return null;
     }

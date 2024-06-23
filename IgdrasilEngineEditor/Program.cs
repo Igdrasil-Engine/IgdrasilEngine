@@ -1,7 +1,7 @@
 ﻿// using IgdrasilEngine.Engine.Math.Vectors;
 //
 //
-// const int min = 2;
+// const int min = 1;
 // const int max = 4;
 //
 // for (var sy = min; sy <= max; sy++)
@@ -125,7 +125,7 @@
 
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.IO.Container;
-using IgdrasilEngine.Engine.IO.Container.Serializers;
+using IgdrasilStorage.IO;
 
 
 var container = new UniversalObjectContainer();
@@ -139,25 +139,31 @@ a2.Val = b;
 var guid2 = Guid.NewGuid();
 container.Serialize(guid2, b);
 
-// var dec = container.Deserialize<A>(guid1);
+var dec = container.Deserialize<B>(guid2);
+
+var xmlB = YamlUtils.Serialize(b);
+var xmlDec = YamlUtils.Serialize(dec);
+Console.WriteLine(xmlB);
+Console.WriteLine(xmlDec);
+Console.WriteLine(xmlB == xmlDec);
+
+// var serializer = new JsonContainerSerializer();
+// ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer, container);
+// Console.WriteLine(container.ToString(new XmlContainerSerializer()));
 //
-// if (Equals(a1, dec)) Console.WriteLine("Equals!");
+// container = ContainerIO.Load(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer);
+// Console.WriteLine(container?.ToString(new XmlContainerSerializer()));
 
 
-var serializer = new JsonContainerSerializer();
-ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer, container);
-Console.WriteLine(container.ToString(new XmlContainerSerializer()));
-
-container = ContainerIO.Load(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer);
-Console.WriteLine(container?.ToString(new XmlContainerSerializer()));
-
-
-class A
+[Serializable]
+public class A
 {
     [SerializableField] public string Text;
     [SerializableField] public uint Number;
     [SerializableField] public int[] Metrics;
     [SerializableField] public B Val;
+
+    private A() { }
 
     public A(string text, uint number, int[] metrics)
     {
@@ -165,30 +171,15 @@ class A
         Number = number;
         Metrics = metrics;
     }
-
-    protected bool Equals(A other)
-    {
-        return Text == other.Text && Number == other.Number && Metrics == other.Metrics && Val.Equals(other.Val);
-    }
-
-    public override bool Equals(object? obj)
-    {
-        if (ReferenceEquals(null, obj)) return false;
-        if (ReferenceEquals(this, obj)) return true;
-        if (obj.GetType() != this.GetType()) return false;
-        return Equals((A)obj);
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(Text, Number, Metrics);
-    }
 }
-class B
+[Serializable]
+public class B
 {
     [SerializableField] public string Text;
     [SerializableField] public float Module;
     [SerializableField] public A Val;
+
+    private B() { }
 
     public B(string text, float module, A val)
     {
@@ -196,22 +187,28 @@ class B
         Module = module;
         Val = val;
     }
-
-    protected bool Equals(B other)
-    {
-        return Text == other.Text && Module.Equals(other.Module) && Val.Equals(other.Val);
-    }
-
-    public override bool Equals(object? obj)
-    {
-        if (ReferenceEquals(null, obj)) return false;
-        if (ReferenceEquals(this, obj)) return true;
-        if (obj.GetType() != this.GetType()) return false;
-        return Equals((B)obj);
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(Text, Module);
-    }
 }
+
+// using IgdrasilEngine.Engine.Graphics.Projections;
+// using IgdrasilEngine.Engine.Math.Box;
+// using IgdrasilEngine.Engine.Math.Vectors;
+//
+// var projection = new PerspectiveProjection();
+//
+// var box = new Box3(new Vector3(-1, -1, 4), new Vector3(1, 1, 10));
+// var transform = projection.ComputeTransform(box);
+// var inverse = projection.ComputeTransformInverse(box);
+// Console.WriteLine(transform);
+// Console.WriteLine("----------------------------------------------------");
+// Console.WriteLine(inverse);
+// Console.WriteLine("====================================================");
+// Console.WriteLine(transform * inverse);
+// Console.WriteLine("----------------------------------------------------");
+// Console.WriteLine(inverse * transform);
+// Console.WriteLine();
+//
+// var vec = new Vector3(0.1f, 0.2f, 5);
+// Console.WriteLine(vec);
+// var tr = transform * new Vector4(vec);
+// Console.WriteLine(new Vector3(tr));
+// Console.WriteLine(new Vector3(inverse * tr));

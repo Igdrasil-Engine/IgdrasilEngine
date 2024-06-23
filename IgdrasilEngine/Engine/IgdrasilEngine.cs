@@ -18,11 +18,14 @@ public static class IgdrasilEngine
         Window = new GameWindow(info, backend, options);
     }
 
-    public static void Start()
+    public static void Start(string startScene)
     {
         // TaskManager.AddTask(Window.GetTask());
         // TaskManager.Start();
 
+        if (!SceneManager.Load(startScene) && !SceneManager.Load(0))
+            throw new ApplicationException("Scene list is empty!");
+        
         Window.Update += () => SceneManager.Current?.Update();
         Window.Run();
     }

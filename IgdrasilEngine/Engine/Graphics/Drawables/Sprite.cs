@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 using Veldrid;
 
@@ -10,7 +11,10 @@ public class Sprite : IDrawable, ITransformable
     public Vector2 Position { get; set; }
     public float Rotation { get; set; }
     public Vector2 Center { get; set; }
-    public void Create(RenderContext context)
+
+    [SerializableField] public string? TextureName;
+
+    public void Create(RenderContext context, ResourceFactory factory)
     {
         
     }

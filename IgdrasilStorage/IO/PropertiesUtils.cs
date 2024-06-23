@@ -5,8 +5,9 @@ public static class PropertiesUtils
     public static string Serialize(PropertyTree value)
     {
         using var stream = new MemoryStream();
-        using (var writer = new StreamWriter(stream))
+        using (var writer = new StreamWriter(stream, leaveOpen: true))
             value.Write(writer, "");
+        stream.Position = 0;
 
         using (var reader = new StreamReader(stream))
             return reader.ReadToEnd();
@@ -16,7 +17,7 @@ public static class PropertiesUtils
         var tree = new PropertyTree();
         using var stream = new MemoryStream();
         
-        using (var writer = new StreamWriter(stream))
+        using (var writer = new StreamWriter(stream, leaveOpen: true))
             writer.Write(value);
         
         using (var reader = new StreamReader(stream))
