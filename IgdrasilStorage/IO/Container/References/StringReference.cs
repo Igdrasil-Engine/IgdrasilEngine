@@ -1,4 +1,6 @@
-﻿namespace IgdrasilEngine.Engine.IO.Container.References;
+﻿using IgdrasilEngine.Engine.Utils;
+
+namespace IgdrasilEngine.Engine.IO.Container.References;
 
 public class StringReference : Reference
 {
@@ -12,6 +14,8 @@ public class StringReference : Reference
 
     public object? Get(Type type, Func<Guid, object> deserialize)
     {
+        if (type == typeof(byte[])) 
+            return Compression.Decompress(Convert.FromBase64String(Value));
         return Value;
     }
 }

@@ -123,8 +123,11 @@
 //
 // Start();
 
+using System.IO.Compression;
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.Container;
+using IgdrasilEngine.Engine.IO.Container.Serializers;
 using IgdrasilStorage.IO;
 
 
@@ -139,6 +142,10 @@ a2.Val = b;
 var guid2 = Guid.NewGuid();
 container.Serialize(guid2, b);
 
+var guid3 = Guid.NewGuid();
+using (var stream = new FileStream(@"D:\Data\_Minecraft\minecraft\textures\item\amethyst_shard.png", FileMode.Open))
+    container.Serialize(guid3, new RawImage(stream));
+
 var dec = container.Deserialize<B>(guid2);
 
 var xmlB = YamlUtils.Serialize(b);
@@ -147,12 +154,12 @@ Console.WriteLine(xmlB);
 Console.WriteLine(xmlDec);
 Console.WriteLine(xmlB == xmlDec);
 
-// var serializer = new JsonContainerSerializer();
-// ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer, container);
-// Console.WriteLine(container.ToString(new XmlContainerSerializer()));
-//
-// container = ContainerIO.Load(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer);
-// Console.WriteLine(container?.ToString(new XmlContainerSerializer()));
+var serializer = new JsonContainerSerializer(true);
+ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer, container);
+Console.WriteLine(container.ToString(new XmlContainerSerializer()));
+
+container = ContainerIO.Load(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer);
+Console.WriteLine(container?.ToString(new XmlContainerSerializer()));
 
 
 [Serializable]
@@ -188,27 +195,3 @@ public class B
         Val = val;
     }
 }
-
-// using IgdrasilEngine.Engine.Graphics.Projections;
-// using IgdrasilEngine.Engine.Math.Box;
-// using IgdrasilEngine.Engine.Math.Vectors;
-//
-// var projection = new PerspectiveProjection();
-//
-// var box = new Box3(new Vector3(-1, -1, 4), new Vector3(1, 1, 10));
-// var transform = projection.ComputeTransform(box);
-// var inverse = projection.ComputeTransformInverse(box);
-// Console.WriteLine(transform);
-// Console.WriteLine("----------------------------------------------------");
-// Console.WriteLine(inverse);
-// Console.WriteLine("====================================================");
-// Console.WriteLine(transform * inverse);
-// Console.WriteLine("----------------------------------------------------");
-// Console.WriteLine(inverse * transform);
-// Console.WriteLine();
-//
-// var vec = new Vector3(0.1f, 0.2f, 5);
-// Console.WriteLine(vec);
-// var tr = transform * new Vector4(vec);
-// Console.WriteLine(new Vector3(tr));
-// Console.WriteLine(new Vector3(inverse * tr));

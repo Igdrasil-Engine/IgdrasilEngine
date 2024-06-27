@@ -1,8 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Core;
-using IgdrasilEngine.Engine.Graphics.Core.Interfaces;
-using IgdrasilEngine.Engine.Graphics.Interfaces;
 
 namespace IgdrasilEngine.Engine.ECS;
 

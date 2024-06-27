@@ -5,6 +5,7 @@ public class SignedNumberReference : Reference
     public long Value { get; }
     public int ToInt => (int) Value;
     public short ToShort => (short) Value;
+    public sbyte ToByte => (sbyte) Value;
 
     public SignedNumberReference(long value)
     {

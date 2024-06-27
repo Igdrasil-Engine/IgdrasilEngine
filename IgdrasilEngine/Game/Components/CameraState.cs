@@ -1,13 +1,15 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
+using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Game.Components;
 
 public class CameraState
 {
-    [EditInInspector] public RenderContext? Context;
+    [EditInInspector] public IRenderContext? Context;
 
     private ICameraProjection? _projection;
         

@@ -1,8 +1,12 @@
-﻿using System.Collections;
+﻿using System.Buffers.Text;
+using System.Collections;
 using System.Globalization;
+using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text;
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Utils;
 using static System.Text.Encoding;
 using Convert = System.Convert;
 
@@ -77,10 +81,12 @@ public class UniversalObjectContainer
         return obj switch
         {
             null => new NullReference(),
+            sbyte value => new SignedNumberReference(value),
             short value => new SignedNumberReference(value),
             int value => new SignedNumberReference(value),
             long value => new SignedNumberReference(value),
             
+            byte value => new SignedNumberReference(value),
             ushort value => new UnsignedNumberReference(value),
             uint value => new UnsignedNumberReference(value),
             ulong value => new UnsignedNumberReference(value),
@@ -88,6 +94,8 @@ public class UniversalObjectContainer
             float value => new RealNumberReference(value),
             double value => new RealNumberReference(value),
             
+            byte[] value => new StringReference(Convert.ToBase64String(
+                Compression.Compress(value, CompressionLevel.Optimal))),
             IConvertible value => new StringReference(value.ToString(CultureInfo.InvariantCulture)),
             IEnumerable value => GenerateArrayReference(value, blocks),
             GameObject value => GenerateLinkReference(value, blocks, value.GUID),
