@@ -4,18 +4,18 @@ using Silk.NET.OpenGL;
 namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
 
 
-public class VertexBuffer<T> : IDisposable where T : unmanaged
+public class GLVertexBuffer<T> : IVertexBuffer<T> where T : unmanaged
 {
-    private readonly uint _handle;
+    private readonly uint _buffer;
     private readonly GL _gl;
     private readonly BufferTargetARB _target;
     private readonly int _vertexSize;
     public uint Index;
     
-    public VertexBuffer(GL gl, BufferTargetARB target)
+    public GLVertexBuffer(GL gl, BufferTargetARB target)
     {
         _gl = gl;
-        _handle = gl.GenBuffer();
+        _buffer = gl.GenBuffer();
         Bind();
         _target = target;
         Index = 0;
@@ -23,8 +23,14 @@ public class VertexBuffer<T> : IDisposable where T : unmanaged
     }
     public void Bind()
     {
-        _gl.BindBuffer(_target, _handle);
+        _gl.BindBuffer(_target, _buffer);
     }
+
+    public void Unbind()
+    {
+        _gl.BindBuffer(_target, 0);
+    }
+
     public void Load(T[] data, BufferUsageARB hint)
     {
         Bind();
@@ -47,7 +53,7 @@ public class VertexBuffer<T> : IDisposable where T : unmanaged
 
     public void Dispose()
     {
-        _gl.BindBuffer(_target, 0);
-        _gl.DeleteBuffer(_handle);
+        Unbind();
+        _gl.DeleteBuffer(_buffer);
     }
 }

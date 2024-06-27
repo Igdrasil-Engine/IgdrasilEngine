@@ -134,4 +134,10 @@ public struct Matrix4x3
 		       $"|{M21:f4}, {M22:f4}, {M23:f4}, {M24:f4}|\n" +
 		       $"|{M31:f4}, {M32:f4}, {M33:f4}, {M34:f4}|";
 	}
+	public static implicit operator ReadOnlySpan<float>(Matrix4x3 mtx) => new[]
+	{
+		mtx.M11, mtx.M12, mtx.M13, mtx.M14,
+		mtx.M21, mtx.M22, mtx.M23, mtx.M24,
+		mtx.M31, mtx.M32, mtx.M33, mtx.M34
+	};
 }

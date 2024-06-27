@@ -32,7 +32,7 @@ public class GameWindow
                     break;
                 case RenderEngine.Default:
                 case RenderEngine.OpenGL:
-                    _pipeline = new OpenGLPipeline();
+                    _pipeline = new GLPipeline();
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();

@@ -12,30 +12,32 @@ public struct Matrix2x2
 	[SerializableField] public readonly float M22;
 
 	public Matrix2x2(
-		float m11, float m12, 
-		float m21, float m22) {
+		float m11, float m12,
+		float m21, float m22)
+	{
 		M11 = m11;
 		M12 = m12;
 		M21 = m21;
 		M22 = m22;
 	}
 
-	public Matrix2x2(float value) {
+	public Matrix2x2(float value)
+	{
 		M11 = value;
 		M12 = value;
 		M21 = value;
 		M22 = value;
 	}
 
-	public Matrix2x2 Transpose => new (
-		M11, M21, 
+	public Matrix2x2 Transpose => new(
+		M11, M21,
 		M12, M22
 	);
 
 	public static Matrix2x2 operator +(Matrix2x2 a, Matrix2x2 b)
 	{
 		return new Matrix2x2(
-			a.M11 + b.M11, a.M12 + b.M12, 
+			a.M11 + b.M11, a.M12 + b.M12,
 			a.M21 + b.M21, a.M22 + b.M22
 		);
 	}
@@ -43,7 +45,7 @@ public struct Matrix2x2
 	public static Matrix2x2 operator -(Matrix2x2 a, Matrix2x2 b)
 	{
 		return new Matrix2x2(
-			a.M11 - b.M11, a.M12 - b.M12, 
+			a.M11 - b.M11, a.M12 - b.M12,
 			a.M21 - b.M21, a.M22 - b.M22
 		);
 	}
@@ -55,6 +57,7 @@ public struct Matrix2x2
 			a.M21 * b.X + a.M22 * b.Y
 		);
 	}
+
 	public static Matrix2x2 operator *(Matrix2x2 a, Matrix2x2 b)
 	{
 		return new Matrix2x2(
@@ -90,9 +93,16 @@ public struct Matrix2x2
 			a.M21 * b.M14 + a.M22 * b.M24
 		);
 	}
+
 	public override string ToString()
 	{
 		return $"|{M11:f4}, {M12:f4}|\n" +
 		       $"|{M21:f4}, {M22:f4}|";
 	}
+
+	public static implicit operator ReadOnlySpan<float>(Matrix2x2 mtx) => new[]
+	{
+		mtx.M11, mtx.M12,
+		mtx.M21, mtx.M22
+	};
 }

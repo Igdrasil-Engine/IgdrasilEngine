@@ -4,17 +4,17 @@ using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
 
-public class VertexAttributes
+public class GLVertexAttributes : IVertexAttributes
 {
     private readonly GL _gl;
-    private readonly uint _handle;
+    private readonly uint _array;
     private readonly HashSet<uint> _indexes;
     
-    public VertexAttributes(GL gl)
+    public GLVertexAttributes(GL gl)
     {
         _gl = gl;
         _indexes = new HashSet<uint>();
-        _handle = gl.GenVertexArray();
+        _array = gl.GenVertexArray();
         Bind();
     }
 
@@ -29,9 +29,9 @@ public class VertexAttributes
     
     public void Bind()
     {
-        _gl.BindVertexArray(_handle);
+        _gl.BindVertexArray(_array);
     }
-    public void Release()
+    public void Unbind()
     {
         _gl.BindVertexArray(0);
     }
@@ -46,5 +46,10 @@ public class VertexAttributes
         if (!_indexes.Contains(index)) return false;
         _gl.DisableVertexAttribArray(index);
         return true;
+    }
+
+    public void Dispose()
+    {
+        _gl.DeleteVertexArray(_array);
     }
 }

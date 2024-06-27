@@ -1,0 +1,39 @@
+﻿using IgdrasilEngine.Engine.Graphics.Structures;
+using Silk.NET.OpenGL;
+
+namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
+
+public class GLRenderContext : IRenderContext
+{
+    private GL _gl;
+    public GLRenderContext(GL gl)
+    {
+        _gl = gl;
+    }
+
+
+    public IVertexBuffer<T> CreateVertexBuffer<T>(BufferTargetARB target) where T : unmanaged
+    {
+        return new GLVertexBuffer<T>(_gl, target);
+    }
+
+    public IVertexAttributes CreateVertexAttributes()
+    {
+        return new GLVertexAttributes(_gl);
+    }
+
+    public ITexture CreateTexture(RawImage image)
+    {
+        return new GLTexture(_gl, image);
+    }
+
+    public void DrawArrays(PrimitiveType primitiveType, int shift, uint size)
+    {
+        _gl.DrawArrays(primitiveType, shift, size);
+    }
+
+    public void DrawElements(PrimitiveType primitiveType, int shift, uint size, DrawElementsType type)
+    {
+        _gl.DrawElements(primitiveType, size, type, shift);
+    }
+}

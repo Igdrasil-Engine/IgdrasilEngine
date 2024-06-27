@@ -6,7 +6,7 @@ public interface IDrawable
 {
     public void Create(IRenderContext context);
 
-    public void Render(IRenderContext context);
+    public void Draw(IRenderContext context);
 
     public void Dispose(IRenderContext context);
 }

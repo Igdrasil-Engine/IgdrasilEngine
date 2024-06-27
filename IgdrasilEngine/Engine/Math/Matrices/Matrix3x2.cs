@@ -102,4 +102,9 @@ public struct Matrix3x2
 		return $"|{M11:f4}, {M12:f4}, {M13:f4}|\n" +
 		       $"|{M21:f4}, {M22:f4}, {M23:f4}|";
 	}
+	public static implicit operator ReadOnlySpan<float>(Matrix3x2 mtx) => new[]
+	{
+		mtx.M11, mtx.M12, mtx.M13,
+		mtx.M21, mtx.M22, mtx.M23
+	};
 }

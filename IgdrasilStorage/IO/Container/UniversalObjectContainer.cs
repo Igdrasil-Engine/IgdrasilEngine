@@ -93,6 +93,7 @@ public class UniversalObjectContainer
             
             float value => new RealNumberReference(value),
             double value => new RealNumberReference(value),
+            Enum @enum => new StringReference(@enum.ToString()),
             
             byte[] value => new StringReference(Convert.ToBase64String(
                 Compression.Compress(value, CompressionLevel.Optimal))),

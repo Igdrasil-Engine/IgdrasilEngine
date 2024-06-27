@@ -1,6 +1,7 @@
 ﻿namespace IgdrasilEngine.Engine.Graphics.Structures;
 
-public interface ITexture
+public interface ITexture : IDisposable
 {
     public void Bind();
+    public void Unbind();
 }
