@@ -28,6 +28,11 @@ public class ArrayReference : Reference
             return References.Select(reference => reference.Get(type.GenericTypeArguments[0], deserialize)).ToList();
         }
 
+        if (type.IsAssignableFrom(typeof(ISet<>)))
+        {
+            return References.Select(reference => reference.Get(type.GenericTypeArguments[0], deserialize)).ToHashSet();
+        }
+
         return null;
     }
 }

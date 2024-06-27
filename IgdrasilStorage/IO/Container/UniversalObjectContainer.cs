@@ -15,13 +15,13 @@ public class UniversalObjectContainer
 
     private readonly Dictionary<Guid, ContainerDataBlock> _blocks = new();
 
-    public void Add(ContainerDataBlock block)
+    public bool Add(ContainerDataBlock block)
     {
-        _blocks.Add(block.GUID, block);
+        return _blocks.TryAdd(block.GUID, block);
     }
-    public void Remove(Guid uuid)
+    public bool Remove(Guid uuid)
     {
-        _blocks.Remove(uuid);
+        return _blocks.Remove(uuid);
     }
     public ContainerDataBlock this[Guid guid] => _blocks[guid];
     public int Length => _blocks.Count;
@@ -50,14 +50,23 @@ public class UniversalObjectContainer
         foreach (var info in type.GetFields(Flags))
         {
             if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-            block.References.Add(info.Name, GenerateReference(info.GetValue(value), blocks));
+            var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+            block.References.Add(
+                attribute.Name ?? info.Name,
+                GenerateReference(info.GetValue(value), blocks)
+            );
         }
+
         foreach (var info in type.GetProperties(Flags))
         {
             if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-            block.References.Add(info.Name, GenerateReference(info.GetValue(value), blocks));
+            var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+            block.References.Add(
+                attribute.Name ?? info.Name,
+                GenerateReference(info.GetValue(value), blocks)
+            );
         }
-        _blocks.Add(guid, block);
+        Add(block);
     }
 
     private Reference GenerateReference(object? obj, IDictionary<object, ContainerDataBlock> blocks)
@@ -134,7 +143,10 @@ public class UniversalObjectContainer
         foreach (var info in type.GetFields(Flags))
         {
             if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-            var o = block.References[info.Name].Get(info.FieldType, g => Deserialize(info.FieldType, g, objects));
+            var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+            
+            var o = block.References[attribute.Name ?? info.Name]
+                .Get(info.FieldType, g => Deserialize(info.FieldType, g, objects));
             try {
                 info.SetValue(obj, o);
             } catch (Exception) {
@@ -144,7 +156,9 @@ public class UniversalObjectContainer
         foreach (var info in type.GetProperties(Flags))
         {
             if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-            var o = block.References[info.Name].Get(info.PropertyType, g => Deserialize(info.PropertyType, g, objects));
+            var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+            var o = block.References[attribute.Name ?? info.Name]
+                .Get(info.PropertyType, g => Deserialize(info.PropertyType, g, objects));
             try {
                 info.SetValue(obj, o);
             } catch (Exception) {

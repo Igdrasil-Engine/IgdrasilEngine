@@ -1,8 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.SceneManagement;
-using Veldrid;
-using Veldrid.StartupUtilities;
+using Silk.NET.Windowing;
 
 namespace IgdrasilEngine.Engine;
 
@@ -10,12 +8,9 @@ public static class IgdrasilEngine
 {
     public static GameWindow Window { get; private set; }
 
-    public static void Initialize(
-        WindowCreateInfo info, 
-        GraphicsBackend backend, 
-        GraphicsDeviceOptions options)
+    public static void Initialize(WindowOptions options, RenderEngine engine)
     {
-        Window = new GameWindow(info, backend, options);
+        Window = new GameWindow(options, engine);
     }
 
     public static void Start(string startScene)
@@ -26,7 +21,7 @@ public static class IgdrasilEngine
         if (!SceneManager.Load(startScene) && !SceneManager.Load(0))
             throw new ApplicationException("Scene list is empty!");
         
-        Window.Update += () => SceneManager.Current?.Update();
+        // Window.Update += () => SceneManager.Current?.Update();
         Window.Run();
     }
     

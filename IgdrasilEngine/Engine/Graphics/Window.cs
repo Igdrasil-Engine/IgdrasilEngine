@@ -1,9 +1,9 @@
-﻿using IgdrasilEngine.Engine.Runtime;
-using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Game.Components;
-using Veldrid;
-using Veldrid.Sdl2;
-using Veldrid.StartupUtilities;
+﻿using IgdrasilEngine.Engine.Graphics.Core;
+using IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
+using IgdrasilEngine.Engine.Graphics.Core.Interfaces.Vulkan;
+using Silk.NET.Windowing;
+using static Silk.NET.Windowing.Window;
+
 #pragma warning disable CS8618
 
 namespace IgdrasilEngine.Engine.Graphics;
@@ -11,52 +11,65 @@ namespace IgdrasilEngine.Engine.Graphics;
 
 public class GameWindow
 {
-    private CommandList _commandList;
+    private RenderEngine _engine;
+    private IGraphicsPipeline? _pipeline;
+    private bool _loaded;
     
-    public Sdl2Window Window { get; }
-    public GraphicsDevice Device { get; private set; }
-    public ResourceFactory Factory { get; private set;  }
+    public IWindow Window { get; }
+    
 
-    public event Action Update;
-    public event Action EngineChanged;
+    public RenderEngine Engine
+    {
+        get => _engine;
+        set
+        {
+            _pipeline?.Cleanup();
+            _engine = value;
+            switch (_engine)
+            {
+                case RenderEngine.Vulkan:
+                    _pipeline = new VulkanPipeline();
+                    break;
+                case RenderEngine.Default:
+                case RenderEngine.OpenGL:
+                    _pipeline = new OpenGLPipeline();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+            if (_loaded) OnLoad();
+        }
+    }
+    
 
-    public GameWindow(WindowCreateInfo info, GraphicsBackend engine, GraphicsDeviceOptions options)
+    public GameWindow(WindowOptions options, RenderEngine engine)
     {
-        Window = VeldridStartup.CreateWindow(info);
-        SetEngine(engine, options);
+        Window = Create(options);
+        Engine = engine;
+        Window.Load += OnLoad;
+        Window.Render += OnRender;
+        Window.Closing += () =>
+        {
+            _pipeline?.Cleanup();
+            Window.Dispose();
+        };
     }
-    private void SetEngine(GraphicsBackend engine, GraphicsDeviceOptions options)
-    {
-        Device = VeldridStartup.CreateGraphicsDevice(Window, options, engine);
-        Factory = Device.ResourceFactory;
-        _commandList = Factory.CreateCommandList();
-        EngineChanged.Invoke();
-    }
+    
+    
     
     public void Run()
     {
-        while (Window.Exists)
-        {
-            Window.PumpEvents();
-            Update();
-            Render();
-        }
-        
-        SceneManager.Current?.Camera?.Context?.Dispose();
-        _commandList.Dispose();
-        Device.Dispose();
+        Window.Run();
     }
 
-    private void Render()
+    private void OnLoad()
     {
-        if (SceneManager.Current?.Camera?.Context == null) return;
-        SceneManager.Current.Camera.Context.Framebuffer = Device.SwapchainFramebuffer;
-        
-        _commandList.Begin();
-        SceneManager.Current.Render(_commandList);
-        _commandList.End();
-        
-        Device.SubmitCommands(_commandList);
-        Device.SwapBuffers();
+        _pipeline?.OnLoad(Window);
+        _loaded = true;
+    }
+    private void OnRender(double delta)
+    {
+        _pipeline?.OnRender(delta);
+        Window.SwapBuffers();
     }
 }

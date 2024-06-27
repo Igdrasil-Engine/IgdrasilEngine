@@ -8,12 +8,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Veldrid" Version="4.9.0" />
-      <PackageReference Include="Veldrid.SPIRV" Version="1.0.15" />
-      <PackageReference Include="Veldrid.StartupUtilities" Version="4.9.0" />
-    </ItemGroup>
-
-    <ItemGroup>
       <None Remove="Structure\Shaders\Font\Font.frag" />
       <None Remove="Structure\Shaders\Font\Font.vert" />
       <None Remove="Structure\Shaders\TextureUnlit\TextureUnlit.frag" />
@@ -22,6 +16,13 @@
 
     <ItemGroup>
       <Folder Include="Game\Systems\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+      <PackageReference Include="Silk.NET.OpenGL" Version="2.21.0" />
+      <PackageReference Include="Silk.NET.Vulkan" Version="2.21.0" />
+      <PackageReference Include="Silk.NET.Windowing" Version="2.21.0" />
     </ItemGroup>
 
 </Project>
