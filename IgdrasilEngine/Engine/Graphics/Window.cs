@@ -1,6 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
 using IgdrasilEngine.Engine.Graphics.Core.Interfaces.Vulkan;
+using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.Windowing;
 using static Silk.NET.Windowing.Window;
 
@@ -16,6 +17,7 @@ public class GameWindow
     private bool _loaded;
     
     public IWindow Window { get; }
+    public Vector4 ClearColor = Vector4.Zero;
     
 
     public RenderEngine Engine
@@ -23,6 +25,7 @@ public class GameWindow
         get => _engine;
         set
         {
+            
             _pipeline?.Cleanup();
             _engine = value;
             switch (_engine)
@@ -40,7 +43,7 @@ public class GameWindow
             if (_loaded) OnLoad();
         }
     }
-    
+
 
     public GameWindow(WindowOptions options, RenderEngine engine)
     {
@@ -64,7 +67,7 @@ public class GameWindow
 
     private void OnLoad()
     {
-        _pipeline?.OnLoad(Window);
+        _pipeline?.OnLoad(this);
         _loaded = true;
     }
     private void OnRender(double delta)

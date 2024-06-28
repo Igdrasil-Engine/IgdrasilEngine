@@ -1,0 +1,207 @@
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Graphics.Buffers;
+using IgdrasilEngine.Engine.Graphics.Core;
+using IgdrasilEngine.Engine.Math.Matrices;
+using IgdrasilEngine.Engine.Math.Vectors;
+using Silk.NET.OpenGL;
+
+namespace IgdrasilEngine.Engine.Graphics.Structures;
+
+[Serializable]
+public class Material
+{
+    [SerializableField] public string ShaderName { get; }
+    [SerializableField] public List<Property> Properties { get; }
+    
+    private Material() {}
+
+    public Material(string shaderName)
+    {
+        ShaderName = shaderName;
+        Properties = new List<Property>();
+    }
+
+    public bool IsShaderExists(IRenderContext context)
+    {
+        var buffer = context.GetShaderBuffer();
+        return buffer.Contains(ShaderName);
+    }
+
+    public bool Apply(IRenderContext context)
+    {
+        var buffer = context.GetShaderBuffer();
+        if (!buffer.Contains(ShaderName)) return false;
+        var shader = buffer[ShaderName];
+        shader.Apply();
+        foreach (var property in Properties)
+            switch (property.Value) 
+            {
+                case uint value:
+                    shader.SetUniform(property.Name, value);
+                    break;
+                case int value:
+                    shader.SetUniform(property.Name, value);
+                    break;
+                case float value:
+                    shader.SetUniform(property.Name, value);
+                    break;
+                case double value:
+                    shader.SetUniform(property.Name, value);
+                    break;
+                
+                case Vector2 value:
+                    shader.SetUniform(property.Name, value);
+                    break;
+                case Vector2I value:
+                    shader.SetUniform(property.Name, value);
+                    break;
+                case Vector3 value:
+                    shader.SetUniform(property.Name, value);
+                    break;
+                case Vector3I value:
+                    shader.SetUniform(property.Name, value);
+                    break;
+                case Vector4 value:
+                    shader.SetUniform(property.Name, value);
+                    break;
+                case Vector4I value:
+                    shader.SetUniform(property.Name, value);
+                    break;
+                
+                case Matrix2x2 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                case Matrix2x3 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                case Matrix2x4 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                
+                case Matrix3x2 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                case Matrix3x3 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                case Matrix3x4 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                
+                case Matrix4x2 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                case Matrix4x3 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                case Matrix4x4 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+            }
+        return true;
+    }
+
+    public virtual void SetSystemProperties(Vector4 color, float zIndex, Matrix4x4 transform)
+    {
+        
+    }
+
+    public uint? GetAttributeLocation(IRenderContext context, string name)
+    {
+        var buffer = context.GetShaderBuffer();
+        if (!buffer.Contains(ShaderName)) return null;
+        return buffer[ShaderName].GetAttributeLocation(name);
+    }
+    public void SetValue(string name, uint val)
+    {
+        Properties.Add(new Property(name, val));
+    }
+
+    public void SetValue(string name, int val)
+    {
+        Properties.Add(new Property(name, val));
+    }
+    public void SetValue(string name, float val)
+    {
+        Properties.Add(new Property(name, val));
+    }
+    public void SetValue(string name, double val)
+    {
+        Properties.Add(new Property(name, val));
+    }
+    public void SetValue(string name, Vector2 vec)
+    {
+        Properties.Add(new Property(name, vec));
+    }
+    public void SetValue(string name, Vector2I vec)
+    {
+        Properties.Add(new Property(name, vec));
+    }
+    public void SetValue(string name, Vector3 vec)
+    {
+        Properties.Add(new Property(name, vec));
+    }
+    public void SetValue(string name, Vector3I vec)
+    {
+        Properties.Add(new Property(name, vec));
+    }
+    public void SetValue(string name, Vector4 vec)
+    {
+        Properties.Add(new Property(name, vec));
+    }
+    public void SetValue(string name, Vector4I vec)
+    {
+        Properties.Add(new Property(name, vec));
+    }
+    public void SetValue(string name, Matrix2x2 mtx, bool transpose)
+    {
+        Properties.Add(new Property(name, mtx, transpose));
+    }
+    public void SetValue(string name, Matrix2x3 mtx, bool transpose)
+    {
+        Properties.Add(new Property(name, mtx, transpose));
+    }
+    public void SetValue(string name, Matrix2x4 mtx, bool transpose)
+    {
+        Properties.Add(new Property(name, mtx, transpose));
+    }
+    public void SetValue(string name, Matrix3x2 mtx, bool transpose)
+    {
+        Properties.Add(new Property(name, mtx, transpose));
+    }
+    public void SetValue(string name, Matrix3x3 mtx, bool transpose)
+    {
+        Properties.Add(new Property(name, mtx, transpose));
+    }
+    public void SetValue(string name, Matrix3x4 mtx, bool transpose)
+    {
+        Properties.Add(new Property(name, mtx, transpose));
+    }
+    public void SetValue(string name, Matrix4x2 mtx, bool transpose)
+    {
+        Properties.Add(new Property(name, mtx, transpose));
+    }
+    public void SetValue(string name, Matrix4x3 mtx, bool transpose)
+    {
+        Properties.Add(new Property(name, mtx, transpose));
+    }
+    public void SetValue(string name, Matrix4x4 mtx, bool transpose)
+    {
+        Properties.Add(new Property(name, mtx, transpose));
+    }
+    
+    [Serializable]
+    public class Property
+    {
+        [SerializableField] public string Name { get; }
+        [SerializableField] public object Value { get; }
+        [SerializableField] public bool Transpose { get; }
+
+        public Property(string name, object value, bool transpose = false)
+        {
+            Name = name;
+            Value = value;
+            Transpose = transpose;
+        }
+    }
+}

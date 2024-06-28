@@ -12,6 +12,11 @@ public class VulkanPipeline : IGraphicsPipeline
         _vk = Vk.GetApi();
     }
 
+    public void OnLoad(GameWindow window)
+    {
+        throw new NotImplementedException();
+    }
+
     public void OnRender(double delta)
     {
         

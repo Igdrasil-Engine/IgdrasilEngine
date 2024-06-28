@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.Graphics.Structures;
+﻿using IgdrasilEngine.Engine.Graphics.Buffers;
+using IgdrasilEngine.Engine.Graphics.Structures;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
@@ -6,11 +7,18 @@ namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
 public class GLRenderContext : IRenderContext
 {
     private GL _gl;
+    private Buffer<IShader> _shaderBuffer = new();
+    
     public GLRenderContext(GL gl)
     {
         _gl = gl;
     }
 
+
+    public Buffer<IShader> GetShaderBuffer()
+    {
+        return _shaderBuffer;
+    }
 
     public IVertexBuffer<T> CreateVertexBuffer<T>(BufferTargetARB target) where T : unmanaged
     {
@@ -25,6 +33,21 @@ public class GLRenderContext : IRenderContext
     public ITexture CreateTexture(RawImage image)
     {
         return new GLTexture(_gl, image);
+    }
+
+    public void SetActiveTexture(TextureUnit unit)
+    {
+        _gl.ActiveTexture(unit);
+    }
+
+    public void SetBlendFunction(BlendingFactor baseBlend, BlendingFactor drawableBlend)
+    {
+        _gl.BlendFunc(baseBlend, drawableBlend);
+    }
+
+    public IShader CreateShader(IReadOnlyList<ShaderScript> shaders)
+    {
+        return new GLShader(_gl, shaders);
     }
 
     public void DrawArrays(PrimitiveType primitiveType, int shift, uint size)

@@ -7,15 +7,23 @@ public class GLPipeline : IGraphicsPipeline
 {
     private GL _gl;
     private IRenderContext _context;
-    public void OnLoad(IWindow window)
+
+    public void OnLoad(GameWindow window)
     {
-        _gl = GL.GetApi(window);
+        _gl = GL.GetApi(window.Window);
         _context = new GLRenderContext(_gl);
+        _gl.ClearColor(
+            window.ClearColor.X,
+            window.ClearColor.Y,
+            window.ClearColor.Z,
+            window.ClearColor.W
+        );
     }
 
     public void OnRender(double delta)
     {
         _gl.Clear(ClearBufferMask.ColorBufferBit);
+        
     }
 
     public void Cleanup()
