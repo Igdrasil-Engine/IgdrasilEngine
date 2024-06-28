@@ -25,6 +25,7 @@ public struct Vector2
         X = x;
         Y = y;
     }
+    public Vector2(Vector2 original) : this(original.X, original.Y) { }
     public Vector2(Vector3 vec)
     {
         X = vec.X / vec.Z;

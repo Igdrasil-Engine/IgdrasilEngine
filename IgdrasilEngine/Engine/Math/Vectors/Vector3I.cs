@@ -15,6 +15,7 @@ public struct Vector3I
         Y = y;
         Z = z;
     }
+    public Vector3I(Vector3I original) : this(original.X, original.Y, original.Z) { }
     public override string ToString()
     {
         return $"({X:f4}, {Y:f4}, {Z:f4})";

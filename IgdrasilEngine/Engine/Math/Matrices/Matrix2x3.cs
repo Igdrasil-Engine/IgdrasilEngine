@@ -25,14 +25,16 @@ public struct Matrix2x3
 		M32 = m32;
 	}
 
-	public Matrix2x3(float value) {
-		M11 = value;
-		M12 = value;
-		M21 = value;
-		M22 = value;
-		M31 = value;
-		M32 = value;
-	}
+	public Matrix2x3(float value) : this(
+		value, value,
+		value, value,
+		value, value)
+	{}
+	public Matrix2x3(Matrix2x3 original) : this(
+		original.M11, original.M12,
+		original.M21, original.M22,
+		original.M31, original.M32)
+	{}
 
 	public Matrix3x2 Transpose => new (
 		M11, M21, M31, 

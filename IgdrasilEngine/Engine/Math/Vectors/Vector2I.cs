@@ -13,6 +13,7 @@ public struct Vector2I
         X = x;
         Y = y;
     }
+    public Vector2I(Vector2I original) : this(original.X, original.Y) { }
     public override string ToString()
     {
         return $"({X:f4}, {Y:f4})";

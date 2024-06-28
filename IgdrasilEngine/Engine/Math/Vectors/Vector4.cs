@@ -23,6 +23,7 @@ public struct Vector4
         Z = z;
         W = w;
     }
+    public Vector4(Vector4 original) : this(original.X, original.Y, original.Z, original.W) { }
     public Vector4(Vector3 vec)
     {
         X = vec.X;

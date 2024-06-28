@@ -18,6 +18,7 @@ public struct Box2
         Min = min;
         Max = max;
     }
+    public Box2(Box2 original) : this(original.Min, original.Max) { }
     
      public static Box2 Union(Box2 a, Box2 b)
     {

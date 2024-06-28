@@ -30,6 +30,7 @@ public struct Vector3
         Y = y;
         Z = z;
     }
+    public Vector3(Vector3 original) : this(original.X, original.Y, original.Z) { }
     
     public Vector3(Vector2 vec)
     {
