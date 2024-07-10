@@ -8,6 +8,7 @@ namespace IgdrasilEngine.Engine.Graphics.Core;
 public interface IRenderContext
 {
     public Buffer<IShader> GetShaderBuffer();
+    public Buffer<ITexture> GetTextureBuffer();
     
     public IVertexBuffer<T> CreateVertexBuffer<T>(BufferTargetARB target) where T : unmanaged;
     public IVertexAttributes CreateVertexAttributes();

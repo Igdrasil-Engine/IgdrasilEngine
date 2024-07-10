@@ -1,7 +1,7 @@
 ﻿using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
-namespace IgdrasilStorage.IO;
+namespace IgdrasilEngine.Engine.IO;
 
 public static class YamlUtils
 {

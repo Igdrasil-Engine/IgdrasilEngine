@@ -13,6 +13,13 @@ public struct Box2
     public Vector2 Size => Max - Min;
     public Vector2 HalfSize => Size * 0.5f;
 
+    public Box2(
+        float minX, float minY, 
+        float maxX, float maxY)
+    {
+        Min = new Vector2(minX, minX);
+        Max = new Vector2(maxX, maxY);
+    }
     public Box2(Vector2 min, Vector2 max)
     {
         Min = min;

@@ -41,13 +41,18 @@ public struct Matrix3x3
 		original.M21, original.M22, original.M23,
 		original.M31, original.M32, original.M33)
 	{}
-
 	public Matrix3x3 Transpose => new (
 		M11, M21, M31, 
 		M12, M22, M32, 
 		M13, M23, M33
 	);
 
+	public static Matrix3x3 Identity => new(
+		1, 0, 0,
+		0, 1, 0,
+		0, 0, 1
+	);
+	
 	public static Matrix3x3 operator +(Matrix3x3 a, Matrix3x3 b)
 	{
 		return new Matrix3x3(
@@ -194,4 +199,60 @@ public struct Matrix3x3
 	    mtx.M21, mtx.M22, mtx.M23,
 	    mtx.M31, mtx.M32, mtx.M33
     };
+    
+    public float Determinant => 
+	    M11 * (M22 * M33 - M23 * M32)
+	    - M12 * (M21 * M33 - M23 * M31)
+	    + M13 * (M21 * M32 - M22 * M31);
+    public Matrix3x3 Inverted()
+    {
+	    var a11 = new Matrix2x2(
+		    M22, M23,
+		    M32, M33
+	    ).Determinant;
+	    var a12 = -new Matrix2x2(
+		    M21, M23,
+		    M31, M33
+	    ).Determinant;
+	    var a13 = new Matrix2x2(
+		    M21, M22,
+		    M31, M32
+	    ).Determinant;
+	    var det = a11 + a12 + a13;
+	    
+	    a11 /= det;
+	    a12 /= det;
+	    a13 /= det;
+	    
+	    var a21 = -new Matrix2x2(
+		    M12, M13,
+		    M32, M33
+	    ).Determinant / det;
+	    var a22 = new Matrix2x2(
+		    M11, M13,
+		    M31, M33
+	    ).Determinant / det;
+	    var a23 = -new Matrix2x2(
+		    M11, M12,
+		    M31, M32
+	    ).Determinant / det;
+	    
+	    var a31 = new Matrix2x2(
+		    M12, M13,
+		    M22, M23
+	    ).Determinant / det;
+	    var a32 = -new Matrix2x2(
+		    M11, M13,
+		    M21, M23
+	    ).Determinant / det;
+	    var a33 = new Matrix2x2(
+		    M11, M12,
+		    M21, M22
+	    ).Determinant / det;
+	    return new Matrix3x3(
+		    a11, a21, a31,
+		    a12, a22, a32,
+		    a13, a23, a33
+	    );
+    }
 }

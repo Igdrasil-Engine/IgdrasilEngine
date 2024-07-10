@@ -18,6 +18,8 @@ public class GameWindow
     
     public IWindow Window { get; }
     public Vector4 ClearColor = Vector4.Zero;
+    public List<IGraphicsLoadingTask> Loaders { get; } = new();
+    public event Action<double>? Update;
     
 
     public RenderEngine Engine
@@ -25,22 +27,22 @@ public class GameWindow
         get => _engine;
         set
         {
-            
             _pipeline?.Cleanup();
             _engine = value;
             switch (_engine)
             {
                 case RenderEngine.Vulkan:
-                    _pipeline = new VulkanPipeline();
+                    _pipeline = new VulkanPipeline(Loaders);
                     break;
                 case RenderEngine.Default:
                 case RenderEngine.OpenGL:
-                    _pipeline = new GLPipeline();
+                    _pipeline = new GLPipeline(Loaders);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
             if (_loaded) OnLoad();
+            
         }
     }
 
@@ -51,6 +53,7 @@ public class GameWindow
         Engine = engine;
         Window.Load += OnLoad;
         Window.Render += OnRender;
+        Window.Update += Update;
         Window.Closing += () =>
         {
             _pipeline?.Cleanup();
@@ -72,7 +75,7 @@ public class GameWindow
     }
     private void OnRender(double delta)
     {
-        _pipeline?.OnRender(delta);
+        _pipeline?.OnRender((float)delta);
         Window.SwapBuffers();
     }
 }

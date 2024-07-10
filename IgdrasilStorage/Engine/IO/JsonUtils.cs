@@ -1,6 +1,6 @@
 ﻿using Newtonsoft.Json;
 
-namespace IgdrasilStorage.IO;
+namespace IgdrasilEngine.Engine.IO;
 
 public static class JsonUtils
 {

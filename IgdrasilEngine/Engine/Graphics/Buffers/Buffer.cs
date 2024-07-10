@@ -14,4 +14,9 @@ public class Buffer<T>
     {
         return _shaders.ContainsKey(name);
     }
+
+    public bool Remove(string name)
+    {
+        return _shaders.Remove(name);
+    }
 }

@@ -58,7 +58,6 @@ public struct Matrix4x4
 		original.M31, original.M32, original.M33, original.M34,
 		original.M41, original.M42, original.M43, original.M44)
 	{}
-
 	public Matrix4x4 Transpose => new (
 		M11, M21, M31, M41, 
 		M12, M22, M32, M42, 
@@ -66,6 +65,13 @@ public struct Matrix4x4
 		M14, M24, M34, M44
 	);
 
+
+	public static Matrix4x4 Identity => new(
+		1, 0, 0, 0,
+		0, 1, 0, 0,
+		0, 0, 1, 0,
+		0, 0, 0, 1
+	);
 	public static Matrix4x4 operator +(Matrix4x4 a, Matrix4x4 b)
 	{
 		return new Matrix4x4(
@@ -283,4 +289,109 @@ public struct Matrix4x4
 	    mtx.M31, mtx.M32, mtx.M33, mtx.M34,
 	    mtx.M41, mtx.M42, mtx.M43, mtx.M44
     };
+
+    public float Determinant => 
+	    M11 * (M22 * (M33 * M44 - M34 * M43) - M23 * (M32 * M44 - M42 * M34) + M24 * (M32 * M43 - M33 * M42))
+	    - M12 * (M21 * (M33 * M44 - M34 * M43) - M23 * (M31 * M44 - M41 * M34) + M24 * (M31 * M43 - M33 * M41))
+	    + M13 * (M21 * (M32 * M44 - M34 * M42) - M22 * (M31 * M44 - M41 * M34) + M24 * (M31 * M42 - M32 * M41))
+	    - M14 * (M21 * (M32 * M43 - M33 * M42) - M22 * (M31 * M43 - M41 * M33) + M23 * (M31 * M42 - M32 * M41));
+    public Matrix4x4 Inverted()
+    {
+	    var a11 = new Matrix3x3(
+		    M22, M23, M24,
+		    M32, M33, M34,
+		    M42, M43, M44
+	    ).Determinant;
+	    var a12 = -new Matrix3x3(
+		    M21, M23, M24, 
+		    M31, M33, M34, 
+		    M41, M43, M44
+	    ).Determinant;
+	    var a13 = new Matrix3x3(
+		    M21, M22, M24,
+		    M31, M32, M34,
+		    M41, M42, M44
+	    ).Determinant;
+	    var a14 = -new Matrix3x3(
+		    M21, M22, M23,
+		    M31, M32, M33,
+		    M41, M42, M43
+	    ).Determinant;
+	    var det = a11 + a12 + a13 + a14;
+	    
+	    a11 /= det;
+	    a12 /= det;
+	    a13 /= det;
+	    a14 /= det;
+	    
+	    var a21 = new Matrix3x3(
+		    M12, M13, M14,
+		    M32, M33, M34,
+		    M42, M43, M44
+	    ).Determinant;
+	    var a22 = -new Matrix3x3(
+		    M11, M13, M14, 
+		    M31, M33, M34, 
+		    M41, M43, M44
+	    ).Determinant;
+	    var a23 = new Matrix3x3(
+		    M11, M12, M14,
+		    M31, M32, M34,
+		    M41, M42, M44
+	    ).Determinant;
+	    var a24 = -new Matrix3x3(
+		    M11, M12, M13,
+		    M31, M32, M33,
+		    M41, M42, M43
+	    ).Determinant;
+	    
+	    var a31 = new Matrix3x3(
+		    M12, M13, M14,
+		    M22, M23, M24,
+		    M42, M43, M44
+	    ).Determinant;
+	    var a32 = -new Matrix3x3(
+		    M11, M13, M14, 
+		    M21, M23, M24, 
+		    M41, M43, M44
+	    ).Determinant;
+	    var a33 = new Matrix3x3(
+		    M11, M12, M14,
+		    M21, M22, M24,
+		    M41, M42, M44
+	    ).Determinant;
+	    var a34 = -new Matrix3x3(
+		    M11, M12, M13,
+		    M21, M22, M23,
+		    M41, M42, M43
+	    ).Determinant;
+	    
+	    var a41 = new Matrix3x3(
+		    M12, M13, M14,
+		    M22, M23, M24,
+		    M32, M33, M34
+	    ).Determinant;
+	    var a42 = -new Matrix3x3(
+		    M11, M13, M14, 
+		    M21, M23, M24, 
+		    M31, M33, M34
+	    ).Determinant;
+	    var a43 = new Matrix3x3(
+		    M11, M12, M14,
+		    M21, M22, M24,
+		    M31, M32, M34
+	    ).Determinant;
+	    var a44 = -new Matrix3x3(
+		    M11, M12, M13,
+		    M21, M22, M23,
+		    M31, M32, M33
+	    ).Determinant;
+	    
+	    return new Matrix4x4(
+		    a11, a21, a31, a41,
+		    a12, a22, a32, a42,
+		    a13, a23, a33, a43,
+		    a14, a24, a34, a44
+	    );
+    }
 }

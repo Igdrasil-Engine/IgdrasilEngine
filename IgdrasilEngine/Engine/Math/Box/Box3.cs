@@ -19,6 +19,14 @@ public struct Box3
         Min = min;
         Max = max;
     }
+    
+    public Box3(
+        float minX, float minY, float minZ, 
+        float maxX, float maxY, float maxZ)
+    {
+        Min = new Vector3(minX, minX, minZ);
+        Max = new Vector3(maxX, maxY, maxZ);
+    }
     public Box3(Box3 original) : this(original.Min, original.Max) { }
     
     public static Box3 Union(Box3 a, Box3 b)

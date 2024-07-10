@@ -1,6 +1,5 @@
 ﻿using System.Globalization;
 using IgdrasilEngine.Engine.IO.Container.References;
-using IgdrasilStorage.IO;
 
 namespace IgdrasilEngine.Engine.IO.Container.Serializers;
 

@@ -11,26 +11,13 @@ namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
 public class Sprite : IDrawable, ITransformable
 {
-    private string? _textureName;
-    private ITexture? _texture;
-    
     public Vector2 Scale { get; set; }
     public Vector2 Position { get; set; }
     public float Rotation { get; set; }
     public Vector2 Center { get; set; }
 
 
-    [SerializableField]
-    public string? TextureName
-    {
-        get => _textureName;
-        set
-        {
-            _texture?.Dispose();
-            _textureName = value;
-            // TODO: Load texture
-        }
-    }
+    [SerializableField] public string? TextureName;
     [SerializableField] public Vector4 Color = Vector4.One;
     
     [SerializableField] public Material? Material;
@@ -61,14 +48,11 @@ public class Sprite : IDrawable, ITransformable
         }, BufferUsageARB.StaticDraw);
     }
 
-    public void Draw(IRenderContext context)
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Draw(IRenderContext context, IViewport viewport, RenderState state)
+    public void Draw(IRenderContext context, Viewport viewport, RenderState state)
     {
         if (Material == null || !Material.IsShaderExists(context)) return;
+        var textureBuffer = context.GetTextureBuffer();
+        if (TextureName == null || !textureBuffer.Contains(TextureName)) return;
         
         var posAttr = Material.GetAttributeLocation(context, "Position");
         if (!posAttr.HasValue) return;
@@ -83,7 +67,7 @@ public class Sprite : IDrawable, ITransformable
         context.SetBlendFunction(BaseBlend, DrawableBlend);
         
         context.SetActiveTexture(TextureUnit.Texture0);
-        _texture?.Bind();
+        textureBuffer[TextureName].Bind();
 
         var transform = new Matrix3x3(state.Transform);
         ITransformable.Apply(this, ref transform);
@@ -100,7 +84,6 @@ public class Sprite : IDrawable, ITransformable
 
     public void Dispose(IRenderContext context)
     {
-        _texture?.Dispose();
         _vertices.Dispose();
         _triangles.Dispose();
         _attributes.Dispose();

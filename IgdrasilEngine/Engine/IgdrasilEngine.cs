@@ -1,5 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Graphics.Buffers;
+using IgdrasilEngine.Engine.Graphics.Loaders;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.SceneManagement;
 using Silk.NET.Windowing;
@@ -23,9 +23,20 @@ public static class IgdrasilEngine
         if (!SceneManager.Load(startScene) && !SceneManager.Load(0))
             throw new ApplicationException("Scene list is empty!");
         
-        // Window.Update += () => SceneManager.Current?.Update();
+        Window.Update += delta =>
+        {
+            SceneManager.Current?.Update((float) delta);
+        };
         Window.Run();
     }
-    
-    
+
+    public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders)
+    {
+        Window.Loaders.Add(new ShaderLoadingTask(name, shaders));
+    }
+
+    public static void LoadTexture(string name, IReadOnlyList<ShaderScript> shaders)
+    {
+        Window.Loaders.Add(new ShaderLoadingTask(name, shaders));
+    }
 }

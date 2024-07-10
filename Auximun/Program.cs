@@ -1,46 +1,59 @@
 ﻿using Auximun;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Drawables;
+using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
-using Veldrid;
-using Veldrid.OpenGLBinding;
+using IgdrasilEngine.Game.Components;
+using Silk.NET.Maths;
+using Silk.NET.OpenGL;
+using Silk.NET.Windowing;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
 
-Initialize(new NativeWindowSettings
-{
-    API = ContextAPI.OpenGL,
-    APIVersion = new Version(4,6),
-    ClientSize = new Vector2i(1280, 720),
+Initialize(new WindowOptions {
+    API = GraphicsAPI.None,
+    Size = new Vector2D<int>(1280, 720),
     Title = "Game",
     WindowBorder = WindowBorder.Fixed,
-    Flags = ContextFlags.Default,
-    Profile = ContextProfile.Core,
-    AutoIconify = true,
-    DepthBits = 32,
-    Vsync = VSyncMode.Adaptive
-});
+    FramesPerSecond = 60,
+    UpdatesPerSecond = 60,
+    PreferredDepthBufferBits = 32,
+    VideoMode = VideoMode.Default,
+    VSync = true
+    }, RenderEngine.OpenGL);
 
 // var font = new MeshTTF().Load(@"D:\Projects\C#Projects\Auximun\Auximun\Roboto\Roboto-Regular.ttf");
-var material = new UnlitSpriteMaterial();
-
-var texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png")
+LoadShader("Unlit", new[]
 {
-    MinFilter = TextureMinFilter.Nearest,
-    MagFilter = TextureMagFilter.Nearest
-};
-TextureBuffer.Add("coin", texture);
+    new ShaderScript(ShaderType.VertexShader, ""),
+    new ShaderScript(ShaderType.FragmentShader, "")
+});
+var material = new Material("Unlit");
 
-texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\bottle.png")
-{
-    MinFilter = TextureMinFilter.Nearest,
-    MagFilter = TextureMagFilter.Nearest
-};
-TextureBuffer.Add("bottle", texture);
+RawImage coin;
+using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png", FileMode.Open))
+    coin = new RawImage(stream)
+    {
+        Parameters =
+        {
+            new RawImage.Parameter(TextureParameterName.TextureMinFilter, (int) TextureMinFilter.Nearest),
+            new RawImage.Parameter(TextureParameterName.TextureMagFilter, (int) TextureMinFilter.Nearest)
+        }
+    };
+
+
+RawImage bottle;
+using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\bottle.png", FileMode.Open))
+    bottle = new RawImage(stream)
+    {
+        Parameters =
+        {
+            new RawImage.Parameter(TextureParameterName.TextureMinFilter, (int) TextureMinFilter.Nearest),
+            new RawImage.Parameter(TextureParameterName.TextureMagFilter, (int) TextureMinFilter.Nearest)
+        }
+    };
 // TextureBuffer.Load(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());
-
-AddSpriteFromTexture("coin");
-AddSpriteFromTexture("bottle");
 
 var scene = new Scene();
 scene.Systems.Add(new Renderer());
@@ -82,7 +95,7 @@ var camera = new Entity();
 camera.AddComponent(new Transform(camera));
 camera.AddComponent(new CameraState
 {
-    Context = GetRenderContext()
+    Viewport = new Viewport()
 });
 
 collection1.Entities.Add(camera);
@@ -105,11 +118,11 @@ var tilemap = new Tilemap<Tile>
     ZIndex = -1,
     GridSize = new Vector2(1, 1)
 };
-tilemap.AddTileToTilemap("coin", new Tile(TextureBuffer.Get("coin")));
-tilemap.AddTileToTilemap("bottle", new Tile(TextureBuffer.Get("bottle")));
+tilemap.AddTileToTilemap("coin", new Tile(coin));
+tilemap.AddTileToTilemap("bottle", new Tile(bottle));
 for (var y = -3; y <= 3; y++)
     for (var x = -3; x <= 3; x++)
-        tilemap.SetTile(new Vector2i(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
+        tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);
 collection1.Systems.Add(new Rotate(true, -0.1f));
@@ -142,7 +155,7 @@ SceneManager.Add("test", scene);
 // LocalizationBuffer.Add("ru", localization);
 // LocalizationBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\locale.yaml", new LanguageYaml());
 
-Start();
+Start("");
 return;
 
 Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
@@ -158,12 +171,13 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
     };
     entity.AddComponent(t);
 
-    var drawable = new Sprite(TextureBuffer.Get(tex));
-    drawable.Scale = new Vector2(1f / drawable.Texture.Width, 1f / drawable.Texture.Height);
-
+    var drawable = new Sprite
+    {
+        TextureName = tex,
+        Material = material
+    };
     entity.AddComponent(new SpriteRenderData
     {
-        Material = material,
         Sprite = drawable,
         ZIndex = 1
     });
@@ -173,13 +187,6 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
     entity.AddComponent(button);
     s.Entities.Add(entity);
     return t;
-}
-
-void AddSpriteFromTexture(string texture)
-{
-    var sprite = new Sprite(TextureBuffer.Get(texture));
-    sprite.Scale = new Vector2(1f / sprite.Texture.Width, 1f / sprite.Texture.Height);
-    SpriteBuffer.Add(texture, sprite);
 }
 
 

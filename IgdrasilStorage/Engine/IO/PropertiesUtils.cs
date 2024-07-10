@@ -1,4 +1,4 @@
-﻿namespace IgdrasilStorage.IO;
+﻿namespace IgdrasilEngine.Engine.IO;
 
 public static class PropertiesUtils
 {

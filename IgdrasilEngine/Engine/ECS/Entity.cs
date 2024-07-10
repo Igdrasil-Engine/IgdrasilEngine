@@ -1,5 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Game.Components;
 
 namespace IgdrasilEngine.Engine.ECS;
 
@@ -12,15 +13,15 @@ public sealed class Entity : GameObject
     private bool _sceneActive;
     internal void StartScene()
     {
-        // _components[typeof(Transform)].ForEach(transform => 
-        //     SceneManager.Current?.Bvh2D.SafeOptimizedAdd((Transform)transform));
+        _components[typeof(Transform)].ForEach(transform => 
+            SceneManager.Current?.Bvh2D.SafeOptimizedAdd((Transform)transform));
         
         _sceneActive = true;
     }
     internal void EndScene()
     {
-        // _components[typeof(Transform)].ForEach(transform => 
-        //     SceneManager.Current?.Bvh2D.SafeRemove((Transform)transform));
+        _components[typeof(Transform)].ForEach(transform => 
+            SceneManager.Current?.Bvh2D.SafeRemove((Transform)transform));
         
         _sceneActive = false;
     }
@@ -33,8 +34,8 @@ public sealed class Entity : GameObject
     
     public void AddComponent(Component component)
     {
-        // if (_sceneActive && component is Transform transform)
-        //     SceneManager.Current?.Bvh2D.SafeOptimizedAdd(transform);
+        if (_sceneActive && component is Transform transform)
+            SceneManager.Current?.Bvh2D.SafeOptimizedAdd(transform);
         
         var type = component.GetType();
         do
@@ -48,8 +49,8 @@ public sealed class Entity : GameObject
     
     public void RemoveComponent(Component component)
     {
-        // if (_sceneActive && component is Transform transform)
-        //     SceneManager.Current?.Bvh2D.SafeRemove(transform);
+        if (_sceneActive && component is Transform transform)
+            SceneManager.Current?.Bvh2D.SafeRemove(transform);
         
         
         var type = component.GetType();

@@ -29,7 +29,6 @@ public struct Matrix2x2
 		original.M11, original.M12,
 		original.M21, original.M22)
 	{}
-
 	public Matrix2x2 Transpose => new(
 		M11, M21,
 		M12, M22
@@ -42,7 +41,12 @@ public struct Matrix2x2
 			a.M21 + b.M21, a.M22 + b.M22
 		);
 	}
-
+	
+	public static Matrix2x2 Identity => new(
+		1, 0,
+		0, 1
+	);
+	
 	public static Matrix2x2 operator -(Matrix2x2 a, Matrix2x2 b)
 	{
 		return new Matrix2x2(
@@ -106,4 +110,14 @@ public struct Matrix2x2
 		mtx.M11, mtx.M12,
 		mtx.M21, mtx.M22
 	};
+
+	public float Determinant => M11 * M22 - M12 * M21;
+	public Matrix2x2 Inverted()
+	{
+		var det = Determinant;
+		return new Matrix2x2(
+			M22 / det, M12 / det,
+			M21 / det, M11 / det
+		);
+	}
 }

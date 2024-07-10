@@ -1,6 +1,6 @@
 ﻿using System.Xml.Serialization;
 
-namespace IgdrasilStorage.IO;
+namespace IgdrasilEngine.Engine.IO;
 
 public static class XmlUtils
 {

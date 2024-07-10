@@ -8,6 +8,7 @@ public class GLRenderContext : IRenderContext
 {
     private GL _gl;
     private Buffer<IShader> _shaderBuffer = new();
+    private Buffer<ITexture> _textureBuffer = new();
     
     public GLRenderContext(GL gl)
     {
@@ -18,6 +19,11 @@ public class GLRenderContext : IRenderContext
     public Buffer<IShader> GetShaderBuffer()
     {
         return _shaderBuffer;
+    }
+
+    public Buffer<ITexture> GetTextureBuffer()
+    {
+        return _textureBuffer;
     }
 
     public IVertexBuffer<T> CreateVertexBuffer<T>(BufferTargetARB target) where T : unmanaged

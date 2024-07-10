@@ -5,7 +5,13 @@ namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.Vulkan;
 
 public class VulkanPipeline : IGraphicsPipeline
 {
+    private readonly List<IGraphicsLoadingTask> _loaders;
     private Vk _vk;
+
+    public VulkanPipeline(List<IGraphicsLoadingTask> loaders)
+    {
+        _loaders = loaders;
+    }
 
     public void OnLoad(IWindow window)
     {
@@ -17,7 +23,7 @@ public class VulkanPipeline : IGraphicsPipeline
         throw new NotImplementedException();
     }
 
-    public void OnRender(double delta)
+    public void OnRender(float delta)
     {
         
     }
