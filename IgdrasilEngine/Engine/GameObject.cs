@@ -12,4 +12,21 @@ public class GameObject
     {
         this.GUID = GUID;
     }
+
+    protected bool Equals(GameObject other)
+    {
+        return GUID.Equals(other.GUID);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (ReferenceEquals(null, obj)) return false;
+        if (ReferenceEquals(this, obj)) return true;
+        return obj.GetType() == GetType() && Equals((GameObject)obj);
+    }
+
+    public override int GetHashCode()
+    {
+        return GUID.GetHashCode();
+    }
 }

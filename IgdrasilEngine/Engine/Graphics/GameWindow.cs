@@ -15,7 +15,8 @@ public class GameWindow
     private RenderEngine _engine;
     private IGraphicsPipeline? _pipeline;
     private bool _loaded;
-    
+
+    public IRenderContext? Context => _pipeline?.Context; 
     public IWindow Window { get; }
     public Vector4 ClearColor = Vector4.Zero;
     public List<IGraphicsLoadingTask> Loaders { get; } = new();
@@ -49,25 +50,27 @@ public class GameWindow
 
     public GameWindow(WindowOptions options, RenderEngine engine)
     {
-        Window = Create(options);
         Engine = engine;
+        OnInit(ref options);
+        Window = Create(options);
         Window.Load += OnLoad;
         Window.Render += OnRender;
         Window.Update += Update;
-        Window.Closing += () =>
-        {
-            _pipeline?.Cleanup();
-            Window.Dispose();
-        };
+        Window.Closing += () => _pipeline?.Cleanup();
     }
     
     
     
     public void Run()
     {
+        Window.IsVisible = true;
         Window.Run();
     }
 
+    private void OnInit(ref WindowOptions options)
+    {
+        _pipeline?.OnInit(ref options);
+    }
     private void OnLoad()
     {
         _pipeline?.OnLoad(this);

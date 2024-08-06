@@ -11,4 +11,8 @@
       <Folder Include="PathTracing\" />
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
+    </ItemGroup>
+
 </Project>

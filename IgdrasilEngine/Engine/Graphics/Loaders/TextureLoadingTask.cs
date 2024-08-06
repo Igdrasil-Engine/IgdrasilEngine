@@ -14,15 +14,15 @@ public class TextureLoadingTask : IGraphicsLoadingTask
         _image = image;
     }
 
-    public void Load(IRenderContext context)
+    public void Load()
     {
-        var shader = context.CreateTexture(_image);
-        context.GetTextureBuffer()[_name] = shader;
+        var shader = IgdrasilEngine.Context.CreateTexture(_image);
+        IgdrasilEngine.Context.GetTextureBuffer()[_name] = shader;
     }
 
-    public void Unload(IRenderContext context)
+    public void Unload()
     {
-        var buffer = context.GetTextureBuffer();
+        var buffer = IgdrasilEngine.Context.GetTextureBuffer();
         buffer[_name].Dispose();
         buffer.Remove(_name);
     }

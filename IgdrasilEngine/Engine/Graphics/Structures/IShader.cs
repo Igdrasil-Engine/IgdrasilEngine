@@ -1,6 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
-using Silk.NET.Maths;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
 

@@ -24,7 +24,7 @@ public abstract class System : GameObject
     
     
     public virtual void Start(Entity entity) {}
-    public virtual void Render(Entity entity, IRenderContext context, Viewport viewport, float delta) {}
+    public virtual void Render(Entity entity, Viewport viewport, float delta) {}
     public virtual void Update(Entity entity, float deltaTime) {}
     public virtual void End(Entity entity) {}
 }

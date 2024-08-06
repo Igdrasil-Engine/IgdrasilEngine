@@ -13,10 +13,17 @@ public class VulkanPipeline : IGraphicsPipeline
         _loaders = loaders;
     }
 
+    public void OnInit(ref WindowOptions options)
+    {
+        options.API = GraphicsAPI.DefaultVulkan;
+    }
+
     public void OnLoad(IWindow window)
     {
         _vk = Vk.GetApi();
     }
+
+    public IRenderContext Context { get; }
 
     public void OnLoad(GameWindow window)
     {

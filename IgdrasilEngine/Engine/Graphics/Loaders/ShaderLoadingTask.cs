@@ -14,15 +14,15 @@ public class ShaderLoadingTask : IGraphicsLoadingTask
         _shaders = shaders;
     }
 
-    public void Load(IRenderContext context)
+    public void Load()
     {
-        var shader = context.CreateShader(_shaders);
-        context.GetShaderBuffer()[_name] = shader;
+        var shader = IgdrasilEngine.Context.CreateShader(_shaders);
+        IgdrasilEngine.Context.GetShaderBuffer()[_name] = shader;
     }
 
-    public void Unload(IRenderContext context)
+    public void Unload()
     {
-        var buffer = context.GetShaderBuffer();
+        var buffer = IgdrasilEngine.Context.GetShaderBuffer();
         buffer[_name].Dispose();
         buffer.Remove(_name);
     }

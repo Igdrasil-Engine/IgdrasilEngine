@@ -16,7 +16,7 @@ public interface IRenderContext
     public void SetActiveTexture(TextureUnit unit);
     public void SetBlendFunction(BlendingFactor baseBlend, BlendingFactor drawableBlend);
     public IShader CreateShader(IReadOnlyList<ShaderScript> shaders);
-
+    public void Clear(ClearBufferMask mask);
     public void DrawArrays(PrimitiveType primitiveType, int shift, uint size);
     public void DrawElements(PrimitiveType primitiveType, int shift, uint size, DrawElementsType type);
 }

@@ -98,5 +98,4 @@ public sealed class Entity : GameObject
     {
         return _components.Values.GetEnumerator();
     }
-    
 }

@@ -22,4 +22,8 @@ public struct Vector4I
     {
         return $"({X:f4}, {Y:f4}, {Z:f4}, {W:f4})";
     }
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(X, Y, Z, W);
+    }
 }

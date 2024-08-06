@@ -33,6 +33,8 @@ public class Collection : GameObject
                     _status[tuple] = false;
                 }, 
                 system.IsParallelStart, false);
+        foreach (var (id, collection) in Collections)
+            collection.Start();
     }
 
     public void Update(float delta)
@@ -48,13 +50,17 @@ public class Collection : GameObject
                     _status[tuple] = false;
                 },
                 system.IsParallelUpdate, false);
+        foreach (var (id, collection) in Collections)
+            collection.Update(delta);
     }
-    public void Render(IRenderContext context, Viewport viewport, float delta)
+    public void Render(Viewport viewport, float delta)
     {
         foreach (var system in Systems)
             ExecuteForAllEntities(
-                entity => system.Render(entity, context, viewport, delta), 
+                entity => system.Render(entity, viewport, delta), 
                 false, true);
+        foreach (var (id, collection) in Collections)
+            collection.Render(viewport, delta);
     }
     public void End()
     {
@@ -62,6 +68,8 @@ public class Collection : GameObject
             ExecuteForAllEntities(
                 entity => system.End(entity), 
                 system.IsParallelEnd, false);
+        foreach (var (id, collection) in Collections)
+            collection.End();
     }
 
     private void ExecuteForAllEntities(Action<Entity> action, bool isParallel, bool alwaysForChild)

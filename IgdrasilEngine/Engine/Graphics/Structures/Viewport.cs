@@ -5,6 +5,7 @@ using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Game.Components;
+using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
 
@@ -118,9 +119,15 @@ public class Viewport
         _wtv = _projection.ComputeTransform(View);
         _vtw = _projection.ComputeTransformInverse(View);
     }
-    
-    public virtual void Draw(IDrawable drawable, IRenderContext context, RenderState state)
+
+    public virtual void Start()
     {
-        drawable.Draw(context,this, state);
+        if (IgdrasilEngine.Context == null) return;
+        IgdrasilEngine.Context.Clear(ClearBufferMask.ColorBufferBit);
+    }
+    public virtual void Draw(IDrawable drawable, RenderState state)
+    {
+        if (IgdrasilEngine.Context == null) return;
+        drawable.Draw(this, state);
     }
 }

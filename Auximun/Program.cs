@@ -6,6 +6,8 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Game.Components;
+using IgdrasilEngine.Game.Render.Components;
+using IgdrasilEngine.Game.Render.Systems;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
@@ -13,6 +15,7 @@ using static IgdrasilEngine.Engine.IgdrasilEngine;
 
 Initialize(new WindowOptions {
     API = GraphicsAPI.None,
+    Position = new Vector2D<int>(100, 100),
     Size = new Vector2D<int>(1280, 720),
     Title = "Game",
     WindowBorder = WindowBorder.Fixed,
@@ -21,43 +24,76 @@ Initialize(new WindowOptions {
     PreferredDepthBufferBits = 32,
     VideoMode = VideoMode.Default,
     VSync = true
-    }, RenderEngine.OpenGL);
+}, RenderEngine.OpenGL);
 
 // var font = new MeshTTF().Load(@"D:\Projects\C#Projects\Auximun\Auximun\Roboto\Roboto-Regular.ttf");
 LoadShader("Unlit", new[]
 {
-    new ShaderScript(ShaderType.VertexShader, ""),
-    new ShaderScript(ShaderType.FragmentShader, "")
+    new ShaderScript(ShaderType.VertexShader, 
+        """
+        #version 330 core
+        
+        layout(location = 0) in vec2 Position;
+        layout(location = 1) in vec2 UV;
+        
+        uniform mat4 transform;
+        uniform float zIndex;
+        
+        out vec2 uv;
+        
+        void main(void)
+        {
+            uv = UV;
+        
+            gl_Position = transform * vec4(Position, zIndex, 1.0);
+        }                             
+        """),
+                                              
+    new ShaderScript(ShaderType.FragmentShader, 
+        """
+        #version 330
+        
+        out vec4 outputColor;
+        
+        uniform vec4 color;
+        in vec2 uv;
+        
+        uniform sampler2D tex;
+        
+        void main()
+        {
+            outputColor = texture(tex, uv) * color;
+        }
+        """)
 });
 var material = new Material("Unlit");
 
-RawImage coin;
 using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png", FileMode.Open))
-    coin = new RawImage(stream)
-    {
-        Parameters =
-        {
-            new RawImage.Parameter(TextureParameterName.TextureMinFilter, (int) TextureMinFilter.Nearest),
-            new RawImage.Parameter(TextureParameterName.TextureMagFilter, (int) TextureMinFilter.Nearest)
-        }
-    };
+{
+    var coin = new RawImage(stream);
+    coin.Parameters.Add(new RawImage.Parameter(TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest));
+    coin.Parameters.Add(new RawImage.Parameter(TextureParameterName.TextureMagFilter, (int)TextureMinFilter.Nearest));
+    LoadTexture("coin", coin);
+}
 
 
-RawImage bottle;
 using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\bottle.png", FileMode.Open))
-    bottle = new RawImage(stream)
+{
+    var bottle = new RawImage(stream)
     {
         Parameters =
         {
-            new RawImage.Parameter(TextureParameterName.TextureMinFilter, (int) TextureMinFilter.Nearest),
-            new RawImage.Parameter(TextureParameterName.TextureMagFilter, (int) TextureMinFilter.Nearest)
+            new RawImage.Parameter(TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest),
+            new RawImage.Parameter(TextureParameterName.TextureMagFilter, (int)TextureMinFilter.Nearest)
         }
     };
+    LoadTexture("bottle", bottle);
+}
 // TextureBuffer.Load(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());
 
 var scene = new Scene();
 scene.Systems.Add(new Renderer());
-scene.Systems.Add(new ButtonController(true));
+// scene.Systems.Add(new ButtonController(true));
 
 var collection1 = new Collection();
 var transform = AddComponent(collection1, "bottle", new Vector2(0, 0), null);
@@ -103,32 +139,32 @@ collection1.Systems.Add(new Camera(true));
 scene.Collections["camera"] = collection1;
 
 
- collection1 = new Collection
-{
-    // ExecuteParentSystems = false // Not need after tilemap render pipeline rewrite
-};
-var tilemapEntity = new Entity();
-tilemapEntity.AddComponent(new Transform(tilemapEntity)
-{
-    Scale = new Vector2(2, 2)
-});
-var tilemap = new Tilemap<Tile>
-{
-    Material = material,
-    ZIndex = -1,
-    GridSize = new Vector2(1, 1)
-};
-tilemap.AddTileToTilemap("coin", new Tile(coin));
-tilemap.AddTileToTilemap("bottle", new Tile(bottle));
-for (var y = -3; y <= 3; y++)
-    for (var x = -3; x <= 3; x++)
-        tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
-tilemapEntity.AddComponent(tilemap);
-collection1.Entities.Add(tilemapEntity);
-collection1.Systems.Add(new Rotate(true, -0.1f));
-var button = new Button();
-tilemapEntity.AddComponent(button);
-scene.Collections["tilemap"] = collection1;
+//  collection1 = new Collection
+// {
+//     // ExecuteParentSystems = false // Not need after tilemap render pipeline rewrite
+// };
+// var tilemapEntity = new Entity();
+// tilemapEntity.AddComponent(new Transform(tilemapEntity)
+// {
+//     Scale = new Vector2(2, 2)
+// });
+// var tilemap = new Tilemap<Tile>
+// {
+//     Material = material,
+//     ZIndex = -1,
+//     GridSize = new Vector2(1, 1)
+// };
+// tilemap.AddTileToTilemap("coin", new Tile(coin));
+// tilemap.AddTileToTilemap("bottle", new Tile(bottle));
+// for (var y = -3; y <= 3; y++)
+//     for (var x = -3; x <= 3; x++)
+//         tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
+// tilemapEntity.AddComponent(tilemap);
+// collection1.Entities.Add(tilemapEntity);
+// collection1.Systems.Add(new Rotate(true, -0.1f));
+// var button = new Button();
+// tilemapEntity.AddComponent(button);
+// scene.Collections["tilemap"] = collection1;
 
 
 SceneManager.Add("test", scene);
@@ -173,18 +209,18 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
 
     var drawable = new Sprite
     {
-        TextureName = tex,
-        Material = material
+        TextureName = tex
     };
     entity.AddComponent(new SpriteRenderData
     {
+        Material = material,
         Sprite = drawable,
         ZIndex = 1
     });
 
-    var button = new Button();
-    button.OnClick.AddListener(() => Console.WriteLine(tex + " " + t.Position));
-    entity.AddComponent(button);
+    // var button = new Button();
+    // button.OnClick.AddListener(() => Console.WriteLine(tex + " " + t.Position));
+    // entity.AddComponent(button);
     s.Entities.Add(entity);
     return t;
 }

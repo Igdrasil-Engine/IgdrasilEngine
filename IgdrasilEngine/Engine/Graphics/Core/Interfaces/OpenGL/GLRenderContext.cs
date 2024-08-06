@@ -15,6 +15,10 @@ public class GLRenderContext : IRenderContext
         _gl = gl;
     }
 
+    public void Clear(ClearBufferMask mask)
+    {
+        _gl.Clear(mask);
+    }
 
     public Buffer<IShader> GetShaderBuffer()
     {
@@ -63,6 +67,6 @@ public class GLRenderContext : IRenderContext
 
     public void DrawElements(PrimitiveType primitiveType, int shift, uint size, DrawElementsType type)
     {
-        _gl.DrawElements(primitiveType, size, type, shift);
+        _gl.DrawElements(primitiveType, size, type, new ReadOnlySpan<int>(new[] {shift}));
     }
 }

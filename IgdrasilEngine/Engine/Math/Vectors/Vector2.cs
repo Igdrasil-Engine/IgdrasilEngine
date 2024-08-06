@@ -47,6 +47,13 @@ public struct Vector2
             a.Y - b.Y
         );
     }
+    public static Vector2 operator-(Vector2 vec)
+    {
+        return new Vector2(
+            -vec.X,
+            -vec.Y
+        );
+    }
     public static Vector2 operator*(Vector2 a, Vector2 b)
     {
         return new Vector2(
@@ -60,6 +67,10 @@ public struct Vector2
             a.X * b,
             a.Y * b
         );
+    }
+    public static Vector2 operator*(float b, Vector2 a)
+    {
+        return a * b;
     }
     public static Vector2 operator/(Vector2 a, Vector2 b)
     {
@@ -171,8 +182,21 @@ public struct Vector2
         );
     }
 
+    public static Vector2 Lerp(Vector2 a, Vector2 b, float t)
+    {
+        return new Vector2(
+            Math.Lerp(a.X, b.X, t),
+            Math.Lerp(a.Y, b.Y, t)
+        );
+    }
+
     public override string ToString()
     {
         return $"({X:f4}, {Y:f4})";
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(X, Y);
     }
 }

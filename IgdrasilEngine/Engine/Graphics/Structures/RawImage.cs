@@ -10,7 +10,7 @@ public struct RawImage
     [SerializableField] public uint Width { get; }
     [SerializableField] public uint Height { get; }
     [SerializableField] public byte[] Data { get; }
-    
+
     [SerializableField] public List<Parameter> Parameters { get; }
 
     public RawImage() { }
@@ -28,6 +28,7 @@ public struct RawImage
         var image = ImageResult.FromStream(stream);
         if (image == null)
             throw new IOException("Failed to load image!");
+        Parameters = new List<Parameter>();
         Width = (uint)image.Width;
         Height = (uint)image.Height;
         Data = image.Data;

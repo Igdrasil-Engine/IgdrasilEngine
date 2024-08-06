@@ -1,6 +1,8 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
@@ -20,72 +22,95 @@ public class Sprite : IDrawable, ITransformable
     [SerializableField] public string? TextureName;
     [SerializableField] public Vector4 Color = Vector4.One;
     
-    [SerializableField] public Material? Material;
     [SerializableField] public BlendingFactor BaseBlend = BlendingFactor.SrcAlpha;
     [SerializableField] public BlendingFactor DrawableBlend = BlendingFactor.OneMinusSrcAlpha;
 
-
-    private IVertexBuffer<float> _vertices;
-    private IVertexBuffer<uint> _triangles;
-    private IVertexAttributes _attributes;
-    public void Create(IRenderContext context)
+    private SpriteLoadingTask _task;
+    public void Create()
     {
-        _attributes = context.CreateVertexAttributes();
-        _vertices = context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
-        _vertices.Load(new[]
-        {
-            0.5f,  0.5f, 0.0f, 0.0f,  // top right
-            0.5f, -0.5f, 0.0f, 1.0f,  // bottom right
-            -0.5f, -0.5f, 1.0f, 1.0f,  // bottom left
-            -0.5f,  0.5f, 1.0f, 0.0f  // top left
-        }, BufferUsageARB.StaticDraw);
+        _task = new SpriteLoadingTask();
         
-        _triangles = context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
-        _triangles.Load(new uint[]
-        {
-            0, 1, 3,   // first triangle
-            1, 2, 3    // second triangle
-        }, BufferUsageARB.StaticDraw);
+        IgdrasilEngine.AddLoadingTask(_task);
+            
     }
 
-    public void Draw(IRenderContext context, Viewport viewport, RenderState state)
+    public void Draw(Viewport viewport, RenderState state)
     {
-        if (Material == null || !Material.IsShaderExists(context)) return;
-        var textureBuffer = context.GetTextureBuffer();
+        if (IgdrasilEngine.Context == null)
+            throw new RenderContextException("Render context not exists!");
+        if (state.Material == null || !state.Material.IsShaderExists(IgdrasilEngine.Context)) return;
+        var textureBuffer = IgdrasilEngine.Context.GetTextureBuffer();
         if (TextureName == null || !textureBuffer.Contains(TextureName)) return;
         
-        var posAttr = Material.GetAttributeLocation(context, "Position");
+        var posAttr = state.Material.GetAttributeLocation(IgdrasilEngine.Context, "Position");
         if (!posAttr.HasValue) return;
-        var uvAttr = Material.GetAttributeLocation(context, "UV");
+        var uvAttr = state.Material.GetAttributeLocation(IgdrasilEngine.Context, "UV");
         if (!uvAttr.HasValue) return;
-        _vertices.Bind();
-        _attributes.AddAttribute(posAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 0);
-        _attributes.AddAttribute(uvAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 2 * sizeof(float));
+        _task.Vertices.Bind();
+        _task.Attributes.AddAttribute(posAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 0);
+        _task.Attributes.AddAttribute(uvAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 2 * sizeof(float));
         
-        _attributes.EnableAttribute(posAttr.Value);
-        _attributes.EnableAttribute(uvAttr.Value);
-        context.SetBlendFunction(BaseBlend, DrawableBlend);
+        _task.Attributes.EnableAttribute(posAttr.Value);
+        _task.Attributes.EnableAttribute(uvAttr.Value);
+        IgdrasilEngine.Context.SetBlendFunction(BaseBlend, DrawableBlend);
         
-        context.SetActiveTexture(TextureUnit.Texture0);
+        IgdrasilEngine.Context.SetActiveTexture(TextureUnit.Texture0);
         textureBuffer[TextureName].Bind();
 
         var transform = new Matrix3x3(state.Transform);
         ITransformable.Apply(this, ref transform);
-        Material.SetSystemProperties(Color, state.ZIndex,  
+        state.Material.SetSystemProperties(Color, state.ZIndex,  
             viewport.WorldToView(Matrix3x3.Expand(state.Transform)));
-        Material.Apply(context);
+        state.Material.Apply(IgdrasilEngine.Context);
         
-        _attributes.Bind();
-        context.DrawElements(PrimitiveType.Triangles, 0,6, DrawElementsType.UnsignedInt);
+        _task.Attributes.Bind();
+        IgdrasilEngine.Context.DrawElements(PrimitiveType.Triangles, 0,6, DrawElementsType.UnsignedInt);
         
-        _attributes.DisableAttribute(posAttr.Value);
-        _attributes.DisableAttribute(uvAttr.Value);
+        _task.Attributes.DisableAttribute(posAttr.Value);
+        _task.Attributes.DisableAttribute(uvAttr.Value);
     }
 
-    public void Dispose(IRenderContext context)
+    public void Dispose()
     {
-        _vertices.Dispose();
-        _triangles.Dispose();
-        _attributes.Dispose();
+        _task.Unload();
+        IgdrasilEngine.RemoveLoadingTask(_task);
+    }
+
+    public Box2 GetBounds()
+    {
+        return new Box2(-0.5f, -0.5f, 0.5f, 0.5f);
+    }
+
+    private class SpriteLoadingTask : IGraphicsLoadingTask
+    {
+        public IVertexBuffer<float> Vertices;
+        public IVertexBuffer<uint> Triangles;
+        public IVertexAttributes Attributes;
+        public void Load()
+        {
+            Attributes = IgdrasilEngine.Context.CreateVertexAttributes();
+            Vertices = IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
+            Vertices.Load(new[]
+            {
+                0.5f,  0.5f, 0.0f, 0.0f,  // top right
+                0.5f, -0.5f, 0.0f, 1.0f,  // bottom right
+                -0.5f, -0.5f, 1.0f, 1.0f,  // bottom left
+                -0.5f,  0.5f, 1.0f, 0.0f  // top left
+            }, BufferUsageARB.StaticDraw);
+        
+            Triangles = IgdrasilEngine.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
+            Triangles.Load(new uint[]
+            {
+                0, 1, 3,   // first triangle
+                1, 2, 3    // second triangle
+            }, BufferUsageARB.StaticDraw);
+        }
+
+        public void Unload()
+        {
+            Vertices.Dispose();
+            Triangles.Dispose();
+            Attributes.Dispose();
+        }
     }
 }

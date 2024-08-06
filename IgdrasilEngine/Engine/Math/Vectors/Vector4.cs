@@ -50,6 +50,17 @@ public struct Vector4
             a.W - b.W
         );
     }
+
+    public static Vector4 operator -(Vector4 vec)
+    {
+        return new Vector4(
+            -vec.X,
+            -vec.Y,
+            -vec.Z,
+            -vec.W
+        );
+    }
+
     public static Vector4 operator*(Vector4 a, Vector4 b)
     {
         return new Vector4(
@@ -67,6 +78,10 @@ public struct Vector4
             a.Z * b,
             a.W * b
         );
+    }
+    public static Vector4 operator*(float b, Vector4 a)
+    {
+        return a * b;
     }
     public static Vector4 operator/(Vector4 a, Vector4 b)
     {
@@ -187,8 +202,21 @@ public struct Vector4
             MathF.Max(a.W, b.W)
         );
     }
+    public static Vector4 Lerp(Vector4 a, Vector4 b, float t)
+    {
+        return new Vector4(
+            Math.Lerp(a.X, b.X, t),
+            Math.Lerp(a.Y, b.Y, t),
+            Math.Lerp(a.Z, b.Z, t),
+            Math.Lerp(a.W, b.W, t)
+        );
+    }
     public override string ToString()
     {
         return $"({X:f4}, {Y:f4}, {Z:f4}, {W:f4})";
+    }
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(X, Y, Z, W);
     }
 }

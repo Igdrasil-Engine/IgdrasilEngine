@@ -11,6 +11,7 @@ public struct Vector3
     [SerializableField] public float Z;
     public float LengthSquared => X * X + Y * Y + Z * Z;
     public float Length => MathF.Sqrt(LengthSquared);
+    public Vector3 Normalized => X == 0 && Y == 0 && Z == 0 ? this : this / Length;
 
     public static Vector3 Zero => new(0, 0, 0);
     public static Vector3 One => new(1, 1, 1);
@@ -61,6 +62,16 @@ public struct Vector3
             a.Z - b.Z
         );
     }
+
+    public static Vector3 operator -(Vector3 vec)
+    {
+        return new Vector3(
+            -vec.X,
+            -vec.Y,
+            -vec.Z
+        );
+    }
+
     public static Vector3 operator*(Vector3 a, Vector3 b)
     {
         return new Vector3(
@@ -77,6 +88,10 @@ public struct Vector3
             a.Y * b,
             a.Z * b
         );
+    }
+    public static Vector3 operator*(float b, Vector3 a)
+    {
+        return a * b;
     }
     public static Vector3 operator/(Vector3 a, Vector3 b)
     {
@@ -200,8 +215,20 @@ public struct Vector3
             MathF.Max(a.Z, b.Z)
         );
     }
+    public static Vector3 Lerp(Vector3 a, Vector3 b, float t)
+    {
+        return new Vector3(
+            Math.Lerp(a.X, b.X, t),
+            Math.Lerp(a.Y, b.Y, t),
+            Math.Lerp(a.Z, b.Z, t)
+        );
+    }
     public override string ToString()
     {
         return $"({X:f4}, {Y:f4}, {Z:f4})";
+    }
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(X, Y, Z);
     }
 }

@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Loaders;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.SceneManagement;
@@ -8,7 +9,8 @@ namespace IgdrasilEngine.Engine;
 
 public static class IgdrasilEngine
 {
-    public static GameWindow Window { get; private set; }
+    public static GameWindow? Window { get; private set; }
+    public static IRenderContext? Context => Window?.Context;
     
     public static void Initialize(WindowOptions options, RenderEngine engine)
     {
@@ -17,9 +19,10 @@ public static class IgdrasilEngine
 
     public static void Start(string startScene)
     {
+        if (Window == null) return;
         // TaskManager.AddTask(Window.GetTask());
         // TaskManager.Start();
-
+        
         if (!SceneManager.Load(startScene) && !SceneManager.Load(0))
             throw new ApplicationException("Scene list is empty!");
         
@@ -32,11 +35,22 @@ public static class IgdrasilEngine
 
     public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders)
     {
-        Window.Loaders.Add(new ShaderLoadingTask(name, shaders));
+        AddLoadingTask(new ShaderLoadingTask(name, shaders));
     }
 
-    public static void LoadTexture(string name, IReadOnlyList<ShaderScript> shaders)
+    public static void LoadTexture(string name, RawImage image)
     {
-        Window.Loaders.Add(new ShaderLoadingTask(name, shaders));
+        AddLoadingTask(new TextureLoadingTask(name, image));
+    }
+
+    public static void AddLoadingTask(IGraphicsLoadingTask task)
+    {
+        Window?.Loaders.Add(task);
+        if (Context != null)
+            task.Load();
+    }
+    public static void RemoveLoadingTask(IGraphicsLoadingTask task)
+    {
+        Window?.Loaders.Remove(task);
     }
 }

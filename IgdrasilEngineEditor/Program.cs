@@ -123,75 +123,87 @@
 //
 // Start();
 
-using System.IO.Compression;
-using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.IO;
-using IgdrasilEngine.Engine.IO.Container;
-using IgdrasilEngine.Engine.IO.Container.Serializers;
+// using System.IO.Compression;
+// using IgdrasilEngine.Editor.Attributes;
+// using IgdrasilEngine.Engine.Graphics.Structures;
+// using IgdrasilEngine.Engine.IO;
+// using IgdrasilEngine.Engine.IO.Container;
+// using IgdrasilEngine.Engine.IO.Container.Serializers;
+//
+//
+// var container = new UniversalObjectContainer();
+// var guid1 = Guid.NewGuid();
+// var a1 = new A("Object A1", 174, new []{ -17, 32, 44 });
+// container.Serialize(guid1, a1);
+//
+// var a2 = new A("Object A2", 133, new []{ 24, 15, -22 });
+// var b = new B("Object B", 13.774f, a2);
+// a2.Val = b;
+// var guid2 = Guid.NewGuid();
+// container.Serialize(guid2, b);
+//
+// var guid3 = Guid.NewGuid();
+// using (var stream = new FileStream(@"D:\Data\_Minecraft\minecraft\textures\item\amethyst_shard.png", FileMode.Open))
+//     container.Serialize(guid3, new RawImage(stream));
+//
+// var dec = container.Deserialize<B>(guid2);
+//
+// var xmlB = YamlUtils.Serialize(b);
+// var xmlDec = YamlUtils.Serialize(dec);
+// Console.WriteLine(xmlB);
+// Console.WriteLine(xmlDec);
+// Console.WriteLine(xmlB == xmlDec);
+//
+// var serializer = new JsonContainerSerializer(true);
+// ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer, container);
+// Console.WriteLine(container.ToString(new XmlContainerSerializer()));
+//
+// container = ContainerIO.Load(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer);
+// Console.WriteLine(container?.ToString(new XmlContainerSerializer()));
+//
+//
+// [Serializable]
+// public class A
+// {
+//     [SerializableField] public string Text;
+//     [SerializableField] public uint Number;
+//     [SerializableField] public int[] Metrics;
+//     [SerializableField] public B Val;
+//
+//     private A() { }
+//
+//     public A(string text, uint number, int[] metrics)
+//     {
+//         Text = text;
+//         Number = number;
+//         Metrics = metrics;
+//     }
+// }
+// [Serializable]
+// public class B
+// {
+//     [SerializableField] public string Text;
+//     [SerializableField] public float Module;
+//     [SerializableField] public A Val;
+//
+//     private B() { }
+//
+//     public B(string text, float module, A val)
+//     {
+//         Text = text;
+//         Module = module;
+//         Val = val;
+//     }
+// }
 
 
-var container = new UniversalObjectContainer();
-var guid1 = Guid.NewGuid();
-var a1 = new A("Object A1", 174, new []{ -17, 32, 44 });
-container.Serialize(guid1, a1);
+using IgdrasilEngine.Engine.Math;
+using IgdrasilEngine.Engine.Math.Vectors;
 
-var a2 = new A("Object A2", 133, new []{ 24, 15, -22 });
-var b = new B("Object B", 13.774f, a2);
-a2.Val = b;
-var guid2 = Guid.NewGuid();
-container.Serialize(guid2, b);
+const int n = 4;
+var q0 = new Quaternion(new Vector3(0, 0, 1), MathF.PI * 2 / n);
+var q1 = new Quaternion(new Vector3(0, 0, 0), 0);
 
-var guid3 = Guid.NewGuid();
-using (var stream = new FileStream(@"D:\Data\_Minecraft\minecraft\textures\item\amethyst_shard.png", FileMode.Open))
-    container.Serialize(guid3, new RawImage(stream));
-
-var dec = container.Deserialize<B>(guid2);
-
-var xmlB = YamlUtils.Serialize(b);
-var xmlDec = YamlUtils.Serialize(dec);
-Console.WriteLine(xmlB);
-Console.WriteLine(xmlDec);
-Console.WriteLine(xmlB == xmlDec);
-
-var serializer = new JsonContainerSerializer(true);
-ContainerIO.Save(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer, container);
-Console.WriteLine(container.ToString(new XmlContainerSerializer()));
-
-container = ContainerIO.Load(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.txt", serializer);
-Console.WriteLine(container?.ToString(new XmlContainerSerializer()));
-
-
-[Serializable]
-public class A
-{
-    [SerializableField] public string Text;
-    [SerializableField] public uint Number;
-    [SerializableField] public int[] Metrics;
-    [SerializableField] public B Val;
-
-    private A() { }
-
-    public A(string text, uint number, int[] metrics)
-    {
-        Text = text;
-        Number = number;
-        Metrics = metrics;
-    }
-}
-[Serializable]
-public class B
-{
-    [SerializableField] public string Text;
-    [SerializableField] public float Module;
-    [SerializableField] public A Val;
-
-    private B() { }
-
-    public B(string text, float module, A val)
-    {
-        Text = text;
-        Module = module;
-        Val = val;
-    }
-}
+Console.WriteLine(q0);
+Console.WriteLine(q1);
+Console.WriteLine(q0 * q1);
