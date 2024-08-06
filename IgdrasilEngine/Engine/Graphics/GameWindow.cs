@@ -5,8 +5,6 @@ using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.Windowing;
 using static Silk.NET.Windowing.Window;
 
-#pragma warning disable CS8618
-
 namespace IgdrasilEngine.Engine.Graphics;
 
 
@@ -55,7 +53,7 @@ public class GameWindow
         Window = Create(options);
         Window.Load += OnLoad;
         Window.Render += OnRender;
-        Window.Update += Update;
+        Window.Update += dt => Update?.Invoke(dt);
         Window.Closing += () => _pipeline?.Cleanup();
     }
     

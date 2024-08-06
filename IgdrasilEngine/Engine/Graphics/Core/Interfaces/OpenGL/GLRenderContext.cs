@@ -6,9 +6,9 @@ namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
 
 public class GLRenderContext : IRenderContext
 {
-    private GL _gl;
-    private Buffer<IShader> _shaderBuffer = new();
-    private Buffer<ITexture> _textureBuffer = new();
+    private readonly GL _gl;
+    private readonly Buffer<IShader> _shaderBuffer = new();
+    private readonly Buffer<ITexture> _textureBuffer = new();
     
     public GLRenderContext(GL gl)
     {
@@ -67,6 +67,9 @@ public class GLRenderContext : IRenderContext
 
     public void DrawElements(PrimitiveType primitiveType, int shift, uint size, DrawElementsType type)
     {
-        _gl.DrawElements(primitiveType, size, type, new ReadOnlySpan<int>(new[] {shift}));
+        unsafe
+        {
+            _gl.DrawElements(primitiveType, size, type, (void*)shift);
+        }
     }
 }

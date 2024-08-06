@@ -2,7 +2,9 @@
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Drawables;
+using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Game.Components;
@@ -45,7 +47,8 @@ LoadShader("Unlit", new[]
         {
             uv = UV;
         
-            gl_Position = transform * vec4(Position, zIndex, 1.0);
+            vec4 pos = transform * vec4(Position, zIndex, 1.0);
+            gl_Position = pos / pos.w;
         }                             
         """),
                                               
@@ -128,10 +131,14 @@ scene.Collections["next2"] = collection1;
 
 collection1 = new Collection();
 var camera = new Entity();
-camera.AddComponent(new Transform(camera));
+var t = new Transform(camera)
+{
+    Position = new Vector2(0, -1)
+};
+camera.AddComponent(t);
 camera.AddComponent(new CameraState
 {
-    Viewport = new Viewport()
+    Viewport = new Viewport(t, new Box3(-5, -2.8f, -10, 5, 2.8f, 10), CameraProjections.Orthographic)
 });
 
 collection1.Entities.Add(camera);
@@ -215,7 +222,7 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
     {
         Material = material,
         Sprite = drawable,
-        ZIndex = 1
+        ZIndex = -1
     });
 
     // var button = new Button();

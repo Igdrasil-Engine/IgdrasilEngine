@@ -13,7 +13,7 @@ namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
 public class Sprite : IDrawable, ITransformable
 {
-    public Vector2 Scale { get; set; }
+    public Vector2 Scale { get; set; } = Vector2.One;
     public Vector2 Position { get; set; }
     public float Rotation { get; set; }
     public Vector2 Center { get; set; }
