@@ -17,9 +17,10 @@ public static class IgdrasilEngine
         Window = new GameWindow(options, engine);
     }
 
-    public static void Start(string startScene)
+    public static void Start(string startScene, bool hideConsole = true)
     {
         if (Window == null) return;
+        if (hideConsole) CLI.Hide();
         // TaskManager.AddTask(Window.GetTask());
         // TaskManager.Start();
         

@@ -28,6 +28,8 @@ public class GLPipeline : IGraphicsPipeline
         _context = new GLRenderContext(_gl);
         foreach (var loader in _loaders) 
             loader.Load();
+        _gl.Enable(EnableCap.DepthTest);
+        _gl.Enable(EnableCap.Blend);
         _gl.ClearColor(
             window.ClearColor.X,
             window.ClearColor.Y,

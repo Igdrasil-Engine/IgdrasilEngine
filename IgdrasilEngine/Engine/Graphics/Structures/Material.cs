@@ -1,6 +1,4 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Graphics.Buffers;
-using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
@@ -21,16 +19,16 @@ public class Material
         Properties = new List<Property>();
     }
 
-    public bool IsShaderExists(IRenderContext context)
+    public bool IsShaderExists()
     {
-        var buffer = context.GetShaderBuffer();
-        return buffer.Contains(ShaderName);
+        var buffer = IgdrasilEngine.Context?.GetShaderBuffer();
+        return buffer != null && buffer.Contains(ShaderName);
     }
 
-    public bool Apply(IRenderContext context)
+    public bool Apply()
     {
-        var buffer = context.GetShaderBuffer();
-        if (!buffer.Contains(ShaderName)) return false;
+        var buffer = IgdrasilEngine.Context?.GetShaderBuffer();
+        if (buffer == null || !buffer.Contains(ShaderName)) return false;
         var shader = buffer[ShaderName];
         shader.Apply();
         foreach (var property in Properties)
@@ -112,10 +110,10 @@ public class Material
         Properties.Add(new Property("transform", transform));
     }
 
-    public uint? GetAttributeLocation(IRenderContext context, string name)
+    public uint? GetAttributeLocation(string name)
     {
-        var buffer = context.GetShaderBuffer();
-        if (!buffer.Contains(ShaderName)) return null;
+        var buffer = IgdrasilEngine.Context?.GetShaderBuffer();
+        if (buffer == null || !buffer.Contains(ShaderName)) return null;
         return buffer[ShaderName].GetAttributeLocation(name);
     }
     public void SetValue(string name, uint val)

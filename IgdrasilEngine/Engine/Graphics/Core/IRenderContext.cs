@@ -14,7 +14,7 @@ public interface IRenderContext
     public IVertexAttributes CreateVertexAttributes();
     public ITexture CreateTexture(RawImage image);
     public void SetActiveTexture(TextureUnit unit);
-    public void SetBlendFunction(BlendingFactor baseBlend, BlendingFactor drawableBlend);
+    public void SetBlend(BlendingFactor source, BlendingFactor destination);
     public IShader CreateShader(IReadOnlyList<ShaderScript> shaders);
     public void Clear(ClearBufferMask mask);
     public void DrawArrays(PrimitiveType primitiveType, int shift, uint size);

@@ -8,6 +8,7 @@
 
     <ItemGroup>
       <Folder Include="Magic\Components\" />
+      <Folder Include="Magic\Instructions\Properties\" />
       <Folder Include="Magic\Systems\" />
     </ItemGroup>
 

@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Game.Components;
 
@@ -10,8 +11,15 @@ public class Scene : Collection
     
     
     public readonly BVH2D<Transform> Bvh2D = new();
-    // public void Render(CommandList commandList)
-    // {
-    //     throw new NotImplementedException();
-    // }
+    private readonly PriorityQueue<(Entity, ECS.System), float> _renderOrder = new();
+
+    public void Render(Viewport viewport, float delta)
+    {
+        Render(_renderOrder);
+        while (_renderOrder.Count > 0)
+        {
+            var (entity, system) = _renderOrder.Dequeue();
+            system.Render(entity, viewport, delta);
+        }
+    }
 }

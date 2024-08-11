@@ -9,13 +9,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <None Remove="Structure\Shaders\Font\Font.frag" />
-      <None Remove="Structure\Shaders\Font\Font.vert" />
-      <None Remove="Structure\Shaders\TextureUnlit\TextureUnlit.frag" />
-      <None Remove="Structure\Shaders\TextureUnlit\TextureUnlit.vert" />
-    </ItemGroup>
-
-    <ItemGroup>
       <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
       <PackageReference Include="Silk.NET.OpenGL" Version="2.21.0" />
       <PackageReference Include="Silk.NET.Vulkan" Version="2.21.0" />

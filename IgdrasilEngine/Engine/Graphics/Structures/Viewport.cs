@@ -1,5 +1,4 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
@@ -57,6 +56,16 @@ public class Viewport
     {
         Transform = transform;
         View = view;
+        Projection = projection;
+    }
+
+    public Viewport(Transform transform, CameraProjections projection, 
+        Vector2I screenSize, float width, float minZ, float maxZ)
+    {
+        Transform = transform;
+        ViewRect = screenSize;
+        var height = width * screenSize.Y / screenSize.X;
+        View = new Box3(-width, -height, minZ, width, height, maxZ);
         Projection = projection;
     }
 
@@ -119,7 +128,7 @@ public class Viewport
     public virtual void Start()
     {
         if (IgdrasilEngine.Context == null) return;
-        IgdrasilEngine.Context.Clear(ClearBufferMask.ColorBufferBit);
+        IgdrasilEngine.Context.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
     }
     public virtual void Draw(IDrawable drawable, RenderState state)
     {

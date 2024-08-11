@@ -10,6 +10,7 @@ using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Game.Components;
 using IgdrasilEngine.Game.Render.Components;
 using IgdrasilEngine.Game.Render.Systems;
+using IgdrasilEngine.Game.Tilemap;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
@@ -138,7 +139,8 @@ var t = new Transform(camera)
 camera.AddComponent(t);
 camera.AddComponent(new CameraState
 {
-    Viewport = new Viewport(t, new Box3(-5, -2.8f, -10, 5, 2.8f, 10), CameraProjections.Orthographic)
+    Viewport = new Viewport(t, CameraProjections.Orthographic, 
+        new Vector2I(1280, 720), 5, -10, 10)
 });
 
 collection1.Entities.Add(camera);
@@ -146,32 +148,32 @@ collection1.Systems.Add(new Camera(true));
 scene.Collections["camera"] = collection1;
 
 
-//  collection1 = new Collection
-// {
-//     // ExecuteParentSystems = false // Not need after tilemap render pipeline rewrite
-// };
-// var tilemapEntity = new Entity();
-// tilemapEntity.AddComponent(new Transform(tilemapEntity)
-// {
-//     Scale = new Vector2(2, 2)
-// });
-// var tilemap = new Tilemap<Tile>
-// {
-//     Material = material,
-//     ZIndex = -1,
-//     GridSize = new Vector2(1, 1)
-// };
-// tilemap.AddTileToTilemap("coin", new Tile(coin));
-// tilemap.AddTileToTilemap("bottle", new Tile(bottle));
-// for (var y = -3; y <= 3; y++)
-//     for (var x = -3; x <= 3; x++)
-//         tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
-// tilemapEntity.AddComponent(tilemap);
-// collection1.Entities.Add(tilemapEntity);
-// collection1.Systems.Add(new Rotate(true, -0.1f));
+ collection1 = new Collection
+{
+    // ExecuteParentSystems = false // Not need after tilemap render pipeline rewrite
+};
+var tilemapEntity = new Entity();
+tilemapEntity.AddComponent(new Transform(tilemapEntity)
+{
+    Scale = new Vector2(2, 2)
+});
+var tilemap = new Tilemap<Tile>
+{
+    Material = material,
+    ZIndex = 1,
+    GridSize = new Vector2(1, 1)
+};
+tilemap.AddTileToTilemap("coin", new Tile("coin"));
+tilemap.AddTileToTilemap("bottle", new Tile("bottle"));
+for (var y = -3; y <= 3; y++)
+    for (var x = -3; x <= 3; x++)
+        tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
+tilemapEntity.AddComponent(tilemap);
+collection1.Entities.Add(tilemapEntity);
+collection1.Systems.Add(new Rotate(true, -0.1f));
 // var button = new Button();
 // tilemapEntity.AddComponent(button);
-// scene.Collections["tilemap"] = collection1;
+scene.Collections["tilemap"] = collection1;
 
 
 SceneManager.Add("test", scene);

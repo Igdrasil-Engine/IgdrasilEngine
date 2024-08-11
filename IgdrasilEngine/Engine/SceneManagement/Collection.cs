@@ -1,7 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics.Core;
-using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Game.Render.Components;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
@@ -53,14 +52,19 @@ public class Collection : GameObject
         foreach (var (id, collection) in Collections)
             collection.Update(delta);
     }
-    public void Render(Viewport viewport, float delta)
+    public void Render(PriorityQueue<(Entity, ECS.System), float> renderOrder)
     {
         foreach (var system in Systems)
             ExecuteForAllEntities(
-                entity => system.Render(entity, viewport, delta), 
+                entity =>
+                {
+                    var data = entity.GetFirstComponent<RenderData>();
+                    if (data == null) return;
+                    renderOrder.Enqueue((entity, system), -data.ZIndex);
+                }, 
                 false, true);
         foreach (var (id, collection) in Collections)
-            collection.Render(viewport, delta);
+            collection.Render(renderOrder);
     }
     public void End()
     {

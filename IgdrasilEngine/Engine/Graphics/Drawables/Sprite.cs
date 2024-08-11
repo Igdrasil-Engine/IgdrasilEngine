@@ -22,29 +22,27 @@ public class Sprite : IDrawable, ITransformable
     [SerializableField] public string? TextureName;
     [SerializableField] public Vector4 Color = Vector4.One;
     
-    [SerializableField] public BlendingFactor BaseBlend = BlendingFactor.SrcAlpha;
-    [SerializableField] public BlendingFactor DrawableBlend = BlendingFactor.OneMinusSrcAlpha;
+    [SerializableField] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
+    [SerializableField] public BlendingFactor DestinationBlend = BlendingFactor.OneMinusSrcAlpha;
 
     private SpriteLoadingTask _task;
     public void Create()
     {
         _task = new SpriteLoadingTask();
-        
         IgdrasilEngine.AddLoadingTask(_task);
-            
     }
 
     public void Draw(Viewport viewport, RenderState state)
     {
         if (IgdrasilEngine.Context == null)
             throw new RenderContextException("Render context not exists!");
-        if (state.Material == null || !state.Material.IsShaderExists(IgdrasilEngine.Context)) return;
+        if (state.Material == null || !state.Material.IsShaderExists()) return;
         var textureBuffer = IgdrasilEngine.Context.GetTextureBuffer();
         if (TextureName == null || !textureBuffer.Contains(TextureName)) return;
         
-        var posAttr = state.Material.GetAttributeLocation(IgdrasilEngine.Context, "Position");
+        var posAttr = state.Material.GetAttributeLocation("Position");
         if (!posAttr.HasValue) return;
-        var uvAttr = state.Material.GetAttributeLocation(IgdrasilEngine.Context, "UV");
+        var uvAttr = state.Material.GetAttributeLocation("UV");
         if (!uvAttr.HasValue) return;
         _task.Vertices.Bind();
         _task.Attributes.AddAttribute(posAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 0);
@@ -52,16 +50,16 @@ public class Sprite : IDrawable, ITransformable
         
         _task.Attributes.EnableAttribute(posAttr.Value);
         _task.Attributes.EnableAttribute(uvAttr.Value);
-        IgdrasilEngine.Context.SetBlendFunction(BaseBlend, DrawableBlend);
         
         IgdrasilEngine.Context.SetActiveTexture(TextureUnit.Texture0);
         textureBuffer[TextureName].Bind();
 
+        IgdrasilEngine.Context.SetBlend(SourceBlend, DestinationBlend);
         var transform = new Matrix3x3(state.Transform);
         ITransformable.Apply(this, ref transform);
         state.Material.SetSystemProperties(Color, state.ZIndex,  
             viewport.WorldToView(Matrix3x3.Expand(state.Transform)));
-        state.Material.Apply(IgdrasilEngine.Context);
+        state.Material.Apply();
         
         _task.Attributes.Bind();
         IgdrasilEngine.Context.DrawElements(PrimitiveType.Triangles, 0,6, DrawElementsType.UnsignedInt);

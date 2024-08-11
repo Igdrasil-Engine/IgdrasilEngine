@@ -50,9 +50,9 @@ public class GLRenderContext : IRenderContext
         _gl.ActiveTexture(unit);
     }
 
-    public void SetBlendFunction(BlendingFactor baseBlend, BlendingFactor drawableBlend)
+    public void SetBlend(BlendingFactor source, BlendingFactor destination)
     {
-        _gl.BlendFunc(baseBlend, drawableBlend);
+        _gl.BlendFunc(source, destination);
     }
 
     public IShader CreateShader(IReadOnlyList<ShaderScript> shaders)

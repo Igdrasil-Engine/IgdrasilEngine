@@ -1,6 +1,4 @@
-﻿using IgdrasilEngine.Engine.Graphics.Core;
-
-namespace IgdrasilEngine.Engine;
+﻿namespace IgdrasilEngine.Engine;
 
 public interface IGraphicsLoadingTask
 {
