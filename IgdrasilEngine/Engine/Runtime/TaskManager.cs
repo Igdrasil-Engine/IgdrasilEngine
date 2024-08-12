@@ -1,4 +1,6 @@
-﻿namespace IgdrasilEngine.Engine.Runtime;
+﻿using IgdrasilEngine.Engine.Runtime.Tasks;
+
+namespace IgdrasilEngine.Engine.Runtime;
 
 public static class TaskManager
 {
@@ -33,9 +35,22 @@ public static class TaskManager
     {
         _workerWaitlist.Enqueue(task);
     }
+    public static void AddTask(Action task)
+    {
+        _workerWaitlist.Enqueue(new SimpleTask(task, AlwaysTrue));
+    }
+    public static void AddTask(Action task, Func<bool> condition)
+    {
+        _workerWaitlist.Enqueue(new SimpleTask(task, condition));
+    }
     public static void AddRenderTask(ITask task)
     {
         _renderWaitlist.Enqueue(task);
+    }
+
+    private static bool AlwaysTrue()
+    {
+        return true;
     }
     
     public static void Update()
@@ -51,7 +66,7 @@ public static class TaskManager
             {
                 var updated = false;
                 var rate = workerPool.Tps;
-                while (rate > 0 && _workerWaitlist.TryDequeue(out var task))
+                while (rate >= 0 && _workerWaitlist.TryDequeue(out var task))
                 {
                     workerPool.AddTask(task);
                     rate--;
