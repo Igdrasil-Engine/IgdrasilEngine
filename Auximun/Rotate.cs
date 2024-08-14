@@ -7,7 +7,7 @@ namespace Auximun;
 public class Rotate : IgdrasilEngine.Engine.ECS.System
 {
     [SerializableField] [EditInInspector] private readonly float _speed;
-    public Rotate(bool parallel, float speed) : base(false, false, parallel)
+    public Rotate(float speed)
     {
         _speed = speed;
     }

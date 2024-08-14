@@ -27,7 +27,7 @@ Initialize(new WindowOptions {
     PreferredDepthBufferBits = 32,
     VideoMode = VideoMode.Default,
     VSync = true
-}, RenderEngine.OpenGL);
+}, RenderEngine.OpenGL, 8);
 
 // var font = new MeshTTF().Load(@"D:\Projects\C#Projects\Auximun\Auximun\Roboto\Roboto-Regular.ttf");
 LoadShader("Unlit", new[]
@@ -101,7 +101,7 @@ scene.Systems.Add(new Renderer());
 
 var collection1 = new Collection();
 var transform = AddComponent(collection1, "bottle", new Vector2(0, 0), null);
-collection1.Systems.Add(new Rotate(true, 1f));
+collection1.Systems.Add(new Rotate(1f));
 scene.Collections["next1"] = collection1;
 var collection2 = new Collection();
 AddComponent(collection2, "coin",new Vector2(1, 1), null);
@@ -144,7 +144,7 @@ camera.AddComponent(new CameraState
 });
 
 collection1.Entities.Add(camera);
-collection1.Systems.Add(new Camera(true));
+collection1.Systems.Add(new Camera());
 scene.Collections["camera"] = collection1;
 
 
@@ -170,7 +170,7 @@ for (var y = -3; y <= 3; y++)
         tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);
-collection1.Systems.Add(new Rotate(true, -0.1f));
+collection1.Systems.Add(new Rotate(-0.1f));
 // var button = new Button();
 // tilemapEntity.AddComponent(button);
 scene.Collections["tilemap"] = collection1;

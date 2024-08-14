@@ -1,5 +1,6 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Game.Components;
 using IgdrasilEngine.Game.Render.Components;
 
@@ -10,7 +11,7 @@ public class Renderer : Engine.ECS.System
     public override void Start(Entity entity)
     {
         var renderer = entity.GetFirstComponent<RenderData>();
-        renderer?.GetDrawable()?.Create();
+        TaskManager.AddRenderTask(() => renderer?.GetDrawable()?.Create());
     }
 
     public override void Render(Entity entity, Viewport viewport, float delta)

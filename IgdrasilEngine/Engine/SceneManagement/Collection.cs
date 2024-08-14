@@ -1,5 +1,8 @@
-﻿using IgdrasilEngine.Editor.Attributes;
+﻿using System.Collections.Concurrent;
+using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Runtime;
+using IgdrasilEngine.Engine.Runtime.Tasks;
 using IgdrasilEngine.Game.Render.Components;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
@@ -12,7 +15,7 @@ public class Collection : GameObject
     [SerializableField] [EditInInspector] public readonly List<Entity> Entities = new();
     [SerializableField] [EditInInspector] public readonly List<ECS.System> Systems = new();
     
-    private readonly Dictionary<(Entity, ECS.System), bool> _status = new();
+    private readonly ConcurrentDictionary<(Entity, ECS.System), bool> _status = new();
 
     public Collection(bool executeParentSystems = true)
     {
@@ -31,7 +34,7 @@ public class Collection : GameObject
                     system.Start(entity);
                     _status[tuple] = false;
                 }, 
-                system.IsParallelStart, false);
+                TaskManager.AddTask, false, 1);
         foreach (var (id, collection) in Collections)
             collection.Start();
     }
@@ -48,7 +51,7 @@ public class Collection : GameObject
                     system.Update(entity, delta);
                     _status[tuple] = false;
                 },
-                system.IsParallelUpdate, false);
+                TaskManager.AddTask, false, 1);
         foreach (var (id, collection) in Collections)
             collection.Update(delta);
     }
@@ -62,7 +65,7 @@ public class Collection : GameObject
                     if (data == null) return;
                     renderOrder.Enqueue((entity, system), -data.ZIndex);
                 }, 
-                false, true);
+                TaskManager.AddRenderTask, true, 1);
         foreach (var (id, collection) in Collections)
             collection.Render(renderOrder);
     }
@@ -71,26 +74,18 @@ public class Collection : GameObject
         foreach (var system in Systems)
             ExecuteForAllEntities(
                 entity => system.End(entity), 
-                system.IsParallelEnd, false);
-        foreach (var (id, collection) in Collections)
+                TaskManager.AddTask, false, 1);
+        foreach (var (_, collection) in Collections)
             collection.End();
     }
 
-    private void ExecuteForAllEntities(Action<Entity> action, bool isParallel, bool alwaysForChild)
+    private void ExecuteForAllEntities(Action<Entity> action, Action<ITask> taskAdder, bool alwaysForChild, double expireDeltaTime)
     {
-        if (isParallel)
-        {
-            Entities.AsParallel().ForAll(action);
-            Collections.Values.AsParallel()
-                .Where(collection => alwaysForChild || collection.ExecuteParentSystems)
-                .ForAll(collection => collection.ExecuteForAllEntities(action, isParallel, alwaysForChild));
-        }
-        else
-        {
-            Entities.ForEach(action);
-            foreach (var collection in Collections.Values.Where(collection =>
-                         alwaysForChild || collection.ExecuteParentSystems))
-                collection.ExecuteForAllEntities(action, isParallel, alwaysForChild);
-        }
+        Entities.ForEach(entity =>
+            taskAdder.Invoke(new ExpirableTask(() => action.Invoke(entity), 
+                () => true, DateTime.Now.AddSeconds(expireDeltaTime))));
+        
+        foreach (var (key, collection) in Collections.Where(pair => alwaysForChild || pair.Value.ExecuteParentSystems))
+            collection.ExecuteForAllEntities(action, taskAdder, alwaysForChild, expireDeltaTime);
     }
 }
