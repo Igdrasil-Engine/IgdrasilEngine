@@ -2,23 +2,33 @@
 
 public abstract class Curve<TOut, TPoint>
 {
-    private List<TPoint> _points;
+    protected readonly List<TPoint> Points;
 
-    public int Count => _points.Count;
-    public TPoint this[int index] => _points[index];
-
-    public void Add(TPoint point)
+    protected Curve()
     {
-        _points.Add(point);
+        Points = new List<TPoint>();
+    }
+    protected Curve(IEnumerable<TPoint> points)
+    {
+        Points = new List<TPoint>(points);
+    }
+    
+
+    public int Count => Points.Count;
+    public TPoint this[int index] => Points[index];
+
+    public virtual void Add(TPoint point)
+    {
+        Points.Add(point);
     }
 
-    public void Remove(TPoint point)
+    public virtual void Remove(TPoint point)
     {
-        _points.Remove(point);
+        Points.Remove(point);
     }
-    public void Remove(int index)
+    public virtual void Remove(int index)
     {
-        _points.RemoveAt(index);
+        Points.RemoveAt(index);
     }
     public abstract TOut Compute(float t);
 }

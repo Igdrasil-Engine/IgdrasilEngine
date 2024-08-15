@@ -1,8 +1,14 @@
-﻿namespace IgdrasilEngine.Engine.Utils;
+﻿using IgdrasilEngine.Engine.Math.Curves;
+using IgdrasilEngine.Engine.Math.Curves.Bezier;
+
+namespace IgdrasilEngine.Engine.Utils;
 
 public class Random
 {
     private ulong _state0, _state1;
+
+    public Random() : this((ulong) DateTime.Now.Ticks) {}
+
     public Random(ulong seed)
     {
         _state0 = 4837684798579L * seed + 1209421199641L;
@@ -33,34 +39,34 @@ public class Random
     public int NextInt()
     {
         var value = NextULong();
-        return (int)(value ^ value >> 32);
+        return (int)(value ^ (value >> 32));
     }
     public uint NextUInt()
     {
         var value = NextULong();
-        return (uint)(value ^ value >> 32);
+        return (uint)(value ^ (value >> 32));
     }
 
     public short NextShort()
     {
         var value = NextULong();
-        return (short)(value ^ value >> 48);
+        return (short)(value ^ (value >> 48));
     }
     public ushort NextUShort()
     {
         var value = NextULong();
-        return (ushort)(value ^ value >> 48);
+        return (ushort)(value ^ (value >> 48));
     }
 
     public sbyte NextSByte()
     {
         var value = NextULong();
-        return (sbyte)(value ^ value >> 56);
+        return (sbyte)(value ^ (value >> 56));
     }
     public byte NextByte()
     {
         var value = NextULong();
-        return (byte)(value ^ value >> 56);
+        return (byte)(value ^ (value >> 56));
     }
     
     public double NextDouble()
@@ -71,8 +77,21 @@ public class Random
     {
         return BitConverter.Int32BitsToSingle(NextInt());
     }
+    public float NextNormalizedFloat()
+    {
+        return (float) NextUInt() / uint.MaxValue;
+    }
     public Half NextHalf()
     {
         return BitConverter.Int16BitsToHalf(NextShort());
+    }
+    public float NextGaussian()
+    {
+        return BitConverter.Int32BitsToSingle(NextInt());
+    }
+    public float NextFloatByCurve(AnimationCurve curve)
+    {
+        var array = curve.GetInverse(NextNormalizedFloat()).ToArray();
+        return array.Length == 0 ? float.NaN : array[NextUInt() % array.Length];
     }
 }

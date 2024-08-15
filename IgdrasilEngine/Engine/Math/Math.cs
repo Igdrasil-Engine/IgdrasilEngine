@@ -6,4 +6,10 @@ public static class Math
     {
         return a + (b - a) * t;
     }
+    public static float InverseLerp(float a, float b, float x)
+    {
+        var dst = b - a;
+        if (dst == 0) return 0;
+        return (x - a) / dst;
+    }
 }

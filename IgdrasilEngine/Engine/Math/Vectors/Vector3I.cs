@@ -24,4 +24,12 @@ public struct Vector3I
     {
         return HashCode.Combine(X, Y, Z);
     }
+    public static Vector3I Abs(Vector3I vec)
+    {
+        return new Vector3I(
+            System.Math.Abs(vec.X),
+            System.Math.Abs(vec.Y),
+            System.Math.Abs(vec.Z)
+        );
+    }
 }

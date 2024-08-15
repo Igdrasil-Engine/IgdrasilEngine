@@ -223,6 +223,14 @@ public struct Vector3
             Math.Lerp(a.Z, b.Z, t)
         );
     }
+    public static Vector3 Abs(Vector3 vec)
+    {
+        return new Vector3(
+            MathF.Abs(vec.X),
+            MathF.Abs(vec.Y),
+            MathF.Abs(vec.Z)
+        );
+    }
     public override string ToString()
     {
         return $"({X:f4}, {Y:f4}, {Z:f4})";

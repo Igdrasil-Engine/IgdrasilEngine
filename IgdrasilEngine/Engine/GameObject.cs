@@ -1,4 +1,6 @@
-﻿namespace IgdrasilEngine.Engine;
+﻿using IgdrasilEngine.Engine.Runtime;
+
+namespace IgdrasilEngine.Engine;
 
 public class GameObject
 {
@@ -11,6 +13,15 @@ public class GameObject
     public GameObject(Guid GUID)
     {
         this.GUID = GUID;
+    }
+    
+    public static void Invoke(ITask task)
+    {
+        TaskManager.AddTask(task);
+    }
+    public static void CancelInvoke(ITask task)
+    {
+        TaskManager.CancelTask(task);
     }
 
     protected bool Equals(GameObject other)

@@ -5,6 +5,13 @@ namespace IgdrasilEngine.Engine.Math.Curves.CatmullRom;
 
 public class CatmullRom3D : Curve<Vector3, Vector3>
 {
+    public CatmullRom3D()
+    {
+    }
+
+    public CatmullRom3D(IEnumerable<Vector3> points) : base(points)
+    {
+    }
     public override Vector3 Compute(float t)
     {
         var pos = t * (Count - 4);

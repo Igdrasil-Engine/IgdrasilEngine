@@ -199,4 +199,12 @@ public struct Vector2
     {
         return HashCode.Combine(X, Y);
     }
+
+    public static Vector2 Abs(Vector2 vec)
+    {
+        return new Vector2(
+            MathF.Abs(vec.X),
+            MathF.Abs(vec.Y)
+        );
+    }
 }

@@ -22,4 +22,11 @@ public struct Vector2I
     {
         return HashCode.Combine(X, Y);
     }
+    public static Vector2I Abs(Vector2I vec)
+    {
+        return new Vector2I(
+            System.Math.Abs(vec.X),
+            System.Math.Abs(vec.Y)
+        );
+    }
 }

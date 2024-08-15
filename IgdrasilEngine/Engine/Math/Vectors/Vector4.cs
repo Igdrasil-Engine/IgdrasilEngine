@@ -211,6 +211,15 @@ public struct Vector4
             Math.Lerp(a.W, b.W, t)
         );
     }
+    public static Vector4 Abs(Vector4 vec)
+    {
+        return new Vector4(
+            MathF.Abs(vec.X),
+            MathF.Abs(vec.Y),
+            MathF.Abs(vec.Z),
+            MathF.Abs(vec.W)
+        );
+    }
     public override string ToString()
     {
         return $"({X:f4}, {Y:f4}, {Z:f4}, {W:f4})";

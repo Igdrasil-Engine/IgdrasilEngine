@@ -10,6 +10,7 @@
       <Folder Include="Magic\Components\" />
       <Folder Include="Magic\Instructions\Properties\" />
       <Folder Include="Magic\Systems\" />
+      <Folder Include="Weapon\" />
     </ItemGroup>
 
     <ItemGroup>
