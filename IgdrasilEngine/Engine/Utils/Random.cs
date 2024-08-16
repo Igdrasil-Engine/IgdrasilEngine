@@ -92,7 +92,7 @@ public class Random
 
     public float NextFloatByCurve(AnimationCurve curve)
     {
-        var array = curve.GetInverse(NextNormalizedFloat()).ToArray();
+        var array = curve.GetProbabilityInverse(NextNormalizedFloat()).ToArray();
         return array.Length == 0 ? float.NaN : array[NextUInt() % array.Length];
     }
 }

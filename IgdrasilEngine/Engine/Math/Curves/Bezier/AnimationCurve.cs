@@ -56,9 +56,26 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
         }
     }
 
-    public IEnumerable<float> GetInverse(float y)
+    public IEnumerable<float> GetProbabilityInverse(float y)
     {
+        var scale = 0f;
+        for (var i = 0; i < Count - 1; i++)
+        {
+            var curr = this[i];
+            var next = this[i + 1];
+            var delta = MathF.Abs(curr.Position.Y - next.Position.Y);
+            var p0w = curr.Position.Y + MathF.Sin(curr.Angle) * delta * curr.WeightForward;
+            var p1w = next.Position.Y - MathF.Sin(next.Angle) * delta * next.WeightBack;
+
+            var a = 3 * (p0w - p1w) + next.Position.Y - curr.Position.Y;
+            var b = 3 * (curr.Position.Y - 2 * p0w + p1w);
+            var c = 3 * (p0w - curr.Position.Y);
+            var d = curr.Position.Y;
+            scale += 0.25f * a + b / 3 + 0.5f * c + d;
+        }
+        
         var results = new HashSet<float>();
+        var pos = y * scale;
         for (var i = 0; i < Count - 1; i++)
         {
             var curr = this[i];
@@ -76,11 +93,10 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
             {
                 if (MathF.Abs(b) < 1e-5f)
                 { 
-                    var qb = c / 2;
-                    var max = qb + d;
+                    var ic = c * 0.5f;
                     
-                    var bq = d / qb;
-                    var cq = -y * max / qb;
+                    var bq = d / ic;
+                    var cq = -pos / ic;
                     var D = bq * bq - 4 * cq; 
                     if (D < 0) continue;
                     var sD = MathF.Sqrt(D);
@@ -88,31 +104,31 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
                     if (num is >= 0 and <= 1) results.Add(Bezier(curr, next, num).X);
                     num = (-bq - sD) / 2;
                     if (num is >= 0 and <= 1) results.Add(Bezier(curr, next, num).X);
+                    pos -= ic + d;
                 }
                 else
                 { 
-                    var qa = b / 3;
-                    var qb = c / 2;
-                    var max = qa + qb + d;
-                    
-                    foreach (var num in SolveCubicEquation(qb / qa, d / qa, -y * max / qa))
+                    var ib = b / 3;
+                    var ic = 0.5f * c;
+                    foreach (var num in SolveCubicEquation(ic / ib, d / ib, -pos / ib))
                         if (num is >= 0 and <= 1)
                             results.Add(Bezier(curr, next, num).X);
+                    pos -= ib + ic + d;
                 }
                 
             }
             else
             {
-                var qa = 0.25f * a;
-                var qb = b / 3;
-                var qc = 0.5f * c;
-                var max = qa + qb + qc + d;
+                var ia = 0.25f * a;
+                var ib = b / 3;
+                var ic = 0.5f * c;
                 
-                foreach (var (real, imaginary) in SolveQuarticEquation(qb / qa, qc / qa, d / qa,-y * max / qa))
+                foreach (var (real, imaginary) in SolveQuarticEquation(ib / ia, ic / ia, d / ia,-pos / ia))
                     if (MathF.Abs(imaginary) < 1e-5f && real is >= 0 and <= 1)
                         results.Add(Bezier(curr, next, real).X);
+                pos -= ia + ib + ic + d;
             }
-
+            if (pos < 0) break;
         }
 
         return results;
