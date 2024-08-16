@@ -30,7 +30,7 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
             var factor = Math.InverseLerp(prev.X, point.Position.X, t);
             return Math.Lerp(prev.Y, point.Position.Y, factor);
         }
-        
+
         point = this[Count - 1];
         if (t > point.Position.X)
         {
@@ -41,15 +41,16 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
             var factor = Math.InverseLerp(point.Position.X, next.X, t);
             return Math.Lerp(point.Position.Y, next.Y, factor);
         }
-        
+
         var minT = 0f;
         var maxT = 1f;
-        while (true) {
+        while (true)
+        {
             var avg = (maxT + minT) * 0.5f;
             var pos = GetPointRaw(avg);
-            if (System.Math.Abs(pos.X - t) < 1e-3f) 
+            if (System.Math.Abs(pos.X - t) < 1e-3f)
                 return pos.Y;
-            
+
             if (pos.X > t) maxT = avg;
             else minT = avg;
         }
@@ -65,76 +66,188 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
             var delta = MathF.Abs(curr.Position.Y - next.Position.Y);
             var p0w = curr.Position.Y + MathF.Sin(curr.Angle) * delta * curr.WeightForward;
             var p1w = next.Position.Y - MathF.Sin(next.Angle) * delta * next.WeightBack;
-           
+
             var a = 3 * (p0w - p1w) + next.Position.Y - curr.Position.Y;
             var b = 3 * (curr.Position.Y - 2 * p0w + p1w);
             var c = 3 * (p0w - curr.Position.Y);
-            var d = curr.Position.Y - y;
-            
-            var av = b / a;
-            var av2 = av * av;
-            var ad3 = av / 3;
-            var bv = c / a;
-            var cv = d / a;
+            var d = curr.Position.Y;
 
-            var Q = (av2 - 3 * bv) / 9;
-            var Q3 = Q * Q * Q;
-            var R = (av * (2 * av2 - 9 * bv) + 27 * cv) / 54;
-            var S = Q3 - R * R;
-            float t;
-            switch (S)
+            if (MathF.Abs(a) < 1e-5f)
             {
-                case > 0:
-                {
-                    var f = MathF.Acos(R / MathF.Sqrt(Q3)) / 3;
-                    const float pi23 = MathF.PI * 2 / 3;
-                    var q = -2 * MathF.Sqrt(Q);
-                    t = q * MathF.Cos(f) - ad3;
-                    if (t is >= 0 and <= 1) results.Add(Bezier(curr, next, t).X);
-                    t = q * MathF.Cos(f + pi23) - ad3;
-                    if (t is >= 0 and <= 1) results.Add(Bezier(curr, next, t).X);
-                    t = q * MathF.Cos(f - pi23) - ad3;
-                    break;
+                if (MathF.Abs(b) < 1e-5f)
+                { 
+                    var qb = c / 2;
+                    var max = qb + d;
+                    
+                    var bq = d / qb;
+                    var cq = -y * max / qb;
+                    var D = bq * bq - 4 * cq; 
+                    if (D < 0) continue;
+                    var sD = MathF.Sqrt(D);
+                    var num = (-bq + sD) / 2;
+                    if (num is >= 0 and <= 1) results.Add(Bezier(curr, next, num).X);
+                    num = (-bq - sD) / 2;
+                    if (num is >= 0 and <= 1) results.Add(Bezier(curr, next, num).X);
                 }
-                case < 0:
-                    switch (Q)
-                    {
-                        case > 0:
-                        {
-                            var f = MathF.Acosh(MathF.Abs(R) / MathF.Sqrt(Q3)) / 3;
-                            t = -2 * MathF.Sign(R) * MathF.Sqrt(Q) * MathF.Cosh(f) - ad3;
-                            break;
-                        }
-                        case < 0:
-                        {
-                            var f = MathF.Asinh(MathF.Abs(R) / MathF.Sqrt(MathF.Abs(Q3))) / 3;
-                            t = -2 * MathF.Sign(R) * MathF.Sqrt(MathF.Abs(Q)) * MathF.Sinh(f) - ad3;
-                            break;
-                        }
-                        default:
-                        {
-                            var p = av2 * av / 27;
-                            t = -MathF.Pow(cv - p, 1f / 3) - ad3;
-                            break;
-                        }
-                    }
-                    break;
-                default:
-                {
-                    var r = MathF.Sign(R) * MathF.Sqrt(Q);
-                    t = -2 * r - ad3;
-                    if (t is >= 0 and <= 1) results.Add(Bezier(curr, next, t).X);
-                    t = r - ad3;
-                    break;
+                else
+                { 
+                    var qa = b / 3;
+                    var qb = c / 2;
+                    var max = qa + qb + d;
+                    
+                    foreach (var num in SolveCubicEquation(qb / qa, d / qa, -y * max / qa))
+                        if (num is >= 0 and <= 1)
+                            results.Add(Bezier(curr, next, num).X);
                 }
+                
+            }
+            else
+            {
+                var qa = 0.25f * a;
+                var qb = b / 3;
+                var qc = 0.5f * c;
+                var max = qa + qb + qc + d;
+                
+                foreach (var (real, imaginary) in SolveQuarticEquation(qb / qa, qc / qa, d / qa,-y * max / qa))
+                    if (MathF.Abs(imaginary) < 1e-5f && real is >= 0 and <= 1)
+                        results.Add(Bezier(curr, next, real).X);
             }
 
-            if (t is >= 0 and <= 1) results.Add(Bezier(curr, next, t).X);
         }
+
         return results;
     }
 
-    
+    private static IEnumerable<(float, float)> SolveQuarticEquation(float a, float b, float c, float d)
+    {
+        var a3 = -b;
+        var b3 = a * c -4f * d;
+        var c3 = -a * a * d - c * c + 4f * b * d;
+        var roots = SolveCubicEquation(a3, b3, c3);
+        
+        float q1, q2, p1, p2, sqD;
+        var y = roots.MaxBy(MathF.Abs);
+        var D = y * y - 4 * d;
+        if (MathF.Abs(D) < 1e-5f)
+        {
+            q1 = q2 = y * 0.5f;
+            // g1+g2 = a && g1+g2 = b-y   <=>   g^2 - a*g + b-y = 0    (p === g)
+            D = a*a - 4*(b-y);
+            if(MathF.Abs(D) < 1e-5f) //in other words - D==0
+                p1 = p2 = a * 0.5f;
+            else
+            {
+                sqD = MathF.Sqrt(D);
+                p1 = (a + sqD) * 0.5f;
+                p2 = (a - sqD) * 0.5f;
+            }
+        }
+        else
+        {
+            sqD = MathF.Sqrt(D);
+            q1 = (y + sqD) * 0.5f;
+            q2 = (y - sqD) * 0.5f;
+            // g1+g2 = a && g1*h2 + g2*h1 = c       ( && g === p )  Krammer
+            p1 = (a*q1-c)/(q1-q2);
+            p2 = (c-a*q2)/(q1-q2);
+        }
+        var results = new HashSet<(float, float)>();
+        
+        // solving quadratic eq. - x^2 + p1*x + q1 = 0
+        D = p1*p1 - 4*q1;
+        if(D < 0.0)
+        {
+            var real = -p1 * 0.5f;
+            var imaginary = MathF.Sqrt(-D) * 0.5f;
+            results.Add((real, imaginary));
+            results.Add((real, -imaginary));
+        }
+        else
+        {
+            sqD = MathF.Sqrt(D);
+            results.Add(((-p1 + sqD) * 0.5f, 0));
+            results.Add(((-p1 - sqD) * 0.5f, 0));
+        }
+        
+        // solving quadratic eq. - x^2 + p2*x + q2 = 0
+        D = p2*p2 - 4*q2;
+        if(D < 0.0)
+        {
+            var imaginary = MathF.Sqrt(-D) * 0.5f;
+            var real = -p2 * 0.5f;
+            results.Add((real, imaginary));
+            results.Add((real, -imaginary));
+        }
+        else
+        {
+            sqD = MathF.Sqrt(D);
+            results.Add(((-p2 + sqD) * 0.5f, 0));
+            results.Add(((-p2 - sqD) * 0.5f, 0));
+        }
+        
+        return results;
+    }
+    private static IEnumerable<float> SolveCubicEquation(float a, float b, float c)
+    {
+        var a2 = a * a;
+        var ad3 = a / 3;
+        var results = new HashSet<float>();
+        var Q = (a2 - 3 * b) / 9;
+        var Q3 = Q * Q * Q;
+        var R = (a * (2 * a2 - 9 * b) + 27 * c) / 54;
+        var S = Q3 - R * R;
+        float t;
+        switch (S)
+        {
+            case > 0:
+            {
+                var f = MathF.Acos(R / MathF.Sqrt(Q3)) / 3;
+                const float pi23 = MathF.PI * 2 / 3;
+                var q = -2 * MathF.Sqrt(Q);
+                t = q * MathF.Cos(f) - ad3;
+                results.Add(t);
+                t = q * MathF.Cos(f + pi23) - ad3;
+                results.Add(t);
+                t = q * MathF.Cos(f - pi23) - ad3;
+                break;
+            }
+            case < 0:
+                switch (Q)
+                {
+                    case > 0:
+                    {
+                        var f = MathF.Acosh(MathF.Abs(R) / MathF.Sqrt(Q3)) / 3;
+                        t = -2 * MathF.Sign(R) * MathF.Sqrt(Q) * MathF.Cosh(f) - ad3;
+                        break;
+                    }
+                    case < 0:
+                    {
+                        var f = MathF.Asinh(MathF.Abs(R) / MathF.Sqrt(MathF.Abs(Q3))) / 3;
+                        t = -2 * MathF.Sign(R) * MathF.Sqrt(MathF.Abs(Q)) * MathF.Sinh(f) - ad3;
+                        break;
+                    }
+                    default:
+                    {
+                        var p = a2 * a / 27;
+                        t = -MathF.Pow(c - p, 1f / 3) - ad3;
+                        break;
+                    }
+                }
+
+                break;
+            default:
+            {
+                var r = MathF.Sign(R) * MathF.Sqrt(Q);
+                t = -2 * r - ad3;
+                results.Add(t);
+                t = r - ad3;
+                break;
+            }
+        }
+        results.Add(t);
+        return results;
+    }
+
     public Vector2 GetPoint(float t)
     {
         switch (t)

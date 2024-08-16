@@ -89,6 +89,7 @@ public class Random
     {
         return BitConverter.Int32BitsToSingle(NextInt());
     }
+
     public float NextFloatByCurve(AnimationCurve curve)
     {
         var array = curve.GetInverse(NextNormalizedFloat()).ToArray();
