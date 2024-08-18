@@ -89,10 +89,4 @@ public class Random
     {
         return BitConverter.Int32BitsToSingle(NextInt());
     }
-
-    public float NextFloatByCurve(AnimationCurve curve)
-    {
-        var array = curve.GetProbabilityInverse(NextNormalizedFloat()).ToArray();
-        return array.Length == 0 ? float.NaN : array[NextUInt() % array.Length];
-    }
 }

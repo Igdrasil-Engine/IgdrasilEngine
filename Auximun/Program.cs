@@ -4,7 +4,6 @@ using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Game.Components;

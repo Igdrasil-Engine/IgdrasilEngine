@@ -1,4 +1,6 @@
-﻿using IgdrasilEngine.Engine.Math.Vectors;
+﻿using System.Collections.ObjectModel;
+using IgdrasilEngine.Engine.Math.Vectors;
+using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Curves.Bezier;
 
@@ -56,106 +58,422 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
         }
     }
 
-    public IEnumerable<float> GetProbabilityInverse(float y)
+    public float NextDistributedFloat(Random random)
     {
-        var scale = 0f;
-        for (var i = 0; i < Count - 1; i++)
-        {
-            var curr = this[i];
-            var next = this[i + 1];
-            var delta = MathF.Abs(curr.Position.Y - next.Position.Y);
-            var p0w = curr.Position.Y + MathF.Sin(curr.Angle) * delta * curr.WeightForward;
-            var p1w = next.Position.Y - MathF.Sin(next.Angle) * delta * next.WeightBack;
+        return OldNextDistributedFloat(random);
+    }
 
-            var a = 3 * (p0w - p1w) + next.Position.Y - curr.Position.Y;
-            var b = 3 * (curr.Position.Y - 2 * p0w + p1w);
-            var c = 3 * (p0w - curr.Position.Y);
-            var d = curr.Position.Y;
-            scale += 0.25f * a + b / 3 + 0.5f * c + d;
-        }
-        
+    private float OldNextDistributedFloat(Random random)
+    {
         var results = new HashSet<float>();
-        var pos = y * scale;
-        for (var i = 0; i < Count - 1; i++)
+        do
         {
-            var curr = this[i];
-            var next = this[i + 1];
-            var delta = MathF.Abs(curr.Position.Y - next.Position.Y);
-            var p0w = curr.Position.Y + MathF.Sin(curr.Angle) * delta * curr.WeightForward;
-            var p1w = next.Position.Y - MathF.Sin(next.Angle) * delta * next.WeightBack;
-
-            var a = 3 * (p0w - p1w) + next.Position.Y - curr.Position.Y;
-            var b = 3 * (curr.Position.Y - 2 * p0w + p1w);
-            var c = 3 * (p0w - curr.Position.Y);
-            var d = curr.Position.Y;
-
-            if (MathF.Abs(a) < 1e-5f)
+            results.Clear();
+            var y = random.NextNormalizedFloat();
+            var scale = 0f;
+            for (var i = 0; i < Count - 1; i++)
             {
-                if (MathF.Abs(b) < 1e-5f)
-                { 
-                    var ic = c * 0.5f;
-                    
-                    var bq = d / ic;
-                    var cq = -pos / ic;
-                    var D = bq * bq - 4 * cq; 
-                    if (D < 0) continue;
-                    var sD = MathF.Sqrt(D);
-                    var num = (-bq + sD) / 2;
-                    if (num is >= 0 and <= 1) results.Add(Bezier(curr, next, num).X);
-                    num = (-bq - sD) / 2;
-                    if (num is >= 0 and <= 1) results.Add(Bezier(curr, next, num).X);
-                    pos -= ic + d;
-                }
-                else
-                { 
-                    var ib = b / 3;
-                    var ic = 0.5f * c;
-                    foreach (var num in SolveCubicEquation(ic / ib, d / ib, -pos / ib))
-                        if (num is >= 0 and <= 1)
-                            results.Add(Bezier(curr, next, num).X);
-                    pos -= ib + ic + d;
-                }
-                
+                var curr = this[i];
+                var next = this[i + 1];
+                var delta = MathF.Abs(curr.Position.Y - next.Position.Y);
+                var p0w = curr.Position.Y + MathF.Sin(curr.Angle) * delta * curr.WeightForward;
+                var p1w = next.Position.Y - MathF.Sin(next.Angle) * delta * next.WeightBack;
+
+                var a = 0.25f * (3 * (p0w - p1w) + next.Position.Y - curr.Position.Y);
+                var b = curr.Position.Y - 2 * p0w + p1w;
+                var c = 1.5f * (p0w - curr.Position.Y);
+                var d = curr.Position.Y;
+                scale += a + b + c + d;
             }
-            else
+
+            y *= MathF.Abs(scale);
+
+            for (var i = 0; i < Count - 1; i++)
             {
+                var curr = this[i];
+                var next = this[i + 1];
+                var delta = MathF.Abs(curr.Position.Y - next.Position.Y);
+                var p0w = curr.Position.Y + MathF.Sin(curr.Angle) * delta * curr.WeightForward;
+                var p1w = next.Position.Y - MathF.Sin(next.Angle) * delta * next.WeightBack;
+
+                var a = 3 * (p0w - p1w) + next.Position.Y - curr.Position.Y;
+                var b = 3 * (curr.Position.Y - 2 * p0w + p1w);
+                var c = 3 * (p0w - curr.Position.Y);
+                var d = curr.Position.Y;
+                float t;
                 var ia = 0.25f * a;
                 var ib = b / 3;
                 var ic = 0.5f * c;
-                
-                foreach (var (real, imaginary) in SolveQuarticEquation(ib / ia, ic / ia, d / ia,-pos / ia))
-                    if (MathF.Abs(imaginary) < 1e-5f && real is >= 0 and <= 1)
-                        results.Add(Bezier(curr, next, real).X);
-                pos -= ia + ib + ic + d;
+
+                const int rounds = 10;
+                if (a != 0)
+                {
+                    var roots = SolveCubicEquation(a, b, c, d).ToArray();
+                    switch (roots.Length)
+                    {
+                        case 0:
+                        {
+                            t = IterativeSolving(
+                                x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                                0.5f, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+                            break;
+                        }
+                        case 1:
+                        {
+
+                            t = IterativeSolving(
+                                x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                                roots[0] - 1, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+
+                            t = IterativeSolving(
+                                x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                                roots[0] + 1, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+
+                            break;
+                        }
+                        case 2:
+                        {
+                            if (roots[0] > roots[1])
+                                (roots[0], roots[1]) = (roots[1], roots[0]);
+                            t = IterativeSolving(
+                                x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                                roots[0] - 1, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+
+                            var mid = 0.5f * (roots[0] + roots[1]);
+                            t = IterativeSolving(
+                                x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                                mid, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+                            t = IterativeSolving(
+                                x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                                roots[1] + 1, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+                            break;
+                        }
+                        default:
+                        {
+                            Array.Sort(roots);
+
+                            t = IterativeSolving(
+                                x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                                roots[0] - 1, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+                            var mid = 0.5f * (roots[0] + roots[1]);
+                            t = IterativeSolving(
+                                x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                                mid, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+                            mid = 0.5f * (roots[1] + roots[2]);
+                            t = IterativeSolving(
+                                x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                                mid, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+                            t = IterativeSolving(
+                                x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                                roots[2] + 1, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+                            break;
+                        }
+                    }
+
+                    y -= ia + ib + ic + d;
+                    if (y < 0) break;
+                    continue;
+                }
+
+                if (b != 0)
+                {
+                    var roots = SolveSquareEquation(b, c, d).ToArray();
+                    switch (roots.Length)
+                    {
+                        case 0:
+                        {
+                            t = IterativeSolving(
+                                x => InverseApprox3(y, x, ib, ic, d, 0),
+                                0.5f, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+                            break;
+                        }
+                        case 1:
+                        {
+                            t = IterativeSolving(
+                                x => InverseApprox3(y, x, ib, ic, d, 0),
+                                roots[0] - 1, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+
+                            t = IterativeSolving(
+                                x => InverseApprox3(y, x, ib, ic, d, 0),
+                                roots[0] + 1, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+                            break;
+                        }
+                        default:
+                        {
+                            if (roots[0] > roots[1])
+                                (roots[0], roots[1]) = (roots[1], roots[0]);
+                            t = IterativeSolving(
+                                x => InverseApprox3(y, x, ib, ic, d, 0),
+                                roots[0] - 1, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+
+                            var mid = 0.5f * (roots[0] + roots[1]);
+                            t = IterativeSolving(
+                                x => InverseApprox3(y, x, ib, ic, d, 0),
+                                mid, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+                            t = IterativeSolving(
+                                x => InverseApprox3(y, x, ib, ic, d, 0),
+                                roots[1] + 1, rounds
+                            );
+                            if (t is >= 0 and <= 1)
+                                results.Add(Bezier(curr, next, t).X);
+
+                            break;
+                        }
+                    }
+
+                    y -= ia + ib + ic + d;
+                    if (y < 0) break;
+                    continue;
+                }
+
+                if (c != 0)
+                {
+                    var root = 0.5f * d / c;
+                    t = IterativeSolving(
+                        x => InverseApprox2(y, x, ic, d, 0),
+                        root, rounds
+                    );
+                    if (t is >= 0 and <= 1)
+                        results.Add(Bezier(curr, next, t).X);
+
+
+                    y -= ia + ib + ic + d;
+                    if (y < 0) break;
+                    continue;
+                }
+
+                if (d == 0) continue;
+                t = y / d;
+                if (t is >= 0 and <= 1)
+                    results.Add(Bezier(curr, next, t).X);
+                y -= ia + ib + ic + d;
+                if (y < 0) break;
             }
-            if (pos < 0) break;
+        } while (results.Count == 0);
+
+        return results.ToArray()[random.NextUInt() % results.Count];
+    }
+
+    public IEnumerable<float> GetInverse(float y)
+    {
+        var results = new HashSet<float>();
+        for (var i = 0; i < Count - 1; i++)
+        {
+            var curr = this[i];
+            var next = this[i + 1];
+            var delta = MathF.Abs(curr.Position.Y - next.Position.Y);
+            var p0w = curr.Position.Y + MathF.Sin(curr.Angle) * delta * curr.WeightForward;
+            var p1w = next.Position.Y - MathF.Sin(next.Angle) * delta * next.WeightBack;
+
+            var a = 3 * (p0w - p1w) + next.Position.Y - curr.Position.Y;
+            var b = 3 * (curr.Position.Y - 2 * p0w + p1w);
+            var c = 3 * (p0w - curr.Position.Y);
+            var d = curr.Position.Y;
+            float t;
+            const int rounds = 10;
+            if (a != 0)
+            {
+                var roots = SolveSquareEquation(3 * a, 2 * b, c).ToArray();
+                switch (roots.Length)
+                {
+                    case 0:
+                    {
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, a, b, c, d),
+                            0.5f, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(Bezier(curr, next, t).X);
+                        break;
+                    }
+                    case 1:
+                    {
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, a, b, c, d),
+                            roots[0] - 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(Bezier(curr, next, t).X);
+
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, a, b, c, d),
+                            roots[0] + 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(Bezier(curr, next, t).X);
+                        break;
+                    }
+                    default:
+                    {
+                        if (roots[0] > roots[1])
+                            (roots[0], roots[1]) = (roots[1], roots[0]);
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, a, b, c, d),
+                            roots[0] - 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(Bezier(curr, next, t).X);
+
+                        var mid = 0.5f * (roots[0] + roots[1]);
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, a, b, c, d),
+                            mid, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(Bezier(curr, next, t).X);
+
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, a, b, c, d),
+                            roots[1] + 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(Bezier(curr, next, t).X);
+                        break;
+                    }
+                }
+
+                y -= next.Position.Y;
+                if (y < 0) break;
+                continue;
+            }
+
+            if (b != 0)
+            {
+                var root = 0.5f * c / b;
+                t = IterativeSolving(
+                    x => InverseApprox2(y, x, b, c, d),
+                    root, rounds
+                );
+                if (t is >= 0 and <= 1)
+                    results.Add(Bezier(curr, next, t).X);
+
+                y -= next.Position.Y;
+                if (y < 0) break;
+                continue;
+            }
+            if (c == 0) continue;
+            t = (y - d) / c;
+            if (t is >= 0 and <= 1)
+                results.Add(Bezier(curr, next, t).X);
+            
+            y -= next.Position.Y;
+            if (y < 0) break;
+
         }
 
         return results;
     }
-
-    private static IEnumerable<(float, float)> SolveQuarticEquation(float a, float b, float c, float d)
+    private static float IterativeSolving(Func<float, float> func, float x0, int roundCount)
     {
-        var a3 = -b;
-        var b3 = a * c -4f * d;
-        var c3 = -a * a * d - c * c + 4f * b * d;
-        var roots = SolveCubicEquation(a3, b3, c3);
+        for (var i = 0; i < roundCount; i++) x0 = func.Invoke(x0);
+        return x0;
+    }
+    private static float InverseApprox2(float y, float x0, float a, float b, float c)
+    {
+        var f = x0 * (a * x0 + b) + c;
+        var der = 2 * a * x0 + b;
+        return x0 + (y - f) / der;
+    }
+    private static float InverseApprox3(float y, float x0, float a, float b, float c, float d)
+    {
+        var x02 = x0 * x0;
+        var f = x02 * (a * x0 + b) + c * x0 + d;
+        var der = x0 * (3 * a * x0 + 2 * b) + c;
+        return x0 + (y - f) / der;
+    }
+    private static float InverseApprox4(float y, float x0, float a, float b, float c, float d, float e)
+    {
+        var x02 = x0 * x0;
+        var f = x0 * (x02 * (a * x0 + b) + c * x0 + d) + e;
+        var der = x02 * (4 * a * x0 + 3 * b) + 2 * c * x0 + d;
+        return x0 + (y - f) / der;
+    }
+    
+    private static IEnumerable<(float, float)> SolveQuarticEquation(float a, float b, float c, float d, float e)
+    {
+        var a1 = b / a;
+        var b1 = c / a;
+        var c1 = d / a;
+        var d1 = e / a;
+        
+        var a3 = -b1;
+        var b3 = a1 * c1 -4f * d1;
+        var c3 = -a1 * a1 * d1 - c1 * c1 + 4f * b1 * d1;
+        var roots = SolveCubicEquation(1, a3, b3, c3);
         
         float q1, q2, p1, p2, sqD;
         var y = roots.MaxBy(MathF.Abs);
-        var D = y * y - 4 * d;
+        var D = y * y - 4 * d1;
         if (MathF.Abs(D) < 1e-5f)
         {
             q1 = q2 = y * 0.5f;
             // g1+g2 = a && g1+g2 = b-y   <=>   g^2 - a*g + b-y = 0    (p === g)
-            D = a*a - 4*(b-y);
+            D = a1*a1 - 4*(b1-y);
             if(MathF.Abs(D) < 1e-5f) //in other words - D==0
-                p1 = p2 = a * 0.5f;
+                p1 = p2 = a1 * 0.5f;
             else
             {
                 sqD = MathF.Sqrt(D);
-                p1 = (a + sqD) * 0.5f;
-                p2 = (a - sqD) * 0.5f;
+                p1 = (a1 + sqD) * 0.5f;
+                p2 = (a1 - sqD) * 0.5f;
             }
         }
         else
@@ -164,8 +482,8 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
             q1 = (y + sqD) * 0.5f;
             q2 = (y - sqD) * 0.5f;
             // g1+g2 = a && g1*h2 + g2*h1 = c       ( && g === p )  Krammer
-            p1 = (a*q1-c)/(q1-q2);
-            p2 = (c-a*q2)/(q1-q2);
+            p1 = (a1*q1-c1)/(q1-q2);
+            p2 = (c1-a1*q2)/(q1-q2);
         }
         var results = new HashSet<(float, float)>();
         
@@ -203,14 +521,18 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
         
         return results;
     }
-    private static IEnumerable<float> SolveCubicEquation(float a, float b, float c)
+    private static IEnumerable<float> SolveCubicEquation(float a, float b, float c, float d)
     {
-        var a2 = a * a;
-        var ad3 = a / 3;
+        var a1 = b / a;
+        var b1 = c / a;
+        var c1 = d / a;
+        
+        var a2 = a1 * a1;
+        var ad3 = a1 / 3;
         var results = new HashSet<float>();
-        var Q = (a2 - 3 * b) / 9;
+        var Q = (a2 - 3 * b1) / 9;
         var Q3 = Q * Q * Q;
-        var R = (a * (2 * a2 - 9 * b) + 27 * c) / 54;
+        var R = (a1 * (2 * a2 - 9 * b1) + 27 * c1) / 54;
         var S = Q3 - R * R;
         float t;
         switch (S)
@@ -244,8 +566,8 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
                     }
                     default:
                     {
-                        var p = a2 * a / 27;
-                        t = -MathF.Pow(c - p, 1f / 3) - ad3;
+                        var p = a2 * a1 / 27;
+                        t = -MathF.Pow(c1 - p, 1f / 3) - ad3;
                         break;
                     }
                 }
@@ -263,7 +585,32 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
         results.Add(t);
         return results;
     }
-
+    private static IEnumerable<float> SolveSquareEquation(float a, float b, float c)
+    {
+        var D = b * b - 4 * a * c;
+        var div = 2 * a;
+        switch (D)
+        {
+            case < 0:
+                return null;
+            case 0:
+                return new[]
+                {
+                    -b / div
+                };
+            default:
+            {
+                var sD = MathF.Sqrt(D);
+                return new[]
+                {
+                    -(b + sD) / div,
+                    -(b - sD) / div
+                };
+            }
+        }
+    }
+    
+    
     public Vector2 GetPoint(float t)
     {
         switch (t)

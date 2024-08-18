@@ -17,7 +17,6 @@ public static class IgdrasilEngine
     public static void Initialize(WindowOptions options, RenderEngine engine, int threads)
     {
         Window = new GameWindow(options, engine);
-        InputSystem.Initialize(Window);
         TaskManager.Initialize(threads);
         TaskManager.Start();
     }

@@ -21,21 +21,20 @@ public class Collection : GameObject
     {
         ExecuteParentSystems = executeParentSystems;
     }
-    
+
     public void Start()
     {
         foreach (var system in Systems)
             ExecuteForAllEntities(
-                entity => 
+                entity => TaskManager.AddTask(() =>
                 {
                     var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
                     if (_status.TryGetValue(tuple, out var value) && value) return;
                     _status[tuple] = true;
                     system.Start(entity);
                     _status[tuple] = false;
-                }, 
-                TaskManager.AddTask, false, 1);
-        foreach (var (id, collection) in Collections)
+                }), false);
+        foreach (var (_, collection) in Collections)
             collection.Start();
     }
 
@@ -43,49 +42,45 @@ public class Collection : GameObject
     {
         foreach (var system in Systems)
             ExecuteForAllEntities(
-                entity =>
+                entity => TaskManager.AddTask(new ExpirableTask(() =>
                 {
                     var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
                     if (_status.TryGetValue(tuple, out var value) && value) return;
                     _status[tuple] = true;
                     system.Update(entity, delta);
                     _status[tuple] = false;
-                },
-                TaskManager.AddTask, false, 1);
-        foreach (var (id, collection) in Collections)
+                }, () => true, DateTime.Now.AddSeconds(delta * 10))), false);
+        foreach (var (_, collection) in Collections)
             collection.Update(delta);
     }
+
     public void Render(PriorityQueue<(Entity, ECS.System), float> renderOrder)
     {
         foreach (var system in Systems)
             ExecuteForAllEntities(
-                entity =>
+                entity => TaskManager.AddRenderTask(() =>
                 {
                     var data = entity.GetFirstComponent<RenderData>();
                     if (data == null) return;
                     renderOrder.Enqueue((entity, system), -data.ZIndex);
-                }, 
-                TaskManager.AddRenderTask, true, 1);
-        foreach (var (id, collection) in Collections)
+                }), true);
+        foreach (var (_, collection) in Collections)
             collection.Render(renderOrder);
     }
+
     public void End()
     {
         foreach (var system in Systems)
-            ExecuteForAllEntities(
-                entity => system.End(entity), 
-                TaskManager.AddTask, false, 1);
+            ExecuteForAllEntities(entity => TaskManager.AddTask(() => system.End(entity)), false);
         foreach (var (_, collection) in Collections)
             collection.End();
     }
 
-    private void ExecuteForAllEntities(Action<Entity> action, Action<ITask> taskAdder, bool alwaysForChild, double expireDeltaTime)
+    private void ExecuteForAllEntities(Action<Entity> action, bool alwaysForChild)
     {
-        Entities.ForEach(entity =>
-            taskAdder.Invoke(new ExpirableTask(() => action.Invoke(entity), 
-                () => true, DateTime.Now.AddSeconds(expireDeltaTime))));
+        Entities.ForEach(action.Invoke);
         
         foreach (var (key, collection) in Collections.Where(pair => alwaysForChild || pair.Value.ExecuteParentSystems))
-            collection.ExecuteForAllEntities(action, taskAdder, alwaysForChild, expireDeltaTime);
+            collection.ExecuteForAllEntities(action, alwaysForChild);
     }
 }

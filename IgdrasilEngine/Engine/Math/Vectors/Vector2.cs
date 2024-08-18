@@ -32,6 +32,7 @@ public struct Vector2
         Y = vec.Y / vec.Z;
     }
     
+    public Vector2 Normalized  => new(X / Length, Y / Length);
     
     public static Vector2 operator+(Vector2 a, Vector2 b)
     {

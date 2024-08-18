@@ -1,0 +1,27 @@
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Drawables;
+using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math.Box;
+
+namespace IgdrasilEngine.Game.Render.Components;
+
+public class LineRenderData : RenderData
+{
+    [SerializableField] [EditInInspector] public LineDrawable? Drawable;
+
+    public LineRenderData()
+    {
+        Material = new Material("Unlit/Line");
+    }
+
+    public override IDrawable? GetDrawable()
+    {
+        return Drawable;
+    }
+
+    public override Box2 GetDrawableSize()
+    {
+        return Drawable?.GetBounds() ?? default;
+    }
+}

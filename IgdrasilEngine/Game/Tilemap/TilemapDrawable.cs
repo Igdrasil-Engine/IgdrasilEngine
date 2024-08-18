@@ -165,7 +165,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         {
             Attributes = Engine.IgdrasilEngine.Context.CreateVertexAttributes();
             Vertices = Engine.IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
-            Vertices.Load(new float[256 * 4], BufferUsageARB.StaticDraw);
+            Vertices.Load(new float[256 * 16], BufferUsageARB.StaticDraw);
         
             Triangles = Engine.IgdrasilEngine.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
             Triangles.Load(new uint[256 * 6], BufferUsageARB.StaticDraw);

@@ -1,6 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
 using IgdrasilEngine.Engine.Graphics.Core.Interfaces.Vulkan;
+using IgdrasilEngine.Engine.Input;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Runtime;
 using Silk.NET.Input;
@@ -78,6 +79,7 @@ public class GameWindow
     }
     private void OnLoad()
     {
+        InputSystem.Initialize(this);
         _pipeline?.OnLoad(this);
         TaskManager.Update();
         _loaded = true;
