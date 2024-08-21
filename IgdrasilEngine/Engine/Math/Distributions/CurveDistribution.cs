@@ -1,0 +1,498 @@
+﻿using IgdrasilEngine.Engine.Math.Vectors;
+using Random = IgdrasilEngine.Engine.Utils.Random;
+
+namespace IgdrasilEngine.Engine.Math.Distributions;
+
+public class CurveDistribution : IDistribution
+{
+    public Vector2 StartPoint;
+    public float StartWeight;
+    
+    public Vector2 EndPoint;
+    public float EndWeight;
+
+    public CurveDistribution(Vector2 startPoint, float startWeight, Vector2 endPoint, float endWeight)
+    {
+        StartPoint = startPoint;
+        StartWeight = startWeight;
+        EndPoint = endPoint;
+        EndWeight = endWeight;
+    }
+
+
+    public float Compute(float x)
+    {
+        var p0w = StartPoint.Y + StartWeight;
+        var p1w = EndPoint.Y - EndWeight;
+        
+        
+        var a = 3 * (p0w - p1w) + EndPoint.Y - StartPoint.Y;
+        var b = 3 * (StartPoint.Y - 2 * p0w + p1w);
+        var c = 3 * (p0w - StartPoint.Y);
+        var d = StartPoint.Y;
+        
+        var t = (x - StartPoint.X) / (EndPoint.X - StartPoint.X);
+        var t02 = t * t;
+        return t02 * (a * t + b) + c * t + d;
+    }
+    
+    public float RandomValue(Random random)
+    {
+        return NewRandomValue(random);
+    }
+    
+    private float NewRandomValue(Random random)
+    {
+        do {
+            var p0w = StartPoint.Y + StartWeight;
+            var p1w = EndPoint.Y - EndWeight;
+
+            var a = 3 * (p0w - p1w) + EndPoint.Y - StartPoint.Y;
+            var b = 3 * (StartPoint.Y - 2 * p0w + p1w);
+            var c = 3 * (p0w - StartPoint.Y);
+            var d = StartPoint.Y;
+
+            var eb = 3 * a + b;
+            var ec = 2 * b + c;
+            var ed = c + d;
+
+            IEnumerable<float> roots;
+            if (a != 0)
+                roots = SolveCubicEquation(a, eb, ec, ed);
+            else if (b != 0)
+                roots = SolveSquareEquation(eb, ec, ed);
+            else if (c != 0)
+                roots = new[] { -ec / ed };
+            else return random.NextNormalizedFloat() * (EndPoint.X - StartPoint.X) + StartPoint.X;
+            
+            var coef = roots.Where(x => x is >= 0 and <= 1).Select(
+                x =>
+                {
+                    var x2 = x * x;
+                    return (x2 * (a * x + b) + c * x + d) * MathF.Exp(x);
+                }).Max();
+            var t = random.NextNormalizedFloat();
+            var e = -MathF.Log(0.368f + random.NextNormalizedFloat() * 0.632f);
+            var e2 = e * e;
+            if (t < (e2 * (a * e + b) + c * e + d) * MathF.Exp(e) / coef)
+                return e * (EndPoint.X - StartPoint.X) + StartPoint.X;
+        } while (true);
+    }
+
+    private float OldRandomValue(Random random)
+    {
+        var results = new HashSet<float>();
+        do
+        {
+            var p0w = StartPoint.Y + StartWeight;
+            var p1w = EndPoint.Y - EndWeight;
+
+            var a = 3 * (p0w - p1w) + EndPoint.Y - StartPoint.Y;
+            var b = 3 * (StartPoint.Y - 2 * p0w + p1w);
+            var c = 3 * (p0w - StartPoint.Y);
+            var d = StartPoint.Y;
+
+            var y = random.NextNormalizedFloat() * MathF.Abs(a + b + c + d);
+
+
+            float t;
+            var ia = 0.25f * a;
+            var ib = b / 3;
+            var ic = 0.5f * c;
+
+            const int rounds = 10;
+            if (a != 0)
+            {
+                var roots = SolveCubicEquation(a, b, c, d).ToArray();
+                switch (roots.Length)
+                {
+                    case 0:
+                    {
+                        t = IterativeSolving(
+                            x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                            0.5f, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+                        break;
+                    }
+                    case 1:
+                    {
+
+                        t = IterativeSolving(
+                            x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                            roots[0] - 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+
+                        t = IterativeSolving(
+                            x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                            roots[0] + 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+
+                        break;
+                    }
+                    case 2:
+                    {
+                        if (roots[0] > roots[1])
+                            (roots[0], roots[1]) = (roots[1], roots[0]);
+                        t = IterativeSolving(
+                            x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                            roots[0] - 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+
+                        var mid = 0.5f * (roots[0] + roots[1]);
+                        t = IterativeSolving(
+                            x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                            mid, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+                        t = IterativeSolving(
+                            x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                            roots[1] + 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+                        break;
+                    }
+                    default:
+                    {
+                        Array.Sort(roots);
+
+                        t = IterativeSolving(
+                            x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                            roots[0] - 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+                        var mid = 0.5f * (roots[0] + roots[1]);
+                        t = IterativeSolving(
+                            x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                            mid, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+                        mid = 0.5f * (roots[1] + roots[2]);
+                        t = IterativeSolving(
+                            x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                            mid, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+                        t = IterativeSolving(
+                            x => InverseApprox4(y, x, ia, ib, ic, d, 0),
+                            roots[2] + 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+                        break;
+                    }
+                }
+
+                y -= ia + ib + ic + d;
+                if (y < 0) break;
+                continue;
+            }
+
+            if (b != 0)
+            {
+                var roots = SolveSquareEquation(b, c, d).ToArray();
+                switch (roots.Length)
+                {
+                    case 0:
+                    {
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, ib, ic, d, 0),
+                            0.5f, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+                        break;
+                    }
+                    case 1:
+                    {
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, ib, ic, d, 0),
+                            roots[0] - 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t);
+
+
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, ib, ic, d, 0),
+                            roots[0] + 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t);
+
+                        break;
+                    }
+                    default:
+                    {
+                        if (roots[0] > roots[1])
+                            (roots[0], roots[1]) = (roots[1], roots[0]);
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, ib, ic, d, 0),
+                            roots[0] - 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t);
+
+
+                        var mid = 0.5f * (roots[0] + roots[1]);
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, ib, ic, d, 0),
+                            mid, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+                        t = IterativeSolving(
+                            x => InverseApprox3(y, x, ib, ic, d, 0),
+                            roots[1] + 1, rounds
+                        );
+                        if (t is >= 0 and <= 1)
+                            results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+                        break;
+                    }
+                }
+
+                y -= ia + ib + ic + d;
+                if (y < 0) break;
+                continue;
+            }
+
+            if (c != 0)
+            {
+                var root = 0.5f * d / c;
+                t = IterativeSolving(
+                    x => InverseApprox2(y, x, ic, d, 0),
+                    root, rounds
+                );
+                if (t is >= 0 and <= 1)
+                    results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+
+
+                y -= ia + ib + ic + d;
+                if (y < 0) break;
+                continue;
+            }
+
+            if (d == 0) continue;
+            t = y / d;
+            if (t is >= 0 and <= 1)
+                results.Add(t * (EndPoint.X - StartPoint.X) + StartPoint.X);
+            y -= ia + ib + ic + d;
+            if (y < 0) break;
+
+        } while (results.Count == 0);
+
+        return results.ToArray()[random.NextUInt() % results.Count];
+    }
+    private static float IterativeSolving(Func<float, float> func, float x0, int roundCount)
+    {
+        for (var i = 0; i < roundCount; i++) 
+            x0 = func.Invoke(x0);
+        return x0;
+    }
+    private static float InverseApprox2(float y, float x0, float a, float b, float c)
+    {
+        var f = x0 * (a * x0 + b) + c;
+        var der = 2 * a * x0 + b;
+        return x0 + (y - f) / der;
+    }
+    private static float InverseApprox3(float y, float x0, float a, float b, float c, float d)
+    {
+        var x02 = x0 * x0;
+        var f = x02 * (a * x0 + b) + c * x0 + d;
+        var der = x0 * (3 * a * x0 + 2 * b) + c;
+        return x0 + (y - f) / der;
+    }
+    private static float InverseApprox4(float y, float x0, float a, float b, float c, float d, float e)
+    {
+        var x02 = x0 * x0;
+        var f = x0 * (x02 * (a * x0 + b) + c * x0 + d) + e;
+        var der = x02 * (4 * a * x0 + 3 * b) + 2 * c * x0 + d;
+        return x0 + (y - f) / der;
+    }
+    
+    private static IEnumerable<(float, float)> SolveQuarticEquation(float a, float b, float c, float d, float e)
+    {
+        var a1 = b / a;
+        var b1 = c / a;
+        var c1 = d / a;
+        var d1 = e / a;
+        
+        var a3 = -b1;
+        var b3 = a1 * c1 -4f * d1;
+        var c3 = -a1 * a1 * d1 - c1 * c1 + 4f * b1 * d1;
+        var roots = SolveCubicEquation(1, a3, b3, c3);
+        
+        float q1, q2, p1, p2, sqD;
+        var y = roots.MaxBy(MathF.Abs);
+        var D = y * y - 4 * d1;
+        if (MathF.Abs(D) < 1e-5f)
+        {
+            q1 = q2 = y * 0.5f;
+            // g1+g2 = a && g1+g2 = b-y   <=>   g^2 - a*g + b-y = 0    (p === g)
+            D = a1*a1 - 4*(b1-y);
+            if(MathF.Abs(D) < 1e-5f) //in other words - D==0
+                p1 = p2 = a1 * 0.5f;
+            else
+            {
+                sqD = MathF.Sqrt(D);
+                p1 = (a1 + sqD) * 0.5f;
+                p2 = (a1 - sqD) * 0.5f;
+            }
+        }
+        else
+        {
+            sqD = MathF.Sqrt(D);
+            q1 = (y + sqD) * 0.5f;
+            q2 = (y - sqD) * 0.5f;
+            // g1+g2 = a && g1*h2 + g2*h1 = c       ( && g === p )  Krammer
+            p1 = (a1*q1-c1)/(q1-q2);
+            p2 = (c1-a1*q2)/(q1-q2);
+        }
+        var results = new HashSet<(float, float)>();
+        
+        // solving quadratic eq. - x^2 + p1*x + q1 = 0
+        D = p1*p1 - 4*q1;
+        if(D < 0.0)
+        {
+            var real = -p1 * 0.5f;
+            var imaginary = MathF.Sqrt(-D) * 0.5f;
+            results.Add((real, imaginary));
+            results.Add((real, -imaginary));
+        }
+        else
+        {
+            sqD = MathF.Sqrt(D);
+            results.Add(((-p1 + sqD) * 0.5f, 0));
+            results.Add(((-p1 - sqD) * 0.5f, 0));
+        }
+        
+        // solving quadratic eq. - x^2 + p2*x + q2 = 0
+        D = p2*p2 - 4*q2;
+        if(D < 0.0)
+        {
+            var imaginary = MathF.Sqrt(-D) * 0.5f;
+            var real = -p2 * 0.5f;
+            results.Add((real, imaginary));
+            results.Add((real, -imaginary));
+        }
+        else
+        {
+            sqD = MathF.Sqrt(D);
+            results.Add(((-p2 + sqD) * 0.5f, 0));
+            results.Add(((-p2 - sqD) * 0.5f, 0));
+        }
+        
+        return results;
+    }
+    private static IEnumerable<float> SolveCubicEquation(float a, float b, float c, float d)
+    {
+        var a1 = b / a;
+        var b1 = c / a;
+        var c1 = d / a;
+        
+        var a2 = a1 * a1;
+        var ad3 = a1 / 3;
+        var results = new HashSet<float>();
+        var Q = (a2 - 3 * b1) / 9;
+        var Q3 = Q * Q * Q;
+        var R = (a1 * (2 * a2 - 9 * b1) + 27 * c1) / 54;
+        var S = Q3 - R * R;
+        float t;
+        switch (S)
+        {
+            case > 0:
+            {
+                var f = MathF.Acos(R / MathF.Sqrt(Q3)) / 3;
+                const float pi23 = MathF.PI * 2 / 3;
+                var q = -2 * MathF.Sqrt(Q);
+                t = q * MathF.Cos(f) - ad3;
+                results.Add(t);
+                t = q * MathF.Cos(f + pi23) - ad3;
+                results.Add(t);
+                t = q * MathF.Cos(f - pi23) - ad3;
+                break;
+            }
+            case < 0:
+                switch (Q)
+                {
+                    case > 0:
+                    {
+                        var f = MathF.Acosh(MathF.Abs(R) / MathF.Sqrt(Q3)) / 3;
+                        t = -2 * MathF.Sign(R) * MathF.Sqrt(Q) * MathF.Cosh(f) - ad3;
+                        break;
+                    }
+                    case < 0:
+                    {
+                        var f = MathF.Asinh(MathF.Abs(R) / MathF.Sqrt(MathF.Abs(Q3))) / 3;
+                        t = -2 * MathF.Sign(R) * MathF.Sqrt(MathF.Abs(Q)) * MathF.Sinh(f) - ad3;
+                        break;
+                    }
+                    default:
+                    {
+                        var p = a2 * a1 / 27;
+                        t = -MathF.Pow(c1 - p, 1f / 3) - ad3;
+                        break;
+                    }
+                }
+
+                break;
+            default:
+            {
+                var r = MathF.Sign(R) * MathF.Sqrt(Q);
+                t = -2 * r - ad3;
+                results.Add(t);
+                t = r - ad3;
+                break;
+            }
+        }
+        results.Add(t);
+        return results;
+    }
+    private static IEnumerable<float> SolveSquareEquation(float a, float b, float c)
+    {
+        var D = b * b - 4 * a * c;
+        var div = 2 * a;
+        switch (D)
+        {
+            case < 0:
+                return null;
+            case 0:
+                return new[]
+                {
+                    -b / div
+                };
+            default:
+            {
+                var sD = MathF.Sqrt(D);
+                return new[]
+                {
+                    -(b + sD) / div,
+                    -(b - sD) / div
+                };
+            }
+        }
+    }
+}

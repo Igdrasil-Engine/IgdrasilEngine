@@ -1,8 +1,8 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Game.Drawables;
 
 namespace IgdrasilEngine.Game.Render.Components;
 

@@ -1,16 +1,18 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Exceptions;
+using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
-using IgdrasilEngine.Engine.Math.Curves.Bezier;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 using Silk.NET.OpenGL;
+
 #pragma warning disable CS8618
 
-namespace IgdrasilEngine.Engine.Graphics.Drawables;
+namespace IgdrasilEngine.Game.Drawables;
 
 public class LineDrawable : IDrawable, ITransformable
 {
@@ -47,12 +49,12 @@ public class LineDrawable : IDrawable, ITransformable
         _task = new CurveLoadingTask();
         if (_line != null)
             _task.Quality = _line.Length;
-        IgdrasilEngine.AddLoadingTask(_task);
+        Engine.IgdrasilEngine.AddLoadingTask(_task);
     }
 
     public void Draw(Viewport viewport, RenderState state)
     {
-        if (IgdrasilEngine.Context == null)
+        if (Engine.IgdrasilEngine.Context == null)
             throw new RenderContextException("Render context not exists!");
         if (state.Material == null || !state.Material.IsShaderExists()) return;
         if (Line == null) return;
@@ -112,7 +114,7 @@ public class LineDrawable : IDrawable, ITransformable
         state.Material.Apply();
         
         _task.Attributes.Bind();
-        IgdrasilEngine.Context.DrawElements(PrimitiveType.Triangles, 0, count, DrawElementsType.UnsignedInt);
+        Engine.IgdrasilEngine.Context.DrawElements(PrimitiveType.Triangles, 0, count, DrawElementsType.UnsignedInt);
         
         _task.Attributes.DisableAttribute(posAttr.Value);
     }
@@ -120,7 +122,7 @@ public class LineDrawable : IDrawable, ITransformable
     public void Dispose()
     {
         _task.Unload();
-        IgdrasilEngine.RemoveLoadingTask(_task);
+        Engine.IgdrasilEngine.RemoveLoadingTask(_task);
     }
 
     public Box2 GetBounds()
@@ -138,11 +140,11 @@ public class LineDrawable : IDrawable, ITransformable
         
         public void Load()
         {
-            Attributes = IgdrasilEngine.Context.CreateVertexAttributes();
-            Vertices = IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
+            Attributes = Engine.IgdrasilEngine.Context.CreateVertexAttributes();
+            Vertices = Engine.IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
             Vertices.Load(new float[Quality * 4], BufferUsageARB.StaticDraw);
         
-            Triangles = IgdrasilEngine.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
+            Triangles = Engine.IgdrasilEngine.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
             Triangles.Load(new uint[Quality * 6], BufferUsageARB.StaticDraw);
         }
 

@@ -197,56 +197,70 @@
 // }
 
 
-(int, (int, int[])[])[] s1 = {
-    (1, new[] {(1, new[] {1})}), 
-    (2, new[] {(1, new[] {2})}),
-    (3, new[] {(1, new[] {3})})
-};
-var s2 = Multiply(s1, s1);
+// (int, (int, int[])[])[] s1 = {
+//     (1, new[] {(1, new[] {1})}), 
+//     (2, new[] {(1, new[] {2})}),
+//     (3, new[] {(1, new[] {3})})
+// };
+// var s2 = Multiply(s1, s1);
+//
+// var val = "";
+// foreach (var (id, items) in Multiply(s2, s1))
+// {
+//     var sum = "";
+//     foreach (var (count, members) in items)
+//     {
+//         if (count == 0) continue;
+//         if (count != 1) sum += $"{count} * ";
+//         sum = members.Aggregate(sum, (current, member) => current + $"b{member} * ");
+//         sum = sum[..^3] + " + ";
+//     }
+//
+//     val += $"y^{id} * ({sum[..^3]}) + ";
+// }
+// Console.Write(val[..^3]);
+// return;
+//
+// (int, (int, int[])[])[] Multiply((int, (int, int[])[])[] a, (int, (int, int[])[])[] b)
+// {
+//     var result = new Dictionary<int, (int, int[])[]>();
+//     var sum = new Dictionary<string, (int, int[])>();
+//     foreach (var (idA, itemsA) in a)
+//     foreach (var (idB, itemsB) in b)
+//     {
+//         sum.Clear();
+//         foreach (var (countA, mulA) in itemsA)
+//         foreach (var (countB, mulB) in itemsB)
+//         {
+//             var mul = mulA.Concat(mulB).ToArray();
+//             Array.Sort(mul);
+//             var prev = sum.GetValueOrDefault(string.Join(" ", mul), (0, mul));
+//             sum[string.Join(" ", mul)] = (prev.Item1 + countA * countB, prev.Item2); 
+//         }
+//         
+//         if (result.TryGetValue(idA + idB, out var mulOld))
+//             foreach (var (count, mul) in mulOld)
+//             {
+//                 var prev = sum.GetValueOrDefault(string.Join(" ", mul), (0, mul));
+//                 sum[string.Join(" ", mul)] = (prev.Item1 + count, prev.Item2); 
+//             }
+//         
+//         result[idA + idB] = sum.Select(pair => pair.Value).ToArray();
+//     }
+//
+//     return result.Select(pair => (pair.Key, pair.Value)).ToArray();
+// }
 
-var val = "";
-foreach (var (id, items) in Multiply(s2, s1))
-{
-    var sum = "";
-    foreach (var (count, members) in items)
-    {
-        if (count == 0) continue;
-        if (count != 1) sum += $"{count} * ";
-        sum = members.Aggregate(sum, (current, member) => current + $"b{member} * ");
-        sum = sum[..^3] + " + ";
-    }
+using IgdrasilEngine.Engine.Encoding;
+using IgdrasilEngine.Engine.Graphics.Structures;
 
-    val += $"y^{id} * ({sum[..^3]}) + ";
-}
-Console.Write(val[..^3]);
-return;
-
-(int, (int, int[])[])[] Multiply((int, (int, int[])[])[] a, (int, (int, int[])[])[] b)
-{
-    var result = new Dictionary<int, (int, int[])[]>();
-    var sum = new Dictionary<string, (int, int[])>();
-    foreach (var (idA, itemsA) in a)
-    foreach (var (idB, itemsB) in b)
-    {
-        sum.Clear();
-        foreach (var (countA, mulA) in itemsA)
-        foreach (var (countB, mulB) in itemsB)
-        {
-            var mul = mulA.Concat(mulB).ToArray();
-            Array.Sort(mul);
-            var prev = sum.GetValueOrDefault(string.Join(" ", mul), (0, mul));
-            sum[string.Join(" ", mul)] = (prev.Item1 + countA * countB, prev.Item2); 
-        }
-        
-        if (result.TryGetValue(idA + idB, out var mulOld))
-            foreach (var (count, mul) in mulOld)
-            {
-                var prev = sum.GetValueOrDefault(string.Join(" ", mul), (0, mul));
-                sum[string.Join(" ", mul)] = (prev.Item1 + count, prev.Item2); 
-            }
-        
-        result[idA + idB] = sum.Select(pair => pair.Value).ToArray();
-    }
-
-    return result.Select(pair => (pair.Key, pair.Value)).ToArray();
-}
+var codec = new SpiritImageCodec();
+using var input = new FileStream(
+    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\bottle.png", FileMode.Open);
+var image = new RawImage(input);
+using var encoded = codec.Encode(image);
+Console.WriteLine($"Compression Rate: {(float) image.Data.Length / encoded.Length}");
+var restored = codec.Decode(encoded);
+using var output = new FileStream(
+    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\restored.png", FileMode.Create);
+restored.SavePng(output);
