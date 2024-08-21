@@ -255,12 +255,17 @@ using IgdrasilEngine.Engine.Encoding;
 using IgdrasilEngine.Engine.Graphics.Structures;
 
 var codec = new SpiritImageCodec();
-using var input = new FileStream(
-    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\bottle.png", FileMode.Open);
-var image = new RawImage(input);
-using var encoded = codec.Encode(image);
-Console.WriteLine($"Compression Rate: {(float) image.Data.Length / encoded.Length}");
-var restored = codec.Decode(encoded);
-using var output = new FileStream(
-    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\restored.png", FileMode.Create);
-restored.SavePng(output);
+var paths = new[]{
+    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\bottle.png",
+    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\coin.png"
+};
+foreach (var path in paths)
+{
+    using var input = new FileStream(path, FileMode.Open);
+    var image = new RawImage(input);
+    using var encoded = codec.Encode(image);
+    Console.WriteLine($"Compression Rate: {(float) image.Data.Length / encoded.Length}");
+    var restored = codec.Decode(encoded);
+    using var output = new FileStream($"{path}_restored.png", FileMode.Create);
+    restored.SavePng(output);
+}
