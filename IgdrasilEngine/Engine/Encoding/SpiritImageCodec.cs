@@ -49,11 +49,7 @@ public class SpiritImageCodec
             {
                 if (bx + x >= image.Width || by + y >= image.Height)
                 {
-                    block[x, y] = (
-                        0,
-                        0,
-                        0
-                    );
+                    block[x, y] = (0.5f, 0.5f, 0.5f);
                     WriteDataWithShift(stream, 0, LuminanceBits, ref buff, ref pos);
                     continue;
                 }
@@ -120,14 +116,14 @@ public class SpiritImageCodec
             buff >>>= 8;
             pos -= 8;
         }
+        // stream.Write(BitConverter.GetBytes(value), 0, (shift + 7) >>> 3);
     }
 
     public RawImage Decode(Stream stream)
     {
         if (Verifier.Any(v => stream.ReadByte() != v))
-        {
             throw new FormatException("Codec signature mismatch!");
-        }
+        
         var buffer = new byte[1024];
         stream.Read(buffer, 0, 4);
         var width = BitConverter.ToUInt32(buffer, 0);
@@ -197,6 +193,15 @@ public class SpiritImageCodec
         buff >>>= size;
         pos -= size;
         return value;
+        // var data = new byte[(size + 7) >>> 3];
+        // var s = stream.Read(data);
+        // return s switch
+        // {
+        //     1 => data[0],
+        //     2 => BitConverter.ToInt16(data, 0),
+        //     4 => BitConverter.ToInt32(data, 0),
+        //     _ => BitConverter.ToInt64(data.Concat(new byte[int.Max(1, 8 - s)]).ToArray(), 0)
+        // };
     }
 
     private static int[,] Pattern(int index)
@@ -205,11 +210,12 @@ public class SpiritImageCodec
         var div = 1;
         for (var i = 0; i < 4; i++)
         {
-            var block = index / div;
-            p[i, 0] = block % PatternCount;
-            p[i, 1] = block / PatternCount % 3;
+            p[i, 0] = index % PatternCount;
+            index /= PatternCount;
+            
+            p[i, 1] = index % 3;
             p[i, 2] = (p[i, 1] + 1) % 3;
-            div *= PatternCount * 3;
+            index /= 3;
         }
 
         var pattern = new int[4, 4];
@@ -220,7 +226,7 @@ public class SpiritImageCodec
             for (var y = 0; y < 2; y++)
             for (var x = 0; x < 2; x++)
                 pattern[bx * 2 + x, by * 2 + y] = 
-                    Patterns[p[block, 0], x + y * 2] ? p[block, 1] : p[block, 2];
+                    Patterns[p[block, 0], x + y * 2] ? p[block, 2] : p[block, 1];
         }
 
         return pattern;
@@ -228,123 +234,125 @@ public class SpiritImageCodec
 
     private static int SelectBestPattern((float, float, float)[,] block)
     {
-        var blocks = new (int, float[,])[2, 2];
-        var variants = new float[2,4];
-        
-        float min;
-        // Subsection selection
-        for (var by = 0; by < 2; by++)
-        for (var bx = 0; bx < 2; bx++)
-        {
-            min = float.MaxValue;
-            for (var i = 0; i < PatternCount; i++)
-            {
-                for (var j = 0; j < 2; j++)
-                for (var k = 0; k < 4; k++)
-                    variants[j, k] = 0;
-
-                for (var y = 0; y < 2; y++)
-                for (var x = 0; x < 2; x++)
-                {
-                    var pos = Patterns[i, x + y * 2] ? 0 : 1;
-                    var (u, v, a) = block[x + bx * 2, y + by * 2];
-                    variants[pos, 0] += u * a;
-                    variants[pos, 1] += v * a;
-                    variants[pos, 2] += a * a;
-                    variants[pos, 3] += a;
-                }
-
-                for (var j = 0; j < 2; j++)
-                {
-                    if (variants[j, 3] == 0) continue;
-                    for (var k = 0; k < 3; k++)
-                        variants[j, k] /= variants[j, 3];
-                }
-
-                var error = 0f;
-                for (var y = 0; y < 2; y++)
-                for (var x = 0; x < 2; x++)
-                {
-                    var pos = Patterns[i, x + y * 2] ? 0 : 1;
-                    var (u, v, a) = block[x + bx * 2, y + by * 2];
-                    var du = variants[pos, 0] - u;
-                    var dv = variants[pos, 1] - v;
-                    var da = variants[pos, 2] - a;
-                    error += du * du + dv * dv + da * da;
-                }
-
-                if (error >= min) continue;
-                min = error;
-                blocks[bx, by] = (i, new[,] {
-                    { variants[0, 0], variants[0, 1], variants[0, 2] },
-                    { variants[1, 0], variants[1, 1], variants[1, 2] }
-                });
-            }
-        }
-
-        // Mapping selection
-        var iMin = 0;
-        min = float.MaxValue;
-        var avg = new float[3,4];
-        for (var i = 0; i < 81; i++)
-        {
-            var rem = i;
-            for (var by = 0; by < 2; by++)
-            for (var bx = 0; bx < 2; bx++)
-            {
-                var b = rem % 3;
-                rem /= 3;
-                
-                var colors = blocks[bx, by].Item2;
-                for (var j = 0; j < 2; j++)
-                for (var k = 0; k < 3; k++)
-                {
-                    var pos = (b + j) % 3;
-                    avg[pos, k] += colors[j, k] * colors[j, 2];
-                    avg[pos, 3] += colors[j, 2];
-                }
-            }
-
-            for (var j = 0; j < 3; j++)
-            {
-                if (avg[j, 3] == 0) continue; 
-                for (var k = 0; k < 3; k++)
-                    avg[j, k] /= avg[j, 3];
-            }
-
-            var error = 0f;
-            rem = i;
-            for (var by = 0; by < 2; by++)
-            for (var bx = 0; bx < 2; bx++)
-            {
-                var b = i % 3;
-                rem /= 3;
-                
-                for (var j = 0; j < 2; j++)
-                for (var k = 0; k < 3; k++)
-                {
-                    var delta = avg[(b + j) % 3, k] - blocks[bx, by].Item2[j, k];
-                    error += delta * delta;
-                }
-            }
-            
-            if (error >= min) continue;
-            min = error;
-            iMin = i;
-        }
-
-        var code = 0;
-        for (var by = 0; by < 2; by++)
-        for (var bx = 0; bx < 2; bx++)
-        {
-            var b = iMin % 3;
-            iMin /= 3;
-
-            code *= 3;
-            code += b;
-            code *= PatternCount;
-            code += blocks[bx, by].Item1;
-        }
-        return code;
+        // var blocks = new (int, float[,])[2, 2];
+        // var variants = new float[2,4];
+        //
+        // float min;
+        // // Subsection selection
+        // for (var by = 0; by < 2; by++)
+        // for (var bx = 0; bx < 2; bx++)
+        // {
+        //     min = float.MaxValue;
+        //     for (var i = 0; i < PatternCount; i++)
+        //     {
+        //         for (var j = 0; j < 2; j++)
+        //         for (var k = 0; k < 4; k++)
+        //             variants[j, k] = 0;
+        //
+        //         for (var y = 0; y < 2; y++)
+        //         for (var x = 0; x < 2; x++)
+        //         {
+        //             var pos = Patterns[i, x + y * 2] ? 1 : 0;
+        //             var (u, v, a) = block[x + bx * 2, y + by * 2];
+        //             variants[pos, 0] += u;
+        //             variants[pos, 1] += v;
+        //             variants[pos, 2] += a;
+        //             variants[pos, 3] += 1;
+        //         }
+        //
+        //         for (var j = 0; j < 2; j++)
+        //         {
+        //             if (variants[j, 3] == 0) continue;
+        //             for (var k = 0; k < 3; k++)
+        //                 variants[j, k] /= variants[j, 3];
+        //         }
+        //
+        //         var error = 0f;
+        //         for (var y = 0; y < 2; y++)
+        //         for (var x = 0; x < 2; x++)
+        //         {
+        //             var pos = Patterns[i, x + y * 2] ? 1 : 0;
+        //             var (u, v, a) = block[x + bx * 2, y + by * 2];
+        //             var du = variants[pos, 0] - u;
+        //             var dv = variants[pos, 1] - v;
+        //             var da = variants[pos, 2] - a;
+        //             error += du * du + dv * dv + da * da;
+        //         }
+        //
+        //         if (error >= min) continue;
+        //         min = error;
+        //         blocks[bx, by] = (i, new[,] {
+        //             { variants[0, 0], variants[0, 1], variants[0, 2] },
+        //             { variants[1, 0], variants[1, 1], variants[1, 2] }
+        //         });
+        //     }
+        // }
+        //
+        // // Mapping selection
+        // var iMin = 0;
+        // min = float.MaxValue;
+        // var avg = new float[3,4];
+        // for (var i = 0; i < 81; i++)
+        // {
+        //     var rem = i;
+        //     for (var by = 0; by < 2; by++)
+        //     for (var bx = 0; bx < 2; bx++)
+        //     {
+        //         var b = rem % 3;
+        //         rem /= 3;
+        //         
+        //         var colors = blocks[bx, by].Item2;
+        //         for (var j = 0; j < 2; j++)
+        //         for (var k = 0; k < 3; k++)
+        //         {
+        //             var pos = (b + j) % 3;
+        //             avg[pos, k] += colors[j, k];
+        //             avg[pos, 3] += 1;
+        //         }
+        //     }
+        //
+        //     for (var j = 0; j < 3; j++)
+        //     {
+        //         if (avg[j, 3] == 0) continue; 
+        //         for (var k = 0; k < 3; k++)
+        //             avg[j, k] /= avg[j, 3];
+        //     }
+        //
+        //     var error = 0f;
+        //     rem = i;
+        //     for (var by = 0; by < 2; by++)
+        //     for (var bx = 0; bx < 2; bx++)
+        //     {
+        //         var b = i % 3;
+        //         rem /= 3;
+        //         
+        //         var colors = blocks[bx, by].Item2;
+        //         for (var j = 0; j < 2; j++)
+        //         for (var k = 0; k < 3; k++)
+        //         {
+        //             var delta = avg[(b + j) % 3, k] - colors[j, k];
+        //             error += delta * delta;
+        //         }
+        //     }
+        //     
+        //     if (error >= min) continue;
+        //     min = error;
+        //     iMin = i;
+        // }
+        //
+        // var code = 0;
+        // for (var by = 0; by < 2; by++)
+        // for (var bx = 0; bx < 2; bx++)
+        // {
+        //     var b = iMin % 3;
+        //     iMin /= 3;
+        //
+        //     code *= 3;
+        //     code += b;
+        //     code *= PatternCount;
+        //     code += blocks[bx, by].Item1;
+        // }
+        // return code;
+        return 0;
     }
 }
