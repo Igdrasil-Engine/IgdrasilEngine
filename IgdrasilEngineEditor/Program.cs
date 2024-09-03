@@ -273,7 +273,8 @@ foreach (var path in paths)
     using var input = new FileStream(path, FileMode.Open);
     var image = new RawImage(input);
     using var encoded = codec.Encode(image);
-    Console.WriteLine($"Raw Compression Rate: {(float) image.Data.Length / encoded.Length}");
+    var optimalRate = (float) image.Data.Length / encoded.Length;
+    Console.WriteLine($"Optimal Compression Rate: {optimalRate}");
     
     var restored = codec.Decode(encoded);
     using(var output = new FileStream($"{path}_restored.png", FileMode.Create))
@@ -290,7 +291,9 @@ foreach (var path in paths)
     long sicSize;
     using (var file = File.Open($"{path}_restored.sic", FileMode.Open))
         sicSize = file.Length;
-    
-    Console.WriteLine($"Real Compression Rate: {(float) pngSize / sicSize}");
+
+    var realRate = (float) pngSize / sicSize;
+    Console.WriteLine($"Real Compression Rate: {realRate}");
+    Console.WriteLine($"Compression Rate Proportion: {realRate / optimalRate}");
     Console.WriteLine();
 }
