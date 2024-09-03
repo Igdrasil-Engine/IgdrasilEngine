@@ -249,10 +249,10 @@ public class SpiritImageCodec
             index /= PatternCount;
 
             var shift = index % ShiftCount;
-            p[i, 1] = Shifts[shift, 0];
-            p[i, 2] = Shifts[shift, 1];
-            p[i, 3] = Shifts[shift, 2];
             index /= ShiftCount;
+            
+            for (var j = 0; j < 3; j++)
+                p[i, j + 1] = Shifts[shift, j];
         }
 
         var pattern = new int[4, 4];
