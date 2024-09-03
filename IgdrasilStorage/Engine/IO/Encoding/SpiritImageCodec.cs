@@ -28,6 +28,8 @@ public class SpiritImageCodec
         {0, 0, 2, 1},
         {0, 1, 2, 1},
         {0, 2, 0, 1},
+        
+        {0, 1, 2, 3}
     };
     
     public int AlphaBits { get; set; } = 4;
@@ -85,7 +87,7 @@ public class SpiritImageCodec
                 WriteDataWithShift(stream, (int)(lMul * l), LuminanceBits, ref buff, ref pos);
             }
             var index = SelectBestPattern(block);
-            var pattern = Pattern(index);
+            var (pattern, count) = Pattern(index);
             WriteDataWithShift(stream, index, PatternBits, ref buff, ref pos);
             for (var y = 0; y < 2; y++)
             for (var x = 0; x < 2; x++)
@@ -97,7 +99,7 @@ public class SpiritImageCodec
                 avg[pattern[x, y], 3] += a;
             }
             
-            for (var i = 0; i < 3; i++)
+            for (var i = 0; i < count; i++)
             {
                 if (avg[i, 3] != 0)
                 {
@@ -154,9 +156,9 @@ public class SpiritImageCodec
                 lightness[x, y] = (float) ReadDataOfSize(stream, LuminanceBits, ref buff, ref pos) / lMul;
             
             var patternIndex = (int)ReadDataOfSize(stream, PatternBits, ref buff, ref pos);
-            var pattern = Pattern(patternIndex);
+            var (pattern, count) = Pattern(patternIndex);
             
-            for (var i = 0; i < 3; i++)
+            for (var i = 0; i < count; i++)
                 colors[i] = (
                     (float) ReadDataOfSize(stream, ColorBits, ref buff, ref pos) / cMul, 
                     (float) ReadDataOfSize(stream, ColorBits, ref buff, ref pos) / cMul, 
@@ -227,13 +229,19 @@ public class SpiritImageCodec
         // return BitConverter.ToInt64(data, 0);
     }
 
-    private static int[,] Pattern(int index)
+    private static (int[,], int) Pattern(int index)
     {
+        var max = 0;
         var pattern = new int[2, 2];
         for (var y = 0; y < 2; y++)
         for (var x = 0; x < 2; x++)
-            pattern[x, y] = Patterns[index, x + y * 2];
-        return pattern;
+        {
+            var value = Patterns[index, x + y * 2];
+            max = int.Max(max, value);
+            pattern[x, y] = value;
+        }
+
+        return (pattern, max + 1);
     }
 
     private static int SelectBestPattern((float, float, float, float)[,] block)

@@ -251,6 +251,7 @@
 //     return result.Select(pair => (pair.Key, pair.Value)).ToArray();
 // }
 
+using System.IO.Compression;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.Encoding;
 
@@ -268,11 +269,28 @@ var paths = new[]{
 };
 foreach (var path in paths)
 {
+    Console.WriteLine($"File: {path}");
     using var input = new FileStream(path, FileMode.Open);
     var image = new RawImage(input);
     using var encoded = codec.Encode(image);
-    Console.WriteLine($"Compression Rate: {(float) image.Data.Length / encoded.Length}");
+    Console.WriteLine($"Raw Compression Rate: {(float) image.Data.Length / encoded.Length}");
+    
     var restored = codec.Decode(encoded);
-    using var output = new FileStream($"{path}_restored.png", FileMode.Create);
-    restored.SavePng(output);
+    using(var output = new FileStream($"{path}_restored.png", FileMode.Create))
+        restored.SavePng(output);
+
+    using(var compressed = File.Open($"{path}_restored.sic", FileMode.Create))
+        using(var deflate = new DeflateStream(compressed, CompressionLevel.Optimal))
+            deflate.Write(((MemoryStream) encoded).ToArray());
+
+    long pngSize;
+    using (var file = File.Open($"{path}_restored.png", FileMode.Open))
+        pngSize = file.Length;
+        
+    long sicSize;
+    using (var file = File.Open($"{path}_restored.sic", FileMode.Open))
+        sicSize = file.Length;
+    
+    Console.WriteLine($"Real Compression Rate: {(float) pngSize / sicSize}");
+    Console.WriteLine();
 }
