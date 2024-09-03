@@ -251,13 +251,20 @@
 //     return result.Select(pair => (pair.Key, pair.Value)).ToArray();
 // }
 
-using IgdrasilEngine.Engine.Encoding;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.IO.Encoding;
 
-var codec = new SpiritImageCodec();
+var codec = new SpiritImageCodec
+{
+    AlphaBits = 4,
+    AlphaMultiplierBits = 2,
+    ColorBits = 6,
+    LuminanceBits = 8
+};
 var paths = new[]{
     @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\bottle.png",
-    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\coin.png"
+    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\coin.png",
+    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.jpg"
 };
 foreach (var path in paths)
 {

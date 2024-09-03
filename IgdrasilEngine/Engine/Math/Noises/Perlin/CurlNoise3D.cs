@@ -6,67 +6,23 @@ namespace IgdrasilEngine.Engine.Math.Noises.Perlin;
 
 public class CurlNoise3D : INoise<Vector3, Vector3>
 {
-    private readonly ulong _seed;
+    private readonly GradientNoise3D _noise1, _noise2;
+
+    public CurlNoise3D(GradientNoise3D noise1, GradientNoise3D noise2)
+    {
+        _noise1 = noise1;
+        _noise2 = noise2;
+    }
 
     public CurlNoise3D(ulong seed)
     {
-        _seed = seed;
+        var random = new Random(seed);
+        _noise1 = new GradientNoise3D(random.NextULong());
+        _noise2 = new GradientNoise3D(random.NextULong());
     }
 
     public Vector3 Generate(Vector3 value)
     {
-        var cx = (int) value.X;
-        var cy = (int) value.Y;
-        var cz = (int) value.Z;
-
-        var fx = value.X - cx;
-        var fy = value.Y - cy;
-        var fz = value.Z - cz;
-
-        var p000 = new Random(_seed, (ulong) HashCode.Combine(cx, cy, cz)).NextFloat();
-        var p100 = new Random(_seed, (ulong) HashCode.Combine(cx + 1, cy, cz)).NextFloat();
-        var p010 = new Random(_seed, (ulong) HashCode.Combine(cx, cy + 1, cz)).NextFloat();
-        var p110 = new Random(_seed, (ulong) HashCode.Combine(cx + 1, cy + 1, cz)).NextFloat();
-        var p001 = new Random(_seed, (ulong) HashCode.Combine(cx, cy, cz + 1)).NextFloat();
-        var p101 = new Random(_seed, (ulong) HashCode.Combine(cx + 1, cy, cz + 1)).NextFloat();
-        var p011 = new Random(_seed, (ulong) HashCode.Combine(cx, cy + 1, cz + 1)).NextFloat();
-        var p111 = new Random(_seed, (ulong) HashCode.Combine(cx + 1, cy + 1, cz + 1)).NextFloat();
-
-        var p00 = p000 + (p001 - p000) * Curve(fz);
-        var p10 = p100 + (p101 - p100) * Curve(fz);
-        var p01 = p010 + (p011 - p010) * Curve(fz);
-        var p11 = p110 + (p111 - p110) * Curve(fz);
-        
-        var p0 = p00 + (p01 - p00) * Curve(fy);
-        var p1 = p10 + (p11 - p10) * Curve(fy);
-        var dx = (p1 - p0) * CurveDer(fx);
-        
-        p0 = p00 + (p10 - p00) * Curve(fx);
-        p1 = p01 + (p11 - p01) * Curve(fx);
-        var dy = (p1 - p0) * CurveDer(fy);
-        
-        
-        p00 = p000 + (p100 - p000) * Curve(fx);
-        p10 = p010 + (p110 - p010) * Curve(fx);
-        p01 = p001 + (p101 - p001) * Curve(fx);
-        p11 = p011 + (p111 - p011) * Curve(fx);
-        
-        p0 = p00 + (p10 - p00) * Curve(fy);
-        p1 = p01 + (p11 - p01) * Curve(fy);
-        var dz = (p1 - p0) * CurveDer(fz);
-        return new Vector3(
-            dy - dz, 
-            dz - dx, 
-            dx - dy
-        );
-    }
-
-    private static float Curve(float t)
-    {
-        return t * t * (3 - 2 * t);
-    }
-    private static float CurveDer(float t)
-    {
-        return 6 * t * (1 - t);
+        return Vector3.Cross(_noise1.Generate(value), _noise2.Generate(value));
     }
 }
