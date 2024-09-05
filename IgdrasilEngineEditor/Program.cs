@@ -255,7 +255,7 @@ using System.IO.Compression;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.Encoding;
 
-var codec = new SpiritImageCodec
+var codec = new NighthoggImageCodec
 {
     AlphaBits = 4,
     AlphaMultiplierBits = 2,
@@ -280,7 +280,7 @@ foreach (var path in paths)
     using(var output = new FileStream($"{path}_restored.png", FileMode.Create))
         restored.SavePng(output);
 
-    using(var compressed = File.Open($"{path}_restored.sic", FileMode.Create))
+    using(var compressed = File.Open($"{path}_restored.{NighthoggImageCodec.FormatName}", FileMode.Create))
         using(var deflate = new DeflateStream(compressed, CompressionLevel.Optimal))
             deflate.Write(((MemoryStream) encoded).ToArray());
 
@@ -289,7 +289,7 @@ foreach (var path in paths)
         pngSize = file.Length;
         
     long sicSize;
-    using (var file = File.Open($"{path}_restored.sic", FileMode.Open))
+    using (var file = File.Open($"{path}_restored.{NighthoggImageCodec.FormatName}", FileMode.Open))
         sicSize = file.Length;
 
     var realRate = (float) pngSize / sicSize;
@@ -297,3 +297,18 @@ foreach (var path in paths)
     Console.WriteLine($"Compression Rate Proportion: {realRate / optimalRate}");
     Console.WriteLine();
 }
+
+// File: D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\bottle.png
+//     Optimal Compression Rate: 1,943074
+// Real Compression Rate: 1,3484849
+// Compression Rate Proportion: 0,69399565
+//
+// File: D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\coin.png
+//     Optimal Compression Rate: 1,9357278
+// Real Compression Rate: 1,5
+// Compression Rate Proportion: 0,77490234
+//
+// File: D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.jpg
+//     Optimal Compression Rate: 1,4093764
+// Real Compression Rate: 1,3271344
+// Compression Rate Proportion: 0,9416465

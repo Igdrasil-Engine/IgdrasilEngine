@@ -9,12 +9,12 @@ public class AudioSource : Component
     public List<AudioClip> Clips { get; } = new();
 
     
-    protected internal uint id;
-    protected internal bool _isPropertiesChanged = true;
+    protected internal uint Id;
+    protected internal bool IsPropertiesChanged = true;
 
     public void Play()
     {
-        if (_isPropertiesChanged)
+        if (IsPropertiesChanged)
         {
             // TODO: Update Properties
             
@@ -24,24 +24,24 @@ public class AudioSource : Component
             case 0:
                 return;
             case 1:
-                AudioSystem.SetSourceProperty(id, SourceInteger.Buffer, Clips[0].ID);
+                AudioSystem.SetSourceProperty(Id, SourceInteger.Buffer, Clips[0].ID);
                 break;
             default:
-                AudioSystem.SourceQueueBuffers(id, Clips.Select(clip => clip.ID).ToArray());
+                AudioSystem.SourceQueueBuffers(Id, Clips.Select(clip => clip.ID).ToArray());
                 break;
         }
-        AudioSystem.Play(id);
+        AudioSystem.Play(Id);
     }
     public void Pause()
     {
-        AudioSystem.Pause(id);
+        AudioSystem.Pause(Id);
     }
     public void Rewind()
     {
-        AudioSystem.Rewind(id);
+        AudioSystem.Rewind(Id);
     }
     public void Stop()
     {
-        AudioSystem.Stop(id);
+        AudioSystem.Stop(Id);
     }
 }

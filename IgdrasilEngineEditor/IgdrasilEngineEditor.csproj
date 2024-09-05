@@ -12,4 +12,9 @@
       <ProjectReference Include="..\IgdrasilStorage\IgdrasilStorage.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <None Remove="coin.png_restored.png" />
+      <None Remove="test.jpg_restored.png" />
+    </ItemGroup>
+
 </Project>

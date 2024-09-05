@@ -14,7 +14,7 @@ internal static unsafe class AudioSystem
     private static List<uint> _sources = new();
     private static Context* _currentContext;
     
-    public static void Initialize()
+    static AudioSystem()
     {
         _al = AL.GetApi();
         _context = ALContext.GetApi();

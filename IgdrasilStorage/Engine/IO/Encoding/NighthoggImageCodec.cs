@@ -1,10 +1,12 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Structures;
+using static System.Text.Encoding;
 
 namespace IgdrasilEngine.Engine.IO.Encoding;
 
-public class SpiritImageCodec
+public class NighthoggImageCodec
 {
-    private static readonly byte[] Verifier = "sic"u8.ToArray();
+    public const string FormatName = "nhi";
+    private static readonly byte[] Verifier = UTF8.GetBytes(FormatName).ToArray();
     private const int PatternCount = 15;
     private static readonly int PatternBits = (int) MathF.Ceiling(
         MathF.Log2(PatternCount));
@@ -27,9 +29,7 @@ public class SpiritImageCodec
         {0, 2, 1, 1},
         {0, 0, 2, 1},
         {0, 1, 2, 1},
-        {0, 2, 0, 1},
-        
-        {0, 1, 2, 3}
+        {0, 2, 0, 1}
     };
     
     public int AlphaBits { get; set; } = 4;
@@ -131,7 +131,7 @@ public class SpiritImageCodec
         if (Verifier.Any(v => stream.ReadByte() != v))
             throw new FormatException("Codec signature mismatch!");
         
-        var buffer = new byte[1024];
+        var buffer = new byte[4];
         stream.Read(buffer, 0, 4);
         var width = BitConverter.ToUInt32(buffer, 0);
         stream.Read(buffer, 0, 4);
