@@ -12,6 +12,7 @@ public struct Quaternion
     [SerializableField] public float W;
     public float LengthSquared => X * X + Y * Y + Z * Z + W * W;
     public float Length => MathF.Sqrt(LengthSquared);
+    public Vector4 ToVector4() => new(X, Y, Z, W);
     public Quaternion(float x, float y, float z, float w)
     {
         X = x;

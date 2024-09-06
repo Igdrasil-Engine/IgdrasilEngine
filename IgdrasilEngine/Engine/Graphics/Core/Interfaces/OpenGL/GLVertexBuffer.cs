@@ -31,20 +31,20 @@ public class GLVertexBuffer<T> : IVertexBuffer<T> where T : unmanaged
         _gl.BindBuffer(_target, 0);
     }
 
-    public void Load(T[] data, BufferUsageARB hint)
+    public void Load(ReadOnlySpan<T> data, BufferUsageARB hint)
     {
         Bind();
         _gl.BufferData<T>(_target, data, hint);
     }
 
-    public void Update(uint shift, T[] data)
+    public void Update(uint shift, ReadOnlySpan<T> data)
     {
         Bind();
         _gl.BufferSubData<T>(_target, new IntPtr(shift), data);
         Index = shift + (uint)(data.Length * _vertexSize);
     }
 
-    public void Update(T[] data) => Update(Index, data);
+    public void Update(ReadOnlySpan<T> data) => Update(Index, data);
     
     public void ResetIndex()
     {

@@ -23,6 +23,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="Engine\Input\Interactions\" />
       <Folder Include="Engine\Physics\" />
     </ItemGroup>
 

@@ -7,17 +7,17 @@ namespace IgdrasilEngine.Engine.Input;
 public class InputSystem
 {
     private static IInputContext _cotext = null!;
-    private static List<IGamepad> _gamepads = new();
-    private static List<IJoystick> _joysticks = new();
-    private static List<IKeyboard> _keyboards = new();
-    private static List<IMouse> _mice = new();
-    private static List<IInputDevice> _otherDevices = new();
+    private static readonly List<IGamepad> GamepadsList = new();
+    private static readonly List<IJoystick> JoysticksList = new();
+    private static readonly List<IKeyboard> KeyboardsList = new();
+    private static readonly List<IMouse> MiceList = new();
+    private static readonly List<IInputDevice> OtherDevicesList = new();
 
-    internal static IReadOnlyList<IGamepad> Gamepads => _gamepads;
-    internal static IReadOnlyList<IJoystick> Joysticks => _joysticks;
-    internal static IReadOnlyList<IKeyboard> Keyboards => _keyboards;
-    internal static IReadOnlyList<IMouse> Mice => _mice;
-    internal static IReadOnlyList<IInputDevice> OtherDevices => _otherDevices;
+    internal static IReadOnlyList<IGamepad> Gamepads => GamepadsList;
+    internal static IReadOnlyList<IJoystick> Joysticks => JoysticksList;
+    internal static IReadOnlyList<IKeyboard> Keyboards => KeyboardsList;
+    internal static IReadOnlyList<IMouse> Mice => MiceList;
+    internal static IReadOnlyList<IInputDevice> OtherDevices => OtherDevicesList;
     internal static event Action? Update;
     
     public static event Action<IInputDevice>? DeviceConnected;
@@ -44,19 +44,19 @@ public class InputSystem
             switch (device)
             {
                 case IGamepad gamepad:
-                    _gamepads.Remove(gamepad);
+                    GamepadsList.Remove(gamepad);
                     break;
                 case IJoystick joystick:
-                    _joysticks.Remove(joystick);
+                    JoysticksList.Remove(joystick);
                     break;
                 case IKeyboard keyboard:
-                    _keyboards.Remove(keyboard);
+                    KeyboardsList.Remove(keyboard);
                     break;
                 case IMouse mouse:
-                    _mice.Remove(mouse);
+                    MiceList.Remove(mouse);
                     break;
                 default:
-                    _otherDevices.Remove(device);
+                    OtherDevicesList.Remove(device);
                     break;
             }
             DeviceDisconnected?.Invoke(device);
@@ -70,11 +70,11 @@ public class InputSystem
     }
     public static void SelectGamepad(int index)
     {
-        _gamepads.Add(_cotext.Gamepads[index]);
+        GamepadsList.Add(_cotext.Gamepads[index]);
     }
     public static void DeselectGamepad(int index)
     {
-        _gamepads.Remove(_cotext.Gamepads[index]);
+        GamepadsList.Remove(_cotext.Gamepads[index]);
     }
 
     public static int JoystickCount => _cotext.Joysticks.Count;
@@ -84,11 +84,11 @@ public class InputSystem
     }
     public static void SelectJoystick(int index)
     {
-        _joysticks.Add(_cotext.Joysticks[index]);
+        JoysticksList.Add(_cotext.Joysticks[index]);
     }
     public static void DeselectJoystick(int index)
     {
-        _joysticks.Remove(_cotext.Joysticks[index]);
+        JoysticksList.Remove(_cotext.Joysticks[index]);
     }
     
     public static int KeyboardCount => _cotext.Keyboards.Count;
@@ -98,11 +98,11 @@ public class InputSystem
     }
     public static void SelectKeyboard(int index)
     {
-        _keyboards.Add(_cotext.Keyboards[index]);
+        KeyboardsList.Add(_cotext.Keyboards[index]);
     }
     public static void DeselectKeyboard(int index)
     {
-        _keyboards.Remove(_cotext.Keyboards[index]);
+        KeyboardsList.Remove(_cotext.Keyboards[index]);
     }
     
     public static int MouseCount => _cotext.Mice.Count;
@@ -112,11 +112,11 @@ public class InputSystem
     }
     public static void SelectMouse(int index)
     {
-        _mice.Add(_cotext.Mice[index]);
+        MiceList.Add(_cotext.Mice[index]);
     }
     public static void DeselectMouse(int index)
     {
-        _mice.Remove(_cotext.Mice[index]);
+        MiceList.Remove(_cotext.Mice[index]);
     }
     
     public static int OtherDeviceCount => _cotext.OtherDevices.Count;
@@ -126,11 +126,11 @@ public class InputSystem
     }
     public static void SelectOtherDevice(int index)
     {
-        _otherDevices.Add(_cotext.OtherDevices[index]);
+        OtherDevicesList.Add(_cotext.OtherDevices[index]);
     }
     public static void DeselectOtherDevice(int index)
     {
-        _otherDevices.Remove(_cotext.OtherDevices[index]);
+        OtherDevicesList.Remove(_cotext.OtherDevices[index]);
     }
 
     [SerializableField] private readonly Dictionary<string, IAction> _actions = new();

@@ -1,4 +1,5 @@
-﻿using Silk.NET.OpenCL;
+﻿using System.Runtime.CompilerServices;
+using Silk.NET.OpenCL;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Runtime.ComputeShaders;
@@ -18,13 +19,30 @@ public class ComputeContext : IDisposable
         _queue = _cl.CreateCommandQueue(_context, device, properties, out _);
     }
 
-    public ComputeBuffer CreateBuffer<T>(MemFlags memFlags, uint size, out T host) where T : unmanaged
+    public ComputeBuffer CreateBuffer<T>(MemFlags memFlags, uint size, Span<T> host) where T : unmanaged
     {
-        var buffer = _cl.CreateBuffer(_context, memFlags, size, out host, out _);
+        var buffer = _cl.CreateBuffer(
+            _context,
+            memFlags,
+            size * (uint) Unsafe.SizeOf<T>(),
+            host,
+            Span<int>.Empty
+        );
+        return new ComputeBuffer(_cl, _queue, buffer);
+    }
+    public ComputeBuffer CreateBuffer<T>(MemFlags memFlags, Span<T> host) where T : unmanaged
+    {
+        var buffer = _cl.CreateBuffer(
+            _context,
+            memFlags,
+            (uint) (host.Length * Unsafe.SizeOf<T>()),
+            host,
+            Span<int>.Empty
+        );
         return new ComputeBuffer(_cl, _queue, buffer);
     }
 
-    public unsafe ComputeShader CreateProgram(string code)
+    public unsafe ComputeShader LoadShader(string code)
     {
         fixed (UIntPtr* lengths = new[] { (nuint)code.Length })
         fixed (IntPtr* devices = new[] { _device })
