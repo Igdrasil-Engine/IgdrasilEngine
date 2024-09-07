@@ -1,14 +1,14 @@
 ﻿using Auximun;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Components;
+using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Graphics.Systems;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Game.Components;
-using IgdrasilEngine.Game.Drawables;
-using IgdrasilEngine.Game.Render.Components;
-using IgdrasilEngine.Game.Render.Systems;
 using IgdrasilEngine.Game.Tilemap;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;

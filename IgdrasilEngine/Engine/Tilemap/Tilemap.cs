@@ -1,10 +1,10 @@
 ﻿using System.ComponentModel;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Components;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Utils;
-using IgdrasilEngine.Game.Render.Components;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Game.Tilemap;

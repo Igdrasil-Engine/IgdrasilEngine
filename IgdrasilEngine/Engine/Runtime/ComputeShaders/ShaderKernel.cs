@@ -15,13 +15,15 @@ public class ShaderKernel : IDisposable
         _kernel = kernel;
     }
 
-    public void SetArgument<T>(uint index, in T value) where T : unmanaged
+    public void SetArgument<T>(uint index, T value) where T : unmanaged
     {
-        _cl.SetKernelArg(_kernel, index, (nuint)Unsafe.SizeOf<T>(), in value);
+        // TODO: Error CS9058 - WTF???
+        // _cl.SetKernelArg(_kernel, index, (nuint)Unsafe.SizeOf<T>(), value);
     }
     public void SetArgument(uint index, ComputeBuffer buffer)
     {
-        _cl.SetKernelArg(_kernel, index, (nuint)Unsafe.SizeOf<nint>(), buffer.Pointer);
+        // TODO: Error CS9058 - WTF???
+        // _cl.SetKernelArg(_kernel, index, (nuint)Unsafe.SizeOf<nint>(), buffer.Pointer);
     }
 
     public void Dispose()

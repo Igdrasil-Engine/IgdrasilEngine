@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Game.Structures;
+﻿namespace IgdrasilEngine.Engine.Graphics.Components.Structures;
 
 public class Mesh
 {

@@ -52,6 +52,12 @@ public class CurveDistribution : IDistribution
             var c = 3 * (p0w - StartPoint.Y);
             var d = StartPoint.Y;
 
+            var scale = 0.25f * a + b / 3 + 0.5f * c + d;
+            a *= scale;
+            b *= scale;
+            c *= scale;
+            d *= scale;
+
             var eb = 3 * a + b;
             var ec = 2 * b + c;
             var ed = c + d;

@@ -1,13 +1,11 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine;
-using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Components.Structures;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Game.Structures;
 
-namespace IgdrasilEngine.Game.Drawables;
+namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
 public class MeshDrawable : IDrawable, ITransformable
 {

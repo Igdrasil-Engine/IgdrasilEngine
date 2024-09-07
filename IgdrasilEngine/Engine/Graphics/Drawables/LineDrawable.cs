@@ -1,7 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Exceptions;
-using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
@@ -12,7 +10,7 @@ using Silk.NET.OpenGL;
 
 #pragma warning disable CS8618
 
-namespace IgdrasilEngine.Game.Drawables;
+namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
 public class LineDrawable : IDrawable, ITransformable
 {

@@ -41,9 +41,10 @@ public class NighthoggImageCodec
     public Stream Encode(RawImage image)
     {
         var stream = new MemoryStream();
-        stream.Write(Verifier);
-        stream.Write(BitConverter.GetBytes(image.Width));
-        stream.Write(BitConverter.GetBytes(image.Height));
+        using var writer = new BinaryWriter(stream);
+        writer.Write(Verifier);
+        writer.Write(image.Width);
+        writer.Write(image.Height);
 
         var lMul = (1 << LuminanceBits) - 1;
         var cMul = (1 << ColorBits) - 1;
@@ -69,7 +70,7 @@ public class NighthoggImageCodec
                 if (bx + x >= image.Width || by + y >= image.Height)
                 {
                     block[x, y] = (0f, 0f, 0.5f, 0.5f);
-                    WriteDataWithShift(stream, 0, LuminanceBits, ref buff, ref pos);
+                    WriteDataWithShift(writer, 0, LuminanceBits, ref buff, ref pos);
                     continue;
                 }
                 var i = (bx + x + (by + y) * image.Width) * 4;
@@ -84,11 +85,11 @@ public class NighthoggImageCodec
                     ((r - l) / 0.7874f + 1) * 0.5f,
                     (float) image.Data[i + 3] / 255
                 );
-                WriteDataWithShift(stream, (int)(lMul * l), LuminanceBits, ref buff, ref pos);
+                WriteDataWithShift(writer, (int)(lMul * l), LuminanceBits, ref buff, ref pos);
             }
             var index = SelectBestPattern(block);
             var (pattern, count) = Pattern(index);
-            WriteDataWithShift(stream, index, PatternBits, ref buff, ref pos);
+            WriteDataWithShift(writer, index, PatternBits, ref buff, ref pos);
             for (var y = 0; y < 2; y++)
             for (var x = 0; x < 2; x++)
             {
@@ -107,9 +108,9 @@ public class NighthoggImageCodec
                     avg[i, 1] /= avg[i, 3];
                     avg[i, 2] /= avg[i, 3];
                 }
-                WriteDataWithShift(stream, (int)(cMul * avg[i, 0]), ColorBits, ref buff, ref pos);
-                WriteDataWithShift(stream, (int)(cMul * avg[i, 1]), ColorBits, ref buff, ref pos);
-                WriteDataWithShift(stream, (int)(aMul * avg[i, 2]), AlphaBits, ref buff, ref pos);
+                WriteDataWithShift(writer, (int)(cMul * avg[i, 0]), ColorBits, ref buff, ref pos);
+                WriteDataWithShift(writer, (int)(cMul * avg[i, 1]), ColorBits, ref buff, ref pos);
+                WriteDataWithShift(writer, (int)(aMul * avg[i, 2]), AlphaBits, ref buff, ref pos);
             }
             
             for (var y = 0; y < 2; y++)
@@ -118,7 +119,7 @@ public class NighthoggImageCodec
                 var alpha = block[x, y].Item4;
                 if (avg[pattern[x, y], 2] != 0) alpha /= avg[pattern[x, y], 2];
                 alpha = amFactor * (1.5f * MathF.Max(0f, MathF.Min(2f, alpha)));
-                WriteDataWithShift(stream, (int) MathF.Round(alpha + 1e-3f), AlphaMultiplierBits, ref buff, ref pos);
+                WriteDataWithShift(writer, (int) MathF.Round(alpha + 1e-3f), AlphaMultiplierBits, ref buff, ref pos);
             }
         }
         if (buff != 0) stream.WriteByte((byte)(buff & 0b1111_1111));
@@ -128,14 +129,12 @@ public class NighthoggImageCodec
 
     public RawImage Decode(Stream stream)
     {
-        if (Verifier.Any(v => stream.ReadByte() != v))
+        using var reader = new BinaryReader(stream);
+        if (Verifier.Any(v => reader.ReadByte() != v))
             throw new FormatException("Codec signature mismatch!");
         
-        var buffer = new byte[4];
-        stream.Read(buffer, 0, 4);
-        var width = BitConverter.ToUInt32(buffer, 0);
-        stream.Read(buffer, 0, 4);
-        var height = BitConverter.ToUInt32(buffer, 0);
+        var width = reader.ReadUInt32();
+        var height = reader.ReadUInt32();
         var data = new byte[4 * width * height];
         
         var lMul = (1 << LuminanceBits) - 1;
@@ -153,23 +152,23 @@ public class NighthoggImageCodec
         {
             for (var y = 0; y < 2; y++)
             for (var x = 0; x < 2; x++)
-                lightness[x, y] = (float) ReadDataOfSize(stream, LuminanceBits, ref buff, ref pos) / lMul;
+                lightness[x, y] = (float) ReadDataOfSize(reader, LuminanceBits, ref buff, ref pos) / lMul;
             
-            var patternIndex = (int)ReadDataOfSize(stream, PatternBits, ref buff, ref pos);
+            var patternIndex = (int)ReadDataOfSize(reader, PatternBits, ref buff, ref pos);
             var (pattern, count) = Pattern(patternIndex);
             
             for (var i = 0; i < count; i++)
                 colors[i] = (
-                    (float) ReadDataOfSize(stream, ColorBits, ref buff, ref pos) / cMul, 
-                    (float) ReadDataOfSize(stream, ColorBits, ref buff, ref pos) / cMul, 
-                    (float) ReadDataOfSize(stream, AlphaBits, ref buff, ref pos) / aMul
+                    (float) ReadDataOfSize(reader, ColorBits, ref buff, ref pos) / cMul, 
+                    (float) ReadDataOfSize(reader, ColorBits, ref buff, ref pos) / cMul, 
+                    (float) ReadDataOfSize(reader, AlphaBits, ref buff, ref pos) / aMul
                 );
             
             for (var y = 0; y < 2; y++)
             for (var x = 0; x < 2; x++)
             {
                 if (bx + x >= width || by + y >= height) continue;
-                var am = ReadDataOfSize(stream, AlphaMultiplierBits, ref buff, ref pos) / amFactor;
+                var am = ReadDataOfSize(reader, AlphaMultiplierBits, ref buff, ref pos) / amFactor;
                 var mul = 2f * am / 3;
 
                 var l = lightness[x, y];
@@ -197,21 +196,21 @@ public class NighthoggImageCodec
     }
     
     
-    private static void WriteDataWithShift(MemoryStream stream, 
+    private static void WriteDataWithShift(BinaryWriter stream, 
         long value, int shift, ref long buff, ref int pos)
     {
         buff |= value << pos;
         pos += shift;
         while (pos >= 8)
         {
-            stream.WriteByte((byte)(buff & 0b1111_1111));
+            stream.Write((byte)(buff & 0b1111_1111));
             buff >>>= 8;
             pos -= 8;
         }
         
         // stream.Write(BitConverter.GetBytes(value));
     }
-    private static long ReadDataOfSize(Stream stream,
+    private static long ReadDataOfSize(BinaryReader stream,
         int size, ref long buff, ref int pos)
     {
         while (pos < size)

@@ -1,9 +1,9 @@
 ﻿using System.Collections.Concurrent;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics.Components;
 using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.Runtime.Tasks;
-using IgdrasilEngine.Game.Render.Components;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 

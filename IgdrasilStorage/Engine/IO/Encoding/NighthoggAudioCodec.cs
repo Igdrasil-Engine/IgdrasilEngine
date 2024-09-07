@@ -12,39 +12,29 @@ public class NighthoggAudioCodec
     public Stream Encode(AudioFile audio)
     {
         var stream = new MemoryStream();
-        stream.Write(Verifier);
-        stream.Write(BitConverter.GetBytes(audio.SampleRate));
-        
-        var channels = audio.Format is BufferFormat.Mono8 or BufferFormat.Mono16 ? 1 : 2;
-        stream.Write(BitConverter.GetBytes(channels));
-        
-        var bitsPerSample = audio.Format is BufferFormat.Mono8 or BufferFormat.Stereo8 ? 8 : 16;
-        stream.Write(BitConverter.GetBytes(bitsPerSample));
-        
-        stream.Write(BitConverter.GetBytes(audio.Data.Length));
+        using var writer = new BinaryWriter(stream);
+        writer.Write(Verifier);
+        writer.Write(audio.SampleRate);
+        writer.Write(audio.Format is BufferFormat.Mono8 or BufferFormat.Mono16 ? 1 : 2);
+        writer.Write(audio.Format is BufferFormat.Mono8 or BufferFormat.Stereo8 ? 8 : 16);
+        writer.Write(audio.Data.Length);
         
         // TODO: Encoding
-        
+
+        stream.Position = 0;
         return stream;
     }
 
     public AudioFile Decode(Stream stream)
     {
-        if (Verifier.Any(v => stream.ReadByte() != v))
+        using var reader = new BinaryReader(stream);
+        if (Verifier.Any(v => reader.ReadByte() != v))
             throw new FormatException("Codec signature mismatch!");
         
-        var buffer = new byte[4];
-        stream.Read(buffer, 0, 4);
-        var sampleRate = BitConverter.ToInt32(buffer, 0);
-        
-        stream.Read(buffer, 0, 4);
-        var channels = BitConverter.ToInt32(buffer, 0);
-        
-        stream.Read(buffer, 0, 4);
-        var bitsPerSample = BitConverter.ToInt32(buffer, 0);
-        
-        stream.Read(buffer, 0, 4);
-        var size = BitConverter.ToInt32(buffer, 0);
+        var sampleRate = reader.ReadInt32();
+        var channels = reader.ReadInt32();
+        var bitsPerSample = reader.ReadInt32();
+        var size = reader.ReadInt32();
         var data = new byte[size];
         
         // TODO: Decoding
@@ -61,21 +51,21 @@ public class NighthoggAudioCodec
     }
     
     
-    private static void WriteDataWithShift(MemoryStream stream, 
+    private static void WriteDataWithShift(BinaryWriter stream, 
         long value, int shift, ref long buff, ref int pos)
     {
         buff |= value << pos;
         pos += shift;
         while (pos >= 8)
         {
-            stream.WriteByte((byte)(buff & 0b1111_1111));
+            stream.Write((byte)(buff & 0b1111_1111));
             buff >>>= 8;
             pos -= 8;
         }
         
         // stream.Write(BitConverter.GetBytes(value));
     }
-    private static long ReadDataOfSize(Stream stream,
+    private static long ReadDataOfSize(BinaryReader stream,
         int size, ref long buff, ref int pos)
     {
         while (pos < size)

@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.SceneManagement;
+﻿using IgdrasilEngine.Engine.Graphics.Components;
+using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Game.Components;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;

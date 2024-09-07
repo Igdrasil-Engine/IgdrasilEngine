@@ -1,11 +1,10 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 
-namespace IgdrasilEngine.Game.Components;
+namespace IgdrasilEngine.Engine.Graphics.Components;
 
 public class CameraState : Component
 {

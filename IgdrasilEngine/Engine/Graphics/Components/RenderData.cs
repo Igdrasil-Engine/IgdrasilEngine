@@ -1,10 +1,9 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
 
-namespace IgdrasilEngine.Game.Render.Components;
+namespace IgdrasilEngine.Engine.Graphics.Components;
 
 public abstract class RenderData : Component, IComparable<RenderData>
 {
