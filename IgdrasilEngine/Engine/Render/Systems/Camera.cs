@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.SceneManagement;
 
-namespace IgdrasilEngine.Engine.Graphics.Systems;
+namespace IgdrasilEngine.Engine.Render.Systems;
 
 public class Camera : Engine.ECS.System
 {

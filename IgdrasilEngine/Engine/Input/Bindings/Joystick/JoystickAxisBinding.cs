@@ -9,17 +9,17 @@ public class JoystickAxisBinding : IBinding
     public JoystickAxisBinding(int axisIndex)
     {
         AxisIndex = axisIndex;
-        foreach (var gamepad in InputSystem.Joysticks)
-            gamepad.AxisMoved += OnAxisMoved;
+        foreach (var joystick in InputSystem.Joysticks)
+            joystick.AxisMoved += OnAxisMoved;
         
     }
 
-    private void OnAxisMoved(IJoystick gamepad, Axis axis)
+    private void OnAxisMoved(IJoystick joystick, Axis axis)
     {
         if (axis.Index != AxisIndex) return;
-        Changed?.Invoke(axis.Position);
+        Changed?.Invoke(joystick, axis.Position);
         
     }
 
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

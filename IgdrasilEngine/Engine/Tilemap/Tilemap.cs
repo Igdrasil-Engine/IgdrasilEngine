@@ -1,13 +1,12 @@
-﻿using System.ComponentModel;
-using IgdrasilEngine.Editor.Attributes;
+﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Graphics.Components;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Utils;
 using Silk.NET.OpenGL;
 
-namespace IgdrasilEngine.Game.Tilemap;
+namespace IgdrasilEngine.Engine.Tilemap;
 
 public class Tilemap<T> : RenderData where T : Tile
 {

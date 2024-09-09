@@ -9,12 +9,13 @@ public class MouseMoveBinding : IBinding
     {
         foreach (var mouse in InputSystem.Mice)
             mouse.MouseMove += MouseMove;
+        
     }
 
     private void MouseMove(IMouse mouse, System.Numerics.Vector2 pos)
     {
-        Changed?.Invoke(new Vector2(pos.X, pos.Y));
+        Changed?.Invoke(mouse, new Vector2(pos.X, pos.Y));
     }
 
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

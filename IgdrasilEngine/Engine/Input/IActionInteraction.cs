@@ -1,7 +1,9 @@
-﻿namespace IgdrasilEngine.Engine.Input;
+﻿using Silk.NET.Input;
+
+namespace IgdrasilEngine.Engine.Input;
 
 public interface IActionInteraction
 {
-    public void Perform(object? o, Action<object>? performed);
-    public void Complete(Action? completed);
+    public void Perform(IInputDevice? device, object? o, Action<IInputDevice, object?>? performed);
+    public void Complete(IInputDevice? device, Action<IInputDevice?>? completed);
 }

@@ -1,4 +1,4 @@
-﻿using IgdrasilEngine.Engine.Graphics.Components;
+﻿using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Game.Components;
 using Silk.NET.OpenGL;
@@ -51,7 +51,6 @@ public class GLPipeline : IGraphicsPipeline
             var transform = camera.GetFirstComponent<Transform>();
             if (transform == null) return;
         
-            if (SceneManager.Current == null) return;
             var viewport = state.Viewport;
             if (viewport == null) return;
             viewport.Transform = transform;

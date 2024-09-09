@@ -18,9 +18,9 @@ public class GamepadThumbstickBinding : IBinding
     private void OnThumbstickMoved(IGamepad gamepad, Thumbstick thumbstick)
     {
         if (thumbstick.Index != ThumbstickIndex) return;
-        Changed?.Invoke(new Vector2(thumbstick.X, thumbstick.Y));
+        Changed?.Invoke(gamepad, new Vector2(thumbstick.X, thumbstick.Y));
         
     }
 
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

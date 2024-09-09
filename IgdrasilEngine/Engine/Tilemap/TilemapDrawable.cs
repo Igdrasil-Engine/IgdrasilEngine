@@ -1,6 +1,4 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine;
-using IgdrasilEngine.Engine.Exceptions;
+﻿using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
@@ -9,7 +7,7 @@ using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
 
-namespace IgdrasilEngine.Game.Tilemap;
+namespace IgdrasilEngine.Engine.Tilemap;
 
 public class TilemapDrawable<T> : IDrawable where T : Tile
 {

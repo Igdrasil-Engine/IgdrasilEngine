@@ -8,17 +8,15 @@ public class MouseScrollBinding : IBinding
     public MouseScrollBinding()
     {
         foreach (var mouse in InputSystem.Mice)
-        {
             mouse.Scroll += Scroll;
-        }
     }
 
     private void Scroll(IMouse mouse, ScrollWheel wheel)
     {
-        Changed?.Invoke(new Vector2(wheel.X, wheel.Y));
+        Changed?.Invoke(mouse, new Vector2(wheel.X, wheel.Y));
         
     }
     
 
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

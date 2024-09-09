@@ -9,23 +9,23 @@ public class JoystickButtonBinding : IBinding
     public JoystickButtonBinding(Func<Button, bool> selector)
     {
         Selector = selector;
-        foreach (var gamepad in InputSystem.Joysticks)
+        foreach (var joystick in InputSystem.Joysticks)
         {
-            gamepad.ButtonDown += OnButtonDown;
-            gamepad.ButtonUp += OnButtonUp;
+            joystick.ButtonDown += OnButtonDown;
+            joystick.ButtonUp += OnButtonUp;
         }
     }
 
-    private void OnButtonDown(IJoystick gamepad, Button button)
+    private void OnButtonDown(IJoystick joystick, Button button)
     {
         if (!Selector.Invoke(button)) return;
-        Changed?.Invoke(true);
+        Changed?.Invoke(joystick, true);
     }
-    private void OnButtonUp(IJoystick gamepad, Button button)
+    private void OnButtonUp(IJoystick joystick, Button button)
     {
         if (!Selector.Invoke(button)) return;
-        Changed?.Invoke(null);
+        Changed?.Invoke(joystick, null);
     }
 
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

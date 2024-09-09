@@ -1,7 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using IgdrasilEngine.Engine.Math.Vectors;
 
-namespace IgdrasilEngine.Engine.Graphics.Components.Structures;
+namespace IgdrasilEngine.Engine.Render.Structures;
 
 public struct Vertex
 {

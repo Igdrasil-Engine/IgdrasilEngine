@@ -21,13 +21,13 @@ public class KeyboardKeyBinding : IBinding
     private void KeyDown(IKeyboard keyboard, Key key, int scancode)
     {
         if (Key != key || Scancode != scancode) return;
-        Changed?.Invoke(true);
+        Changed?.Invoke(keyboard, true);
     }
     private void KeyUp(IKeyboard keyboard, Key key, int scancode)
     {
         if (Key != key || Scancode != scancode) return;
-        Changed?.Invoke(null);
+        Changed?.Invoke(keyboard, null);
     }
     
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

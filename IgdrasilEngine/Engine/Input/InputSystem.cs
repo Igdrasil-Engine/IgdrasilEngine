@@ -1,5 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input;
@@ -13,12 +14,12 @@ public class InputSystem
     private static readonly List<IMouse> MiceList = new();
     private static readonly List<IInputDevice> OtherDevicesList = new();
 
-    internal static IReadOnlyList<IGamepad> Gamepads => GamepadsList;
-    internal static IReadOnlyList<IJoystick> Joysticks => JoysticksList;
-    internal static IReadOnlyList<IKeyboard> Keyboards => KeyboardsList;
-    internal static IReadOnlyList<IMouse> Mice => MiceList;
-    internal static IReadOnlyList<IInputDevice> OtherDevices => OtherDevicesList;
-    internal static event Action? Update;
+    protected internal static IReadOnlyList<IGamepad> Gamepads => GamepadsList;
+    protected internal static IReadOnlyList<IJoystick> Joysticks => JoysticksList;
+    protected internal static IReadOnlyList<IKeyboard> Keyboards => KeyboardsList;
+    protected internal static IReadOnlyList<IMouse> Mice => MiceList;
+    protected internal static IReadOnlyList<IInputDevice> OtherDevices => OtherDevicesList;
+    protected internal static event Action? Update;
     
     public static event Action<IInputDevice>? DeviceConnected;
     public static event Action<IInputDevice>? DeviceDisconnected;
@@ -132,8 +133,15 @@ public class InputSystem
     {
         OtherDevicesList.Remove(_cotext.OtherDevices[index]);
     }
+    
 
     [SerializableField] private readonly Dictionary<string, IAction> _actions = new();
+    public Vector2 ScreenPosition { get; private set; } = Vector2.Zero;
+
+    public InputSystem()
+    {
+        
+    }
 
     public void AddAction(string name, IAction action)
     {

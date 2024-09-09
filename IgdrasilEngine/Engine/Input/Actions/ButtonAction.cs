@@ -1,31 +1,32 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Actions;
 
 public class ButtonAction : IAction
 {
-    public event Action<object?>? Performed;
-    public event Action? Completed;
+    public event Action<IInputDevice, object?>? Performed;
+    public event Action<IInputDevice>? Completed;
     [SerializableField] public IActionInteraction Interaction { get; set; }
     private bool _performing;
 
     public ButtonAction(IActionInteraction interaction)
     {
         Interaction = interaction;
-        Performed += obj => _performing = obj is true;
-        Completed += () => _performing = false;
+        Performed += (_, obj) => _performing = obj is not null;
+        Completed += _ => _performing = false;
     }
 
     
     public void AddBinding(string mapping, IBinding binding)
     {
-        binding.Changed += o =>
+        binding.Changed += (index, o) =>
         {
             if (InputSystem.CurrentMapping != null && mapping != InputSystem.CurrentMapping) return;
             if (o != null) 
-                Interaction.Perform(o, Performed);
+                Interaction.Perform(index, o, Performed);
             else 
-                Interaction.Complete(Completed);
+                Interaction.Complete(index, Completed);
         };
     }
 

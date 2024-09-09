@@ -23,7 +23,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Engine\Input\Interactions\" />
+      <Folder Include="Engine\AI\Brain\" />
+      <Folder Include="Engine\AI\Navigation\" />
+      <Folder Include="Engine\Render\" />
     </ItemGroup>
 
 </Project>

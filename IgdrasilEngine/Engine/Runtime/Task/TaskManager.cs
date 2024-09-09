@@ -95,11 +95,17 @@ public static class TaskManager
                 if (updated)
                 {
                     // TODO: Delete debug console writer
-                    Console.WriteLine($"{workerPool.Name} request more tasks!");
+                    // Console.WriteLine($"{workerPool.Name} request more tasks!");
                     workerPool.CompleteRequest();
                 }
                 if (_workerWaitlist.Count == 0) break;
             }
+    }
+
+    public static void WaitUntilCompletion()
+    {
+        while (_workerWaitlist.Count > 0 || _workerPools.Any(pool => !pool.IsTasksRequested))
+            Update();
     }
 
     public static void RenderUpdate()

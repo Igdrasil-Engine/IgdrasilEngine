@@ -116,8 +116,8 @@ public struct Matrix2x2
 	{
 		var det = Determinant;
 		return new Matrix2x2(
-			M22 / det, M12 / det,
-			M21 / det, M11 / det
+			M22 / det, -M12 / det,
+			-M21 / det, M11 / det
 		);
 	}
 }

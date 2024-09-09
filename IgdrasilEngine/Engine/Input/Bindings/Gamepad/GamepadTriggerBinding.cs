@@ -17,8 +17,8 @@ public class GamepadTriggerBinding : IBinding
     private void OnTriggerMoved(IGamepad gamepad, Trigger trigger)
     {
         if (trigger.Index != TriggerIndex) return;
-        Changed?.Invoke(trigger.Position);
+        Changed?.Invoke(gamepad, trigger.Position);
     }
 
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

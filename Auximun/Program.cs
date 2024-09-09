@@ -1,19 +1,29 @@
 ﻿using Auximun;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.ECS.Events;
 using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Graphics.Components;
 using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Graphics.Systems;
+using IgdrasilEngine.Engine.Input;
+using IgdrasilEngine.Engine.Input.Actions;
+using IgdrasilEngine.Engine.Input.Bindings.Mouse;
+using IgdrasilEngine.Engine.Input.Interactions;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Render.Systems;
+using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Engine.Tilemap;
+using IgdrasilEngine.Engine.UI.Components;
+using IgdrasilEngine.Engine.UI.Systems;
 using IgdrasilEngine.Game.Components;
-using IgdrasilEngine.Game.Tilemap;
+using Silk.NET.Input;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
+using Button = IgdrasilEngine.Engine.UI.Components.Button;
 
 Initialize(new WindowOptions {
     API = GraphicsAPI.None,
@@ -27,6 +37,28 @@ Initialize(new WindowOptions {
     VideoMode = VideoMode.Default,
     VSync = true
 }, RenderEngine.OpenGL, 8);
+
+
+InputSystem.CurrentMapping = "Default";
+var system = new InputSystem();
+var invoker = new Event<Vector2I>();
+
+TaskManager.AddTask(() =>
+{
+    InputSystem.SelectMouse(0);
+    InputSystem.SelectKeyboard(0);
+    
+    var action = new ButtonAction(new SimpleInteraction());
+    action.Performed += (device, o) =>
+    {
+        if (device is IMouse mouse)
+            invoker.Invoke(new Vector2I((int) mouse.Position.X, (int) mouse.Position.Y));
+    };
+
+    action.AddBinding(InputSystem.CurrentMapping, new MouseClickBinding(MouseButton.Left));
+    system.AddAction("Mouse Click", action);
+});
+
 
 // var font = new MeshTTF().Load(@"D:\Projects\C#Projects\Auximun\Auximun\Roboto\Roboto-Regular.ttf");
 LoadShader("Unlit", new[]
@@ -96,7 +128,7 @@ using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\bott
 
 var scene = new Scene();
 scene.Systems.Add(new Renderer());
-// scene.Systems.Add(new ButtonController(true));
+scene.Systems.Add(new ButtonController());
 
 var collection1 = new Collection();
 var transform = AddComponent(collection1, "bottle", new Vector2(0, 0), null);
@@ -170,8 +202,11 @@ for (var y = -3; y <= 3; y++)
 tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);
 collection1.Systems.Add(new Rotate(-0.1f));
-// var button = new Button();
-// tilemapEntity.AddComponent(button);
+
+var button = new Button(invoker);
+button.OnClick += () => Console.WriteLine("Tilemap " + t.Position);
+tilemapEntity.AddComponent(button);
+
 scene.Collections["tilemap"] = collection1;
 
 
@@ -226,9 +261,9 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
         ZIndex = -1
     });
 
-    // var button = new Button();
-    // button.OnClick.AddListener(() => Console.WriteLine(tex + " " + t.Position));
-    // entity.AddComponent(button);
+    var button = new Button(invoker);
+    button.OnClick += () => Console.WriteLine(tex + " " + t.Position);
+    entity.AddComponent(button);
     s.Entities.Add(entity);
     return t;
 }

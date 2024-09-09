@@ -1,6 +1,8 @@
-﻿namespace IgdrasilEngine.Engine.Input;
+﻿using Silk.NET.Input;
+
+namespace IgdrasilEngine.Engine.Input;
 
 public interface IBinding
 {
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

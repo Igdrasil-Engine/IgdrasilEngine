@@ -7,15 +7,13 @@ public class KeyboardCharBinding : IBinding
     public KeyboardCharBinding()
     {
         foreach (var keyboard in InputSystem.Keyboards)
-        {
             keyboard.KeyChar += KeyChar;
-        }
     }
 
     private void KeyChar(IKeyboard keyboard, char c)
     {
-        Changed?.Invoke(c);
+        Changed?.Invoke(keyboard, c);
     }
     
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

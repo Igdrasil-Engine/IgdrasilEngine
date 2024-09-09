@@ -2,11 +2,16 @@
 
 public static class GeneratorRegistry
 {
-    private static Dictionary<GeneratorType, Dictionary<string, ILevelGenerator>> _generators = new();
+    private static readonly Dictionary<GeneratorType, Dictionary<string, ILevelGenerator>> Generators = new();
     public static void Registrate(string name, ILevelGenerator generator, GeneratorType type)
     {
-        if (!_generators.ContainsKey(type))
-            _generators[type] = new Dictionary<string, ILevelGenerator>();
-        _generators[type][name] = generator;
+        if (!Generators.ContainsKey(type))
+            Generators[type] = new Dictionary<string, ILevelGenerator>();
+        Generators[type][name] = generator;
+    }
+
+    public static IReadOnlyDictionary<string, ILevelGenerator> GetGenerators(GeneratorType type)
+    {
+        return Generators[type];
     }
 }

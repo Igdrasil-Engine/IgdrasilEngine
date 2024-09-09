@@ -72,21 +72,23 @@ public class Viewport
 
     private Matrix4x4 _wtv;
     private Matrix4x4 _vtw;
+    
+    // TODO: WTF With this functions???
     public Vector3 WorldToView(Vector3 vec)
     {
         var tm = Matrix3x3.Expand(Transform.ToMatrix());
         return new Vector3(_wtv * tm * new Vector4(vec));
+    }
+    public Vector3 ViewToWorld(Vector3 vec)
+    {
+        var tm = Matrix3x3.Expand(Transform.ToMatrix());
+        return new Vector3(tm.Inverted() * _vtw * new Vector4(vec));
     }
 
     public Matrix4x4 WorldToView(Matrix4x4 mtx)
     {
         var tm = Matrix3x3.Expand(Transform.ToMatrix());
         return (_wtv * tm * mtx).Transpose;
-    }
-    public Vector3 ViewToWorld(Vector3 vec)
-    {
-        var tm = Matrix3x3.Expand(Transform.ToMatrix());
-        return new Vector3(tm.Inverted() * _vtw * new Vector4(vec));
     }
 
     public Matrix4x4 ViewToWorld(Matrix4x4 mtx)
@@ -98,7 +100,7 @@ public class Viewport
     {
         return new Vector2I(
             (int)((vec.X - View.Min.X) * ViewRect.X / (View.Max.X - View.Min.X)),
-            (int)(-(View.Max.Y - vec.Y) * ViewRect.Y / (View.Max.Y - View.Min.Y))
+            (int)((View.Max.Y - vec.Y) * ViewRect.Y / (View.Max.Y - View.Min.Y))
         );
     }
     public Vector3 ScreenToView(Vector2I vec)

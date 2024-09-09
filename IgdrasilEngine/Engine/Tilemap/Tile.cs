@@ -1,7 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using Silk.NET.OpenGL;
 
-namespace IgdrasilEngine.Game.Tilemap;
+namespace IgdrasilEngine.Engine.Tilemap;
 
 public class Tile
 {

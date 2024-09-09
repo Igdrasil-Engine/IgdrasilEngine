@@ -1,13 +1,12 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Graphics.Components;
 using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Graphics.Systems;
-using IgdrasilEngine.Engine.Math.Curves.Bezier;
 using IgdrasilEngine.Engine.Math.Distributions;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Game.Components;
 using Silk.NET.Maths;

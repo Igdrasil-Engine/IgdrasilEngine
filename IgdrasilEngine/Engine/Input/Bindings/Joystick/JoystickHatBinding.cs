@@ -9,17 +9,17 @@ public class JoystickHatBinding : IBinding
     public JoystickHatBinding(int hatIndex)
     {
         HatIndex = hatIndex;
-        foreach (var gamepad in InputSystem.Joysticks)
-            gamepad.HatMoved += OnHatMoved;
+        foreach (var joystick in InputSystem.Joysticks)
+            joystick.HatMoved += OnHatMoved;
         
     }
 
-    private void OnHatMoved(IJoystick gamepad, Hat hat)
+    private void OnHatMoved(IJoystick joystick, Hat hat)
     {
         if (hat.Index != HatIndex) return;
-        Changed?.Invoke(hat.Position);
+        Changed?.Invoke(joystick, hat.Position);
         
     }
 
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

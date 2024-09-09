@@ -1,5 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Utils;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Mouse;
@@ -11,17 +12,16 @@ public class MouseClickBinding : IBinding
     {
         Button = button;
         foreach (var mouse in InputSystem.Mice)
-        {
             mouse.Click += Click;
-        }
+        
     }
 
     private void Click(IMouse mouse, MouseButton button, System.Numerics.Vector2 pos)
     {
         if (Button != button) return;
-        Changed?.Invoke(new Vector2(pos.X, pos.Y));
+        Changed?.Invoke(mouse, new Vector2(pos.X, pos.Y));
     }
     
 
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

@@ -19,13 +19,13 @@ public class GamepadButtonBinding : IBinding
     private void OnButtonDown(IGamepad gamepad, Button button)
     {
         if (!Selector.Invoke(button)) return;
-        Changed?.Invoke(true);
+        Changed?.Invoke(gamepad, true);
     }
     private void OnButtonUp(IGamepad gamepad, Button button)
     {
         if (!Selector.Invoke(button)) return;
-        Changed?.Invoke(null);
+        Changed?.Invoke(gamepad, null);
     }
 
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

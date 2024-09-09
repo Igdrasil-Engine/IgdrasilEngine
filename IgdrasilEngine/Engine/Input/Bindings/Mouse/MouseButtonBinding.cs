@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Utils;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Mouse;
@@ -19,14 +20,14 @@ public class MouseButtonBinding : IBinding
     private void MouseDown(IMouse mouse, MouseButton button)
     {
         if (Button != button) return;
-        Changed?.Invoke(true);
+        Changed?.Invoke(mouse, true);
     }
     private void MouseUp(IMouse mouse, MouseButton button)
     {
         if (Button != button) return;
-        Changed?.Invoke(null);
+        Changed?.Invoke(mouse, null);
     }
     
 
-    public event Action<object?>? Changed;
+    public event Action<IInputDevice, object?>? Changed;
 }

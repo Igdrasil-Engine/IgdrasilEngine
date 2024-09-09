@@ -251,52 +251,56 @@
 //     return result.Select(pair => (pair.Key, pair.Value)).ToArray();
 // }
 
-using System.IO.Compression;
-using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.IO.Encoding;
-
-var codec = new NighthoggImageCodec
-{
-    AlphaBits = 4,
-    AlphaMultiplierBits = 2,
-    ColorBits = 6,
-    LuminanceBits = 8
-};
-var paths = new[]{
-    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\bottle.png",
-    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\coin.png",
-    @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.jpg"
-};
-foreach (var path in paths)
-{
-    Console.WriteLine($"File: {path}");
-    using var input = new FileStream(path, FileMode.Open);
-    var image = new RawImage(input);
-    using var encoded = codec.Encode(image);
-    var optimalRate = (float) image.Data.Length / encoded.Length;
-    Console.WriteLine($"Optimal Compression Rate: {optimalRate}");
-    
-    var restored = codec.Decode(encoded);
-    using(var output = new FileStream($"{path}_restored.png", FileMode.Create))
-        restored.SavePng(output);
-
-    using(var compressed = File.Open($"{path}_restored.{NighthoggImageCodec.FormatName}", FileMode.Create))
-        using(var deflate = new DeflateStream(compressed, CompressionLevel.Optimal))
-            deflate.Write(((MemoryStream) encoded).ToArray());
-
-    long pngSize;
-    using (var file = File.Open($"{path}_restored.png", FileMode.Open))
-        pngSize = file.Length;
-        
-    long sicSize;
-    using (var file = File.Open($"{path}_restored.{NighthoggImageCodec.FormatName}", FileMode.Open))
-        sicSize = file.Length;
-
-    var realRate = (float) pngSize / sicSize;
-    Console.WriteLine($"Real Compression Rate: {realRate}");
-    Console.WriteLine($"Compression Rate Proportion: {realRate / optimalRate}");
-    Console.WriteLine();
-}
+// using System.IO.Compression;
+// using IgdrasilEngine.Engine.Graphics.Projections;
+// using IgdrasilEngine.Engine.Graphics.Structures;
+// using IgdrasilEngine.Engine.IO.Encoding;
+// using IgdrasilEngine.Engine.Math.Box;
+// using IgdrasilEngine.Engine.Math.Vectors;
+// using IgdrasilEngine.Game.Components;
+//
+// var codec = new NighthoggImageCodec
+// {
+//     AlphaBits = 4,
+//     AlphaMultiplierBits = 2,
+//     ColorBits = 6,
+//     LuminanceBits = 8
+// };
+// var paths = new[]{
+//     @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\bottle.png",
+//     @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\coin.png",
+//     @"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\test.jpg"
+// };
+// foreach (var path in paths)
+// {
+//     Console.WriteLine($"File: {path}");
+//     using var input = new FileStream(path, FileMode.Open);
+//     var image = new RawImage(input);
+//     using var encoded = codec.Encode(image);
+//     var optimalRate = (float) image.Data.Length / encoded.Length;
+//     Console.WriteLine($"Optimal Compression Rate: {optimalRate}");
+//     
+//     var restored = codec.Decode(encoded);
+//     using(var output = new FileStream($"{path}_restored.png", FileMode.Create))
+//         restored.SavePng(output);
+//
+//     using(var compressed = File.Open($"{path}_restored.{NighthoggImageCodec.FormatName}", FileMode.Create))
+//         using(var deflate = new DeflateStream(compressed, CompressionLevel.Optimal))
+//             deflate.Write(((MemoryStream) encoded).ToArray());
+//
+//     long pngSize;
+//     using (var file = File.Open($"{path}_restored.png", FileMode.Open))
+//         pngSize = file.Length;
+//         
+//     long sicSize;
+//     using (var file = File.Open($"{path}_restored.{NighthoggImageCodec.FormatName}", FileMode.Open))
+//         sicSize = file.Length;
+//
+//     var realRate = (float) pngSize / sicSize;
+//     Console.WriteLine($"Real Compression Rate: {realRate}");
+//     Console.WriteLine($"Compression Rate Proportion: {realRate / optimalRate}");
+//     Console.WriteLine();
+// }
 
 // File: D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\bottle.png
 //     Optimal Compression Rate: 1,943074
@@ -312,3 +316,28 @@ foreach (var path in paths)
 //     Optimal Compression Rate: 1,4093764
 // Real Compression Rate: 1,3271344
 // Compression Rate Proportion: 0,9416465
+
+using IgdrasilEngine.Engine.Graphics.Projections;
+using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Matrices;
+using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Game.Components;
+
+var t = new Transform(null);
+t.Position = new Vector2(125, 17);
+t.Scale = new Vector2(3, 2);
+var viewport = new Viewport(t, CameraProjections.Orthographic, 
+    new Vector2I(1280, 720), 1, -10, 10);
+
+var screen = new Vector2I(448, 117);
+Console.WriteLine($"Screen: {screen}");
+var world = viewport.ScreenToWorld(screen);
+Console.WriteLine($"World: {world}");
+Console.WriteLine($"Screen: {viewport.WorldToScreen(world)}\n");
+
+var viewMtx = new Matrix4x4(1, 7, 13, -4, 8, 2, 2, 4,-3, -7, -7, 5, 8, 2, 4, 6);
+Console.WriteLine($"View:\n{viewMtx}");
+var worldMtx = viewport.ViewToWorld(viewMtx);
+Console.WriteLine($"World:\n{worldMtx}");
+Console.WriteLine($"View:\n{viewport.WorldToView(worldMtx)}");

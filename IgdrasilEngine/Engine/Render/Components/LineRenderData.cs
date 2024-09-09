@@ -1,9 +1,10 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
 
-namespace IgdrasilEngine.Engine.Graphics.Components;
+namespace IgdrasilEngine.Engine.Render.Components;
 
 public class LineRenderData : RenderData
 {

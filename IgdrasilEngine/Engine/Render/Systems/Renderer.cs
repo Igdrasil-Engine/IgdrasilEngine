@@ -1,10 +1,10 @@
 ﻿using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics.Components;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Game.Components;
 
-namespace IgdrasilEngine.Engine.Graphics.Systems;
+namespace IgdrasilEngine.Engine.Render.Systems;
 
 public class Renderer : Engine.ECS.System
 {
