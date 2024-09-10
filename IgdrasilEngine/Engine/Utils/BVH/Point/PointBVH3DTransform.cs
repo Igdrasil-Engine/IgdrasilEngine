@@ -1,12 +1,11 @@
 ﻿using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Utils;
 
-namespace IgdrasilEngine.Engine.SceneManagement;
+namespace IgdrasilEngine.Engine.Utils.BVH.Point;
 
-public abstract class BVH3DTransform<T> where T : BVH3DTransform<T>
+public abstract class PointBVH3DTransform<T> where T : PointBVH3DTransform<T>
 {
     protected internal abstract Vector3 TreePosition { get; set; }
-    protected internal BVH3D<T>.Leaf? Location;
+    protected internal PointBVH3D<T>.Leaf? Location;
 
     public void FindNearest(float radius, ref List<T> result)
     {

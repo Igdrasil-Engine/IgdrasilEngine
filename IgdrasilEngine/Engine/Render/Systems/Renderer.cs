@@ -1,8 +1,8 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Runtime;
-using IgdrasilEngine.Game.Components;
 
 namespace IgdrasilEngine.Engine.Render.Systems;
 

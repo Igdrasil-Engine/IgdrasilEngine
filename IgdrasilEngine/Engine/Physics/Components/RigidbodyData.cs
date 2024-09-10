@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math.Vectors;
 
-namespace IgdrasilEngine.Engine.Physics;
+namespace IgdrasilEngine.Engine.Physics.Components;
 
 public class RigidbodyData : Component
 {

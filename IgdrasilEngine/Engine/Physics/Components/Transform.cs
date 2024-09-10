@@ -3,11 +3,12 @@ using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Engine.Utils.BVH.Point;
 
-namespace IgdrasilEngine.Game.Components;
+namespace IgdrasilEngine.Engine.Physics.Components;
 
 [Serializable]
-public class Transform : BVH2DTransform<Transform>, ITransformable
+public class Transform : PointBVH2DTransform<Transform>, ITransformable
 {
     private Transform? _parent;
     private Vector2 _position;

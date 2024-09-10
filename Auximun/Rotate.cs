@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Game.Components;
+using IgdrasilEngine.Engine.Physics.Components;
 
 namespace Auximun;
 

@@ -3,7 +3,7 @@
 namespace IgdrasilEngine.Engine.Math.Vectors;
 
 [Serializable]
-public struct Vector2I
+public struct Vector2I : IEquatable<Vector2I>
 {
     [SerializableField] public int X;
     [SerializableField] public int Y;
@@ -14,10 +14,87 @@ public struct Vector2I
         Y = y;
     }
     public Vector2I(Vector2I original) : this(original.X, original.Y) { }
+    
+    public static Vector2I operator+(Vector2I a, Vector2I b)
+    {
+        return new Vector2I(
+            a.X + b.X,
+            a.Y + b.Y
+        );
+    }
+    public static Vector2I operator-(Vector2I a, Vector2I b)
+    {
+        return new Vector2I(
+            a.X - b.X,
+            a.Y - b.Y
+        );
+    }
+    public static Vector2I operator-(Vector2I vec)
+    {
+        return new Vector2I(
+            -vec.X,
+            -vec.Y
+        );
+    }
+    public static Vector2I operator*(Vector2I a, Vector2I b)
+    {
+        return new Vector2I(
+            a.X * b.X,
+            a.Y * b.Y
+        );
+    }
+    public static Vector2I operator*(Vector2I a, int b)
+    {
+        return new Vector2I(
+            a.X * b,
+            a.Y * b
+        );
+    }
+    public static Vector2I operator*(int b, Vector2I a)
+    {
+        return a * b;
+    }
+    public static Vector2I operator/(Vector2I a, Vector2I b)
+    {
+        return new Vector2I(
+            a.X / b.X,
+            a.Y / b.Y
+        );
+    }
+    public static Vector2I operator/(Vector2I a, int b)
+    {
+        return new Vector2I(
+            a.X / b,
+            a.Y / b
+        );
+    }
+    
     public override string ToString()
     {
         return $"({X:f4}, {Y:f4})";
     }
+    
+    
+    public static bool operator==(Vector2I a, Vector2I b)
+    {
+        return Equals(a, b);
+    }
+
+    public static bool operator !=(Vector2I a, Vector2I b)
+    {
+        return !(a == b);
+    }
+
+    public bool Equals(Vector2I other)
+    {
+        return X == other.X && Y == other.Y;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is Vector2I other && Equals(other);
+    }
+
     public override int GetHashCode()
     {
         return HashCode.Combine(X, Y);

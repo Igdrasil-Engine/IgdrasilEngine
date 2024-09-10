@@ -2,14 +2,14 @@
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 
-namespace IgdrasilEngine.Engine.Utils;
+namespace IgdrasilEngine.Engine.Utils.BVH.Point;
 
-public class BVH3D<T> where T : BVH3DTransform<T>
+public class PointBVH3D<T> where T : PointBVH3DTransform<T>
 {
     private readonly Stack<Node> _stack = new();
     private readonly Branch _root;
 
-    public BVH3D() // TODO: For future path tracing engine
+    public PointBVH3D() // TODO: For future path tracing engine
     {
         _root = new Branch(null, default!);
         _root.Root = _root;

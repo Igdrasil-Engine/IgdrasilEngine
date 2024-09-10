@@ -322,7 +322,7 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Game.Components;
+using IgdrasilEngine.Engine.Physics.Components;
 
 var t = new Transform(null);
 t.Position = new Vector2(125, 17);

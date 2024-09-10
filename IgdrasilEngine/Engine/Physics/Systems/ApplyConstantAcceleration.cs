@@ -1,8 +1,9 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Physics.Components;
 
-namespace IgdrasilEngine.Engine.Physics;
+namespace IgdrasilEngine.Engine.Physics.Systems;
 
 public class ApplyConstantAcceleration : ECS.System
 {

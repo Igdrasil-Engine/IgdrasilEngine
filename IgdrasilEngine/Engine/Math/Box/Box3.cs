@@ -79,6 +79,16 @@ public struct Box3
                && point.Y > Min.Y && point.Y < Max.Y 
                && point.Z > Min.Z && point.Z < Max.Z;
     }
+    public bool ContainsInclusive(Box3 point)
+    {
+        return ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
+    }
+
+    public bool ContainsExclusive(Box3 point)
+    {
+        return ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
+    }
+    
     public override string ToString()
     {
         return $"[{Min}, {Max}]";

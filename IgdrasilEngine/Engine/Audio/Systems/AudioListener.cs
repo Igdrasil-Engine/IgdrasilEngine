@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Audio.Components;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Game.Components;
+using IgdrasilEngine.Engine.Physics.Components;
 using Silk.NET.OpenAL;
 
 namespace IgdrasilEngine.Engine.Audio.Systems;

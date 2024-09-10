@@ -1,14 +1,15 @@
 ﻿using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Engine.Utils.BVH.Rect;
+
 namespace IgdrasilEngine.Engine.Utils;
 
-public class BVH2D<T> where T : BVH2DTransform<T>
+public class RectBVH2D<T> where T : RectBVH2DTransform<T>
 {
     private readonly Stack<Node> _stack = new();
     private readonly Branch _root;
 
-    public BVH2D()
+    public RectBVH2D()
     {
         _root = new Branch(null, default!);
         _root.Root = _root;
@@ -72,6 +73,13 @@ public class BVH2D<T> where T : BVH2DTransform<T>
             }
             else branch.UpdateAABB();
         }
+    }
+
+    public void Clear()
+    {
+        _root.Left = null;
+        _root.Right = null;
+        _root.AABB = new Box2(Vector2.Zero, Vector2.Zero);
     }
 
     public void FindNearest(Vector2 position, float radius, List<T> result)
@@ -142,7 +150,7 @@ public class BVH2D<T> where T : BVH2DTransform<T>
         protected internal Node? Left;
         protected internal Node? Right;
         
-        public Branch(Branch? parent, Branch root) : base(new Box2(Vector2.Zero, Vector2.One), parent, root) { }
+        public Branch(Branch? parent, Branch root) : base(new Box2(Vector2.Zero, Vector2.Zero), parent, root) { }
         public override uint Depth()
         {
             var left = Left?.Depth() ?? 0;
@@ -152,8 +160,8 @@ public class BVH2D<T> where T : BVH2DTransform<T>
 
         public override void Add(T value)
         {
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreeAABB);
+            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreeAABB);
 
             if (left < right)
             {
@@ -172,8 +180,8 @@ public class BVH2D<T> where T : BVH2DTransform<T>
 
         public override void Add(T value, Stack<Node> stack)
         {
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreeAABB);
+            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreeAABB);
 
             if (left < right)
             {
@@ -191,8 +199,8 @@ public class BVH2D<T> where T : BVH2DTransform<T>
 
         public override void OptimizedAdd(T value)
         {
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreeAABB);
+            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreeAABB);
 
             if (left < right)
             {
@@ -233,8 +241,8 @@ public class BVH2D<T> where T : BVH2DTransform<T>
 
         public override void OptimizedAdd(T value, Stack<Node> stack)
         { 
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreeAABB);
+            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreeAABB);
 
             if (left < right)
             {
@@ -367,7 +375,7 @@ public class BVH2D<T> where T : BVH2DTransform<T>
                 Parent.UpdateAABB();
             }
             
-            if (Parent.AABB.ContainsInclusive(value.TreePosition))
+            if (Parent.AABB.ContainsInclusive(value.TreeAABB))
             {
                 Parent.OptimizedAdd(value);
                 return;
@@ -380,7 +388,7 @@ public class BVH2D<T> where T : BVH2DTransform<T>
     public class Leaf : Node
     {
         private readonly T _value;
-        public Leaf(Branch? parent, Branch root, T value) : base(new Box2(value.TreePosition, value.TreePosition), parent, root)
+        public Leaf(Branch? parent, Branch root, T value) : base(value.TreeAABB, parent, root)
         {
             _value = value;
             _value.Location = this;
@@ -407,7 +415,7 @@ public class BVH2D<T> where T : BVH2DTransform<T>
             Remove(_value);
             Parent.UpdateAABB();
             
-            if (Parent.AABB.ContainsInclusive(_value.TreePosition))
+            if (Parent.AABB.ContainsInclusive(_value.TreeAABB))
             {
                 Parent.OptimizedAdd(_value);
                 return;
@@ -459,7 +467,7 @@ public class BVH2D<T> where T : BVH2DTransform<T>
 
         public override void FindNearestFwd(Vector2 position, float radius, List<T> result)
         {
-            if (Vector2.Distance(position, _value.TreePosition) > radius) return;
+            if (Box2.Distance(_value.TreeAABB, position) > radius) return;
             result.Add(_value);
         }
 

@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Game.Components;
 
 namespace IgdrasilEngine.Engine.ECS;
 
@@ -14,14 +14,14 @@ public sealed class Entity : GameObject
     internal void StartScene()
     {
         _components[typeof(Transform)].ForEach(transform => 
-            SceneManager.Current?.Bvh2D.SafeOptimizedAdd((Transform)transform));
+            SceneManager.Current?.PointBvh2D.SafeOptimizedAdd((Transform)transform));
         
         _sceneActive = true;
     }
     internal void EndScene()
     {
         _components[typeof(Transform)].ForEach(transform => 
-            SceneManager.Current?.Bvh2D.SafeRemove((Transform)transform));
+            SceneManager.Current?.PointBvh2D.SafeRemove((Transform)transform));
         
         _sceneActive = false;
     }
@@ -35,7 +35,7 @@ public sealed class Entity : GameObject
     public void AddComponent(Component component)
     {
         if (_sceneActive && component is Transform transform)
-            SceneManager.Current?.Bvh2D.SafeOptimizedAdd(transform);
+            SceneManager.Current?.PointBvh2D.SafeOptimizedAdd(transform);
         
         var type = component.GetType();
         do
@@ -50,7 +50,7 @@ public sealed class Entity : GameObject
     public void RemoveComponent(Component component)
     {
         if (_sceneActive && component is Transform transform)
-            SceneManager.Current?.Bvh2D.SafeRemove(transform);
+            SceneManager.Current?.PointBvh2D.SafeRemove(transform);
         
         
         var type = component.GetType();
@@ -83,19 +83,17 @@ public sealed class Entity : GameObject
         return _components.TryGetValue(typeof(T), out var components) && components.Count > 0;
     }
     
-    public IEnumerator<Component>? GetComponents<T>() where T : Component
+    public IEnumerable<Component>? GetComponents<T>() where T : Component
     {
-        if (_components.TryGetValue(typeof(T), out var components))
-            return components.GetEnumerator();
-        return null;
+        return _components.TryGetValue(typeof(T), out var components) ? components : null;
     }
 
-    public IEnumerator<string> GetTags()
+    public IEnumerable<string> GetTags()
     {
-        return _taggedComponents.Keys.GetEnumerator();
+        return _taggedComponents.Keys;
     }
-    public IEnumerator<List<Component>> GetComponents()
+    public IEnumerable<List<Component>> GetComponents()
     {
-        return _components.Values.GetEnumerator();
+        return _components.Values;
     }
 }

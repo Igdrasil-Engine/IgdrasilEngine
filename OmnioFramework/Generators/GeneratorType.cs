@@ -2,6 +2,9 @@
 
 public enum GeneratorType
 {
-    DUNGEON,
-    WORLD
+    DUNGEON_LEVEL,
+    DUNGEON_PROPS,
+    DUNGEON_DECO,
+    
+    WORLD_GLOBAL
 }

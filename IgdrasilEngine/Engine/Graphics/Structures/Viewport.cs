@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Game.Components;
+using IgdrasilEngine.Engine.Physics.Components;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;

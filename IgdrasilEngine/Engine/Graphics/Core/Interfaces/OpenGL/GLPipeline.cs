@@ -1,6 +1,6 @@
-﻿using IgdrasilEngine.Engine.Render.Components;
+﻿using IgdrasilEngine.Engine.Physics.Components;
+using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Game.Components;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 

@@ -155,7 +155,6 @@ public static class TaskManager
                 }
                 Tps *= 1 - _tpsChangeRate;
                 Tps += _tpsChangeRate * _executedTasks / TimeSpan.FromTicks(DateTime.Now.Ticks - _lastRequestTime).TotalSeconds;
-                
             }
         }
 

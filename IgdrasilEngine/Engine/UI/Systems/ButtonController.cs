@@ -1,8 +1,8 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Game.Components;
 using Silk.NET.Input;
 using Button = IgdrasilEngine.Engine.UI.Components.Button;
 

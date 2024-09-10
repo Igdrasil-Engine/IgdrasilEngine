@@ -31,10 +31,10 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
 
     public void Draw(Viewport viewport, RenderState state)
     {
-        if (Engine.IgdrasilEngine.Context == null)
+        if (IgdrasilEngine.Context == null)
             throw new RenderContextException("Render context not exists!");
         if (state.Material == null || !state.Material.IsShaderExists()) return;
-        var textureBuffer = Engine.IgdrasilEngine.Context.GetTextureBuffer();
+        var textureBuffer = IgdrasilEngine.Context.GetTextureBuffer();
         
         var posAttr = state.Material.GetAttributeLocation("Position");
         if (!posAttr.HasValue) return;
@@ -56,7 +56,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             _generator[id].Enqueue(positions.Current);
         }
 
-        Engine.IgdrasilEngine.Context.SetActiveTexture(TextureUnit.Texture0);
+        IgdrasilEngine.Context.SetActiveTexture(TextureUnit.Texture0);
         foreach (var id in _generator.Keys)
         {
             var tile = _tilemap.GetTile(id);
@@ -76,11 +76,10 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                 for (var i = 0; i < 4; i++)
                 {
                     var b = (i & 2) == 2;
-                    float b1 = b ? 0 : 1;
-                    float b0 = (i & 1) == 1 ^ b ? 0 : 1;
+                    bool b0 = (i & 1) == 1 ^ b;
                     var p = new Vector2(
-                        (pos.X + b1 - 0.5f) * _tilemap.GridSize.X,
-                        (pos.Y + b0 - 0.5f) * _tilemap.GridSize.Y
+                        (pos.X + (b ? 0 : 1) - 0.5f) * _tilemap.GridSize.X,
+                        (pos.Y + (b0 ? 0 : 1) - 0.5f) * _tilemap.GridSize.Y
                     );
                     var tp = state.Transform * new Vector3(p.X, p.Y, 1);
                     tp.Z = state.ZIndex;
@@ -93,8 +92,8 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                     var shift = i * 4;
                     _data[shift] = p.X;
                     _data[shift + 1] = p.Y;
-                    _data[shift + 2] = b1;
-                    _data[shift + 3] = b0;
+                    _data[shift + 2] = b ? tile.UV.Min.X : tile.UV.Max.X;
+                    _data[shift + 3] = b0 ? tile.UV.Min.Y : tile.UV.Max.Y;
                 }
 
                 if (outside) continue;
