@@ -12,7 +12,7 @@ public class GLVertexBuffer<T> : IVertexBuffer<T> where T : unmanaged
     private readonly int _vertexSize;
     public uint Index;
     
-    public GLVertexBuffer(GL gl, BufferTargetARB target)
+    internal GLVertexBuffer(GL gl, BufferTargetARB target)
     {
         _gl = gl;
         _buffer = gl.GenBuffer();

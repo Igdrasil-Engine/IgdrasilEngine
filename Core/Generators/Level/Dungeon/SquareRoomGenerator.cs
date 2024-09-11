@@ -19,8 +19,9 @@ public class SquareRoomGenerator : ICellMapGenerator
 
     private const int CorridorLength = 5;
     private const int CorridorWidth = 3;
+    private const int CorridorWidthHalf = CorridorWidth >>> 1;
     private const int RoomSize = 7;
-    private const int Half = RoomSize / 2;
+    private const int RoomSizeHalf = RoomSize >>> 1;
     private readonly List<Vector2I> _rooms = new();
     private readonly List<(Vector2I, Vector2I)> _roomVariants = new();
     public void Generate(CellMap map, GeneratorProperties properties)
@@ -50,7 +51,40 @@ public class SquareRoomGenerator : ICellMapGenerator
 
     private void BuildCorridor(CellMap map, Vector2I from, Vector2I to)
     {
-        
+        var delta = Vector2I.Abs(from - to);
+        var dir = from + delta == to ? 1 : -1;
+        if (delta.X > delta.Y)
+        {
+            for (var y = 0; y < CorridorWidth; y++)
+            for (var x = 0; x < delta.X; x++)
+            {
+                var pos = from + new Vector2I(dir * x, y - CorridorWidthHalf);
+                if (map.HasTile(pos)) continue;
+                
+                var index = 0;
+                if (x == 0) index |= 0b1010;
+                else if (x == RoomSize - 1) index |= 0b0101;
+                if (y == 0) index |= 0b1100;
+                else if (y == RoomSize - 1) index |= 0b0011;
+                map[pos] = _tiles[index];
+            }
+        }
+        else
+        {
+            for (var y = 0; y < delta.Y; y++)
+            for (var x = 0; x < CorridorWidth; x++)
+            {
+                var pos = from + new Vector2I(x - CorridorWidthHalf, dir * y);
+                if (map.HasTile(pos)) continue;
+                
+                var index = 0;
+                if (x == 0) index |= 0b1010;
+                else if (x == RoomSize - 1) index |= 0b0101;
+                if (y == 0) index |= 0b1100;
+                else if (y == RoomSize - 1) index |= 0b0011;
+                map[pos] = _tiles[index];
+            }
+        }
     }
 
     private void FixTilePlacement(CellMap map, Vector2I pos)
@@ -68,7 +102,7 @@ public class SquareRoomGenerator : ICellMapGenerator
             else if (x == RoomSize - 1) index |= 0b0101;
             if (y == 0) index |= 0b1100;
             else if (y == RoomSize - 1) index |= 0b0011;
-            map[position + new Vector2I(x - Half, y - Half)] = _tiles[index];
+            map[position + new Vector2I(x - RoomSizeHalf, y - RoomSizeHalf)] = _tiles[index];
         }
     }
 

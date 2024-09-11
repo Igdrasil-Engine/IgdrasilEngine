@@ -24,7 +24,11 @@ public class JsonContainerSerializer : IContainerSerializer
             foreach (var (key, value) in block.References)
                 referencesNode.Add(key, SerializeReference(value));
             
-            containerNode.Add(guid.ToString(), referencesNode);
+            containerNode.Add(guid.ToString(), new JsonObject
+            {
+                { "Type", block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name },
+                { "References", referencesNode }
+            });
         }
 
         using var memoryStream = new MemoryStream();
@@ -139,11 +143,15 @@ public class JsonContainerSerializer : IContainerSerializer
                     throw new JsonException("GUID is null!");
                 if (!Guid.TryParse(guidStr, out var guid))
                     throw new JsonException("GUID parsing error!");
-
-                if (value is not JsonObject referencesYaml)
+                
+                if (value is not JsonObject blockYaml)
                     throw new JsonException("References is not mapping!");
-                var block = new ContainerDataBlock(guid);
-                foreach (var (name, referenceYaml) in referencesYaml)
+                
+                var block = new ContainerDataBlock(guid, Type.GetType(
+                    blockYaml["Type"]?.GetValue<string>() ?? throw new JsonException("Type not found!")) 
+                                                         ?? throw new JsonException("Type not found!"));
+                
+                foreach (var (name, referenceYaml) in blockYaml["References"]?.AsObject() ?? throw new JsonException("References not found!"))
                 {
                     if (name == null)
                         throw new JsonException("Name is null!");

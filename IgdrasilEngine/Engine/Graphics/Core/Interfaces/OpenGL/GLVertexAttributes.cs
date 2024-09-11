@@ -10,7 +10,7 @@ public class GLVertexAttributes : IVertexAttributes
     private readonly uint _array;
     private readonly HashSet<uint> _indexes;
     
-    public GLVertexAttributes(GL gl)
+    internal GLVertexAttributes(GL gl)
     {
         _gl = gl;
         _indexes = new HashSet<uint>();

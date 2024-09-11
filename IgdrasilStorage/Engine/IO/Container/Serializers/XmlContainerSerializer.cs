@@ -18,12 +18,13 @@ public class XmlContainerSerializer : IContainerSerializer
 
         foreach (var guid in container.GUIDs)
         {
+            var block = container[guid];
             var blockXml = new XElement("block");
             containerXml.Add(blockXml);
             
             blockXml.Add(new XAttribute("guid", guid));
+            blockXml.Add(new XAttribute("type", block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name));
 
-            var block = container[guid];
             foreach (var (key, value) in block.References)
             { 
                 var referenceXml = SerializeReference(value);
@@ -91,7 +92,10 @@ public class XmlContainerSerializer : IContainerSerializer
             {
                 var block = new ContainerDataBlock(Guid.Parse(
                     blockXml.Attributes.GetNamedItem("guid")?.Value 
-                    ?? throw new XmlException("Block without guid attribute!")));
+                    ?? throw new XmlException("Block without guid attribute!")),
+                    Type.GetType(blockXml.Attributes.GetNamedItem("type")?.Value 
+                                 ?? throw new XmlException("Block without type attribute!")) 
+                    ?? throw new XmlException("Block without type attribute!"));
                 container.Add(block);
                 
                 foreach (XmlElement referenceXml in blockXml.ChildNodes)

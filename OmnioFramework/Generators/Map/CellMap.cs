@@ -31,6 +31,11 @@ public class CellMap
             Map[position] = index;
         }
     }
+
+    public bool HasTile(Vector2I position)
+    {
+        return Map.ContainsKey(position);
+    }
     
     
     public interface ITile

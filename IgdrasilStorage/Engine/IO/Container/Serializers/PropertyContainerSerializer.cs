@@ -14,9 +14,12 @@ public class PropertyContainerSerializer : IContainerSerializer
         using (var writer = new StreamWriter(stream))
         {
             foreach (var guid in container.GUIDs)
+            {
+                writer.WriteLine($"{guid}.type={container[guid].Type}");
                 foreach (var (key, value) in container[guid].References)
-                    SerializeReference($"{guid}.{key}", value, writer);
-            
+                    SerializeReference($"{guid}.references.{key}", value, writer);
+            }
+
             writer.Flush();
             writer.Close();
         }
@@ -108,9 +111,10 @@ public class PropertyContainerSerializer : IContainerSerializer
         var container = new UniversalObjectContainer();
         foreach (var key in containerTree.Keys)
         {
-            var block = new ContainerDataBlock(Guid.Parse(key));
             var blockTree = containerTree[key];
-            foreach (var reference in blockTree.Keys)
+            var block = new ContainerDataBlock(Guid.Parse(key), 
+                Type.GetType(blockTree["type"].Value ?? throw new FormatException()) ?? throw new FormatException());
+            foreach (var reference in blockTree["references"].Keys)
             {
                 var referenceTree = blockTree[reference];
                 
@@ -126,7 +130,7 @@ public class PropertyContainerSerializer : IContainerSerializer
     {
         return referenceTree["type"].Value switch
         {
-            "Link" => new LinkReference(Guid.Parse(referenceTree["value"].Value!)),
+            "Link" => new LinkReference(Guid.Parse(referenceTree["value"].Value ?? throw new FormatException())),
             "Null" => new NullReference(),
             "RealNumber" => new RealNumberReference(double.Parse(
                 referenceTree["value"].Value!, CultureInfo.InvariantCulture)),

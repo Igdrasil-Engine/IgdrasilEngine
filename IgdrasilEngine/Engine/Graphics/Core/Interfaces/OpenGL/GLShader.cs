@@ -9,7 +9,7 @@ public class GLShader : IShader
 {
     private readonly GL _gl;
     private uint _program;
-    public GLShader(GL gl, IReadOnlyList<ShaderScript> shaders)
+    internal GLShader(GL gl, IReadOnlyList<ShaderScript> shaders)
     {
         _gl = gl;
         _program = gl.CreateProgram();

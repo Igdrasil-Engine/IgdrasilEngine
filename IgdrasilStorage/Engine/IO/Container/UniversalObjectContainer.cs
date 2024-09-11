@@ -49,7 +49,7 @@ public class UniversalObjectContainer
     }
     public void Serialize(Type type, Guid guid, object value, IDictionary<object, ContainerDataBlock> blocks)
     {
-        var block = new ContainerDataBlock(guid);
+        var block = new ContainerDataBlock(guid, type);
         blocks.Add(value, block);
         foreach (var info in type.GetFields(Flags))
         {
@@ -122,52 +122,45 @@ public class UniversalObjectContainer
         return reference; 
     }
 
-    public T Deserialize<T>(Guid guid)
+    public object Deserialize(Guid guid)
     {
         var dictionary = new Dictionary<Guid, object>();
-        var value = (T) Deserialize(typeof(T), guid, dictionary);
+        var value = Deserialize(guid, dictionary);
         dictionary.Clear();
         return value;
     }
-    public object Deserialize(Guid guid, Type type)
-    {
-        var dictionary = new Dictionary<Guid, object>();
-        var value = Deserialize(type, guid, dictionary);
-        dictionary.Clear();
-        return value;
-    }
-    private object Deserialize(Type type, Guid guid, IDictionary<Guid, object> objects)
+    private object Deserialize(Guid guid, IDictionary<Guid, object> objects)
     {
         if (objects.TryGetValue(guid, out var obj)) return obj;
         var block = this[guid];
         try {
-            obj = Activator.CreateInstance(type);
+            obj = Activator.CreateInstance(block.Type);
         }catch (MissingMethodException) {
-            obj = RuntimeHelpers.GetUninitializedObject(type);
+            obj = RuntimeHelpers.GetUninitializedObject(block.Type);
         }
 
         if (obj is GameObject gameObject) gameObject.GUID = guid;
         
         objects.Add(guid, obj);
-        foreach (var info in type.GetFields(Flags))
+        foreach (var info in block.Type.GetFields(Flags))
         {
             if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
             var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
             
             var o = block.References[attribute.Name ?? info.Name]
-                .Get(info.FieldType, g => Deserialize(info.FieldType, g, objects));
+                .Get(info.FieldType, g => Deserialize(g, objects));
             try {
                 info.SetValue(obj, o);
             } catch (Exception) {
                 info.SetValue(obj, Convert.ChangeType(o, info.FieldType));
             }
         }
-        foreach (var info in type.GetProperties(Flags))
+        foreach (var info in block.Type.GetProperties(Flags))
         {
             if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
             var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
             var o = block.References[attribute.Name ?? info.Name]
-                .Get(info.PropertyType, g => Deserialize(info.PropertyType, g, objects));
+                .Get(info.PropertyType, g => Deserialize(g, objects));
             try {
                 info.SetValue(obj, o);
             } catch (Exception) {

@@ -8,7 +8,7 @@ public struct GLTexture : ITexture
     private readonly GL _gl;
     private readonly uint _id;
 
-    public GLTexture(GL gl, RawImage image)
+    internal GLTexture(GL gl, RawImage image)
     {
         _gl = gl;
         _id = gl.GenTexture();

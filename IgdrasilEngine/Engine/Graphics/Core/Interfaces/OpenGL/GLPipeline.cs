@@ -12,7 +12,7 @@ public class GLPipeline : IGraphicsPipeline
     private GLRenderContext _context;
     private readonly List<IGraphicsLoadingTask> _loaders;
 
-    public GLPipeline(List<IGraphicsLoadingTask> loaders)
+    internal GLPipeline(List<IGraphicsLoadingTask> loaders)
     {
         _loaders = loaders;
     }

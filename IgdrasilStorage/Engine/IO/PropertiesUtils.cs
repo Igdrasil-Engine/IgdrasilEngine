@@ -1,4 +1,6 @@
-﻿namespace IgdrasilEngine.Engine.IO;
+﻿using System.Collections;
+
+namespace IgdrasilEngine.Engine.IO;
 
 public static class PropertiesUtils
 {
@@ -36,7 +38,7 @@ public static class PropertiesUtils
     }
     
     
-    public class PropertyTree
+    public class PropertyTree : IEnumerable<KeyValuePair<string, PropertyTree>>
     {
         public string? Value { get; private set; }
         private readonly Dictionary<string, PropertyTree> _branches = new();
@@ -48,9 +50,9 @@ public static class PropertiesUtils
                 if (pos < 0) return _branches[path];
                 
                 var key = path[..pos];
-                if (!_branches.ContainsKey(key))
+                if (!_branches.TryGetValue(key, out var branch))
                     throw new ArgumentOutOfRangeException($"Branch {key} not exisits!");
-                return _branches[key][path[(pos + 1)..]];
+                return branch[path[(pos + 1)..]];
             }
         }
 
@@ -102,6 +104,16 @@ public static class PropertiesUtils
 
             foreach (var (key, subTree) in _branches)
                 subTree.Write(writer, $"{path}.{key}");
+        }
+
+        public IEnumerator<KeyValuePair<string, PropertyTree>> GetEnumerator()
+        {
+            return _branches.GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
     }
 }

@@ -106,4 +106,19 @@ public struct Vector2I : IEquatable<Vector2I>
             System.Math.Abs(vec.Y)
         );
     }
+    public static Vector2I ComponentMin(Vector2I a, Vector2I b)
+    {
+        return new Vector2I(
+            int.Min(a.X, b.X),
+            int.Min(a.Y, b.Y)
+        );
+    }
+
+    public static Vector2I ComponentMax(Vector2I a, Vector2I b)
+    {
+        return new Vector2I(
+            int.Max(a.X, b.X),
+            int.Max(a.Y, b.Y)
+        );
+    }
 }

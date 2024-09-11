@@ -14,6 +14,7 @@ public class BinaryContainerSerializer : IContainerSerializer
             {
                 var block = container[guid];
                 writer.Write(block.GUID.ToString());
+                writer.Write(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name);
                 writer.Write(block.References.Count);
                 foreach (var (key, value) in block.References)
                 {
@@ -59,6 +60,7 @@ public class BinaryContainerSerializer : IContainerSerializer
                 writer.Write(reference.References.Count);
                 foreach (var subReference in reference.References)
                     SerializeReference(subReference, writer);
+
                 break;
             default:
                 throw new NotImplementedException("Reference not implemented!");
@@ -73,7 +75,7 @@ public class BinaryContainerSerializer : IContainerSerializer
         var blockCount = reader.ReadInt32();
         for (var i = 0; i < blockCount; i++)
         {
-            var block = new ContainerDataBlock(Guid.Parse(reader.ReadString()));
+            var block = new ContainerDataBlock(Guid.Parse(reader.ReadString()), Type.GetType(reader.ReadString()) ?? throw new InvalidOperationException());
             var refCount = reader.ReadInt32();
             for (var j = 0; j < refCount; j++)
             {

@@ -13,11 +13,16 @@ public class YamlContainerSerializer : IContainerSerializer
         foreach (var guid in container.GUIDs)
         {
             var block = container[guid];
+            
             var referencesYaml = new YamlMappingNode();
             foreach (var (key, value) in block.References)
                 referencesYaml.Add(key, SerializeReference(value));
             
-            containerYaml.Add(guid.ToString(), referencesYaml);
+            containerYaml.Add(guid.ToString(), new YamlMappingNode
+            {
+                { "Type", block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name },
+                { "References", referencesYaml }
+            });
         }
 
         var stream = new YamlStream(new YamlDocument(containerYaml));
@@ -136,9 +141,19 @@ public class YamlContainerSerializer : IContainerSerializer
                 if (!Guid.TryParse(guidYaml.Value, out var guid))
                     throw new YamlException(key.Start, key.End,"GUID parsing error!");
                 
-                if (value is not YamlMappingNode referencesYaml)
-                    throw new YamlException(value.Start, value.End,"References is not mapping!");
-                var block = new ContainerDataBlock(guid);
+                if (value is not YamlMappingNode blockYaml)
+                    throw new YamlException(value.Start, value.End, "Block is not mapping!");
+                
+                if (blockYaml["References"] is not YamlMappingNode referencesYaml)
+                    throw new YamlException(value.Start, value.End, "Block is not mapping!");
+                
+                if (blockYaml["Type"] is not YamlScalarNode typeYaml)
+                    throw new YamlException(key.Start, key.End, "Type is not scalar!");
+                if (typeYaml.Value == null)
+                    throw new YamlException(key.Start, key.End,"Type parsing error!");
+                
+                var block = new ContainerDataBlock(guid, 
+                    Type.GetType(typeYaml.Value) ?? throw new YamlException(key.Start, key.End,"Type parsing error!"));
                 foreach (var (nameYaml, referenceYaml) in referencesYaml)
                 {
                     if (nameYaml is not YamlScalarNode nameScalar)
@@ -166,7 +181,7 @@ public class YamlContainerSerializer : IContainerSerializer
                 return typeYaml.Value switch
                 {
                     "Link" => new LinkReference(Guid.Parse((node["Value"] 
-                        as YamlScalarNode)?.Value ?? throw new FormatException())),
+                        as YamlScalarNode)?.Value ?? throw new YamlException("Reference without value!"))),
                     "Null" => new NullReference(),
                     "RealNumber" => new RealNumberReference(double.Parse((node["Value"] 
                         as YamlScalarNode)?.Value ?? throw new FormatException(), CultureInfo.InvariantCulture)),
