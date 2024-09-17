@@ -14,14 +14,14 @@ public sealed class Entity : GameObject
     internal void StartScene()
     {
         _components[typeof(Transform)].ForEach(transform => 
-            SceneManager.Current?.PointBvh2D.SafeOptimizedAdd((Transform)transform));
+            SceneManager.Current?.Transforms.OptimizedAdd((Transform)transform));
         
         _sceneActive = true;
     }
     internal void EndScene()
     {
         _components[typeof(Transform)].ForEach(transform => 
-            SceneManager.Current?.PointBvh2D.SafeRemove((Transform)transform));
+            SceneManager.Current?.Transforms.Remove((Transform)transform));
         
         _sceneActive = false;
     }
@@ -35,7 +35,7 @@ public sealed class Entity : GameObject
     public void AddComponent(Component component)
     {
         if (_sceneActive && component is Transform transform)
-            SceneManager.Current?.PointBvh2D.SafeOptimizedAdd(transform);
+            SceneManager.Current?.Transforms.OptimizedAdd(transform);
         
         var type = component.GetType();
         do
@@ -50,23 +50,28 @@ public sealed class Entity : GameObject
     public void RemoveComponent(Component component)
     {
         if (_sceneActive && component is Transform transform)
-            SceneManager.Current?.PointBvh2D.SafeRemove(transform);
+            SceneManager.Current?.Transforms.Remove(transform);
         
         
         var type = component.GetType();
         do
         {
             if (_components.TryGetValue(type, out var components))
+            {
                 components.Remove(component);
+                if (components.Count == 0)
+                    _components.Remove(type);
+            }
+
             type = type.BaseType;
         } while (type != null && type != typeof(Component));
     }
     
     public void RemoveComponent(string tag)
     {
-        if (!_taggedComponents.ContainsKey(tag)) return;
+        if (!_taggedComponents.TryGetValue(tag, out var component)) return;
         
-        RemoveComponent(_taggedComponents[tag]);
+        RemoveComponent(component);
         _taggedComponents.Remove(tag);
     }
     

@@ -11,11 +11,11 @@ namespace IgdrasilEngine.Engine.Physics.Components;
 public class Transform : PointBVH2DTransform<Transform>, ITransformable
 {
     private Transform? _parent;
-    private Vector2 _position;
-    private Vector2 _scale = new(1, 1);
+    private Vector2 _position = Vector2.Zero;
+    private Vector2 _scale = Vector2.One;
     
     private float _rotation;
-    private Vector2 _center;
+    private Vector2 _center = Vector2.Zero;
     
     private readonly List<Transform> _children = new();
     
@@ -24,9 +24,19 @@ public class Transform : PointBVH2DTransform<Transform>, ITransformable
         get => _parent;
         set
         {
-            _parent?._children.Remove(this);
+            if (_parent != null)
+            {
+                _parent._children.Remove(this);
+                _parent.Changed -= OnChange;
+            }
+            
             _parent = value;
-            _parent?._children.Add(this);
+            
+            if (_parent != null)
+            {
+                _parent._children.Add(this);
+                _parent.Changed += OnChange;
+            }
         }
     }
     [SerializableField] public Entity Entity { get; private set; }
@@ -37,7 +47,7 @@ public class Transform : PointBVH2DTransform<Transform>, ITransformable
         set
         {
             _position = value;
-            Location?.Relocate();
+            OnChange();
         }
     }
     [EditInInspector] public Vector2 Scale
@@ -46,7 +56,7 @@ public class Transform : PointBVH2DTransform<Transform>, ITransformable
         set
         {
             _scale = value;
-            Location?.Relocate();
+            OnChange();
         }
     }
     [SerializableField] [EditInInspector] public float Rotation
@@ -56,7 +66,7 @@ public class Transform : PointBVH2DTransform<Transform>, ITransformable
         {
             if (MathF.Abs(_rotation - value) < float.Epsilon) return;
             _rotation = value;
-            Location?.Relocate();
+            OnChange();
         }
     }
     [SerializableField] [EditInInspector] public Vector2 Center
@@ -65,21 +75,20 @@ public class Transform : PointBVH2DTransform<Transform>, ITransformable
         set
         {
             _center = value;
-            Location?.Relocate();
+            OnChange();
         }
     }
 
-    protected internal override Vector2 TreePosition
+    public override Vector2 TreePosition
     {
-        get => Position;
-        set => Position = value;
+        get => new( ToMatrix() * new Vector3(0, 0, 1));
+        protected set => throw new NotImplementedException();
     }
 
     public Transform(Entity entity, Transform? parent = null)
     {
         Entity = entity;
-        _parent = parent;
-        _parent?._children.Add(this);
+        Parent = parent;
     }
 
     public int GetChildCount() => _children.Count;
@@ -126,5 +135,14 @@ public class Transform : PointBVH2DTransform<Transform>, ITransformable
         var matrix = Matrix3x3.Identity;
         Apply(ref matrix);
         return matrix;
+    }
+
+    public event Action? Changed;
+    
+
+    private void OnChange()
+    {
+        Location?.Relocate();
+        Changed?.Invoke();
     }
 }

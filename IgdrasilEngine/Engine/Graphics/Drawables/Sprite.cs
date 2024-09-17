@@ -30,12 +30,13 @@ public class Sprite : IDrawable, ITransformable
     public void Create()
     {
         _task = new SpriteLoadingTask();
-        Engine.IgdrasilEngine.AddLoadingTask(_task);
+        IgdrasilEngine.AddLoadingTask(_task);
     }
 
     public void Draw(Viewport viewport, RenderState state)
     {
-        if (Engine.IgdrasilEngine.Context == null)
+        if (!_task.Loaded) return;
+        if (IgdrasilEngine.Context == null)
             throw new RenderContextException("Render context not exists!");
         if (state.Material == null || !state.Material.IsShaderExists()) return;
         var textureBuffer = Engine.IgdrasilEngine.Context.GetTextureBuffer();
@@ -52,18 +53,18 @@ public class Sprite : IDrawable, ITransformable
         _task.Attributes.EnableAttribute(posAttr.Value);
         _task.Attributes.EnableAttribute(uvAttr.Value);
         
-        Engine.IgdrasilEngine.Context.SetActiveTexture(TextureUnit.Texture0);
+        IgdrasilEngine.Context.SetActiveTexture(TextureUnit.Texture0);
         textureBuffer[TextureName].Bind();
 
-        Engine.IgdrasilEngine.Context.SetBlend(SourceBlend, DestinationBlend);
+        IgdrasilEngine.Context.SetBlend(SourceBlend, DestinationBlend);
         var transform = new Matrix3x3(state.Transform);
         ITransformable.Apply(this, ref transform);
         state.Material.SetSystemProperties(Color, state.ZIndex,  
-            viewport.WorldToView(Matrix3x3.Expand(state.Transform)));
+            viewport.WorldToView(Matrix3x3.Expand(transform)).Transpose);
         state.Material.Apply();
         
         _task.Attributes.Bind();
-        Engine.IgdrasilEngine.Context.DrawElements(PrimitiveType.Triangles, 0,6, DrawElementsType.UnsignedInt);
+        IgdrasilEngine.Context.DrawElements(PrimitiveType.Triangles, 0,6, DrawElementsType.UnsignedInt);
         
         _task.Attributes.DisableAttribute(posAttr.Value);
         _task.Attributes.DisableAttribute(uvAttr.Value);
@@ -72,7 +73,7 @@ public class Sprite : IDrawable, ITransformable
     public void Dispose()
     {
         _task.Unload();
-        Engine.IgdrasilEngine.RemoveLoadingTask(_task);
+        IgdrasilEngine.RemoveLoadingTask(_task);
     }
 
     public Box2 GetBounds()
@@ -82,13 +83,14 @@ public class Sprite : IDrawable, ITransformable
 
     private class SpriteLoadingTask : IGraphicsLoadingTask
     {
+        public bool Loaded = false;
         public IVertexBuffer<float> Vertices;
         public IVertexBuffer<uint> Triangles;
         public IVertexAttributes Attributes;
         public void Load()
         {
-            Attributes = Engine.IgdrasilEngine.Context.CreateVertexAttributes();
-            Vertices = Engine.IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
+            Attributes = IgdrasilEngine.Context.CreateVertexAttributes();
+            Vertices = IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
             Vertices.Load(new[]
             {
                 0.5f,  0.5f, 0.0f, 0.0f,  // top right
@@ -97,12 +99,13 @@ public class Sprite : IDrawable, ITransformable
                 -0.5f,  0.5f, 1.0f, 0.0f  // top left
             }, BufferUsageARB.StaticDraw);
         
-            Triangles = Engine.IgdrasilEngine.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
+            Triangles = IgdrasilEngine.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
             Triangles.Load(new uint[]
             {
                 0, 1, 3,   // first triangle
                 1, 2, 3    // second triangle
             }, BufferUsageARB.StaticDraw);
+            Loaded = true;
         }
 
         public void Unload()
@@ -110,6 +113,7 @@ public class Sprite : IDrawable, ITransformable
             Vertices.Dispose();
             Triangles.Dispose();
             Attributes.Dispose();
+            Loaded = false;
         }
     }
 }

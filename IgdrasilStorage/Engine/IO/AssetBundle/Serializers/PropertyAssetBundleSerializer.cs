@@ -1,14 +1,15 @@
 ﻿using System.Globalization;
-using IgdrasilEngine.Engine.IO.Container.References;
+using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Container;
 
-namespace IgdrasilEngine.Engine.IO.Container.Serializers;
+namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
-public class PropertyContainerSerializer : IContainerSerializer
+public class PropertyAssetBundleSerializer : IAssetBundleSerializer
 {
 
-    public PropertyContainerSerializer() {}
+    public PropertyAssetBundleSerializer() {}
 
-    public byte[] Serialize(UniversalObjectContainer container)
+    public byte[] Serialize(AssetBundle container)
     {
         using var stream = new MemoryStream();
         using (var writer = new StreamWriter(stream))
@@ -92,7 +93,7 @@ public class PropertyContainerSerializer : IContainerSerializer
         }
     }
 
-    public UniversalObjectContainer Deserialize(byte[] data)
+    public AssetBundle Deserialize(byte[] data)
     {
         var containerTree = new PropertiesUtils.PropertyTree();
         using var stream = new MemoryStream(data);
@@ -108,11 +109,11 @@ public class PropertyContainerSerializer : IContainerSerializer
             } while (true);
         }
 
-        var container = new UniversalObjectContainer();
+        var container = new AssetBundle();
         foreach (var key in containerTree.Keys)
         {
             var blockTree = containerTree[key];
-            var block = new ContainerDataBlock(Guid.Parse(key), 
+            var block = new BundleDataBlock(Guid.Parse(key), 
                 Type.GetType(blockTree["type"].Value ?? throw new FormatException()) ?? throw new FormatException());
             foreach (var reference in blockTree["references"].Keys)
             {

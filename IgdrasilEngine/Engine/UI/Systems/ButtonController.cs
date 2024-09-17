@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
@@ -36,9 +37,10 @@ public class ButtonController : ECS.System
         {
             if (state?.Viewport == null) return;
             var worldPos = state.Viewport.ScreenToWorld(pos);
-            var delta = Vector2.Abs(new Vector2(worldPos.X, worldPos.Y) - transform.Position);
-            if (delta.X > transform.Scale.X) continue;
-            if (delta.Y > transform.Scale.Y) continue;
+            var objPos = Matrix3x3.Expand(transform.ToMatrix()).Inverted() * new Vector4(worldPos);
+            var delta = Vector4.Abs(objPos);
+            if (delta.X > 0.5) continue;
+            if (delta.Y > 0.5) continue;
             button.OnClick.Invoke();
             return;
         }

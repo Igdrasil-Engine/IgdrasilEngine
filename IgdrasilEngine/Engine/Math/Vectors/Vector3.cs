@@ -33,11 +33,11 @@ public struct Vector3
     }
     public Vector3(Vector3 original) : this(original.X, original.Y, original.Z) { }
     
-    public Vector3(Vector2 vec)
+    public Vector3(Vector2 vec, float z = 1)
     {
         X = vec.X;
         Y = vec.Y;
-        Z = 1;
+        Z = z;
     }
     public Vector3(Vector4 vec)
     {

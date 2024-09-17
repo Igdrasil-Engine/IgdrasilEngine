@@ -36,6 +36,7 @@ public static class IgdrasilEngine
             TaskManager.Update();
             SceneManager.Current?.Update((float) delta);
             InputSystem.UpdateSystem();
+            TaskManager.Wait();
         };
         Window.Closing += TaskManager.Stop;
         Window.Run();

@@ -30,6 +30,11 @@ public class Event<T0> : GameObject
         e._action += action;
         return e;
     }
+    public static Event<T0> operator-(Event<T0> e, Action<T0>? action)
+    {
+        e._action -= action;
+        return e;
+    }
 }
 
 public class Event<T0, T1> : GameObject

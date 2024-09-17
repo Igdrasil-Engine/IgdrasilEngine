@@ -35,12 +35,10 @@ public class CameraState : Component
     }
 
     public Matrix4x4 ViewTransform { get; private set; }
-    public Matrix4x4 ViewTransformInverse { get; private set; }
 
     private void UpdateTransforms()
     {
         if (Projection == null) return;
         ViewTransform = Projection.ComputeTransform(CameraView);
-        ViewTransformInverse = Projection.ComputeTransformInverse(CameraView);
     }
 }

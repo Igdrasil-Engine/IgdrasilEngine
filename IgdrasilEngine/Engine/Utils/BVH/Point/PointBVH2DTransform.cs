@@ -5,8 +5,8 @@ namespace IgdrasilEngine.Engine.Utils.BVH.Point;
 
 public abstract class PointBVH2DTransform<T> : Component where T : PointBVH2DTransform<T>
 {
-    protected internal abstract Vector2 TreePosition { get; set; }
-    protected internal PointBVH2D<T>.Leaf? Location;
+    public abstract Vector2 TreePosition { get; protected set; }
+    public PointBVH2D<T>.Leaf? Location { get; protected internal set; }
 
     public void FindNearest(float radius, ref List<T> result)
     {

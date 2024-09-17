@@ -28,8 +28,8 @@ public struct Vector2
     public Vector2(Vector2 original) : this(original.X, original.Y) { }
     public Vector2(Vector3 vec)
     {
-        X = vec.X / vec.Z;
-        Y = vec.Y / vec.Z;
+        X = vec.X;
+        Y = vec.Y;
     }
     
     public Vector2 Normalized  => new(X / Length, Y / Length);

@@ -10,7 +10,13 @@ public class GLVertexBuffer<T> : IVertexBuffer<T> where T : unmanaged
     private readonly GL _gl;
     private readonly BufferTargetARB _target;
     private readonly int _vertexSize;
-    public uint Index;
+    private uint _index;
+
+    public uint Index
+    {
+        get => (uint)(_index / _vertexSize); 
+        set => _index = (uint)(value * _vertexSize);
+    }
     
     internal GLVertexBuffer(GL gl, BufferTargetARB target)
     {
@@ -18,6 +24,7 @@ public class GLVertexBuffer<T> : IVertexBuffer<T> where T : unmanaged
         _buffer = gl.GenBuffer();
         Bind();
         _target = target;
+        _index = 0;
         Index = 0;
         _vertexSize = Marshal.SizeOf<T>();
     }
@@ -34,21 +41,21 @@ public class GLVertexBuffer<T> : IVertexBuffer<T> where T : unmanaged
     public void Load(ReadOnlySpan<T> data, BufferUsageARB hint)
     {
         Bind();
-        _gl.BufferData<T>(_target, data, hint);
+        _gl.BufferData(_target, data, hint);
     }
 
     public void Update(uint shift, ReadOnlySpan<T> data)
     {
         Bind();
-        _gl.BufferSubData<T>(_target, new IntPtr(shift), data);
-        Index = shift + (uint)(data.Length * _vertexSize);
+        _gl.BufferSubData(_target, new IntPtr(shift), data);
+        _index = shift + (uint)(data.Length * _vertexSize);
     }
 
-    public void Update(ReadOnlySpan<T> data) => Update(Index, data);
+    public void Update(ReadOnlySpan<T> data) => Update(_index, data);
     
     public void ResetIndex()
     {
-        Index = 0;
+        _index = 0;
     }
 
     public void Dispose()

@@ -14,6 +14,7 @@ public interface IRenderContext
     public IVertexAttributes CreateVertexAttributes();
     public ITexture CreateTexture(RawImage image);
     public void SetActiveTexture(TextureUnit unit);
+    public void SetPolygonMode(TriangleFace face, PolygonMode mode);
     public void SetBlend(BlendingFactor source, BlendingFactor destination);
     public IShader CreateShader(IReadOnlyList<ShaderScript> shaders);
     public void Clear(ClearBufferMask mask);

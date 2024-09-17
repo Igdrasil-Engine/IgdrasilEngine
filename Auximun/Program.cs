@@ -1,4 +1,6 @@
 ﻿using Auximun;
+using IgdrasilEngine.Editor;
+using IgdrasilEngine.Editor.Drawables;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.ECS.Events;
 using IgdrasilEngine.Engine.Graphics;
@@ -11,7 +13,9 @@ using IgdrasilEngine.Engine.Input.Bindings.Mouse;
 using IgdrasilEngine.Engine.Input.Interactions;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Physics;
 using IgdrasilEngine.Engine.Physics.Components;
+using IgdrasilEngine.Engine.Render;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime;
@@ -25,7 +29,9 @@ using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
 using Button = IgdrasilEngine.Engine.UI.Components.Button;
+using Random = IgdrasilEngine.Engine.Utils.Random;
 
+var random = new Random();
 Initialize(new WindowOptions {
     API = GraphicsAPI.None,
     Position = new Vector2D<int>(100, 100),
@@ -102,6 +108,48 @@ LoadShader("Unlit", new[]
         }
         """)
 });
+
+LoadShader("DefaultOutline", new[]
+{
+    new ShaderScript(ShaderType.VertexShader, 
+        """
+        #version 330 core
+
+        layout(location = 0) in vec2 Position;
+        layout(location = 1) in vec2 UV;
+
+        uniform mat4 transform;
+        uniform float zIndex;
+
+        out vec2 uv;
+
+        void main(void)
+        {
+            uv = UV;
+        
+            vec4 pos = transform * vec4(Position, zIndex, 1.0);
+            gl_Position = pos / pos.w;
+        }                             
+        """),
+                                              
+    new ShaderScript(ShaderType.FragmentShader, 
+        """
+        #version 330
+
+        out vec4 outputColor;
+
+        uniform vec4 color;
+        in vec2 uv;
+
+        uniform sampler2D tex;
+
+        void main()
+        {
+            vec2 mod = 2 * abs(uv - 0.5);
+            outputColor = color * pow(max(mod.x, mod.y), 10);
+        }
+        """)
+});
 var material = new Material("Unlit");
 
 using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png", FileMode.Open))
@@ -162,17 +210,44 @@ AddComponent(collection1, "coin",new Vector2(0, 2), transform);
 scene.Collections["next2"] = collection1;
 
 
+var bvhDraw = new Collection();
+var entity = new Entity();
+entity.AddComponent(new Transform(entity));
+var transformBvhDrawable = new PointBVHDrawable<Transform>
+{
+    BVH = scene.Transforms,
+    Color = Colors.Red
+};
+entity.AddComponent(new PointBVHRenderData<Transform>
+{
+    Drawable = transformBvhDrawable,
+    ZIndex = -2.1f
+});
+var colliderBvhDrawable = new RectBVHDrawable<BoxCollider>
+{
+    BVH = Physics.GetColliders(),
+    Color = Colors.Blue
+};
+entity.AddComponent(new RectBVHRenderData<BoxCollider>
+{
+    Drawable = colliderBvhDrawable,
+    ZIndex = -2
+});
+bvhDraw.Entities.Add(entity);
+scene.Collections["bvh"] = bvhDraw;
+
+
 collection1 = new Collection();
 var camera = new Entity();
 var t = new Transform(camera)
 {
-    Position = new Vector2(0, -1)
+    Position = new Vector2(0, 0)
 };
 camera.AddComponent(t);
 camera.AddComponent(new CameraState
 {
     Viewport = new Viewport(t, CameraProjections.Orthographic, 
-        new Vector2I(1280, 720), 5, -10, 10)
+        new Vector2I(1280, 720), 10, -10, 10)
 });
 
 collection1.Entities.Add(camera);
@@ -259,7 +334,22 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
     {
         Material = material,
         Sprite = drawable,
-        ZIndex = -1
+        ZIndex = -(1f + random.NextNormalizedFloat())
+    });
+    var boxCollider = new BoxCollider(entity)
+    {
+        Scale = new Vector2(0.6f, 0.6f)
+    };
+    entity.AddComponent(boxCollider);
+    var colliderDrawable = new BoxColliderDrawable
+    {
+        Collider = boxCollider,
+        Color = Colors.Green
+    };
+    entity.AddComponent(new BoxColliderRenderData
+    {
+        Drawable = colliderDrawable,
+        ZIndex = -(3f + random.NextNormalizedFloat())
     });
 
     var button = new Button(invoker);

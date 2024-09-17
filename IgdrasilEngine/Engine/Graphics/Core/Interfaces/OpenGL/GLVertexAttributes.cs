@@ -26,7 +26,7 @@ public class GLVertexAttributes : IVertexAttributes
         _gl.VertexAttribPointer(index, size, type, normalized, stride, new IntPtr(offset));
         _indexes.Add(index);
     }
-    
+
     public void Bind()
     {
         _gl.BindVertexArray(_array);

@@ -21,20 +21,4 @@ public class InfinitePerspectiveProjection : ICameraProjection
             0,           0,           -1,              0
         );
     }
-    public Matrix4x4 ComputeTransformInverse(Box3 box)
-    {
-        var n2 = -0.5f / box.Min.Z;
-        
-        var sum = box.Min + box.Max;
-        var size = box.Size;
-        
-        sum.Z = -sum.Z;
-        size.Z = -size.Z;
-        return new Matrix4x4(
-            size.X * n2, 0,             0,   sum.X * n2,
-            0,             size.Y * n2, 0,   sum.Y * n2,
-            0,             0,           0,   -1,
-            0,             0,           -n2, n2
-        );
-    }
 }

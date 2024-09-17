@@ -64,6 +64,7 @@ public class Viewport
     {
         Transform = transform;
         ViewRect = screenSize;
+        width *= 0.5f;
         var height = width * screenSize.Y / screenSize.X;
         View = new Box3(-width, -height, minZ, width, height, maxZ);
         Projection = projection;
@@ -71,43 +72,41 @@ public class Viewport
 
 
     private Matrix4x4 _wtv;
-    private Matrix4x4 _vtw;
     
-    // TODO: WTF With this functions???
     public Vector3 WorldToView(Vector3 vec)
     {
         var tm = Matrix3x3.Expand(Transform.ToMatrix());
-        return new Vector3(_wtv * tm * new Vector4(vec));
+        return new Vector3((tm * _wtv) * new Vector4(vec));
     }
     public Vector3 ViewToWorld(Vector3 vec)
     {
         var tm = Matrix3x3.Expand(Transform.ToMatrix());
-        return new Vector3(tm.Inverted() * _vtw * new Vector4(vec));
+        return new Vector3(new Vector4(vec) * (tm * _wtv).Inverted());
     }
 
     public Matrix4x4 WorldToView(Matrix4x4 mtx)
     {
         var tm = Matrix3x3.Expand(Transform.ToMatrix());
-        return (_wtv * tm * mtx).Transpose;
+        return (tm * _wtv) * mtx;
     }
 
     public Matrix4x4 ViewToWorld(Matrix4x4 mtx)
     {
         var tm = Matrix3x3.Expand(Transform.ToMatrix());
-        return tm.Inverted() * _vtw * mtx.Transpose;
+        return mtx * (tm * _wtv).Inverted();
     }
     public Vector2I ViewToScreen(Vector3 vec)
     {
         return new Vector2I(
-            (int)((vec.X - View.Min.X) * ViewRect.X / (View.Max.X - View.Min.X)),
-            (int)((View.Max.Y - vec.Y) * ViewRect.Y / (View.Max.Y - View.Min.Y))
+            (int)((vec.X + 1) * ViewRect.X * 0.5),
+            (int)((1 - vec.Y) * ViewRect.Y * 0.5)
         );
     }
     public Vector3 ScreenToView(Vector2I vec)
     {
         return new Vector3(
-            (View.Max.X - View.Min.X) * vec.X / ViewRect.X + View.Min.X,
-            View.Max.Y - (View.Max.Y - View.Min.Y) * vec.Y / ViewRect.Y,
+            2f * vec.X / ViewRect.X - 1,
+            1 - 2f * vec.Y / ViewRect.Y,
             0
         );
     }
@@ -124,7 +123,6 @@ public class Viewport
     {
         if (_projection == null) return; 
         _wtv = _projection.ComputeTransform(View);
-        _vtw = _projection.ComputeTransformInverse(View);
     }
 
     public virtual void Start()

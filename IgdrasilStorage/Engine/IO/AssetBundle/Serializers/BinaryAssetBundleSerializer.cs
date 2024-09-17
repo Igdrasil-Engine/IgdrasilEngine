@@ -1,10 +1,11 @@
-﻿using IgdrasilEngine.Engine.IO.Container.References;
+﻿using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Container;
 
-namespace IgdrasilEngine.Engine.IO.Container.Serializers;
+namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
-public class BinaryContainerSerializer : IContainerSerializer
+public class BinaryAssetBundleSerializer : IAssetBundleSerializer
 {
-    public virtual byte[] Serialize(UniversalObjectContainer container)
+    public virtual byte[] Serialize(AssetBundle container)
     {
         using var stream = new MemoryStream();
         using (var writer = new BinaryWriter(stream))
@@ -67,15 +68,15 @@ public class BinaryContainerSerializer : IContainerSerializer
         }
     }
 
-    public virtual UniversalObjectContainer? Deserialize(byte[] data)
+    public virtual AssetBundle? Deserialize(byte[] data)
     {
         using var stream = new MemoryStream(data);
         using var reader = new BinaryReader(stream);
-        var container = new UniversalObjectContainer();
+        var container = new AssetBundle();
         var blockCount = reader.ReadInt32();
         for (var i = 0; i < blockCount; i++)
         {
-            var block = new ContainerDataBlock(Guid.Parse(reader.ReadString()), Type.GetType(reader.ReadString()) ?? throw new InvalidOperationException());
+            var block = new BundleDataBlock(Guid.Parse(reader.ReadString()), Type.GetType(reader.ReadString()) ?? throw new InvalidOperationException());
             var refCount = reader.ReadInt32();
             for (var j = 0; j < refCount; j++)
             {

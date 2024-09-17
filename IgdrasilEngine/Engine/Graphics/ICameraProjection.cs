@@ -6,5 +6,4 @@ namespace IgdrasilEngine.Engine.Graphics;
 public interface ICameraProjection
 {
     public Matrix4x4 ComputeTransform(Box3 box);
-    public Matrix4x4 ComputeTransformInverse(Box3 box);
 }

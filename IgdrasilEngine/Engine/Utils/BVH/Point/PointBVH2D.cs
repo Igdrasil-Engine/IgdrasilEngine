@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.Math.Box;
+﻿using IgdrasilEngine.Engine.Graphics.Core;
+using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 
@@ -101,6 +102,10 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         SafeFindNearest(position, radius, ref result);
         return result;
     }
+    public void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
+    {
+        _root.Render(vertices, triangles);
+    }
 
 
     public abstract class Node
@@ -126,7 +131,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         public abstract void Remove(T value, Stack<Node> stack);
         public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result);
         public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack);
-
+        public abstract void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles);
         public void FindNearestBwd(Vector2 position, float radius, List<T> result)
         {
             if (Parent == null) return;
@@ -143,7 +148,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         protected internal Node? Left;
         protected internal Node? Right;
         
-        public Branch(Branch? parent, Branch root) : base(new Box2(Vector2.Zero, Vector2.One), parent, root) { }
+        public Branch(Branch? parent, Branch root) : base(new Box2(Vector2.Zero, Vector2.Zero), parent, root) { }
         public override uint Depth()
         {
             var left = Left?.Depth() ?? 0;
@@ -309,15 +314,46 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
 
         public override void Remove(T value)
         {
+            
             Left?.Remove(value);
             Right?.Remove(value);
             if (Left == null && Right == null)
             {
                 if (Parent == null) return;
                 if (Parent.Left == this)
+                {
                     Parent.Left = null;
+                    if (Parent.Parent != null)
+                    {
+                        if (Parent.Parent.Left == Parent)
+                        {
+                            Parent.Parent.Left = Parent.Right;
+                            Parent.Right.Parent = Parent.Parent;
+                        }
+                        else
+                        {
+                            Parent.Parent.Right = Parent.Right;
+                            Parent.Right.Parent = Parent.Parent;
+                        }
+                    }
+                }
                 else
+                {
                     Parent.Right = null;
+                    if (Parent.Parent != null)
+                    {
+                        if (Parent.Parent.Left == Parent)
+                        {
+                            Parent.Parent.Left = Parent.Left;
+                            Parent.Left.Parent = Parent.Parent;
+                        }
+                        else
+                        {
+                            Parent.Parent.Right = Parent.Left;
+                            Parent.Left.Parent = Parent.Parent;
+                        }
+                    }
+                }
             }
             else UpdateAABB();
         }
@@ -342,6 +378,25 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
             if (Right != null) stack.Push(Right);
         }
 
+        public override void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
+        {
+            Left?.Render(vertices, triangles);
+            Right?.Render(vertices, triangles);
+            var i = vertices.Index >>> 2;
+            vertices.Update(new[]
+            {
+                AABB.Max.X,  AABB.Max.Y, 0.0f, 0.0f,  // top right
+                AABB.Max.X,  AABB.Min.Y, 0.0f, 1.0f,  // bottom right
+                AABB.Min.X,  AABB.Min.Y, 1.0f, 1.0f,  // bottom left
+                AABB.Min.X,  AABB.Max.Y, 1.0f, 0.0f  // top left
+            });
+            triangles.Update(new[]
+            {
+                i, i + 1, i + 3,   // first triangle
+                i + 1, i + 2, i + 3    // second triangle
+            });
+        }
+
         protected internal void UpdateAABB()
         {
             if (Left == null && Right == null) return;
@@ -362,9 +417,39 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
             {
                 if (Parent == null) return;
                 if (Parent.Left == this)
+                {
                     Parent.Left = null;
+                    if (Parent.Parent != null)
+                    {
+                        if (Parent.Parent.Left == Parent)
+                        {
+                            Parent.Parent.Left = Parent.Right;
+                            Parent.Right.Parent = Parent.Parent;
+                        }
+                        else
+                        {
+                            Parent.Parent.Right = Parent.Right;
+                            Parent.Right.Parent = Parent.Parent;
+                        }
+                    }
+                }
                 else
+                {
                     Parent.Right = null;
+                    if (Parent.Parent != null)
+                    {
+                        if (Parent.Parent.Left == Parent)
+                        {
+                            Parent.Parent.Left = Parent.Left;
+                            Parent.Left.Parent = Parent.Parent;
+                        }
+                        else
+                        {
+                            Parent.Parent.Right = Parent.Left;
+                            Parent.Left.Parent = Parent.Parent;
+                        }
+                    }
+                }
                 Parent.UpdateAABB();
             }
             
@@ -448,9 +533,39 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         { 
             if (Parent == null) return;
             if (Parent.Left == this)
+            {
                 Parent.Left = null;
+                if (Parent.Parent != null)
+                {
+                    if (Parent.Parent.Left == Parent)
+                    {
+                        Parent.Parent.Left = Parent.Right;
+                        Parent.Right.Parent = Parent.Parent;
+                    }
+                    else
+                    {
+                        Parent.Parent.Right = Parent.Right;
+                        Parent.Right.Parent = Parent.Parent;
+                    }
+                }
+            }
             else
+            {
                 Parent.Right = null;
+                if (Parent.Parent != null)
+                {
+                    if (Parent.Parent.Left == Parent)
+                    {
+                        Parent.Parent.Left = Parent.Left;
+                        Parent.Left.Parent = Parent.Parent;
+                    }
+                    else
+                    {
+                        Parent.Parent.Right = Parent.Left;
+                        Parent.Left.Parent = Parent.Parent;
+                    }
+                }
+            }
         }
 
         public override void Remove(T value, Stack<Node> stack)
@@ -468,5 +583,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         {
             FindNearestFwd(position, radius, result);
         }
+
+        public override void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles) { }
     }
 }

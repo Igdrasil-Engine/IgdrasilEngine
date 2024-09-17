@@ -6,12 +6,15 @@ public class SimpleTask : ITask
     private readonly Func<bool> _condition;
     private readonly Func<bool> _expires;
 
-    public SimpleTask(Action task, Func<bool> condition, Func<bool> expires)
+    public SimpleTask(Action task, Func<bool> condition, Func<bool> expires, bool needWait)
     {
         _task = task;
         _condition = condition;
         _expires = expires;
+        NeedWait = needWait;
     }
+
+    public bool NeedWait { get; set; }
 
     public void Execute()
     {

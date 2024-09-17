@@ -1,25 +1,24 @@
-﻿using System.Buffers.Text;
-using System.Collections;
+﻿using System.Collections;
 using System.Globalization;
 using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Text;
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Container;
 using IgdrasilEngine.Engine.Utils;
 using static System.Text.Encoding;
 using Convert = System.Convert;
 
-namespace IgdrasilEngine.Engine.IO.Container;
-using References;
+namespace IgdrasilEngine.Engine.IO.AssetBundle;
 
-public class UniversalObjectContainer
+public class AssetBundle
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
-    private readonly Dictionary<Guid, ContainerDataBlock> _blocks = new();
+    private readonly Dictionary<Guid, BundleDataBlock> _blocks = new();
 
-    public bool Add(ContainerDataBlock block)
+    public bool Add(BundleDataBlock block)
     {
         return _blocks.TryAdd(block.GUID, block);
     }
@@ -27,7 +26,7 @@ public class UniversalObjectContainer
     {
         return _blocks.Remove(uuid);
     }
-    public ContainerDataBlock this[Guid guid] => _blocks[guid];
+    public BundleDataBlock this[Guid guid] => _blocks[guid];
     public int Length => _blocks.Count;
     public IEnumerable<Guid> GUIDs => _blocks.Keys;
 
@@ -37,19 +36,19 @@ public class UniversalObjectContainer
     }
     public void Serialize<T>(Guid guid, T value)
     {
-        var blocks = new Dictionary<object, ContainerDataBlock>();
+        var blocks = new Dictionary<object, BundleDataBlock>();
         Serialize(typeof(T), guid, value, blocks);
         blocks.Clear();
     }
     public void Serialize(Guid guid, object value)
     {
-        var blocks = new Dictionary<object, ContainerDataBlock>();
+        var blocks = new Dictionary<object, BundleDataBlock>();
         Serialize(value.GetType(), guid, value, blocks);
         blocks.Clear();
     }
-    public void Serialize(Type type, Guid guid, object value, IDictionary<object, ContainerDataBlock> blocks)
+    public void Serialize(Type type, Guid guid, object value, IDictionary<object, BundleDataBlock> blocks)
     {
-        var block = new ContainerDataBlock(guid, type);
+        var block = new BundleDataBlock(guid, type);
         blocks.Add(value, block);
         foreach (var info in type.GetFields(Flags))
         {
@@ -73,7 +72,7 @@ public class UniversalObjectContainer
         Add(block);
     }
 
-    private Reference GenerateReference(object? obj, IDictionary<object, ContainerDataBlock> blocks)
+    private Reference GenerateReference(object? obj, IDictionary<object, BundleDataBlock> blocks)
     {
         if (obj != null && blocks.TryGetValue(obj, out var b))
             return new LinkReference(b.GUID);
@@ -105,7 +104,7 @@ public class UniversalObjectContainer
     }
 
     private ArrayReference GenerateArrayReference(IEnumerable value,
-        IDictionary<object, ContainerDataBlock> blocks)
+        IDictionary<object, BundleDataBlock> blocks)
     {
         var reference = new ArrayReference();
         foreach (var obj in value)
@@ -115,7 +114,7 @@ public class UniversalObjectContainer
     }
 
     private Reference GenerateLinkReference(object fieldValue, 
-        IDictionary<object, ContainerDataBlock> blocks, Guid guid)
+        IDictionary<object, BundleDataBlock> blocks, Guid guid)
     {
         var reference = new LinkReference(guid);
         Serialize(fieldValue.GetType(), guid, fieldValue, blocks);
@@ -170,7 +169,7 @@ public class UniversalObjectContainer
         return obj;
     }
 
-    public string ToString(IContainerSerializer serializer)
+    public string ToString(IAssetBundleSerializer serializer)
     {
         return Default.GetString(serializer.Serialize(this));
     }

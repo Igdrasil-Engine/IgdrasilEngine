@@ -1,13 +1,14 @@
 ﻿using System.Globalization;
-using IgdrasilEngine.Engine.IO.Container.References;
+using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Container;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilEngine.Engine.IO.Container.Serializers;
+namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
-public class YamlContainerSerializer : IContainerSerializer
+public class YamlAssetBundleSerializer : IAssetBundleSerializer
 {
-    public byte[] Serialize(UniversalObjectContainer container)
+    public byte[] Serialize(AssetBundle container)
     {
         var containerYaml = new YamlMappingNode();
         foreach (var guid in container.GUIDs)
@@ -122,14 +123,14 @@ public class YamlContainerSerializer : IContainerSerializer
         };
     }
 
-    public UniversalObjectContainer? Deserialize(byte[] data)
+    public AssetBundle? Deserialize(byte[] data)
     {
         var yaml = new YamlStream();
         using(var memoryStream = new MemoryStream(data, false))
         {
             yaml.Load(new StreamReader(memoryStream));
         }
-        var container = new UniversalObjectContainer();
+        var container = new AssetBundle();
         var decoded = false;
         foreach (var document in yaml.Documents)
         {
@@ -152,7 +153,7 @@ public class YamlContainerSerializer : IContainerSerializer
                 if (typeYaml.Value == null)
                     throw new YamlException(key.Start, key.End,"Type parsing error!");
                 
-                var block = new ContainerDataBlock(guid, 
+                var block = new BundleDataBlock(guid, 
                     Type.GetType(typeYaml.Value) ?? throw new YamlException(key.Start, key.End,"Type parsing error!"));
                 foreach (var (nameYaml, referenceYaml) in referencesYaml)
                 {

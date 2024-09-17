@@ -394,4 +394,20 @@ public struct Matrix4x4
 		    a14, a24, a34, a44
 	    );
     }
+
+    // public Matrix4x4 AffineInverted()
+    // {
+	   //  var invM = new Matrix3x3(
+		  //   M11, M12, M13,
+		  //   M21, M22, M23,
+		  //   M31, M32, M33
+	   //  ).Inverted();
+	   //  var invB = invM * new Vector3(-M14, -M24, -M34);
+	   //  return new Matrix4x4(
+		  //   invM.M11, invM.M12, invM.M13, invB.X,
+		  //   invM.M21, invM.M22, invM.M23, invB.Y,
+		  //   invM.M31, invM.M32, invM.M33, invB.Z,
+		  //   0, 0, 0, 1
+	   //  );
+    // }
 }

@@ -29,14 +29,14 @@ public static class SceneManager
         }
         
         if (scene == null) return false;
-        if (scene == Current) return false;
+        if (Equals(scene, Current)) return false;
         Load(scene);
         return true;
     }
     public static bool Load(string name)
     {
         if (!_scenes.TryGetValue(name, out var scene)) return false;
-        if (scene == Current) return false;
+        if (Equals(scene, Current)) return false;
         Load(scene);
         return true;
     }
@@ -44,6 +44,7 @@ public static class SceneManager
     {
         Unload();
         Current = scene;
+        Physics.Physics.Load(Current);
         Current.Start();
     }
     private static void Unload()
@@ -51,5 +52,6 @@ public static class SceneManager
         if (Current == null) return;
         Current.End();
         Current = null;
+        Physics.Physics.Unload();
     }
 }

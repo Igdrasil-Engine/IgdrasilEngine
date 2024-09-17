@@ -1,13 +1,14 @@
-﻿using NAudio.Wave;
+﻿using IgdrasilEngine.Editor.Attributes;
+using NAudio.Wave;
 using Silk.NET.OpenAL;
 
 namespace IgdrasilEngine.Engine.Audio;
 
 public struct AudioFile
 {
-    public BufferFormat Format { get; set; }
-    public byte[] Data { get; set; }
-    public int SampleRate { get; set; }
+    [SerializableField] public BufferFormat Format { get; set; }
+    [SerializableField] public byte[] Data { get; set; }
+    [SerializableField] public int SampleRate { get; set; }
 
     public AudioFile(BufferFormat format, byte[] data, int sampleRate)
     {
@@ -20,6 +21,30 @@ public struct AudioFile
     {
         try {
             using var reader = new StreamMediaFoundationReader(stream);
+
+            var audioData = new byte[reader.Length];
+            reader.Read(audioData, 0, audioData.Length);
+            var format = reader.WaveFormat.Channels switch
+            {
+                1 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Mono8 : BufferFormat.Mono16,
+                2 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Stereo8 : BufferFormat.Stereo16,
+                _ => throw new FormatException("Audio format is not supported!")
+            };
+            var sampleRate = reader.WaveFormat.SampleRate;
+            
+            return new AudioFile(format, audioData, sampleRate);
+        }
+        catch (Exception)
+        {
+            // ignored
+        }
+
+        throw new FormatException("Audio format is not supported!");
+    }
+    public static AudioFile Load(string file)
+    {
+        try {
+            using var reader = new AudioFileReader(file);
 
             var audioData = new byte[reader.Length];
             reader.Read(audioData, 0, audioData.Length);

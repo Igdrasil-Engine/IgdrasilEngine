@@ -81,7 +81,7 @@ public class GameWindow
     {
         InputSystem.Initialize(this);
         _pipeline?.OnLoad(this);
-        TaskManager.WaitUntilCompletion();
+        TaskManager.WaitAll();
         _loaded = true;
     }
     private void OnRender(double delta)

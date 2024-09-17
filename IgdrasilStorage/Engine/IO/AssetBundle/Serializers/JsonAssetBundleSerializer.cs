@@ -1,20 +1,20 @@
-﻿using System.Runtime.InteropServices.JavaScript;
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Nodes;
-using IgdrasilEngine.Engine.IO.Container.References;
+using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Container;
 
-namespace IgdrasilEngine.Engine.IO.Container.Serializers;
+namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
-public class JsonContainerSerializer : IContainerSerializer
+public class JsonAssetBundleSerializer : IAssetBundleSerializer
 {
     public bool PrettyPrint;
 
-    public JsonContainerSerializer(bool prettyPrint = false)
+    public JsonAssetBundleSerializer(bool prettyPrint = false)
     {
         PrettyPrint = prettyPrint;
     }
 
-    public byte[] Serialize(UniversalObjectContainer container)
+    public byte[] Serialize(AssetBundle container)
     {
         var containerNode = new JsonObject();
         foreach (var guid in container.GUIDs)
@@ -128,13 +128,13 @@ public class JsonContainerSerializer : IContainerSerializer
         };
     }
 
-    public UniversalObjectContainer? Deserialize(byte[] data)
+    public AssetBundle? Deserialize(byte[] data)
     {
         using (var memoryStream = new MemoryStream(data, false))
         {
             var json = JsonNode.Parse(memoryStream);
             
-            var container = new UniversalObjectContainer();
+            var container = new AssetBundle();
 
             if (json is not JsonObject node) return null;
             foreach (var (guidStr, value) in node)
@@ -147,7 +147,7 @@ public class JsonContainerSerializer : IContainerSerializer
                 if (value is not JsonObject blockYaml)
                     throw new JsonException("References is not mapping!");
                 
-                var block = new ContainerDataBlock(guid, Type.GetType(
+                var block = new BundleDataBlock(guid, Type.GetType(
                     blockYaml["Type"]?.GetValue<string>() ?? throw new JsonException("Type not found!")) 
                                                          ?? throw new JsonException("Type not found!"));
                 

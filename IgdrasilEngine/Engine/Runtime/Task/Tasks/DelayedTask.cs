@@ -6,12 +6,15 @@ public class DelayedTask : ITask
     private readonly DateTime _time;
     private readonly Func<bool> _expires;
 
-    public DelayedTask(Action task, DateTime time, Func<bool> expires)
+    public DelayedTask(Action task, DateTime time, Func<bool> expires, bool needWait)
     {
         _task = task;
         _time = time;
         _expires = expires;
+        NeedWait = needWait;
     }
+
+    public bool NeedWait { get; set; }
 
     public void Execute()
     {

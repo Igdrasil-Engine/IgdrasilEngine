@@ -33,8 +33,12 @@ public class Collection : GameObject
                     _status[tuple] = true;
                     system.Start(entity);
                     _status[tuple] = false;
-                }), false);
-        foreach (var (_, collection) in Collections)
+                }, true), false);
+        
+        foreach (var entity in Entities)
+            entity.StartScene();
+        
+        foreach (var (_, collection) in Collections) 
             collection.Start();
     }
 
@@ -42,27 +46,30 @@ public class Collection : GameObject
     {
         foreach (var system in Systems)
             ExecuteForAllEntities(
-                entity => TaskManager.AddTask(new ExpirableTask(() =>
-                {
+                entity => TaskManager.AddTask(() => {
                     var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
                     if (_status.TryGetValue(tuple, out var value) && value) return;
                     _status[tuple] = true;
                     system.Update(entity, delta);
                     _status[tuple] = false;
-                }, () => true, DateTime.Now.AddSeconds(delta * 10))), false);
+                }, true), false);
         foreach (var (_, collection) in Collections)
             collection.Update(delta);
     }
 
-    public void Render(PriorityQueue<(Entity, ECS.System), float> renderOrder)
+    public void Render(PriorityQueue<(Entity, ECS.System, RenderData), float> renderOrder)
     {
         foreach (var system in Systems)
             ExecuteForAllEntities(
                 entity => TaskManager.AddRenderTask(() =>
                 {
-                    var data = entity.GetFirstComponent<RenderData>();
+                    var data = entity.GetComponents<RenderData>();
                     if (data == null) return;
-                    renderOrder.Enqueue((entity, system), -data.ZIndex);
+                    foreach (var component in data)
+                    {
+                        var renderData = (RenderData)component;
+                        renderOrder.Enqueue((entity, system, renderData), -renderData.ZIndex);
+                    }
                 }), true);
         foreach (var (_, collection) in Collections)
             collection.Render(renderOrder);
@@ -71,7 +78,11 @@ public class Collection : GameObject
     public void End()
     {
         foreach (var system in Systems)
-            ExecuteForAllEntities(entity => TaskManager.AddTask(() => system.End(entity)), false);
+            ExecuteForAllEntities(entity => TaskManager.AddTask(() => system.End(entity), true), false);
+        
+        foreach (var entity in Entities)
+            entity.EndScene();
+        
         foreach (var (_, collection) in Collections)
             collection.End();
     }

@@ -108,7 +108,7 @@ public class LineDrawable : IDrawable, ITransformable
         var transform = new Matrix3x3(state.Transform);
         ITransformable.Apply(this, ref transform);
         state.Material.SetSystemProperties(Color, state.ZIndex,  
-            viewport.WorldToView(Matrix3x3.Expand(state.Transform)));
+            viewport.WorldToView(Matrix3x3.Expand(state.Transform)).Transpose);
         state.Material.Apply();
         
         _task.Attributes.Bind();

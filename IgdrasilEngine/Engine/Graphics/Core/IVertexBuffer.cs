@@ -4,6 +4,7 @@ namespace IgdrasilEngine.Engine.Graphics.Core;
 
 public interface IVertexBuffer<T> : IDisposable
 {
+    public uint Index { get; set; }
     public void Bind();
     public void Unbind();
     public void Load(ReadOnlySpan<T> data, BufferUsageARB hint);

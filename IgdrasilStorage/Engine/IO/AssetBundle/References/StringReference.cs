@@ -1,6 +1,7 @@
-﻿using IgdrasilEngine.Engine.Utils;
+﻿using IgdrasilEngine.Engine.IO.Container;
+using IgdrasilEngine.Engine.Utils;
 
-namespace IgdrasilEngine.Engine.IO.Container.References;
+namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class StringReference : Reference
 {

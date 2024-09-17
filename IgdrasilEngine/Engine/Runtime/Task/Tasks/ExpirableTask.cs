@@ -6,12 +6,15 @@ public class ExpirableTask : ITask
     private readonly Func<bool> _condition;
     private readonly DateTime _time;
 
-    public ExpirableTask(Action task, Func<bool> condition, DateTime time)
+    public ExpirableTask(Action task, Func<bool> condition, DateTime time, bool needWait)
     {
         _task = task;
         _condition = condition;
         _time = time;
+        NeedWait = needWait;
     }
+
+    public bool NeedWait { get; set; }
 
     public void Execute()
     {

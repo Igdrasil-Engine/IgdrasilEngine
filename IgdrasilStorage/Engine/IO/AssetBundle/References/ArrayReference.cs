@@ -1,6 +1,7 @@
 ﻿using System.Collections;
+using IgdrasilEngine.Engine.IO.Container;
 
-namespace IgdrasilEngine.Engine.IO.Container.References;
+namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class ArrayReference : Reference
 {

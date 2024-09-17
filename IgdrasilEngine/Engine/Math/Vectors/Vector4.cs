@@ -26,12 +26,12 @@ public struct Vector4
         W = w;
     }
     public Vector4(Vector4 original) : this(original.X, original.Y, original.Z, original.W) { }
-    public Vector4(Vector3 vec)
+    public Vector4(Vector3 vec, float w = 1)
     {
         X = vec.X;
         Y = vec.Y;
         Z = vec.Z;
-        W = 1;
+        W = w;
     }
 
     public static Vector4 operator+(Vector4 a, Vector4 b)

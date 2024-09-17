@@ -50,6 +50,11 @@ public class GLRenderContext : IRenderContext
         _gl.ActiveTexture(unit);
     }
 
+    public void SetPolygonMode(TriangleFace face, PolygonMode mode)
+    {
+        _gl.PolygonMode(face, mode);
+    }
+
     public void SetBlend(BlendingFactor source, BlendingFactor destination)
     {
         _gl.BlendFunc(source, destination);

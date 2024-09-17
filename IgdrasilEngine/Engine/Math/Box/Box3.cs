@@ -24,7 +24,7 @@ public struct Box3
         float minX, float minY, float minZ, 
         float maxX, float maxY, float maxZ)
     {
-        Min = new Vector3(minX, minX, minZ);
+        Min = new Vector3(minX, minY, minZ);
         Max = new Vector3(maxX, maxY, maxZ);
     }
     public Box3(Box3 original) : this(original.Min, original.Max) { }

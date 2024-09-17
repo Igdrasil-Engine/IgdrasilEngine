@@ -317,27 +317,28 @@
 // Real Compression Rate: 1,3271344
 // Compression Rate Proportion: 0,9416465
 
-using IgdrasilEngine.Engine.Graphics.Projections;
-using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Box;
-using IgdrasilEngine.Engine.Math.Matrices;
-using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Physics.Components;
+// using IgdrasilEngine.Engine.Graphics.Projections;
+// using IgdrasilEngine.Engine.Graphics.Structures;
+// using IgdrasilEngine.Engine.Math.Box;
+// using IgdrasilEngine.Engine.Math.Matrices;
+// using IgdrasilEngine.Engine.Math.Vectors;
+// using IgdrasilEngine.Engine.Physics.Components;
+//
+// var t = new Transform(null);
+// t.Position = new Vector2(125, 17);
+// t.Scale = new Vector2(3, 2);
+// var viewport = new Viewport(t, CameraProjections.Orthographic, 
+//     new Vector2I(1280, 720), 1, -10, 10);
+//
+// var screen = new Vector2I(448, 117);
+// Console.WriteLine($"Screen: {screen}");
+// var world = viewport.ScreenToWorld(screen);
+// Console.WriteLine($"World: {world}");
+// Console.WriteLine($"Screen: {viewport.WorldToScreen(world)}\n");
+//
+// var viewMtx = Matrix4x4.Identity;
+// Console.WriteLine($"View:\n{viewMtx}");
+// var worldMtx = viewport.ViewToWorld(viewMtx);
+// Console.WriteLine($"World:\n{worldMtx}");
+// Console.WriteLine($"View:\n{viewport.WorldToView(worldMtx)}");
 
-var t = new Transform(null);
-t.Position = new Vector2(125, 17);
-t.Scale = new Vector2(3, 2);
-var viewport = new Viewport(t, CameraProjections.Orthographic, 
-    new Vector2I(1280, 720), 1, -10, 10);
-
-var screen = new Vector2I(448, 117);
-Console.WriteLine($"Screen: {screen}");
-var world = viewport.ScreenToWorld(screen);
-Console.WriteLine($"World: {world}");
-Console.WriteLine($"Screen: {viewport.WorldToScreen(world)}\n");
-
-var viewMtx = new Matrix4x4(1, 7, 13, -4, 8, 2, 2, 4,-3, -7, -7, 5, 8, 2, 4, 6);
-Console.WriteLine($"View:\n{viewMtx}");
-var worldMtx = viewport.ViewToWorld(viewMtx);
-Console.WriteLine($"World:\n{worldMtx}");
-Console.WriteLine($"View:\n{viewport.WorldToView(worldMtx)}");

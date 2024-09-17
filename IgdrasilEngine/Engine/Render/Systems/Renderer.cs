@@ -10,27 +10,35 @@ public class Renderer : Engine.ECS.System
 {
     public override void Start(Entity entity)
     {
-        var renderer = entity.GetFirstComponent<RenderData>();
-        TaskManager.AddRenderTask(() => renderer?.GetDrawable()?.Create());
+        var renderers = entity.GetComponents<RenderData>();
+        if (renderers == null) return;
+        TaskManager.AddRenderTask(() =>
+        {
+            foreach (var renderer in renderers.OfType<RenderData>())
+                renderer.GetDrawable()?.Create();
+        });
     }
 
-    public override void Render(Entity entity, Viewport viewport, float delta)
+    public override void Render(Entity entity, RenderData data, Viewport viewport, float delta)
     {
-        var renderer = entity.GetFirstComponent<RenderData>();
-        if (renderer == null) return;
         var transform = entity.GetFirstComponent<Transform>();
         if (transform == null) return;
-        var drawable = renderer.GetDrawable();
+        var drawable = data.GetDrawable();
         if (drawable == null) return;
 
         viewport.Draw(drawable, new RenderState(
-            transform.ToMatrix(), renderer.ZIndex, renderer.Material
+            transform.ToMatrix(), data.ZIndex, data.Material
         ));
     }
 
     public override void End(Entity entity)
     {
-        var renderer = entity.GetFirstComponent<RenderData>();
-        renderer?.GetDrawable()?.Dispose();
+        var renderers = entity.GetComponents<RenderData>();
+        if (renderers == null) return;
+        TaskManager.AddRenderTask(() =>
+        {
+            foreach (var renderer in renderers.OfType<RenderData>())
+                renderer.GetDrawable()?.Dispose();
+        });
     }
 }

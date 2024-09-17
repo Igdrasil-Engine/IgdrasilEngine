@@ -56,17 +56,17 @@ public static class TaskManager
             workerPool.CancelTask(task);
         
     }
-    public static void AddTask(Action task, Func<bool> condition, Func<bool> expires)
+    public static void AddTask(Action task, Func<bool> condition, Func<bool> expires, bool needWait = false)
     {
-        AddTask(new SimpleTask(task, condition, expires));
+        AddTask(new SimpleTask(task, condition, expires, needWait));
     }
-    public static void AddTask(Action task, Func<bool> condition)
+    public static void AddTask(Action task, Func<bool> condition, bool needWait = false)
     {
-        AddTask(new SimpleTask(task, condition, () => false));
+        AddTask(new SimpleTask(task, condition, () => false, needWait));
     }
-    public static void AddTask(Action task)
+    public static void AddTask(Action task, bool needWait = false)
     {
-        AddTask(task, () => true);
+        AddTask(task, () => true, needWait);
     }
     public static void AddRenderTask(ITask task)
     {
@@ -74,7 +74,7 @@ public static class TaskManager
     }
     public static void AddRenderTask(Action task)
     {
-        AddRenderTask(new SimpleTask(task, () => true, () => false));
+        AddRenderTask(new SimpleTask(task, () => true, () => false, false));
     }
     
     public static void Update()
@@ -102,9 +102,15 @@ public static class TaskManager
             }
     }
 
-    public static void WaitUntilCompletion()
+    public static void WaitAll()
     {
         while (_workerWaitlist.Count > 0 || _workerPools.Any(pool => !pool.IsTasksRequested))
+            Update();
+    }
+
+    public static void Wait()
+    {
+        while (_workerWaitlist.Any(task => task.NeedWait) || _workerPools.Any(pool => pool.NeedWait))
             Update();
     }
 
@@ -157,7 +163,7 @@ public static class TaskManager
                 Tps += _tpsChangeRate * _executedTasks / TimeSpan.FromTicks(DateTime.Now.Ticks - _lastRequestTime).TotalSeconds;
             }
         }
-
+        public bool NeedWait { get; private set; }
         public double Tps { get; private set; } = 5;
 
         public ThreadPool(string name, double tpsChangeRate)
@@ -218,6 +224,8 @@ public static class TaskManager
                 if (IsTasksRequested) return;
                 if (_tasks.TryDequeue(out var task))
                 {
+                    NeedWait = true;
+                    var waitNeeded = false;
                     do
                     {
                         if (task.IsExpired()) continue;
@@ -234,9 +242,14 @@ public static class TaskManager
 
                             _executedTasks++;
                         }
-                        else _waitlist.Add(task);
+                        else
+                        {
+                            if (task.NeedWait) waitNeeded = true;
+                            _waitlist.Add(task);
+                        }
                     } while (_tasks.TryDequeue(out task));
 
+                    NeedWait = waitNeeded;
                     if (_waitlist.Count == 0)
                     {
                         IsTasksRequested = true;

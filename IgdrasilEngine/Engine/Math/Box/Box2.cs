@@ -17,7 +17,7 @@ public struct Box2
         float minX, float minY, 
         float maxX, float maxY)
     {
-        Min = new Vector2(minX, minX);
+        Min = new Vector2(minX, minY);
         Max = new Vector2(maxX, maxY);
     }
     public Box2(Vector2 min, Vector2 max)
@@ -81,6 +81,10 @@ public struct Box2
     public bool ContainsInclusive(Box2 point)
     {
         return ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
+    }
+    public bool Collides(Box2 point)
+    {
+        return ContainsInclusive(point.Min) || ContainsInclusive(point.Max);
     }
 
     public bool ContainsExclusive(Box2 point)

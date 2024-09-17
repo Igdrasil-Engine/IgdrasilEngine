@@ -1,4 +1,6 @@
-﻿namespace IgdrasilEngine.Engine.IO.Container.References;
+﻿using IgdrasilEngine.Engine.IO.Container;
+
+namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class SignedNumberReference : Reference
 {

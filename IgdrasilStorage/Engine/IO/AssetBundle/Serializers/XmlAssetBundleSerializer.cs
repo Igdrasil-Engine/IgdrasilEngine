@@ -1,16 +1,17 @@
 ﻿using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
-using IgdrasilEngine.Engine.IO.Container.References;
+using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Container;
 
-namespace IgdrasilEngine.Engine.IO.Container.Serializers;
+namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
-public class XmlContainerSerializer : IContainerSerializer
+public class XmlAssetBundleSerializer : IAssetBundleSerializer
 {
 
-    public XmlContainerSerializer() { }
+    public XmlAssetBundleSerializer() { }
 
-    public byte[] Serialize(UniversalObjectContainer container)
+    public byte[] Serialize(AssetBundle container)
     {
         var xml = new XDocument();
         var containerXml = new XElement("container");
@@ -77,20 +78,20 @@ public class XmlContainerSerializer : IContainerSerializer
         return referenceXml;
     }
 
-    public UniversalObjectContainer? Deserialize(byte[] data)
+    public AssetBundle? Deserialize(byte[] data)
     {
         var xml = new XmlDocument();
         using(var memoryStream = new MemoryStream(data, false))
             xml.Load(new StreamReader(memoryStream));
         
-        var container = new UniversalObjectContainer();
+        var container = new AssetBundle();
         var root = xml.DocumentElement;
         if (root is not { Name: "container" }) return null;
         
         foreach (XmlElement blockXml in root)
             if (blockXml.Name == "block")
             {
-                var block = new ContainerDataBlock(Guid.Parse(
+                var block = new BundleDataBlock(Guid.Parse(
                     blockXml.Attributes.GetNamedItem("guid")?.Value 
                     ?? throw new XmlException("Block without guid attribute!")),
                     Type.GetType(blockXml.Attributes.GetNamedItem("type")?.Value 

@@ -112,7 +112,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
 
             Engine.IgdrasilEngine.Context.SetBlend(_tilemap.SourceBlend, _tilemap.DestinationBlend);
             state.Material.SetSystemProperties(Vector4.One, state.ZIndex,  
-                viewport.WorldToView(Matrix3x3.Expand(state.Transform)));
+                viewport.WorldToView(Matrix3x3.Expand(state.Transform)).Transpose);
             state.Material.Apply();
 
 
