@@ -25,89 +25,88 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
     }
     public void Add(T value)
     {
-        _root.Add(value);
-    }
-    public void SafeAdd(T value)
-    {
-        _stack.Push(_root);
-        while (_stack.Count > 0)
+        lock (_root)
         {
-            var node = _stack.Pop();
-            node.Add(value, _stack);
-            if (node is Branch branch)
-                branch.UpdateAABB();
+            Monitor.Enter(_root);
+                
+            _root.Add(value);
+                
+            Monitor.Exit(_root);
         }
     }
 
     public void OptimizedAdd(T value)
     {
-        _root.OptimizedAdd(value);
-    }
-    public void SafeOptimizedAdd(T value)
-    {
-        _stack.Push(_root);
-        while (_stack.Count > 0)
+        lock (_root)
         {
-            var node = _stack.Pop();
-            node.OptimizedAdd(value, _stack);
-            if (node is Branch branch)
-                branch.UpdateAABB();
+            Monitor.Enter(_root);
+                
+            _root.OptimizedAdd(value);
+                
+            Monitor.Exit(_root);
         }
     }
     
     public void Remove(T value)
     {
-        _root.Remove(value);
-    }
-    public void SafeRemove(T value)
-    {
-        _stack.Push(_root);
-        while (_stack.Count > 0)
+        lock (_root)
         {
-            var node = _stack.Pop();
-            node.Remove(value, _stack);
-            if (node is not Branch branch) continue;
-            if (branch.Left == null && branch.Right == null)
-            {
-                if (branch.Parent == null) return;
-                if (branch.Parent.Left == branch)
-                    branch.Parent.Left = null;
-                else
-                    branch.Parent.Right = null;
-            }
-            else branch.UpdateAABB();
+            Monitor.Enter(_root);
+                
+            _root.Remove(value);
+                
+            Monitor.Exit(_root);
         }
     }
 
     public void Clear()
     {
-        _root.Left = null;
-        _root.Right = null;
-        _root.AABB = new Box2(Vector2.Zero, Vector2.Zero);
+        lock (_root)
+        {
+            Monitor.Enter(_root);
+                
+            _root.Left = null;
+            _root.Right = null;
+            _root.AABB = new Box2(Vector2.Zero, Vector2.Zero);
+                
+            Monitor.Exit(_root);
+        }
     }
 
     public void FindNearest(Vector2 position, float radius, List<T> result)
     {
-        _root.FindNearestFwd(position, radius, result);
-    }
-    public void SafeFindNearest(Vector2 position, float radius, ref List<T> result)
-    {
-        _stack.Push(_root);
-        while (_stack.Count > 0)
+        lock (_root)
         {
-            var node = _stack.Pop();
-            node.FindNearestFwd(position, radius, result, _stack);
+            Monitor.Enter(_root);
+                
+            _root.FindNearestFwd(position, radius, result);
+                
+            Monitor.Exit(_root);
         }
     }
 
     public void Raycast(Ray ray, List<T> result)
     {
-        _root.Raycast(ray, result);
+        lock (_root)
+        {
+            Monitor.Enter(_root);
+                
+            _root.Raycast(ray, result);
+                
+            Monitor.Exit(_root);
+        }
     }
 
     public void Linecast(Line line, List<T> result)
     {
-        _root.Linecast(line, result);
+        lock (_root)
+        {
+            Monitor.Enter(_root);
+                
+            _root.Linecast(line, result);
+                
+            Monitor.Exit(_root);
+        }
     }
     
     public List<T> FindNearest(Vector2 position, float radius)
@@ -116,21 +115,29 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
         FindNearest(position, radius, result);
         return result;
     }
-    public List<T> SafeFindNearest(Vector2 position, float radius)
-    {
-        var result = new List<T>();
-        SafeFindNearest(position, radius, ref result);
-        return result;
-    }
     
 
     public void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
     {
-        _root.Render(vertices, triangles);
+        lock (_root)
+        {
+            Monitor.Enter(_root);
+                
+            _root.Render(vertices, triangles);
+                
+            Monitor.Exit(_root);
+        }
     }
     public void Collisions(Box2 aabb, List<T> result)
     {
-        _root.CollisionsFwd(aabb, result);
+        lock (_root)
+        {
+            Monitor.Enter(_root);
+                
+            _root.CollisionsFwd(aabb, result);
+                
+            Monitor.Exit(_root);
+        }
     }
     public List<T> Collisions(Box2 aabb)
     {
@@ -168,24 +175,38 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
         
         public void FindNearestBwd(Vector2 position, float radius, List<T> result)
         {
-            if (Parent == null) return;
-            if (Parent.Left == this)
-                Parent.Right?.FindNearestFwd(position, radius, result);
-            else
-                Parent.Left?.FindNearestFwd(position, radius, result);
-            Parent.FindNearestBwd(position, radius, result);
+            lock (Root)
+            {
+                Monitor.Enter(Root);
+                
+                if (Parent == null) return;
+                if (Parent.Left == this)
+                    Parent.Right?.FindNearestFwd(position, radius, result);
+                else
+                    Parent.Left?.FindNearestFwd(position, radius, result);
+                Parent.FindNearestBwd(position, radius, result);
+                
+                Monitor.Exit(Root);
+            }
         }
 
         public abstract void CollisionsFwd(Box2 aabb, List<T> result);
 
         public void CollisionsBwd(Box2 aabb, List<T> result)
         {
-            if (Parent == null) return;
-            if (Parent.Left == this)
-                Parent.Right?.CollisionsFwd(aabb, result);
-            else
-                Parent.Left?.CollisionsFwd(aabb, result);
-            Parent.CollisionsBwd(aabb, result);
+            lock (Root)
+            {
+                Monitor.Enter(Root);
+                
+                if (Parent == null) return;
+                if (Parent.Left == this)
+                    Parent.Right?.CollisionsFwd(aabb, result);
+                else
+                    Parent.Left?.CollisionsFwd(aabb, result);
+                Parent.CollisionsBwd(aabb, result);
+                
+                Monitor.Exit(Root);
+            }
         }
 
         public abstract void Linecast(Line line, List<T> result);
@@ -521,20 +542,27 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
 
         public void Relocate()
         {
-            // if (Parent == null)
-            // {
-            //     OptimizedAdd(_value);
-            //     return;
-            // }
-            Root.Remove(_value);
-            // Parent.UpdateAABB();
-            //
-            // if (Parent.AABB.ContainsInclusive(_value.AABB))
-            // {
-            //     Parent.OptimizedAdd(_value);
-            //     return;
-            // }
-            Root.OptimizedAdd(_value);
+            lock (Root)
+            {
+                Monitor.Enter(Root);
+
+                // if (Parent == null)
+                // {
+                //     OptimizedAdd(_value);
+                //     return;
+                // }
+                Root.Remove(_value);
+                Root.OptimizedAdd(_value);
+                // Parent.UpdateAABB();
+                //
+                // if (Parent.AABB.ContainsInclusive(_value.AABB))
+                // {
+                //     Parent.OptimizedAdd(_value);
+                //     return;
+                // }
+
+                Monitor.Exit(Root);
+            }
         }
 
         public override void OptimizedAdd(T value)

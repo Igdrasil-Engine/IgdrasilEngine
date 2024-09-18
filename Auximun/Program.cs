@@ -40,10 +40,10 @@ Initialize(new WindowOptions {
     Title = "Game",
     WindowBorder = WindowBorder.Fixed,
     FramesPerSecond = 60,
-    UpdatesPerSecond = 60,
+    UpdatesPerSecond = -1,
     PreferredDepthBufferBits = 32,
     VideoMode = VideoMode.Default,
-    VSync = true
+    VSync = false
 }, RenderEngine.OpenGL, 8);
 
 
@@ -279,8 +279,8 @@ tilemap.AddTileToTilemap("bottle", new TileWithColliders("bottle", new[]
 {
     new TileCollider()
 }));
-for (var y = -3; y <= 3; y++)
-    for (var x = -3; x <= 3; x++)
+for (var y = -10; y <= 10; y++)
+    for (var x = -10; x <= 10; x++)
         tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);

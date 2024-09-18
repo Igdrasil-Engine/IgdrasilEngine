@@ -20,91 +20,83 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
     {
         return _root.Depth();
     }
+
     public void Add(T value)
     {
-        _root.Add(value);
-    }
-    public void SafeAdd(T value)
-    {
-        _stack.Push(_root);
-        while (_stack.Count > 0)
+        lock (_root)
         {
-            var node = _stack.Pop();
-            node.Add(value, _stack);
-            if (node is Branch branch)
-                branch.UpdateAABB();
+            Monitor.Enter(_root);
+            _root.Add(value);
+            Monitor.Exit(_root);
         }
     }
 
     public void OptimizedAdd(T value)
     {
-        _root.OptimizedAdd(value);
-    }
-    public void SafeOptimizedAdd(T value)
-    {
-        _stack.Push(_root);
-        while (_stack.Count > 0)
+        lock (_root)
         {
-            var node = _stack.Pop();
-            node.OptimizedAdd(value, _stack);
-            if (node is Branch branch)
-                branch.UpdateAABB();
+            Monitor.Enter(_root);
+            
+            _root.OptimizedAdd(value);
+            
+            Monitor.Exit(_root);
         }
     }
-    
+
     public void Remove(T value)
     {
-        _root.Remove(value);
-    }
-    public void SafeRemove(T value)
-    {
-        _stack.Push(_root);
-        while (_stack.Count > 0)
+        lock (_root)
         {
-            var node = _stack.Pop();
-            node.Remove(value, _stack);
-            if (node is not Branch branch) continue;
-            if (branch.Left == null && branch.Right == null)
-            {
-                if (branch.Parent == null) return;
-                if (branch.Parent.Left == branch)
-                    branch.Parent.Left = null;
-                else
-                    branch.Parent.Right = null;
-            }
-            else branch.UpdateAABB();
+            Monitor.Enter(_root);
+            
+            _root.Remove(value);
+            
+            Monitor.Exit(_root);
         }
     }
 
     public void FindNearest(Vector2 position, float radius, List<T> result)
     {
-        _root.FindNearestFwd(position, radius, result);
-    }
-    public void SafeFindNearest(Vector2 position, float radius, ref List<T> result)
-    {
-        _stack.Push(_root);
-        while (_stack.Count > 0)
+        lock (_root)
         {
-            var node = _stack.Pop();
-            node.FindNearestFwd(position, radius, result, _stack);
+            Monitor.Enter(_root);
+            
+            _root.FindNearestFwd(position, radius, result);
+            
+            Monitor.Exit(_root);
         }
     }
-    
+
     public List<T> FindNearest(Vector2 position, float radius)
     {
         var result = new List<T>();
         FindNearest(position, radius, result);
         return result;
     }
-    public List<T> SafeFindNearest(Vector2 position, float radius)
-    {
-        var result = new List<T>();
-        SafeFindNearest(position, radius, ref result);
-        return result;
-    }
+
     public void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
     {
-        _root.Render(vertices, triangles);
+        lock (_root)
+        {
+            Monitor.Enter(_root);
+            
+            _root.Render(vertices, triangles);
+            
+            Monitor.Exit(_root);
+        }
+    }
+    public void Clear()
+    {
+        lock (_root)
+        {
+            Monitor.Enter(_root);
+                
+            _root.Left = null;
+            _root.Right = null;
+            _root.AABB = new Box2(Vector2.Zero, Vector2.Zero);
+                
+            Monitor.Exit(_root);
+        }
     }
 
 
@@ -122,7 +114,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         }
 
         public abstract uint Depth();
-        
+
         public abstract void Add(T value);
         public abstract void Add(T value, Stack<Node> stack);
         public abstract void OptimizedAdd(T value);
@@ -132,17 +124,23 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result);
         public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack);
         public abstract void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles);
+
         public void FindNearestBwd(Vector2 position, float radius, List<T> result)
         {
-            if (Parent == null) return;
-            if (Parent.Left == this)
-                Parent.Right?.FindNearestFwd(position, radius, result);
-            else
-                Parent.Left?.FindNearestFwd(position, radius, result);
-            Parent.FindNearestBwd(position, radius, result);
+            lock (Root)
+            {
+                Monitor.Enter(Root);
+                if (Parent == null) return;
+                if (Parent.Left == this)
+                    Parent.Right?.FindNearestFwd(position, radius, result);
+                else
+                    Parent.Left?.FindNearestFwd(position, radius, result);
+                Parent.FindNearestBwd(position, radius, result);
+                Monitor.Exit(Root);
+            }
         }
-        
-       
+
+
         protected void RemoveCurrentNode()
         {
             if (Parent == null) return;
@@ -161,7 +159,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
                     Parent.RemoveCurrentNode();
                 else
                     Parent.Replace(Parent.Left);
-                
+
             }
         }
 
@@ -176,13 +174,16 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
             Parent.UpdateAABB();
         }
     }
-    
+
     public class Branch : Node
     {
         protected internal Node? Left;
         protected internal Node? Right;
-        
-        public Branch(Branch? parent, Branch root) : base(new Box2(Vector2.Zero, Vector2.Zero), parent, root) { }
+
+        public Branch(Branch? parent, Branch root) : base(new Box2(Vector2.Zero, Vector2.Zero), parent, root)
+        {
+        }
+
         public override uint Depth()
         {
             var left = Left?.Depth() ?? 0;
@@ -207,6 +208,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
                     Right = new Leaf(this, Root, value);
                 else Right.Add(value);
             }
+
             UpdateAABB();
         }
 
@@ -237,7 +239,11 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
             if (left < right)
             {
                 if (Left == null)
+                {
                     Left = new Leaf(this, Root, value);
+                    Balance();
+                    UpdateAABB();
+                }
                 else if (left <= 0)
                     Left.OptimizedAdd(value);
                 else
@@ -254,7 +260,11 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
             else
             {
                 if (Right == null)
+                {
                     Right = new Leaf(this, Root, value);
+                    Balance();
+                    UpdateAABB();
+                }
                 else if (right <= 0)
                     Right.OptimizedAdd(value);
                 else
@@ -268,11 +278,12 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
                     node.UpdateAABB();
                 }
             }
+
             UpdateAABB();
         }
 
         public override void OptimizedAdd(T value, Stack<Node> stack)
-        { 
+        {
             var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
             var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
 
@@ -316,6 +327,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         {
             RemoveHoles();
         }
+
         private void RemoveHoles()
         {
             if (Left == null)
@@ -328,8 +340,10 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
                         br.RemoveHoles();
                     Replace(Right);
                 }
+
                 return;
             }
+
             if (Right == null)
             {
                 if (Left == null)
@@ -340,13 +354,14 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
                         br.RemoveHoles();
                     Replace(Left);
                 }
+
                 return;
             }
         }
 
         public override void Remove(T value)
         {
-            
+
             Left?.Remove(value);
             Right?.Remove(value);
             if (Left == null && Right == null)
@@ -381,15 +396,15 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
             var i = vertices.Index >>> 2;
             vertices.Update(new[]
             {
-                AABB.Max.X,  AABB.Max.Y, 0.0f, 0.0f,  // top right
-                AABB.Max.X,  AABB.Min.Y, 0.0f, 1.0f,  // bottom right
-                AABB.Min.X,  AABB.Min.Y, 1.0f, 1.0f,  // bottom left
-                AABB.Min.X,  AABB.Max.Y, 1.0f, 0.0f  // top left
+                AABB.Max.X, AABB.Max.Y, 0.0f, 0.0f, // top right
+                AABB.Max.X, AABB.Min.Y, 0.0f, 1.0f, // bottom right
+                AABB.Min.X, AABB.Min.Y, 1.0f, 1.0f, // bottom left
+                AABB.Min.X, AABB.Max.Y, 1.0f, 0.0f // top left
             });
             triangles.Update(new[]
             {
-                i, i + 1, i + 3,   // first triangle
-                i + 1, i + 2, i + 3    // second triangle
+                i, i + 1, i + 3, // first triangle
+                i + 1, i + 2, i + 3 // second triangle
             });
         }
 
@@ -412,7 +427,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
             if (Left == null && Right == null)
                 RemoveCurrentNode();
             else Parent.UpdateAABB();
-            
+
             if (Parent.AABB.ContainsInclusive(value.TreePosition))
             {
                 Parent.OptimizedAdd(value);
@@ -426,7 +441,9 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
     public class Leaf : Node
     {
         private readonly T _value;
-        public Leaf(Branch? parent, Branch root, T value) : base(new Box2(value.TreePosition, value.TreePosition), parent, root)
+
+        public Leaf(Branch? parent, Branch root, T value) : base(new Box2(value.TreePosition, value.TreePosition),
+            parent, root)
         {
             _value = value;
             _value.Location = this;
@@ -449,21 +466,26 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
 
         public void Relocate()
         {
-            // if (Parent == null)
-            // {
-            //     OptimizedAdd(_value);
-            //     return;
-            // }
-            Root.Remove(_value);
-            Root.OptimizedAdd(_value);
-            // Parent.UpdateAABB();
-            //
-            // if (Parent.AABB.ContainsInclusive(_value.TreePosition))
-            // {
-            //     Parent.OptimizedAdd(_value);
-            //     return;
-            // }
-            // Parent.Relocate(_value);
+            lock (Root)
+            {
+                Monitor.Enter(Root);
+                // if (Parent == null)
+                // {
+                //     OptimizedAdd(_value);
+                //     return;
+                // }
+                Root.Remove(_value);
+                Root.OptimizedAdd(_value);
+                // Parent.UpdateAABB();
+                //
+                // if (Parent.AABB.ContainsInclusive(_value.TreePosition))
+                // {
+                //     Parent.OptimizedAdd(_value);
+                //     return;
+                // }
+                // Parent.Relocate(_value);
+                Monitor.Exit(Root);
+            }
         }
 
         public override void OptimizedAdd(T value)
@@ -495,7 +517,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         }
 
         public override void Remove(T value)
-        { 
+        {
             if (!_value.Equals(value)) return;
             RemoveCurrentNode();
         }
@@ -516,6 +538,8 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
             FindNearestFwd(position, radius, result);
         }
 
-        public override void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles) { }
+        public override void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
+        {
+        }
     }
 }
