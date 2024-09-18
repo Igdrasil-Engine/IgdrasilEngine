@@ -3,6 +3,7 @@ using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Lines;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Physics;
+using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.Utils;
@@ -103,6 +104,11 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
     {
         _root.Raycast(ray, result);
     }
+
+    public void Linecast(Line line, List<T> result)
+    {
+        _root.Linecast(line, result);
+    }
     
     public List<T> FindNearest(Vector2 position, float radius)
     {
@@ -121,6 +127,16 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
     public void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
     {
         _root.Render(vertices, triangles);
+    }
+    public void Collisions(Box2 aabb, List<T> result)
+    {
+        _root.CollisionsFwd(aabb, result);
+    }
+    public List<T> Collisions(Box2 aabb)
+    {
+        var result = new List<T>();
+        Collisions(aabb, result);
+        return result;
     }
 
 
@@ -159,6 +175,20 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
                 Parent.Left?.FindNearestFwd(position, radius, result);
             Parent.FindNearestBwd(position, radius, result);
         }
+
+        public abstract void CollisionsFwd(Box2 aabb, List<T> result);
+
+        public void CollisionsBwd(Box2 aabb, List<T> result)
+        {
+            if (Parent == null) return;
+            if (Parent.Left == this)
+                Parent.Right?.CollisionsFwd(aabb, result);
+            else
+                Parent.Left?.CollisionsFwd(aabb, result);
+            Parent.CollisionsBwd(aabb, result);
+        }
+
+        public abstract void Linecast(Line line, List<T> result);
     }
     
     public class Branch : Node
@@ -397,11 +427,18 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
 
         public override void Raycast(Ray ray, List<T> result)
         {
-            if (!Physics.Physics.Intersection(ray, AABB).HasValue) return;
+            if (Physics.Physics.Intersection(ray, AABB) == null) return;
             Left?.Raycast(ray, result);
             Right?.Raycast(ray, result);
         }
 
+        public override void Linecast(Line line, List<T> result)
+        { 
+            if (Physics.Physics.Intersection(line, AABB) == null) return;
+            Left?.Linecast(line, result);
+            Right?.Linecast(line, result);
+        }
+        
         protected internal void UpdateAABB()
         {
             if (Left == null && Right == null) return;
@@ -484,6 +521,13 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
                 i, i + 1, i + 3,   // first triangle
                 i + 1, i + 2, i + 3    // second triangle
             });
+        }
+
+        public override void CollisionsFwd(Box2 aabb, List<T> result)
+        {
+            if (!AABB.Collides(aabb)) return;
+            Left?.CollisionsFwd(aabb, result);
+            Right?.CollisionsFwd(aabb, result);
         }
     }
 
@@ -610,7 +654,13 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
 
         public override void Raycast(Ray ray, List<T> result)
         {
-            if (Physics.Physics.Intersection(ray, AABB).HasValue)
+            if (Physics.Physics.Intersection(ray, AABB) != null)
+                result.Add(_value);
+        }
+
+        public override void Linecast(Line line, List<T> result)
+        {
+            if (Physics.Physics.Intersection(line, AABB) != null)
                 result.Add(_value);
         }
 
@@ -629,6 +679,12 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
                 i, i + 1, i + 3,   // first triangle
                 i + 1, i + 2, i + 3    // second triangle
             });
+        }
+
+        public override void CollisionsFwd(Box2 aabb, List<T> result)
+        {
+            if (AABB.Collides(aabb))
+                result.Add(_value);
         }
     }
 }

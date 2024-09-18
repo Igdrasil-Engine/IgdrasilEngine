@@ -15,7 +15,7 @@ public class BoxCollider : RectBVH2DTransform<BoxCollider>, ITransformable
     private Vector2 _size = Vector2.One;
     private float _rotation;
 
-    public Event<Hit> OnCollision { get; } = new();
+    public Event<Hit> OnCollision { set; get; } = new();
     
     public Entity? Entity
     {
@@ -55,7 +55,7 @@ public class BoxCollider : RectBVH2DTransform<BoxCollider>, ITransformable
         }
     }
 
-    private Matrix3x3 Transform
+    public Matrix3x3 Transform
     {
         get
         {
@@ -97,10 +97,19 @@ public class BoxCollider : RectBVH2DTransform<BoxCollider>, ITransformable
     private readonly List<BoxCollider> _buffer = new();
     public void TestCollision()
     {
-        FindNearest(0.1f, _buffer);
+        Collisions(_buffer);
         foreach (var collider in _buffer)
         {
+            var point = Physics.BoxCollision(Vector2.One, Transform, Vector2.One, collider.Transform);
+            if (!point.HasValue) return;
             
+            var dir = new Vector2(collider.Transform.Inverted() * new Vector3(point.Value));
+            var normal = MathF.Abs(dir.X) > MathF.Abs(dir.Y) 
+                ? new Vector2(MathF.Sign(dir.X), 0) 
+                : new Vector2(0, MathF.Sign(dir.Y));
+
+            OnCollision.Invoke(new Hit(Entity, collider, point.Value,-normal));
+            collider.OnCollision.Invoke(new Hit(collider.Entity, this, point.Value, normal));
         }
         _buffer.Clear();
     }

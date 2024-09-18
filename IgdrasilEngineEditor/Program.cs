@@ -342,3 +342,20 @@
 // Console.WriteLine($"World:\n{worldMtx}");
 // Console.WriteLine($"View:\n{viewport.WorldToView(worldMtx)}");
 
+using IgdrasilEngine.Editor.Tools;
+using IgdrasilEngine.Engine.Graphics.Structures;
+
+var paths = Directory.GetFiles(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\2D Pixel Dungeon Asset Pack", "*.png", SearchOption.AllDirectories);
+
+
+var images = new RawImage[paths.Length];
+for (var i = 0; i < paths.Length; i++)
+{
+    Console.WriteLine($"File: {paths[i]}");
+    using var input = new FileStream(paths[i], FileMode.Open);
+    images[i] = new RawImage(input);
+}
+
+var atlas = AtlasGenerator.GenerateAtlas(images, out var remappers);
+using var output = new FileStream(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\atlas.png", FileMode.Create);
+atlas.SavePng(output);

@@ -1,4 +1,6 @@
-﻿namespace IgdrasilEngine.Engine.Math;
+﻿using IgdrasilEngine.Engine.Math.Vectors;
+
+namespace IgdrasilEngine.Engine.Math;
 
 public static class Math
 {
@@ -11,5 +13,15 @@ public static class Math
         var dst = b - a;
         if (dst == 0) return 0;
         return (x - a) / dst;
+    }
+    public static float Clamp(float value, float min, float max)
+    {
+        return MathF.Min(max, MathF.Max(min, value));
+    }
+
+    public static Vector2 Reflect(Vector2 vector, Vector2 normal)
+    {
+        var normalLength = 2 * Vector2.Dot(normal, vector) / normal.LengthSquared;
+        return vector - normal * normalLength;
     }
 }

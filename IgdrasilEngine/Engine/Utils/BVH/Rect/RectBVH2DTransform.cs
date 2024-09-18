@@ -12,6 +12,10 @@ public abstract class RectBVH2DTransform<T> : Component where T : RectBVH2DTrans
     {
         Location?.FindNearestBwd(AABB.Center, radius, result);
     }
+    public void Collisions(List<T> result)
+    {
+        Location?.CollisionsBwd(AABB, result);
+    }
 
     public List<T> FindNearest(float radius)
     {

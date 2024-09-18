@@ -8,7 +8,9 @@ public class Rigidbody : ECS.System
 {
     public override void Start(Entity entity)
     {
-        
+        var collider = entity.GetFirstComponent<BoxCollider>();
+        if (collider == null) return;
+        collider.OnCollision += OnCollision;
     }
 
     public override void Update(Entity entity, float deltaTime)
@@ -17,20 +19,32 @@ public class Rigidbody : ECS.System
         if (transform == null) return;
         var rigidbody = entity.GetFirstComponent<RigidbodyData>();
         if (rigidbody == null || rigidbody.IsStatic) return;
+        var colliders = entity.GetComponents<BoxCollider>();
+        if (colliders == null) return;
 
-        var delta = rigidbody.Acceleration * deltaTime;
+        foreach (var collider in colliders.OfType<BoxCollider>())
+            collider.TestCollision();
         
-        // TODO: Test Collision
-        
-        rigidbody.Velocity += delta;
+        rigidbody.Velocity += rigidbody.Acceleration * deltaTime;
         transform.Position += rigidbody.Velocity * deltaTime;
         rigidbody.Acceleration = Vector2.Zero;
     }
-    
-    
+
+    private static void OnCollision(Hit hit)
+    {
+        if (hit.Source == null) return;
+        var transform = hit.Source.GetFirstComponent<Transform>();
+        if (transform == null) return;
+        var rigidbody = hit.Source.GetFirstComponent<RigidbodyData>();
+        if (rigidbody == null || rigidbody.IsStatic) return;
+        rigidbody.Acceleration = Math.Math.Reflect(rigidbody.Acceleration, hit.Normal);
+        rigidbody.Velocity = Math.Math.Reflect(rigidbody.Velocity, hit.Normal);
+    }
 
     public override void End(Entity entity)
     {
-        
+        var collider = entity.GetFirstComponent<BoxCollider>();
+        if (collider == null) return;
+        collider.OnCollision -= OnCollision;
     }
 }
