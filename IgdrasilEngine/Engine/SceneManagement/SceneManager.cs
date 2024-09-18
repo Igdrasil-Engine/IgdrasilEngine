@@ -1,0 +1,57 @@
+﻿
+namespace IgdrasilEngine.Engine.SceneManagement;
+
+public static class SceneManager
+{
+    internal static Scene? Current { get; private set; }
+    private static Dictionary<string, Scene> _scenes = new();
+    
+    public static Scene GetScene(string name)
+    {
+        return _scenes[name];
+    }
+
+    public static void Add(string name, Scene scene)
+    {
+        _scenes.Add(name, scene);
+    }
+    
+    public static bool Load(int id)
+    {
+        id++;
+        if (_scenes.Values.Count < id) return false;
+        using var enumerator = _scenes.Values.GetEnumerator();
+        Scene? scene = null;
+        while (id != 0 && enumerator.MoveNext())
+        {
+            scene = enumerator.Current;
+            id--;
+        }
+        
+        if (scene == null) return false;
+        if (Equals(scene, Current)) return false;
+        Load(scene);
+        return true;
+    }
+    public static bool Load(string name)
+    {
+        if (!_scenes.TryGetValue(name, out var scene)) return false;
+        if (Equals(scene, Current)) return false;
+        Load(scene);
+        return true;
+    }
+    private static void Load(Scene scene)
+    {
+        Unload();
+        Current = scene;
+        Physics.Physics.Load(Current);
+        Current.Start();
+    }
+    private static void Unload()
+    {
+        if (Current == null) return;
+        Current.End();
+        Current = null;
+        Physics.Physics.Unload();
+    }
+}

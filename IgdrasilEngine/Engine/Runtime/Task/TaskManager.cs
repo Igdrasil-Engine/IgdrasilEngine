@@ -1,0 +1,272 @@
+﻿using IgdrasilEngine.Engine.Exceptions;
+using IgdrasilEngine.Engine.Runtime.Tasks;
+
+namespace IgdrasilEngine.Engine.Runtime;
+
+public static class TaskManager
+{
+    private const double MinTpsChangeRate = 0.1;
+    private const double MaxTpsChangeRate = 0.5;
+    private static Queue<ITask> _workerWaitlist = new();
+    private static ThreadPool[] _workerPools;
+    
+    private static Queue<ITask> _renderWaitlist = new();
+    private static List<ITask> _renderTasks = new();
+
+    
+    public static void Initialize(int workerThreads)
+    {
+        _workerPools = new ThreadPool[workerThreads];
+        for (var i = 0; i < _workerPools.Length; i++)
+        {
+            var rate = (double) i / (_workerPools.Length - 1);
+            rate = MinTpsChangeRate + (MaxTpsChangeRate - MinTpsChangeRate) * rate;
+            _workerPools[i] = new ThreadPool($"Worker-{i}", rate);
+        }
+
+        Thread.CurrentThread.Name = "RenderThread";
+    }
+    private static void Remove<T>(this Queue<T> queue, T itemToRemove) where T : class
+    {
+        var list = queue.ToList();
+        queue.Clear();
+        foreach (var item in list.Where(item => item != itemToRemove))
+            queue.Enqueue(item);
+    }
+    
+    public static void Start()
+    {
+        foreach (var workerPool in _workerPools)
+            workerPool.Start();
+    }
+    public static void Stop()
+    {
+        foreach (var workerPool in _workerPools)
+            workerPool.Stop();
+    }
+
+    public static void AddTask(ITask task)
+    {
+        _workerWaitlist.Enqueue(task);
+    }
+    public static void CancelTask(ITask task)
+    {
+        _workerWaitlist.Remove(task);
+        foreach (var workerPool in _workerPools)
+            workerPool.CancelTask(task);
+        
+    }
+    public static void AddTask(Action task, Func<bool> condition, Func<bool> expires, bool needWait = false)
+    {
+        AddTask(new SimpleTask(task, condition, expires, needWait));
+    }
+    public static void AddTask(Action task, Func<bool> condition, bool needWait = false)
+    {
+        AddTask(new SimpleTask(task, condition, () => false, needWait));
+    }
+    public static void AddTask(Action task, bool needWait = false)
+    {
+        AddTask(task, () => true, needWait);
+    }
+    public static void AddRenderTask(ITask task)
+    {
+        _renderWaitlist.Enqueue(task);
+    }
+    public static void AddRenderTask(Action task)
+    {
+        AddRenderTask(new SimpleTask(task, () => true, () => false, false));
+    }
+    
+    public static void Update()
+    {
+        foreach (var workerPool in _workerPools)
+            if (workerPool.IsTasksRequested)
+            {
+                var updated = false;
+                var rate = workerPool.Tps;
+                while (rate >= 0 && _workerWaitlist.TryDequeue(out var task))
+                {
+                    if (task == null) continue;
+                    workerPool.AddTask(task);
+                    rate--;
+                    updated = true;
+                }
+
+                if (updated)
+                {
+                    // TODO: Delete debug console writer
+                    // Console.WriteLine($"{workerPool.Name} request more tasks!");
+                    workerPool.CompleteRequest();
+                }
+                if (_workerWaitlist.Count == 0) break;
+            }
+    }
+
+    public static void WaitAll()
+    {
+        while (_workerWaitlist.Count > 0 || _workerPools.Any(pool => !pool.IsTasksRequested))
+            Update();
+    }
+
+    public static void Wait()
+    {
+        while (_workerWaitlist.Any(task => task.NeedWait) || _workerPools.Any(pool => pool.NeedWait))
+            Update();
+    }
+
+    public static void RenderUpdate()
+    {
+        while (_renderWaitlist.TryDequeue(out var task))
+        {
+            if (task == null || task.IsExpired()) continue;
+            if (task.CanExecute())
+            {
+                try
+                {
+                    task.Execute();
+                }
+                catch (Exception e)
+                {
+                    throw new EngineTaskException("Exception in Render Thread", e);
+                }
+            }
+            else _renderTasks.Add(task);
+        }
+        _renderTasks.ForEach(task => _renderWaitlist.Enqueue(task));
+        _renderTasks.Clear();
+    }
+
+    private class ThreadPool
+    {
+        public string Name { get; }
+        private readonly double _tpsChangeRate;
+        private bool _running;
+        private readonly Thread _thread;
+        private readonly Queue<ITask> _tasks = new();
+        private readonly List<ITask> _waitlist = new();
+        private long _lastRequestTime;
+        private int _executedTasks;
+        private bool _requested;
+        public bool IsTasksRequested
+        {
+            get => _requested;
+            private set
+            {
+                _requested = value;
+                if (!_requested)
+                {
+                    _lastRequestTime = DateTime.Now.Ticks;
+                    _executedTasks = 0;
+                    return;
+                }
+                Tps *= 1 - _tpsChangeRate;
+                Tps += _tpsChangeRate * _executedTasks / TimeSpan.FromTicks(DateTime.Now.Ticks - _lastRequestTime).TotalSeconds;
+            }
+        }
+        public bool NeedWait { get; private set; }
+        public double Tps { get; private set; } = 5;
+
+        public ThreadPool(string name, double tpsChangeRate)
+        {
+            Name = name;
+            _tpsChangeRate = tpsChangeRate;
+            _thread = new Thread(ThreadStart)
+            {
+                Name = name
+            };
+            _lastRequestTime = DateTime.Now.AddMilliseconds(-1).Ticks;
+            _executedTasks = 0;
+            IsTasksRequested = true;
+            _running = true;
+        }
+
+        public void AddTask(ITask task)
+        {
+            _tasks.Enqueue(task);
+        }
+        public void CancelTask(ITask task)
+        {
+            _tasks.Remove(task);
+        }
+        public void AddTasks(IEnumerable<ITask> tasks)
+        {
+            foreach (var task in tasks)
+                AddTask(task);
+        }
+
+        public void CompleteRequest()
+        {
+            lock (this)
+            {
+                IsTasksRequested = false;
+                Monitor.Pulse(this);
+            }
+        }
+
+        public void Start()
+        {
+            _thread.Start();
+        }
+        public void Stop()
+        {
+            _running = false;
+            IsTasksRequested = true;
+        }
+
+        private void ThreadStart()
+        {
+            while (_running) Update();
+        }
+        private void Update()
+        {
+            lock (this)
+            {
+                if (IsTasksRequested) return;
+                if (_tasks.TryDequeue(out var task))
+                {
+                    NeedWait = true;
+                    var waitNeeded = false;
+                    do
+                    {
+                        if (task.IsExpired()) continue;
+                        if (task.CanExecute())
+                        {
+                            try
+                            {
+                                task.Execute();
+                            }
+                            catch (Exception e)
+                            {
+                                throw new EngineTaskException($"Exception in {_thread.Name}", e);
+                            }
+
+                            _executedTasks++;
+                        }
+                        else
+                        {
+                            if (task.NeedWait) waitNeeded = true;
+                            _waitlist.Add(task);
+                        }
+                    } while (_tasks.TryDequeue(out task));
+
+                    NeedWait = waitNeeded;
+                    if (_waitlist.Count == 0)
+                    {
+                        IsTasksRequested = true;
+                        Monitor.Wait(this);
+                    }
+                    else
+                    {
+                        _waitlist.ForEach(task => _tasks.Enqueue(task));
+                        _waitlist.Clear();
+                    }
+                }
+                else
+                {
+                    IsTasksRequested = true;
+                    Monitor.Wait(this);
+                }
+            }
+        }
+    }
+}

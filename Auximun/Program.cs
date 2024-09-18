@@ -1,64 +1,187 @@
 ﻿using Auximun;
+using IgdrasilEngine.Editor;
+using IgdrasilEngine.Editor.Drawables;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics.Buffers;
+using IgdrasilEngine.Engine.ECS.Events;
+using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Drawables;
+using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Materials;
+using IgdrasilEngine.Engine.Input;
+using IgdrasilEngine.Engine.Input.Actions;
+using IgdrasilEngine.Engine.Input.Bindings.Mouse;
+using IgdrasilEngine.Engine.Input.Interactions;
+using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Physics;
+using IgdrasilEngine.Engine.Physics.Components;
+using IgdrasilEngine.Engine.Render;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
+using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap;
 using IgdrasilEngine.Engine.UI.Components;
 using IgdrasilEngine.Engine.UI.Systems;
-using OpenTK.Graphics.OpenGL;
-using OpenTK.Mathematics;
-using OpenTK.Windowing.Common;
-using OpenTK.Windowing.Desktop;
+using Silk.NET.Input;
+using Silk.NET.Maths;
+using Silk.NET.OpenGL;
+using Silk.NET.Windowing;
 using static IgdrasilEngine.Engine.IgdrasilEngine;
-using Transform = IgdrasilEngine.Engine.Objects.Components.Transform;
+using Button = IgdrasilEngine.Engine.UI.Components.Button;
+using Random = IgdrasilEngine.Engine.Utils.Random;
 
-Initialize(new NativeWindowSettings
-{
-    API = ContextAPI.OpenGL,
-    APIVersion = new Version(4,6),
-    ClientSize = new Vector2i(1280, 720),
+var random = new Random();
+Initialize(new WindowOptions {
+    API = GraphicsAPI.None,
+    Position = new Vector2D<int>(100, 100),
+    Size = new Vector2D<int>(1280, 720),
     Title = "Game",
     WindowBorder = WindowBorder.Fixed,
-    Flags = ContextFlags.Default,
-    Profile = ContextProfile.Core,
-    AutoIconify = true,
-    DepthBits = 32,
-    Vsync = VSyncMode.Adaptive
+    FramesPerSecond = 60,
+    UpdatesPerSecond = 60,
+    PreferredDepthBufferBits = 32,
+    VideoMode = VideoMode.Default,
+    VSync = true
+}, RenderEngine.OpenGL, 8);
+
+
+InputSystem.CurrentMapping = "Default";
+var system = new InputSystem();
+var invoker = new Event<Vector2I>();
+
+TaskManager.AddTask(() =>
+{
+    InputSystem.SelectMouse(0);
+    InputSystem.SelectKeyboard(0);
+    
+    var action = new ButtonAction(new SimpleInteraction());
+    action.Performed += (device, o) =>
+    {
+        if (device is IMouse mouse)
+            invoker.Invoke(new Vector2I((int) mouse.Position.X, (int) mouse.Position.Y));
+    };
+
+    action.AddBinding(InputSystem.CurrentMapping, new MouseClickBinding(MouseButton.Left));
+    system.AddAction("Mouse Click", action);
 });
 
+
 // var font = new MeshTTF().Load(@"D:\Projects\C#Projects\Auximun\Auximun\Roboto\Roboto-Regular.ttf");
-var material = new UnlitSpriteMaterial();
-
-var texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png")
+LoadShader("Unlit", new[]
 {
-    MinFilter = TextureMinFilter.Nearest,
-    MagFilter = TextureMagFilter.Nearest
-};
-TextureBuffer.Add("coin", texture);
+    new ShaderScript(ShaderType.VertexShader, 
+        """
+        #version 330 core
+        
+        layout(location = 0) in vec2 Position;
+        layout(location = 1) in vec2 UV;
+        
+        uniform mat4 transform;
+        uniform float zIndex;
+        
+        out vec2 uv;
+        
+        void main(void)
+        {
+            uv = UV;
+        
+            vec4 pos = transform * vec4(Position, zIndex, 1.0);
+            gl_Position = pos / pos.w;
+        }                             
+        """),
+                                              
+    new ShaderScript(ShaderType.FragmentShader, 
+        """
+        #version 330
+        
+        out vec4 outputColor;
+        
+        uniform vec4 color;
+        in vec2 uv;
+        
+        uniform sampler2D tex;
+        
+        void main()
+        {
+            outputColor = texture(tex, uv) * color;
+        }
+        """)
+});
 
-texture = new Texture(@"D:\Projects\C#Projects\Auximun\Auximun\bottle.png")
+LoadShader("DefaultOutline", new[]
 {
-    MinFilter = TextureMinFilter.Nearest,
-    MagFilter = TextureMagFilter.Nearest
-};
-TextureBuffer.Add("bottle", texture);
+    new ShaderScript(ShaderType.VertexShader, 
+        """
+        #version 330 core
+
+        layout(location = 0) in vec2 Position;
+        layout(location = 1) in vec2 UV;
+
+        uniform mat4 transform;
+        uniform float zIndex;
+
+        out vec2 uv;
+
+        void main(void)
+        {
+            uv = UV;
+        
+            vec4 pos = transform * vec4(Position, zIndex, 1.0);
+            gl_Position = pos / pos.w;
+        }                             
+        """),
+                                              
+    new ShaderScript(ShaderType.FragmentShader, 
+        """
+        #version 330
+
+        out vec4 outputColor;
+
+        uniform vec4 color;
+        in vec2 uv;
+
+        uniform sampler2D tex;
+
+        void main()
+        {
+            vec2 mod = 2 * abs(uv - 0.5);
+            outputColor = color * pow(max(mod.x, mod.y), 10);
+        }
+        """)
+});
+var material = new Material("Unlit");
+
+using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png", FileMode.Open))
+{
+    var coin = new RawImage(stream);
+    coin.Parameters.Add(new RawImage.Parameter(TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest));
+    coin.Parameters.Add(new RawImage.Parameter(TextureParameterName.TextureMagFilter, (int)TextureMinFilter.Nearest));
+    LoadTexture("coin", coin);
+}
+
+
+using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\bottle.png", FileMode.Open))
+{
+    var bottle = new RawImage(stream)
+    {
+        Parameters =
+        {
+            new RawImage.Parameter(TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest),
+            new RawImage.Parameter(TextureParameterName.TextureMagFilter, (int)TextureMinFilter.Nearest)
+        }
+    };
+    LoadTexture("bottle", bottle);
+}
 // TextureBuffer.Load(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());
-
-AddSpriteFromTexture("coin");
-AddSpriteFromTexture("bottle");
 
 var scene = new Scene();
 scene.Systems.Add(new Renderer());
-scene.Systems.Add(new ButtonController(true));
+scene.Systems.Add(new ButtonController());
 
 var collection1 = new Collection();
 var transform = AddComponent(collection1, "bottle", new Vector2(0, 0), null);
-collection1.Systems.Add(new Rotate(true, 1f));
+collection1.Systems.Add(new Rotate(1f));
 scene.Collections["next1"] = collection1;
 var collection2 = new Collection();
 AddComponent(collection2, "coin",new Vector2(1, 1), null);
@@ -87,16 +210,48 @@ AddComponent(collection1, "coin",new Vector2(0, 2), transform);
 scene.Collections["next2"] = collection1;
 
 
+var bvhDraw = new Collection();
+var entity = new Entity();
+entity.AddComponent(new Transform(entity));
+var transformBvhDrawable = new PointBVHDrawable<Transform>
+{
+    BVH = scene.Transforms,
+    Color = Colors.Red
+};
+entity.AddComponent(new PointBVHRenderData<Transform>
+{
+    Drawable = transformBvhDrawable,
+    ZIndex = -2.1f
+});
+var colliderBvhDrawable = new RectBVHDrawable<BoxCollider>
+{
+    BVH = Physics.GetColliders(),
+    Color = Colors.Blue
+};
+entity.AddComponent(new RectBVHRenderData<BoxCollider>
+{
+    Drawable = colliderBvhDrawable,
+    ZIndex = -2
+});
+bvhDraw.Entities.Add(entity);
+scene.Collections["bvh"] = bvhDraw;
+
+
 collection1 = new Collection();
 var camera = new Entity();
-camera.AddComponent(new Transform(camera));
+var t = new Transform(camera)
+{
+    Position = new Vector2(0, 0)
+};
+camera.AddComponent(t);
 camera.AddComponent(new CameraState
 {
-    Context = GetRenderContext()
+    Viewport = new Viewport(t, CameraProjections.Orthographic, 
+        new Vector2I(1280, 720), 10, -10, 10)
 });
 
 collection1.Entities.Add(camera);
-collection1.Systems.Add(new Camera(true));
+collection1.Systems.Add(new Camera());
 scene.Collections["camera"] = collection1;
 
 
@@ -112,19 +267,22 @@ tilemapEntity.AddComponent(new Transform(tilemapEntity)
 var tilemap = new Tilemap<Tile>
 {
     Material = material,
-    ZIndex = -1,
+    ZIndex = 1,
     GridSize = new Vector2(1, 1)
 };
-tilemap.AddTileToTilemap("coin", new Tile(TextureBuffer.Get("coin")));
-tilemap.AddTileToTilemap("bottle", new Tile(TextureBuffer.Get("bottle")));
+tilemap.AddTileToTilemap("coin", new Tile("coin"));
+tilemap.AddTileToTilemap("bottle", new Tile("bottle"));
 for (var y = -3; y <= 3; y++)
     for (var x = -3; x <= 3; x++)
-        tilemap.SetTile(new Vector2i(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
+        tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);
-collection1.Systems.Add(new Rotate(true, -0.1f));
-var button = new Button();
+collection1.Systems.Add(new Rotate(-0.1f));
+
+var button = new Button(invoker);
+button.OnClick += () => Console.WriteLine("Tilemap " + t.Position);
 tilemapEntity.AddComponent(button);
+
 scene.Collections["tilemap"] = collection1;
 
 
@@ -152,7 +310,7 @@ SceneManager.Add("test", scene);
 // LocalizationBuffer.Add("ru", localization);
 // LocalizationBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\locale.yaml", new LanguageYaml());
 
-Start();
+Start("");
 return;
 
 Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
@@ -168,28 +326,37 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
     };
     entity.AddComponent(t);
 
-    var drawable = new Sprite(TextureBuffer.Get(tex));
-    drawable.Scale = new Vector2(1f / drawable.Texture.Width, 1f / drawable.Texture.Height);
-
+    var drawable = new Sprite
+    {
+        TextureName = tex
+    };
     entity.AddComponent(new SpriteRenderData
     {
         Material = material,
         Sprite = drawable,
-        ZIndex = 1
+        ZIndex = -(1f + random.NextNormalizedFloat())
+    });
+    var boxCollider = new BoxCollider(entity)
+    {
+        Scale = new Vector2(0.6f, 0.6f)
+    };
+    entity.AddComponent(boxCollider);
+    var colliderDrawable = new BoxColliderDrawable
+    {
+        Collider = boxCollider,
+        Color = Colors.Green
+    };
+    entity.AddComponent(new BoxColliderRenderData
+    {
+        Drawable = colliderDrawable,
+        ZIndex = -(3f + random.NextNormalizedFloat())
     });
 
-    var button = new Button();
-    button.OnClick.AddListener(() => Console.WriteLine(tex + " " + t.Position));
+    var button = new Button(invoker);
+    button.OnClick += () => Console.WriteLine(tex + " " + t.Position);
     entity.AddComponent(button);
     s.Entities.Add(entity);
     return t;
-}
-
-void AddSpriteFromTexture(string texture)
-{
-    var sprite = new Sprite(TextureBuffer.Get(texture));
-    sprite.Scale = new Vector2(1f / sprite.Texture.Width, 1f / sprite.Texture.Height);
-    SpriteBuffer.Add(texture, sprite);
 }
 
 

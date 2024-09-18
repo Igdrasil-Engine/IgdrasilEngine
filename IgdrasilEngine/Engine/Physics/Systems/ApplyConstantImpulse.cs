@@ -1,0 +1,17 @@
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Physics.Components;
+
+namespace IgdrasilEngine.Engine.Physics.Systems;
+
+public class ApplyConstantImpulse : ECS.System
+{
+    [SerializableField] [EditInInspector] public Vector2 Impulse = new(0, 0);
+    public override void Update(Entity entity, float deltaTime)
+    {
+        var rigidbody = entity.GetFirstComponent<RigidbodyData>();
+        if (rigidbody == null || rigidbody.IsStatic) return;
+        rigidbody.AddImpulse(Impulse);
+    }
+}

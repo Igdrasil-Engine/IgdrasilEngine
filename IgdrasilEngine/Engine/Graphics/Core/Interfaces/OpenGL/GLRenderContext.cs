@@ -1,0 +1,80 @@
+﻿using IgdrasilEngine.Engine.Graphics.Buffers;
+using IgdrasilEngine.Engine.Graphics.Structures;
+using Silk.NET.OpenGL;
+
+namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
+
+public class GLRenderContext : IRenderContext
+{
+    private readonly GL _gl;
+    private readonly Buffer<IShader> _shaderBuffer = new();
+    private readonly Buffer<ITexture> _textureBuffer = new();
+    
+    internal GLRenderContext(GL gl)
+    {
+        _gl = gl;
+    }
+
+    public void Clear(ClearBufferMask mask)
+    {
+        _gl.Clear(mask);
+    }
+
+    public Buffer<IShader> GetShaderBuffer()
+    {
+        return _shaderBuffer;
+    }
+
+    public Buffer<ITexture> GetTextureBuffer()
+    {
+        return _textureBuffer;
+    }
+
+    public IVertexBuffer<T> CreateVertexBuffer<T>(BufferTargetARB target) where T : unmanaged
+    {
+        return new GLVertexBuffer<T>(_gl, target);
+    }
+
+    public IVertexAttributes CreateVertexAttributes()
+    {
+        return new GLVertexAttributes(_gl);
+    }
+
+    public ITexture CreateTexture(RawImage image)
+    {
+        return new GLTexture(_gl, image);
+    }
+
+    public void SetActiveTexture(TextureUnit unit)
+    {
+        _gl.ActiveTexture(unit);
+    }
+
+    public void SetPolygonMode(TriangleFace face, PolygonMode mode)
+    {
+        _gl.PolygonMode(face, mode);
+    }
+
+    public void SetBlend(BlendingFactor source, BlendingFactor destination)
+    {
+        _gl.BlendFunc(source, destination);
+    }
+
+    public IShader CreateShader(IReadOnlyList<ShaderScript> shaders)
+    {
+        return new GLShader(_gl, shaders);
+    }
+
+    public void DrawArrays(PrimitiveType primitiveType, int shift, uint size)
+    {
+        _gl.DrawArrays(primitiveType, shift, size);
+    }
+
+    public void DrawElements(PrimitiveType primitiveType, int shift, uint size, DrawElementsType type)
+    {
+        unsafe
+        {
+            _gl.DrawElements(primitiveType, size, type, (void*)shift);
+        }
+    }
+}

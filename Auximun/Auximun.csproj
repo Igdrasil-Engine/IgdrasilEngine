@@ -8,7 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
+      <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
       <ProjectReference Include="..\OmnioFramework\OmnioFramework.csproj" />
     </ItemGroup>
 

@@ -1,14 +1,13 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.IO;
-using IgdrasilEngine.Engine.Objects.Components;
+using IgdrasilEngine.Engine.Physics.Components;
 
 namespace Auximun;
 
 public class Rotate : IgdrasilEngine.Engine.ECS.System
 {
     [SerializableField] [EditInInspector] private readonly float _speed;
-    public Rotate(bool parallelUpdate, float speed) : base(false, false, parallelUpdate)
+    public Rotate(float speed)
     {
         _speed = speed;
     }

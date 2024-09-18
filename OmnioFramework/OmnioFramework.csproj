@@ -8,11 +8,13 @@
 
     <ItemGroup>
       <Folder Include="Magic\Components\" />
+      <Folder Include="Magic\Instructions\Properties\" />
       <Folder Include="Magic\Systems\" />
+      <Folder Include="Weapon\" />
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
+      <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
     </ItemGroup>
 
 </Project>

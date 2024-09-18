@@ -1,0 +1,104 @@
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Physics.Components;
+using IgdrasilEngine.Engine.SceneManagement;
+
+namespace IgdrasilEngine.Engine.ECS;
+
+public sealed class Entity : GameObject
+{
+    [SerializableField] public bool IsActive = true;
+    [SerializableField] private readonly Dictionary<Type, List<Component>> _components = new();
+    [SerializableField] private readonly Dictionary<string, Component> _taggedComponents = new();
+
+    private bool _sceneActive;
+    internal void StartScene()
+    {
+        _components[typeof(Transform)].ForEach(transform => 
+            SceneManager.Current?.Transforms.OptimizedAdd((Transform)transform));
+        
+        _sceneActive = true;
+    }
+    internal void EndScene()
+    {
+        _components[typeof(Transform)].ForEach(transform => 
+            SceneManager.Current?.Transforms.Remove((Transform)transform));
+        
+        _sceneActive = false;
+    }
+    
+    public void AddComponent(string tag, Component component)
+    {
+        _taggedComponents[tag] = component;
+        AddComponent(component);
+    }
+    
+    public void AddComponent(Component component)
+    {
+        if (_sceneActive && component is Transform transform)
+            SceneManager.Current?.Transforms.OptimizedAdd(transform);
+        
+        var type = component.GetType();
+        do
+        {
+            if (!_components.ContainsKey(type))
+                _components.Add(type, new List<Component>());
+            _components[type].Add(component);
+            type = type.BaseType;
+        } while (type != null && type != typeof(Component));
+    }
+    
+    public void RemoveComponent(Component component)
+    {
+        if (_sceneActive && component is Transform transform)
+            SceneManager.Current?.Transforms.Remove(transform);
+        
+        
+        var type = component.GetType();
+        do
+        {
+            if (_components.TryGetValue(type, out var components))
+            {
+                components.Remove(component);
+                if (components.Count == 0)
+                    _components.Remove(type);
+            }
+
+            type = type.BaseType;
+        } while (type != null && type != typeof(Component));
+    }
+    
+    public void RemoveComponent(string tag)
+    {
+        if (!_taggedComponents.TryGetValue(tag, out var component)) return;
+        
+        RemoveComponent(component);
+        _taggedComponents.Remove(tag);
+    }
+    
+    public Component GetComponentByTag(string tag)
+    {
+        return _taggedComponents[tag];
+    }
+    public T? GetFirstComponent<T>() where T : Component
+    {
+        return _components.TryGetValue(typeof(T), out var components) ? components[0] as T : null;
+    }
+    public bool HasComponent<T>() where T : Component
+    {
+        return _components.TryGetValue(typeof(T), out var components) && components.Count > 0;
+    }
+    
+    public IEnumerable<Component>? GetComponents<T>() where T : Component
+    {
+        return _components.TryGetValue(typeof(T), out var components) ? components : null;
+    }
+
+    public IEnumerable<string> GetTags()
+    {
+        return _taggedComponents.Keys;
+    }
+    public IEnumerable<List<Component>> GetComponents()
+    {
+        return _components.Values;
+    }
+}
