@@ -15,7 +15,7 @@ namespace IgdrasilEngine.Editor.Drawables;
 
 public class BoxColliderDrawable : IDrawable
 {
-    public BoxCollider Collider { get; set; }
+    public AbstractBoxCollider Collider { get; set; }
     [SerializableField] public Vector4 Color = Vector4.One;
     
     [SerializableField] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
@@ -71,13 +71,14 @@ public class BoxColliderDrawable : IDrawable
         return new Box2(-0.5f, -0.5f, 0.5f, 0.5f);
     }
 
-    private class BoxColliderLoadingTask : IGraphicsLoadingTask
+    private class BoxColliderLoadingTask : GraphicsLoadingTask
     {
         public bool Loaded;
         public IVertexBuffer<float> Vertices;
         public IVertexBuffer<uint> Triangles;
         public IVertexAttributes Attributes;
-        public void Load()
+
+        protected override void OnLoad()
         {
             Attributes = Engine.IgdrasilEngine.Context.CreateVertexAttributes();
             Vertices = Engine.IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
@@ -98,7 +99,7 @@ public class BoxColliderDrawable : IDrawable
             Loaded = true;
         }
 
-        public void Unload()
+        protected override void OnUnload()
         {
             Vertices.Dispose();
             Triangles.Dispose();

@@ -1,4 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.ECS.Events;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
@@ -10,11 +12,13 @@ namespace IgdrasilEngine.Engine.Tilemap;
 
 public class Tilemap<T> : RenderData where T : Tile
 {
+    public override Entity? Entity { get; internal set; }
     [SerializableField] [EditInInspector] public Vector2 GridSize = new(1, 1);
     
     [SerializableField] private readonly Dictionary<string, int> _tileNames = new();
     [SerializableField] private readonly Dictionary<int, T> _tiles = new();
     [SerializableField] private readonly Dictionary<Vector2I, int> _tilemap = new();
+    [SerializableField] private readonly Dictionary<Vector2I, Dictionary<string, object>> _data = new();
     
     private readonly TilemapDrawable<T> _drawable;
     [SerializableField] private Vector2 _boxMin;
@@ -23,6 +27,9 @@ public class Tilemap<T> : RenderData where T : Tile
     
     [SerializableField] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
     [SerializableField] public BlendingFactor DestinationBlend = BlendingFactor.OneMinusSrcAlpha;
+    
+    [SerializableField] public Event<Tilemap<T>, Vector2I, bool> OnTileChanged = new();
+    [SerializableField] public Event OnGridResize = new();
 
     public Tilemap()
     {
@@ -52,19 +59,30 @@ public class Tilemap<T> : RenderData where T : Tile
     {
         return _tileNames.GetValueOrDefault(tileName);
     }
-    public Tile? GetTile(string tileName)
+    public T? GetTile(string tileName)
     {
         return _tiles.GetValueOrDefault(GetTileID(tileName));
     }
-    public Tile? GetTile(int id)
+    public T? GetTile(int id)
     {
         return _tiles.GetValueOrDefault(id);
     }
 
     public void SetTile(Vector2I position, string tileName)
     {
-        if (!_tileNames.ContainsKey(tileName)) return;
-        _tilemap[position] = _tileNames[tileName];
+        if (!_tileNames.TryGetValue(tileName, out var value)) return;
+        SetTile(position, value);
+        
+    }
+    public void SetTile(Vector2I position, int id)
+    {
+        if (_tilemap.ContainsKey(position))
+            RemoveTile(position);
+        
+        _tilemap.Add(position, id);
+        _data.Add(position, new Dictionary<string, object>());
+        OnTileChanged.Invoke(this, position, true);
+        
         var pos = new Vector2(
             GridSize.X * (position.X - 0.5f),
             GridSize.Y * (position.Y - 0.5f)
@@ -75,13 +93,11 @@ public class Tilemap<T> : RenderData where T : Tile
         _boxMax.X = MathF.Max(_boxMax.X, pos.X + GridSize.X);
         _boxMax.Y = MathF.Max(_boxMax.Y, pos.Y + GridSize.Y);
     }
-    public void SetTile(Vector2I position, int id)
-    {
-        _tilemap[position] = id;
-    }
     public void RemoveTile(Vector2I position)
     {
+        OnTileChanged.Invoke(this, position, false);
         _tilemap.Remove(position);
+        _data.Remove(position);
     }
     public bool HasTile(Vector2I position)
     {
@@ -95,10 +111,14 @@ public class Tilemap<T> : RenderData where T : Tile
     {
         return _tiles.GetValueOrDefault(GetTileID(position));
     }
-
-    public IEnumerator<Vector2I> GetTakenPositions()
+    public Dictionary<string, object>? GetTileData(Vector2I position)
     {
-        return _tilemap.Keys.GetEnumerator();
+        return _data.TryGetValue(position, out var data) ? data : null;
+    }
+
+    public IEnumerable<Vector2I> GetTakenPositions()
+    {
+        return _tilemap.Keys;
     }
 
     
@@ -111,4 +131,5 @@ public class Tilemap<T> : RenderData where T : Tile
     {
         return new Box2(_boxMin, _boxMax);
     }
+
 }

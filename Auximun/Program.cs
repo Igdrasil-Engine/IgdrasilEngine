@@ -21,6 +21,7 @@ using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap;
+using IgdrasilEngine.Engine.Tilemap.Collision;
 using IgdrasilEngine.Engine.UI.Components;
 using IgdrasilEngine.Engine.UI.Systems;
 using Silk.NET.Input;
@@ -212,7 +213,7 @@ scene.Collections["next2"] = collection1;
 
 var bvhDraw = new Collection();
 var entity = new Entity();
-entity.AddComponent(new Transform(entity));
+entity.AddComponent(new Transform());
 var transformBvhDrawable = new PointBVHDrawable<Transform>
 {
     BVH = scene.Transforms,
@@ -223,12 +224,12 @@ entity.AddComponent(new PointBVHRenderData<Transform>
     Drawable = transformBvhDrawable,
     ZIndex = -2.1f
 });
-var colliderBvhDrawable = new RectBVHDrawable<BoxCollider>
+var colliderBvhDrawable = new RectBVHDrawable<AbstractBoxCollider>
 {
     BVH = Physics.GetColliders(),
     Color = Colors.Blue
 };
-entity.AddComponent(new RectBVHRenderData<BoxCollider>
+entity.AddComponent(new RectBVHRenderData<AbstractBoxCollider>
 {
     Drawable = colliderBvhDrawable,
     ZIndex = -2
@@ -239,7 +240,7 @@ scene.Collections["bvh"] = bvhDraw;
 
 collection1 = new Collection();
 var camera = new Entity();
-var t = new Transform(camera)
+var t = new Transform()
 {
     Position = new Vector2(0, 0)
 };
@@ -247,7 +248,7 @@ camera.AddComponent(t);
 camera.AddComponent(new CameraState
 {
     Viewport = new Viewport(t, CameraProjections.Orthographic, 
-        new Vector2I(1280, 720), 10, -10, 10)
+        new Vector2I(1280, 720), 40, -10, 10)
 });
 
 collection1.Entities.Add(camera);
@@ -260,24 +261,31 @@ scene.Collections["camera"] = collection1;
     // ExecuteParentSystems = false // Not need after tilemap render pipeline rewrite
 };
 var tilemapEntity = new Entity();
-tilemapEntity.AddComponent(new Transform(tilemapEntity)
+tilemapEntity.AddComponent(new Transform
 {
     Scale = new Vector2(2, 2)
 });
-var tilemap = new Tilemap<Tile>
+var tilemap = new Tilemap<TileWithColliders>
 {
     Material = material,
     ZIndex = 1,
     GridSize = new Vector2(1, 1)
 };
-tilemap.AddTileToTilemap("coin", new Tile("coin"));
-tilemap.AddTileToTilemap("bottle", new Tile("bottle"));
+tilemap.AddTileToTilemap("coin", new TileWithColliders("coin", new[]
+{
+    new TileCollider()
+}));
+tilemap.AddTileToTilemap("bottle", new TileWithColliders("bottle", new[]
+{
+    new TileCollider()
+}));
 for (var y = -3; y <= 3; y++)
     for (var x = -3; x <= 3; x++)
         tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);
 collection1.Systems.Add(new Rotate(-0.1f));
+collection1.Systems.Add(new TilemapColliderController());
 
 var button = new Button(invoker);
 button.OnClick += () => Console.WriteLine("Tilemap " + t.Position);
@@ -317,7 +325,7 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
 {
     var entity = new Entity();
 
-    var t = new Transform(entity, parent)
+    var t = new Transform(parent)
     {
         Position = pos,
         Rotation = 0,
@@ -336,7 +344,7 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
         Sprite = drawable,
         ZIndex = -(1f + random.NextNormalizedFloat())
     });
-    var boxCollider = new BoxCollider(entity)
+    var boxCollider = new BoxCollider()
     {
         Scale = new Vector2(0.6f, 0.6f)
     };

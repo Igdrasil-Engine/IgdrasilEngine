@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Drawables;
+using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
@@ -10,6 +11,7 @@ namespace IgdrasilEngine.Editor;
 
 public class RectBVHRenderData<T> : RenderData where T : RectBVH2DTransform<T>
 {
+    public override Entity? Entity { get; internal set; }
     public RectBVHDrawable<T>? Drawable;
 
     public RectBVHRenderData()

@@ -53,7 +53,7 @@ public class MeshDrawable : IDrawable, ITransformable
         throw new NotImplementedException();
     }
     
-    private class MeshLoadingTask : IGraphicsLoadingTask
+    private class MeshLoadingTask : GraphicsLoadingTask
     {
         public Mesh? Mesh;
 
@@ -62,12 +62,12 @@ public class MeshDrawable : IDrawable, ITransformable
             Mesh = mesh;
         }
 
-        public void Load()
+        protected override void OnLoad()
         {
             throw new NotImplementedException();
         }
 
-        public void Unload()
+        protected override void OnUnload()
         {
             throw new NotImplementedException();
         }

@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Drawables;
+using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
@@ -11,6 +12,7 @@ namespace IgdrasilEngine.Editor;
 
 public class PointBVHRenderData<T> : RenderData where T : PointBVH2DTransform<T>
 {
+    public override Entity? Entity { get; internal set; }
     public PointBVHDrawable<T>? Drawable;
 
     public PointBVHRenderData()

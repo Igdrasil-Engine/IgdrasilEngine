@@ -51,7 +51,7 @@ public static class SceneManager
     {
         if (Current == null) return;
         Current.End();
-        Current = null;
         Physics.Physics.Unload();
+        Current = null;
     }
 }

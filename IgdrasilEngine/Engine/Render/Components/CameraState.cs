@@ -9,6 +9,7 @@ namespace IgdrasilEngine.Engine.Render.Components;
 
 public class CameraState : Component
 {
+    public override Entity? Entity { get; internal set; }
     [EditInInspector] public Viewport? Viewport;
 
     private ICameraProjection? _projection;

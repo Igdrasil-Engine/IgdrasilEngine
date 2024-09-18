@@ -139,7 +139,7 @@ public class LongRangeWeaponDirectionGeneration
 
         var cameraCollection = new Collection();
         var camera = new Entity();
-        var t = new Transform(camera)
+        var t = new Transform()
         {
             Position = new Vector2(0, -1)
         };
@@ -158,7 +158,7 @@ public class LongRangeWeaponDirectionGeneration
         Transform transform;
         Vector2[] line;
         var baseCurve = new Entity();
-        transform = new Transform(baseCurve)
+        transform = new Transform()
         {
             Scale = scale,
         };

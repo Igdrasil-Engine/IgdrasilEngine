@@ -4,6 +4,7 @@ namespace IgdrasilEngine.Engine.Audio.Components;
 
 public class AudioListenerData : Component
 {
+    public override Entity? Entity { get; internal set; }
     public float ZIndex = 0;
     // TODO: Audio Listener
 }

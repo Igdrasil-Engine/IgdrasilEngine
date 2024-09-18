@@ -5,6 +5,7 @@ namespace IgdrasilEngine.Engine.Audio.Components;
 
 public class AudioSource : Component
 {
+    public override Entity? Entity { get; internal set; }
     public bool PlayOnLoad { get; set; } = false;
     public List<AudioClip> Clips { get; } = new();
 

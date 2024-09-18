@@ -39,7 +39,7 @@ public class Transform : PointBVH2DTransform<Transform>, ITransformable
             }
         }
     }
-    [SerializableField] public Entity Entity { get; private set; }
+    [SerializableField] public override Entity? Entity { get; internal set; }
 
     [EditInInspector] public Vector2 Position
     {
@@ -85,9 +85,8 @@ public class Transform : PointBVH2DTransform<Transform>, ITransformable
         protected set => throw new NotImplementedException();
     }
 
-    public Transform(Entity entity, Transform? parent = null)
+    public Transform(Transform? parent = null)
     {
-        Entity = entity;
         Parent = parent;
     }
 

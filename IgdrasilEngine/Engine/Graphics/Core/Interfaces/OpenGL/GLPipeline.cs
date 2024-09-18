@@ -10,9 +10,9 @@ public class GLPipeline : IGraphicsPipeline
 {
     private GL _gl;
     private GLRenderContext _context;
-    private readonly List<IGraphicsLoadingTask> _loaders;
+    private readonly List<GraphicsLoadingTask> _loaders;
 
-    internal GLPipeline(List<IGraphicsLoadingTask> loaders)
+    internal GLPipeline(List<GraphicsLoadingTask> loaders)
     {
         _loaders = loaders;
     }

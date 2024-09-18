@@ -52,13 +52,13 @@ public static class IgdrasilEngine
         AddLoadingTask(new TextureLoadingTask(name, image));
     }
 
-    public static void AddLoadingTask(IGraphicsLoadingTask task)
+    public static void AddLoadingTask(GraphicsLoadingTask task)
     {
         Window?.Loaders.Add(task);
         if (Context != null)
             task.Load();
     }
-    public static void RemoveLoadingTask(IGraphicsLoadingTask task)
+    public static void RemoveLoadingTask(GraphicsLoadingTask task)
     {
         Window?.Loaders.Remove(task);
     }

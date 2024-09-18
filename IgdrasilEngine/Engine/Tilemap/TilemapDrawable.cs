@@ -31,6 +31,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
 
     public void Draw(Viewport viewport, RenderState state)
     {
+        if (!_task.Loaded) return;
         if (IgdrasilEngine.Context == null)
             throw new RenderContextException("Render context not exists!");
         if (state.Material == null || !state.Material.IsShaderExists()) return;
@@ -47,13 +48,12 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         _task.Attributes.EnableAttribute(posAttr.Value);
         _task.Attributes.EnableAttribute(uvAttr.Value);
         
-        var positions = _tilemap.GetTakenPositions();
-        while (positions.MoveNext())
+        foreach (var position in _tilemap.GetTakenPositions())
         {
-            var id = _tilemap.GetTileID(positions.Current);
+            var id = _tilemap.GetTileID(position);
             if (!_generator.ContainsKey(id))
                 _generator.Add(id, new Queue<Vector2I>());
-            _generator[id].Enqueue(positions.Current);
+            _generator[id].Enqueue(position);
         }
 
         IgdrasilEngine.Context.SetActiveTexture(TextureUnit.Texture0);
@@ -76,7 +76,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                 for (var i = 0; i < 4; i++)
                 {
                     var b = (i & 2) == 2;
-                    bool b0 = (i & 1) == 1 ^ b;
+                    var b0 = (i & 1) == 1 ^ b;
                     var p = new Vector2(
                         (pos.X + (b ? 0 : 1) - 0.5f) * _tilemap.GridSize.X,
                         (pos.Y + (b0 ? 0 : 1) - 0.5f) * _tilemap.GridSize.Y
@@ -153,12 +153,12 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         return _tilemap.GetDrawableSize();
     }
     
-    private class TilemapLoadingTask : IGraphicsLoadingTask
+    private class TilemapLoadingTask : GraphicsLoadingTask
     {
         public IVertexBuffer<float> Vertices;
         public IVertexBuffer<uint> Triangles;
         public IVertexAttributes Attributes;
-        public void Load()
+        protected override void OnLoad()
         {
             Attributes = Engine.IgdrasilEngine.Context.CreateVertexAttributes();
             Vertices = Engine.IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
@@ -168,7 +168,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             Triangles.Load(new uint[256 * 6], BufferUsageARB.StaticDraw);
         }
 
-        public void Unload()
+        protected override void OnUnload()
         {
             Vertices.Dispose();
             Triangles.Dispose();

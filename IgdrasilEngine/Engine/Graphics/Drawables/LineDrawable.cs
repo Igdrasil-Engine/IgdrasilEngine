@@ -128,15 +128,15 @@ public class LineDrawable : IDrawable, ITransformable
         return new Box2(-0.5f, -0.5f, 0.5f, 0.5f);
     }
 
-    private class CurveLoadingTask : IGraphicsLoadingTask
+    private class CurveLoadingTask : GraphicsLoadingTask
     {
         public IVertexBuffer<float> Vertices;
         public IVertexBuffer<uint> Triangles;
         public IVertexAttributes Attributes;
         public int Quality;
-        
-        
-        public void Load()
+
+
+        protected override void OnLoad()
         {
             Attributes = Engine.IgdrasilEngine.Context.CreateVertexAttributes();
             Vertices = Engine.IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
@@ -146,7 +146,7 @@ public class LineDrawable : IDrawable, ITransformable
             Triangles.Load(new uint[Quality * 6], BufferUsageARB.StaticDraw);
         }
 
-        public void Unload()
+        protected override void OnUnload()
         {
             Vertices.Dispose();
             Triangles.Dispose();

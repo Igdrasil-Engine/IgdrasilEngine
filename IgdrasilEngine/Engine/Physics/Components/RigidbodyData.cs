@@ -5,6 +5,7 @@ namespace IgdrasilEngine.Engine.Physics.Components;
 
 public class RigidbodyData : Component
 {
+    public override Entity? Entity { get; internal set; }
     public bool IsStatic { get; set; } = false;
     public float Mass { get; set; } = 1.0f;
     public Vector2 Velocity { get; set; } = Vector2.Zero;
@@ -18,4 +19,5 @@ public class RigidbodyData : Component
     {
         Velocity += impulse / Mass;
     }
+
 }

@@ -7,6 +7,7 @@ namespace IgdrasilEngine.Engine.UI.Components;
 
 public class Button : Component
 {
+    public override Entity? Entity { get; internal set; }
     public Event<Vector2I> Invoker;
     public Event OnClick { get; set; } = new();
 

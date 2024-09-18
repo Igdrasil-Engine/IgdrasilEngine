@@ -141,6 +141,40 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
                 Parent.Left?.FindNearestFwd(position, radius, result);
             Parent.FindNearestBwd(position, radius, result);
         }
+        
+       
+        protected void RemoveCurrentNode()
+        {
+            if (Parent == null) return;
+            if (Parent.Left == this)
+            {
+                Parent.Left = null;
+                if (Parent.Right == null)
+                    Parent.RemoveCurrentNode();
+                else
+                    Parent.Replace(Parent.Right);
+            }
+            else
+            {
+                Parent.Right = null;
+                if (Parent.Left == null)
+                    Parent.RemoveCurrentNode();
+                else
+                    Parent.Replace(Parent.Left);
+                
+            }
+        }
+
+        protected void Replace(Node node)
+        {
+            if (Parent == null) return;
+            if (Parent.Left == this)
+                Parent.Left = node;
+            else
+                Parent.Right = node;
+            node.Parent = Parent;
+            Parent.UpdateAABB();
+        }
     }
     
     public class Branch : Node
@@ -280,34 +314,32 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
 
         private void Balance()
         {
-            if (Right is Branch rb)
+            RemoveHoles();
+        }
+        private void RemoveHoles()
+        {
+            if (Left == null)
             {
-                if (Left == null) return;
-                var left = rb.Left == null ? 0 : Box2.Distance(Left.AABB, rb.Left.AABB);
-                var right = rb.Right == null ? 0 : Box2.Distance(Left.AABB, rb.Right.AABB);
-               
-                if (left < right)
-                    (Left, rb.Right) = (rb.Right, Left);
+                if (Right == null)
+                    RemoveCurrentNode();
                 else
-                    (Left, rb.Left) = (rb.Left, Left);
-                
-                rb.Balance();
-                rb.UpdateAABB();
+                {
+                    if (Right is Branch br)
+                        br.RemoveHoles();
+                    Replace(Right);
+                }
                 return;
-            } 
-            if (Left is Branch lb)
+            }
+            if (Right == null)
             {
-                if (Right == null) return;
-                var left = lb.Left == null ? 0 : Box2.Distance(Right.AABB, lb.Left.AABB);
-                var right = lb.Right == null ? 0 : Box2.Distance(Right.AABB, lb.Right.AABB);
-                
-                if (left < right)
-                    (Right, lb.Right) = (lb.Right, Right);
+                if (Left == null)
+                    RemoveCurrentNode();
                 else
-                    (Right, lb.Left) = (lb.Left, Right);
-                
-                lb.Balance();
-                lb.UpdateAABB();
+                {
+                    if (Left is Branch br)
+                        br.RemoveHoles();
+                    Replace(Left);
+                }
                 return;
             }
         }
@@ -318,43 +350,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
             Left?.Remove(value);
             Right?.Remove(value);
             if (Left == null && Right == null)
-            {
-                if (Parent == null) return;
-                if (Parent.Left == this)
-                {
-                    Parent.Left = null;
-                    if (Parent.Parent != null)
-                    {
-                        if (Parent.Parent.Left == Parent)
-                        {
-                            Parent.Parent.Left = Parent.Right;
-                            Parent.Right.Parent = Parent.Parent;
-                        }
-                        else
-                        {
-                            Parent.Parent.Right = Parent.Right;
-                            Parent.Right.Parent = Parent.Parent;
-                        }
-                    }
-                }
-                else
-                {
-                    Parent.Right = null;
-                    if (Parent.Parent != null)
-                    {
-                        if (Parent.Parent.Left == Parent)
-                        {
-                            Parent.Parent.Left = Parent.Left;
-                            Parent.Left.Parent = Parent.Parent;
-                        }
-                        else
-                        {
-                            Parent.Parent.Right = Parent.Left;
-                            Parent.Left.Parent = Parent.Parent;
-                        }
-                    }
-                }
-            }
+                RemoveCurrentNode();
             else UpdateAABB();
         }
 
@@ -414,44 +410,8 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
             }
 
             if (Left == null && Right == null)
-            {
-                if (Parent == null) return;
-                if (Parent.Left == this)
-                {
-                    Parent.Left = null;
-                    if (Parent.Parent != null)
-                    {
-                        if (Parent.Parent.Left == Parent)
-                        {
-                            Parent.Parent.Left = Parent.Right;
-                            Parent.Right.Parent = Parent.Parent;
-                        }
-                        else
-                        {
-                            Parent.Parent.Right = Parent.Right;
-                            Parent.Right.Parent = Parent.Parent;
-                        }
-                    }
-                }
-                else
-                {
-                    Parent.Right = null;
-                    if (Parent.Parent != null)
-                    {
-                        if (Parent.Parent.Left == Parent)
-                        {
-                            Parent.Parent.Left = Parent.Left;
-                            Parent.Left.Parent = Parent.Parent;
-                        }
-                        else
-                        {
-                            Parent.Parent.Right = Parent.Left;
-                            Parent.Left.Parent = Parent.Parent;
-                        }
-                    }
-                }
-                Parent.UpdateAABB();
-            }
+                RemoveCurrentNode();
+            else Parent.UpdateAABB();
             
             if (Parent.AABB.ContainsInclusive(value.TreePosition))
             {
@@ -489,16 +449,21 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
 
         public void Relocate()
         {
-            if (Parent == null) return;
-            Remove(_value);
-            Parent.UpdateAABB();
-            
-            if (Parent.AABB.ContainsInclusive(_value.TreePosition))
-            {
-                Parent.OptimizedAdd(_value);
-                return;
-            }
-            Parent.Relocate(_value);
+            // if (Parent == null)
+            // {
+            //     OptimizedAdd(_value);
+            //     return;
+            // }
+            Root.Remove(_value);
+            Root.OptimizedAdd(_value);
+            // Parent.UpdateAABB();
+            //
+            // if (Parent.AABB.ContainsInclusive(_value.TreePosition))
+            // {
+            //     Parent.OptimizedAdd(_value);
+            //     return;
+            // }
+            // Parent.Relocate(_value);
         }
 
         public override void OptimizedAdd(T value)
@@ -531,41 +496,8 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
 
         public override void Remove(T value)
         { 
-            if (Parent == null) return;
-            if (Parent.Left == this)
-            {
-                Parent.Left = null;
-                if (Parent.Parent != null)
-                {
-                    if (Parent.Parent.Left == Parent)
-                    {
-                        Parent.Parent.Left = Parent.Right;
-                        Parent.Right.Parent = Parent.Parent;
-                    }
-                    else
-                    {
-                        Parent.Parent.Right = Parent.Right;
-                        Parent.Right.Parent = Parent.Parent;
-                    }
-                }
-            }
-            else
-            {
-                Parent.Right = null;
-                if (Parent.Parent != null)
-                {
-                    if (Parent.Parent.Left == Parent)
-                    {
-                        Parent.Parent.Left = Parent.Left;
-                        Parent.Left.Parent = Parent.Parent;
-                    }
-                    else
-                    {
-                        Parent.Parent.Right = Parent.Left;
-                        Parent.Left.Parent = Parent.Parent;
-                    }
-                }
-            }
+            if (!_value.Equals(value)) return;
+            RemoveCurrentNode();
         }
 
         public override void Remove(T value, Stack<Node> stack)

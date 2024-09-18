@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Drawables;
+using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
@@ -10,7 +11,9 @@ using IgdrasilEngine.Engine.Utils.BVH.Rect;
 namespace IgdrasilEngine.Editor;
 
 public class BoxColliderRenderData : RenderData
-{
+{    
+    public override Entity? Entity { get; internal set; }
+
     public BoxColliderDrawable? Drawable;
 
     public BoxColliderRenderData()

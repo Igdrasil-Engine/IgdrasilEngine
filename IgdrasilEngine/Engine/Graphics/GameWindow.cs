@@ -20,7 +20,7 @@ public class GameWindow
     public IRenderContext? Context => _pipeline?.Context; 
     public IWindow Window { get; }
     public Vector4 ClearColor = Vector4.Zero;
-    public List<IGraphicsLoadingTask> Loaders { get; } = new();
+    public List<GraphicsLoadingTask> Loaders { get; } = new();
     public event Action<double>? Update;
     public event Action? Closing;
     

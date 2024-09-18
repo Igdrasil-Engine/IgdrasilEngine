@@ -81,13 +81,14 @@ public class Sprite : IDrawable, ITransformable
         return new Box2(-0.5f, -0.5f, 0.5f, 0.5f);
     }
 
-    private class SpriteLoadingTask : IGraphicsLoadingTask
+    private class SpriteLoadingTask : GraphicsLoadingTask
     {
         public bool Loaded = false;
         public IVertexBuffer<float> Vertices;
         public IVertexBuffer<uint> Triangles;
         public IVertexAttributes Attributes;
-        public void Load()
+
+        protected override void OnLoad()
         {
             Attributes = IgdrasilEngine.Context.CreateVertexAttributes();
             Vertices = IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
@@ -108,7 +109,7 @@ public class Sprite : IDrawable, ITransformable
             Loaded = true;
         }
 
-        public void Unload()
+        protected override void OnUnload()
         {
             Vertices.Dispose();
             Triangles.Dispose();

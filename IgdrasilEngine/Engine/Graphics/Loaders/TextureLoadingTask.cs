@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Graphics.Loaders;
 
-public class TextureLoadingTask : IGraphicsLoadingTask
+public class TextureLoadingTask : GraphicsLoadingTask
 {
     private readonly string _name;
     private readonly RawImage _image;
@@ -13,13 +13,13 @@ public class TextureLoadingTask : IGraphicsLoadingTask
         _image = image;
     }
 
-    public void Load()
+    protected override void OnLoad()
     {
         var shader = IgdrasilEngine.Context.CreateTexture(_image);
         IgdrasilEngine.Context.GetTextureBuffer()[_name] = shader;
     }
 
-    public void Unload()
+    protected override void OnUnload()
     {
         var buffer = IgdrasilEngine.Context.GetTextureBuffer();
         buffer[_name].Dispose();

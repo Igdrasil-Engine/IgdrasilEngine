@@ -34,6 +34,7 @@ public sealed class Entity : GameObject
     
     public void AddComponent(Component component)
     {
+        component.Entity = this;
         if (_sceneActive && component is Transform transform)
             SceneManager.Current?.Transforms.OptimizedAdd(transform);
         
@@ -49,6 +50,7 @@ public sealed class Entity : GameObject
     
     public void RemoveComponent(Component component)
     {
+        component.Entity = null;
         if (_sceneActive && component is Transform transform)
             SceneManager.Current?.Transforms.Remove(transform);
         
