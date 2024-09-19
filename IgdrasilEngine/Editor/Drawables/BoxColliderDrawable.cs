@@ -30,7 +30,7 @@ public class BoxColliderDrawable : IDrawable
 
     public void Draw(Viewport viewport, RenderState state)
     {
-        if (!_task.Loaded) return;
+        if (_task is not { Loaded: true }) return;
         if (Engine.IgdrasilEngine.Context == null)
             throw new RenderContextException("Render context not exists!");
         if (state.Material == null || !state.Material.IsShaderExists()) return;

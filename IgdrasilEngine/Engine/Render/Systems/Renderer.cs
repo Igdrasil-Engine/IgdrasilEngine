@@ -29,6 +29,7 @@ public class Renderer : Engine.ECS.System
         viewport.Draw(drawable, new RenderState(
             transform.ToMatrix(), data.ZIndex, data.Material
         ));
+        transform.BoundaryBox = data.GetDrawableSize();
     }
 
     public override void End(Entity entity)

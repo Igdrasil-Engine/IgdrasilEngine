@@ -146,6 +146,11 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
         return result;
     }
 
+    public Box2 GetBoundaryBox()
+    {
+        return _root.AABB;
+    }
+
 
     public abstract class Node
     {

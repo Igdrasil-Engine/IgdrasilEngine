@@ -1,14 +1,16 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Utils.BVH.Point;
+using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.Physics.Components;
 
 [Serializable]
-public class Transform : PointBVH2DTransform<Transform>, ITransformable
+public class Transform : RectBVH2DTransform<Transform>, ITransformable
 {
     private Transform? _parent;
     private Vector2 _position = Vector2.Zero;
@@ -79,9 +81,38 @@ public class Transform : PointBVH2DTransform<Transform>, ITransformable
         }
     }
 
-    public override Vector2 TreePosition
+    private Box2 _boundaryBox = new(-0.5f, -0.5f, 0.5f, 0.5f);
+    public Box2 BoundaryBox
     {
-        get => new( ToMatrix() * new Vector3(0, 0, 1));
+        get => _boundaryBox;
+        set
+        {
+            _boundaryBox = value;
+            OnChange();
+        }
+    }
+    public override Box2 AABB
+    {
+        get
+        {
+            var transform = ToMatrix();
+            
+            var p1 = new Vector2(transform * new Vector3(BoundaryBox.Max.X, BoundaryBox.Max.Y, 1));
+            var p2 = new Vector2(transform * new Vector3(BoundaryBox.Min.X, BoundaryBox.Max.Y, 1));
+            var p3 = new Vector2(transform * new Vector3(BoundaryBox.Max.X, BoundaryBox.Min.Y, 1));
+            var p4 = new Vector2(transform * new Vector3(BoundaryBox.Min.X, BoundaryBox.Min.Y, 1));
+            
+            return new Box2(
+                Vector2.ComponentMin(
+                    Vector2.ComponentMin(p1, p2),
+                    Vector2.ComponentMin(p3, p4)
+                ),
+                Vector2.ComponentMax(
+                    Vector2.ComponentMax(p1, p2), 
+                    Vector2.ComponentMax(p3, p4)
+                )
+            );
+        }
         protected set => throw new NotImplementedException();
     }
 
@@ -144,4 +175,5 @@ public class Transform : PointBVH2DTransform<Transform>, ITransformable
         Location?.Relocate();
         Changed?.Invoke();
     }
+
 }

@@ -99,6 +99,10 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         }
     }
 
+    public Box2 GetBoundaryBox()
+    {
+        return _root.AABB;
+    }
 
     public abstract class Node
     {

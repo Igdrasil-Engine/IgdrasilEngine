@@ -50,7 +50,7 @@ public class Sprite : IDrawable, ITransformable
 
     public void Draw(Viewport viewport, RenderState state)
     {
-        if (!_task.Loaded) return;
+        if (_task is not { Loaded: true }) return;
         if (IgdrasilEngine.Context == null)
             throw new RenderContextException("Render context not exists!");
         if (state.Material == null || !state.Material.IsShaderExists()) return;

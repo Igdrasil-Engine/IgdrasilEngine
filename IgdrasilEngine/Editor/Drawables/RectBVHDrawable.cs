@@ -65,7 +65,7 @@ public class RectBVHDrawable<T> : IDrawable where T : RectBVH2DTransform<T>
 
     public Box2 GetBounds()
     {
-        return new Box2(-0.5f, -0.5f, 0.5f, 0.5f);
+        return BVH.GetBoundaryBox();
     }
 
     public void Dispose()
