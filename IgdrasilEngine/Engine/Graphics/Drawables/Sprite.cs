@@ -14,13 +14,27 @@ namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
 public class Sprite : IDrawable, ITransformable
 {
-    public Vector2 Scale { get; set; } = Vector2.One;
-    public Vector2 Position { get; set; }
-    public float Rotation { get; set; }
-    public Vector2 Center { get; set; }
+    private Box2 _uv = new(0, 0, 1, 1);
+    [SerializableField] public Vector2 Scale { get; set; } = Vector2.One;
+    [SerializableField] public Vector2 Position { get; set; }
+    [SerializableField] public float Rotation { get; set; }
+    [SerializableField] public Vector2 Center { get; set; }
 
 
     [SerializableField] public string? TextureName;
+    [SerializableField] public Box2 UV
+    {
+        get => _task.UV;
+        set
+        {
+            _task?.Unload();
+            _uv = value;
+            if (_task == null) return;
+            _task.UV = _uv;
+            _task.Load();
+        }
+    }
+
     [SerializableField] public Vector4 Color = Vector4.One;
     
     [SerializableField] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
@@ -30,6 +44,7 @@ public class Sprite : IDrawable, ITransformable
     public void Create()
     {
         _task = new SpriteLoadingTask();
+        _task.UV = _uv;
         IgdrasilEngine.AddLoadingTask(_task);
     }
 
@@ -87,17 +102,19 @@ public class Sprite : IDrawable, ITransformable
         public IVertexBuffer<float> Vertices;
         public IVertexBuffer<uint> Triangles;
         public IVertexAttributes Attributes;
+        public Box2 UV;
 
         protected override void OnLoad()
         {
+            if (IgdrasilEngine.Context == null) return;
             Attributes = IgdrasilEngine.Context.CreateVertexAttributes();
             Vertices = IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
             Vertices.Load(new[]
             {
-                0.5f,  0.5f, 0.0f, 0.0f,  // top right
-                0.5f, -0.5f, 0.0f, 1.0f,  // bottom right
-                -0.5f, -0.5f, 1.0f, 1.0f,  // bottom left
-                -0.5f,  0.5f, 1.0f, 0.0f  // top left
+                0.5f,  0.5f, UV.Min.X, UV.Min.Y,  // top right
+                0.5f, -0.5f, UV.Min.X, UV.Max.Y,  // bottom right
+                -0.5f, -0.5f, UV.Max.X, UV.Max.Y,  // bottom left
+                -0.5f,  0.5f, UV.Max.X, UV.Min.Y // top left
             }, BufferUsageARB.StaticDraw);
         
             Triangles = IgdrasilEngine.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
@@ -111,6 +128,7 @@ public class Sprite : IDrawable, ITransformable
 
         protected override void OnUnload()
         {
+            if (IgdrasilEngine.Context == null) return;
             Vertices.Dispose();
             Triangles.Dispose();
             Attributes.Dispose();

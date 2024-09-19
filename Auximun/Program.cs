@@ -88,7 +88,7 @@ LoadShader("Unlit", new[]
             uv = UV;
         
             vec4 pos = transform * vec4(Position, zIndex, 1.0);
-            gl_Position = pos / pos.w;
+            gl_Position = pos;
         }                             
         """),
                                               
@@ -129,7 +129,7 @@ LoadShader("DefaultOutline", new[]
             uv = UV;
         
             vec4 pos = transform * vec4(Position, zIndex, 1.0);
-            gl_Position = pos / pos.w;
+            gl_Position = pos;
         }                             
         """),
                                               
@@ -211,31 +211,31 @@ AddComponent(collection1, "coin",new Vector2(0, 2), transform);
 scene.Collections["next2"] = collection1;
 
 
-var bvhDraw = new Collection();
-var entity = new Entity();
-entity.AddComponent(new Transform());
-var transformBvhDrawable = new PointBVHDrawable<Transform>
-{
-    BVH = scene.Transforms,
-    Color = Colors.Red
-};
-entity.AddComponent(new PointBVHRenderData<Transform>
-{
-    Drawable = transformBvhDrawable,
-    ZIndex = -2.1f
-});
-var colliderBvhDrawable = new RectBVHDrawable<AbstractBoxCollider>
-{
-    BVH = Physics.GetColliders(),
-    Color = Colors.Blue
-};
-entity.AddComponent(new RectBVHRenderData<AbstractBoxCollider>
-{
-    Drawable = colliderBvhDrawable,
-    ZIndex = -2
-});
-bvhDraw.Entities.Add(entity);
-scene.Collections["bvh"] = bvhDraw;
+// var bvhDraw = new Collection();
+// var entity = new Entity();
+// entity.AddComponent(new Transform());
+// var transformBvhDrawable = new PointBVHDrawable<Transform>
+// {
+//     BVH = scene.Transforms,
+//     Color = Colors.Red
+// };
+// entity.AddComponent(new PointBVHRenderData<Transform>
+// {
+//     Drawable = transformBvhDrawable,
+//     ZIndex = -2.1f
+// });
+// var colliderBvhDrawable = new RectBVHDrawable<AbstractBoxCollider>
+// {
+//     BVH = Physics.GetColliders(),
+//     Color = Colors.Blue
+// };
+// entity.AddComponent(new RectBVHRenderData<AbstractBoxCollider>
+// {
+//     Drawable = colliderBvhDrawable,
+//     ZIndex = -2
+// });
+// bvhDraw.Entities.Add(entity);
+// scene.Collections["bvh"] = bvhDraw;
 
 
 collection1 = new Collection();
@@ -284,7 +284,7 @@ for (var y = -10; y <= 10; y++)
         tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
 tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);
-collection1.Systems.Add(new Rotate(-0.1f));
+// collection1.Systems.Add(new Rotate(-0.1f));
 collection1.Systems.Add(new TilemapColliderController());
 
 var button = new Button(invoker);
@@ -336,7 +336,8 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
 
     var drawable = new Sprite
     {
-        TextureName = tex
+        TextureName = tex,
+        UV = new Box2(0.2f, 0.2f, 0.8f, 0.8f)
     };
     entity.AddComponent(new SpriteRenderData
     {
@@ -346,7 +347,7 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
     });
     var boxCollider = new BoxCollider()
     {
-        Scale = new Vector2(0.6f, 0.6f)
+        // Scale = new Vector2(0.6f, 0.6f)
     };
     entity.AddComponent(boxCollider);
     var colliderDrawable = new BoxColliderDrawable

@@ -93,7 +93,7 @@ public static class TaskManager
         while (_requestCycle.TryDequeue(out var i))
         {
             var workerPool = _workerPools[i];
-            if (_workerRates[0].rate < 0) continue;
+            if (_workerRates[i].rate < 0) continue;
             if (!_workerWaitlist.TryDequeue(out var task)) break;
             workerPool.AddTask(task);
             _workerRates[i] = (_workerRates[i].rate - 1, true);
@@ -104,7 +104,7 @@ public static class TaskManager
             {
                 var workerPool = _workerPools[i];
                 // Debug console writer
-                Console.WriteLine($"{workerPool.Name} request more tasks! TPS: {workerPool.Tps:f2}");
+                // Console.WriteLine($"{workerPool.Name} request more tasks! TPS: {workerPool.Tps:f2}");
                 workerPool.CompleteRequest();
             }
         
@@ -240,7 +240,10 @@ public static class TaskManager
         public void Stop()
         {
             _running = false;
-            IsTasksRequested = true;
+            lock (this)
+            {
+                Monitor.Pulse(this);
+            }
         }
 
         private void ThreadStart()
