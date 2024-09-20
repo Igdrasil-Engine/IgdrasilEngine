@@ -89,6 +89,5 @@ public class GameWindow
         TaskManager.RenderUpdate();
         _pipeline?.OnRender((float)delta);
         Window.SwapBuffers();
-        Console.WriteLine($"FPS: {1 / delta:f2}");
     }
 }

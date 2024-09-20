@@ -22,9 +22,11 @@
       <PackageReference Include="StbImageSharp" Version="2.27.14" />
       <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
       <PackageReference Include="StbTrueTypeSharp" Version="1.26.12" />
+      <PackageReference Include="YamlDotNet" Version="16.1.2" />
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="Editor\IO\" />
       <Folder Include="Engine\AI\Brain\" />
     </ItemGroup>
 

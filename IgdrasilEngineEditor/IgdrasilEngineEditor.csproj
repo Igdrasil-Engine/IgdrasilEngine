@@ -9,7 +9,6 @@
 
     <ItemGroup>
       <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
-      <ProjectReference Include="..\IgdrasilStorage\IgdrasilStorage.csproj" />
     </ItemGroup>
 
     <ItemGroup>

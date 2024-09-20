@@ -359,3 +359,4 @@ for (var i = 0; i < paths.Length; i++)
 var atlas = AtlasGenerator.GenerateAtlas(images, out var remappers);
 using var output = new FileStream(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\atlas.png", FileMode.Create);
 atlas.SavePng(output);
+

@@ -11,13 +11,16 @@ namespace IgdrasilEngine.Engine.UI.Systems;
 
 public class ButtonController : ECS.System
 {
+    private readonly Dictionary<Guid, Action<Vector2I>> _actions = new();
     public override void Start(Entity entity)
     {
         var transform = entity.GetFirstComponent<Transform>();
         var button = entity.GetFirstComponent<Button>();
         if (button == null) return;
         if (transform == null) return;
-        button.Invoker += pos => CreateCall(pos, transform, button);
+        var action = new Action<Vector2I>(pos => CreateCall(pos, transform, button));
+        _actions.Add(entity.GUID, action);
+        button.Invoker += action;
     }
 
     public override void End(Entity entity)
@@ -26,7 +29,8 @@ public class ButtonController : ECS.System
         var button = entity.GetFirstComponent<Button>();
         if (button == null) return;
         if (transform == null) return;
-        // TODO: Destroy Call
+        button.Invoker += _actions[entity.GUID];
+        _actions.Remove(entity.GUID);
     }
 
     private static void CreateCall(Vector2I pos, Transform transform, Button button)
@@ -37,10 +41,11 @@ public class ButtonController : ECS.System
         {
             if (state?.Viewport == null) return;
             var worldPos = state.Viewport.ScreenToWorld(pos);
-            var objPos = Matrix3x3.Expand(transform.ToMatrix()).Inverted() * new Vector4(worldPos);
-            var delta = Vector4.Abs(objPos);
-            if (delta.X > 0.5) continue;
-            if (delta.Y > 0.5) continue;
+            var aabb = transform.AABB;
+            if (worldPos.X < aabb.Min.X) continue;
+            if (worldPos.X > aabb.Max.X) continue;
+            if (worldPos.Y < aabb.Min.Y) continue;
+            if (worldPos.Y > aabb.Max.Y) continue;
             button.OnClick.Invoke();
             return;
         }

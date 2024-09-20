@@ -1,0 +1,219 @@
+﻿using System.Collections;
+using System.Globalization;
+using System.IO.Compression;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Editor.IO.Serializables;
+using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Container;
+using IgdrasilEngine.Engine.Utils;
+using static System.Text.Encoding;
+using Convert = System.Convert;
+
+namespace IgdrasilEngine.Engine.IO.AssetBundle;
+
+public class AssetBundle
+{
+    private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+
+    private readonly Dictionary<Guid, BundleDataBlock> _blocks = new();
+
+    public bool Add(BundleDataBlock block)
+    {
+        return _blocks.TryAdd(block.GUID, block);
+    }
+    public bool Remove(Guid uuid)
+    {
+        return _blocks.Remove(uuid);
+    }
+    public BundleDataBlock this[Guid guid] => _blocks[guid];
+    public int Length => _blocks.Count;
+    public IEnumerable<Guid> GUIDs => _blocks.Keys;
+
+    public void Serialize<T>(T value) where T : GameObject
+    {
+        Serialize(value.GUID, value);
+    }
+    public void Serialize<T>(Guid guid, T value)
+    {
+        var blocks = new Dictionary<object, BundleDataBlock>();
+        Serialize(typeof(T), guid, value, blocks);
+        blocks.Clear();
+    }
+    public void Serialize(Guid guid, object value)
+    {
+        var blocks = new Dictionary<object, BundleDataBlock>();
+        Serialize(value.GetType(), guid, value, blocks);
+        blocks.Clear();
+    }
+    public void Serialize(Type type, Guid guid, object value, IDictionary<object, BundleDataBlock> blocks)
+    {
+        switch (value)
+        {
+            case IAssetSerializable assetSerializable:
+            {
+                var block = new BundleDataBlock(guid, type);
+                assetSerializable.Serialize(block, this);
+                Add(block);
+                break;
+            }
+            case IBinarySerializable binarySerializable:
+            {
+                var block = new BundleDataBlock(guid, type);
+                block.References.Add("data", GenerateReference(binarySerializable.Serialize(), blocks));
+                blocks.Add(value, block);
+                Add(block);
+                break;
+            }
+            default:
+            {
+                var block = new BundleDataBlock(guid, type);
+                blocks.Add(value, block);
+                foreach (var info in type.GetFields(Flags))
+                {
+                    if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
+                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+                    block.References.Add(
+                        attribute.Name ?? info.Name,
+                        GenerateReference(info.GetValue(value), blocks)
+                    );
+                }
+
+                foreach (var info in type.GetProperties(Flags))
+                {
+                    if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
+                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+                    block.References.Add(
+                        attribute.Name ?? info.Name,
+                        GenerateReference(info.GetValue(value), blocks)
+                    );
+                }
+
+                Add(block);
+                break;
+            }
+        }
+    }
+
+    private Reference GenerateReference(object? obj, IDictionary<object, BundleDataBlock> blocks)
+    {
+        if (obj != null && blocks.TryGetValue(obj, out var b))
+            return new LinkReference(b.GUID);
+        
+        return obj switch
+        {
+            null => new NullReference(),
+            sbyte value => new SignedNumberReference(value),
+            short value => new SignedNumberReference(value),
+            int value => new SignedNumberReference(value),
+            long value => new SignedNumberReference(value),
+            
+            byte value => new SignedNumberReference(value),
+            ushort value => new UnsignedNumberReference(value),
+            uint value => new UnsignedNumberReference(value),
+            ulong value => new UnsignedNumberReference(value),
+            
+            float value => new RealNumberReference(value),
+            double value => new RealNumberReference(value),
+            Enum @enum => new StringReference(@enum.ToString()),
+            
+            byte[] value => new StringReference(Convert.ToBase64String(
+                Compression.Compress(value, CompressionLevel.Optimal))),
+            IConvertible value => new StringReference(value.ToString(CultureInfo.InvariantCulture)),
+            IEnumerable value => GenerateArrayReference(value, blocks),
+            GameObject value => GenerateLinkReference(value, blocks, value.GUID),
+            _ => GenerateLinkReference(obj, blocks, Guid.NewGuid())
+        };
+    }
+
+    private ArrayReference GenerateArrayReference(IEnumerable value,
+        IDictionary<object, BundleDataBlock> blocks)
+    {
+        var reference = new ArrayReference();
+        foreach (var obj in value)
+            reference.References.Add(GenerateReference(obj, blocks));
+        
+        return reference;
+    }
+
+    private Reference GenerateLinkReference(object fieldValue, 
+        IDictionary<object, BundleDataBlock> blocks, Guid guid)
+    {
+        var reference = new LinkReference(guid);
+        Serialize(fieldValue.GetType(), guid, fieldValue, blocks);
+        return reference; 
+    }
+
+    public object Deserialize(Guid guid)
+    {
+        var dictionary = new Dictionary<Guid, object>();
+        var value = Deserialize(guid, dictionary);
+        dictionary.Clear();
+        return value;
+    }
+    private object Deserialize(Guid guid, IDictionary<Guid, object> objects)
+    {
+        if (objects.TryGetValue(guid, out var obj)) return obj;
+        var block = this[guid];
+        
+        try {
+            obj = Activator.CreateInstance(block.Type);
+        }catch (MissingMethodException) {
+            obj = RuntimeHelpers.GetUninitializedObject(block.Type);
+        }
+        objects.Add(guid, obj);
+        if (obj is GameObject gameObject) gameObject.GUID = guid;
+
+        if (typeof(IAssetSerializable).IsAssignableFrom(block.Type))
+            ((IAssetSerializable)obj).Deserialize(block, this);
+        else if (typeof(IBinarySerializable).IsAssignableFrom(block.Type))
+        {
+            if (block.References["data"]
+                    .Get(typeof(byte[]), g => Deserialize(g, objects)) is byte[] data)
+                ((IBinarySerializable)obj).Deserialize(data);
+        }
+        else
+        {
+            foreach (var info in block.Type.GetFields(Flags))
+            {
+                if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
+                var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+
+                var o = block.References[attribute.Name ?? info.Name]
+                    .Get(info.FieldType, g => Deserialize(g, objects));
+                try
+                {
+                    info.SetValue(obj, o);
+                }
+                catch (Exception)
+                {
+                    info.SetValue(obj, Convert.ChangeType(o, info.FieldType));
+                }
+            }
+
+            foreach (var info in block.Type.GetProperties(Flags))
+            {
+                if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
+                var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+                var o = block.References[attribute.Name ?? info.Name]
+                    .Get(info.PropertyType, g => Deserialize(g, objects));
+                try
+                {
+                    info.SetValue(obj, o);
+                }
+                catch (Exception)
+                {
+                    info.SetValue(obj, Convert.ChangeType(0, info.PropertyType));
+                }
+            }
+        }
+
+        return obj;
+    }
+
+    public string ToString(IAssetBundleSerializer serializer)
+    {
+        return Default.GetString(serializer.Serialize(this));
+    }
+}
