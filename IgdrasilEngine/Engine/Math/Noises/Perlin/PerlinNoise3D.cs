@@ -1,11 +1,12 @@
 ﻿using System.Numerics;
+using IgdrasilEngine.Editor.Attributes;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Noises.Perlin;
 
 public class PerlinNoise3D : INoise<Vector3, float>
 {
-    private readonly ulong _seed;
+    [SerializableField] private readonly ulong _seed;
 
     public PerlinNoise3D(ulong seed)
     {

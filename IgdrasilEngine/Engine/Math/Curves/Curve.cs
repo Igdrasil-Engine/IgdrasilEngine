@@ -1,8 +1,10 @@
-﻿namespace IgdrasilEngine.Engine.Math.Curves;
+﻿using IgdrasilEngine.Editor.Attributes;
+
+namespace IgdrasilEngine.Engine.Math.Curves;
 
 public abstract class Curve<TOut, TPoint>
 {
-    protected readonly List<TPoint> Points;
+    [SerializableField] protected readonly List<TPoint> Points;
 
     protected Curve()
     {

@@ -12,6 +12,7 @@
 
     <ItemGroup>
       <Folder Include="Generators\Level\World\" />
+      <Folder Include="Pawn\Skills\" />
     </ItemGroup>
 
 </Project>

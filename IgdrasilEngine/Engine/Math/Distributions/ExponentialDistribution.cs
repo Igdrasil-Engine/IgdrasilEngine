@@ -1,10 +1,11 @@
-﻿using Random = IgdrasilEngine.Engine.Utils.Random;
+﻿using IgdrasilEngine.Editor.Attributes;
+using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Distributions;
 
 public class ExponentialDistribution : IDistribution
 {
-    private float Alpha { get; }
+    [SerializableField] private float Alpha { get; }
     public ExponentialDistribution(float alpha)
     {
         Alpha = alpha;

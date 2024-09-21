@@ -1,6 +1,5 @@
 ﻿using System.Globalization;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
-using IgdrasilEngine.Engine.IO.Container;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
@@ -28,7 +27,7 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
         return stream.ToArray();
     }
 
-    private static void SerializeReference(string path, Reference value, StreamWriter writer)
+    private static void SerializeReference(string path, IReference value, StreamWriter writer)
     {
         switch (value)
         {
@@ -127,7 +126,7 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
         return container;
     }
 
-    private static Reference DeserializeReference(PropertiesUtils.PropertyTree referenceTree)
+    private static IReference DeserializeReference(PropertiesUtils.PropertyTree referenceTree)
     {
         return referenceTree["type"].Value switch
         {

@@ -2,7 +2,6 @@
 using System.Xml;
 using System.Xml.Linq;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
-using IgdrasilEngine.Engine.IO.Container;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
@@ -41,7 +40,7 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
         return memoryStream.ToArray();
     }
 
-    private static XElement SerializeReference(Reference value)
+    private static XElement SerializeReference(IReference value)
     {
         var referenceXml = new XElement("reference");
         switch (value)
@@ -114,7 +113,7 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
         return container;
     }
 
-    private static Reference DeserializeReference(XmlElement referenceXml)
+    private static IReference DeserializeReference(XmlElement referenceXml)
     {
         return (referenceXml.Attributes.GetNamedItem("type")?.Value 
                 ?? throw new XmlException("Reference without type attribute!")) switch

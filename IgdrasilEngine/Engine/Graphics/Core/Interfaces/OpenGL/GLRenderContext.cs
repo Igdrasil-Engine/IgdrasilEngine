@@ -15,6 +15,11 @@ public class GLRenderContext : IRenderContext
         _gl = gl;
     }
 
+    public IShader CreateShader(RawShaderProgram shaderProgram)
+    {
+        return new GLShader(_gl, shaderProgram);
+    }
+
     public void Clear(ClearBufferMask mask)
     {
         _gl.Clear(mask);

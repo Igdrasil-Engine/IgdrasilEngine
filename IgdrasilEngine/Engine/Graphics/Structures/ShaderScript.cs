@@ -5,8 +5,8 @@ namespace IgdrasilEngine.Engine.Graphics.Structures;
 
 public struct ShaderScript
 {
-    [SerializableField] public ShaderType Type { get; }
-    [SerializableField] public string Code { get; }
+    [SerializableField] public ShaderType Type { get; private set; }
+    [SerializableField] public string Code { get; private set; }
 
     public ShaderScript(ShaderType type, string code)
     {

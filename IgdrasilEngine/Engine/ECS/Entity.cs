@@ -1,14 +1,17 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Editor.IO.Serializables;
+using IgdrasilEngine.Engine.IO.AssetBundle;
+using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 
 namespace IgdrasilEngine.Engine.ECS;
 
-public sealed class Entity : GameObject
+public sealed class Entity : GameObject, IAssetSerializable
 {
     [SerializableField] public bool IsActive = true;
-    [SerializableField] private readonly Dictionary<Type, List<Component>> _components = new();
-    [SerializableField] private readonly Dictionary<string, Component> _taggedComponents = new();
+    private readonly Dictionary<Type, List<Component>> _components = new();
+    [SerializableField("TaggedComponents")] private readonly Dictionary<string, Component> _taggedComponents = new();
 
     private bool _sceneActive;
     internal void StartScene()
@@ -102,5 +105,22 @@ public sealed class Entity : GameObject
     public IEnumerable<List<Component>> GetComponents()
     {
         return _components.Values;
+    }
+
+    public void Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
+    {
+        
+        block.References.Add("Components", new ArrayReference(_components.Values.SelectMany(list => 
+                list.Select(data => bundle.GenerateReference(data, blocks))).Distinct().ToList()));
+    }
+
+    public void Deserialize(BundleDataBlock block, AssetBundle bundle, IDictionary<Guid, object> objects)
+    {
+        var blockReference = block.References["Components"];
+        if (blockReference is not ArrayReference array)
+            throw new InvalidDataException("Invalid data of components!");
+        foreach (var component in array.References.Select(reference => ((LinkReference)reference)
+                     .Get(typeof(Component), guid => bundle.Deserialize(guid, objects)) as Component))
+            if (component != null) AddComponent(component);
     }
 }

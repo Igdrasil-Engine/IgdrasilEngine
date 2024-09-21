@@ -6,6 +6,7 @@ namespace IgdrasilEngine.Engine.Graphics.Structures;
 public interface IShader : IDisposable
 {
     public void Apply();
+    public RawShaderProgram Export();
     public uint GetAttributeLocation(string name);
     public void SetUniform(string name, uint val);
     public void SetUniform(string name, int val);

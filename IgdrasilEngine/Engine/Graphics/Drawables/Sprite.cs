@@ -24,7 +24,7 @@ public class Sprite : IDrawable, ITransformable
     [SerializableField] public string? TextureName;
     [SerializableField] public Box2 UV
     {
-        get => _task.UV;
+        get => _uv;
         set
         {
             _task?.Unload();

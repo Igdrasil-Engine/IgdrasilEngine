@@ -1,13 +1,14 @@
 ﻿using System.Runtime.InteropServices;
+using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Render.Structures;
 
 public struct Vertex
 {
-    public Vector2 Position;
-    public Vector2 UV;
-    public Vector2 Color;
+    [SerializableField] public Vector2 Position;
+    [SerializableField] public Vector2 UV;
+    [SerializableField] public Vector2 Color;
 
     public Vertex(Vector2 position, Vector2 uv, Vector2 color)
     {

@@ -1,7 +1,9 @@
-﻿namespace IgdrasilEngine.Engine.Render.Structures;
+﻿using IgdrasilEngine.Editor.Attributes;
+
+namespace IgdrasilEngine.Engine.Render.Structures;
 
 public class Mesh
 {
-    public Vertex[] Vertices { get; set; }
-    public uint[] Triangles { get; set; }
+    [SerializableField] public Vertex[] Vertices { get; set; }
+    [SerializableField] public uint[] Triangles { get; set; }
 }

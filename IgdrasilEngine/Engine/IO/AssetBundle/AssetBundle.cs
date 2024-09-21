@@ -6,7 +6,6 @@ using System.Runtime.CompilerServices;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Editor.IO.Serializables;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
-using IgdrasilEngine.Engine.IO.Container;
 using IgdrasilEngine.Engine.Utils;
 using static System.Text.Encoding;
 using Convert = System.Convert;
@@ -49,54 +48,59 @@ public class AssetBundle
     }
     public void Serialize(Type type, Guid guid, object value, IDictionary<object, BundleDataBlock> blocks)
     {
-        switch (value)
+        if (value.GetType().FullName!.Contains("System.Collections.Generic.KeyValuePair`2"))
         {
-            case IAssetSerializable assetSerializable:
+            var block = new BundleDataBlock(guid, value.GetType());
+            blocks.Add(value, block);
+            block.References.Add(
+                "key",
+                GenerateReference(value.GetType().GetField("key", Flags)!.GetValue(value), blocks)
+            );
+            block.References.Add(
+                "value",
+                GenerateReference(value.GetType().GetField("value", Flags)!.GetValue(value), blocks)
+            );
+            Add(block);
+        }
+        else if (value is IBinarySerializable binarySerializable)
+        {
+            var block = new BundleDataBlock(guid, type);
+            block.References.Add("data", GenerateReference(binarySerializable.Serialize(), blocks));
+            blocks.Add(value, block);
+            Add(block);
+        }
+        else
+        {
+            var block = new BundleDataBlock(guid, type);
+            blocks.Add(value, block);
+            foreach (var info in type.GetFields(Flags))
             {
-                var block = new BundleDataBlock(guid, type);
-                assetSerializable.Serialize(block, this);
-                Add(block);
-                break;
+                if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
+                var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+                block.References.Add(
+                    attribute.Name ?? info.Name,
+                    GenerateReference(info.GetValue(value), blocks)
+                );
             }
-            case IBinarySerializable binarySerializable:
-            {
-                var block = new BundleDataBlock(guid, type);
-                block.References.Add("data", GenerateReference(binarySerializable.Serialize(), blocks));
-                blocks.Add(value, block);
-                Add(block);
-                break;
-            }
-            default:
-            {
-                var block = new BundleDataBlock(guid, type);
-                blocks.Add(value, block);
-                foreach (var info in type.GetFields(Flags))
-                {
-                    if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
-                    block.References.Add(
-                        attribute.Name ?? info.Name,
-                        GenerateReference(info.GetValue(value), blocks)
-                    );
-                }
 
-                foreach (var info in type.GetProperties(Flags))
-                {
-                    if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
-                    block.References.Add(
-                        attribute.Name ?? info.Name,
-                        GenerateReference(info.GetValue(value), blocks)
-                    );
-                }
-
-                Add(block);
-                break;
+            foreach (var info in type.GetProperties(Flags))
+            {
+                if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
+                var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+                block.References.Add(
+                    attribute.Name ?? info.Name,
+                    GenerateReference(info.GetValue(value), blocks)
+                );
             }
+            
+            if (value is IAssetSerializable assetSerializable)
+                assetSerializable.Serialize(block, this, blocks);
+            
+            Add(block);
         }
     }
-
-    private Reference GenerateReference(object? obj, IDictionary<object, BundleDataBlock> blocks)
+    
+    public IReference GenerateReference(object? obj, IDictionary<object, BundleDataBlock> blocks)
     {
         if (obj != null && blocks.TryGetValue(obj, out var b))
             return new LinkReference(b.GUID);
@@ -104,6 +108,7 @@ public class AssetBundle
         return obj switch
         {
             null => new NullReference(),
+            bool value => new SignedNumberReference(Convert.ToInt64(value)),
             sbyte value => new SignedNumberReference(value),
             short value => new SignedNumberReference(value),
             int value => new SignedNumberReference(value),
@@ -117,7 +122,6 @@ public class AssetBundle
             float value => new RealNumberReference(value),
             double value => new RealNumberReference(value),
             Enum @enum => new StringReference(@enum.ToString()),
-            
             byte[] value => new StringReference(Convert.ToBase64String(
                 Compression.Compress(value, CompressionLevel.Optimal))),
             IConvertible value => new StringReference(value.ToString(CultureInfo.InvariantCulture)),
@@ -137,11 +141,11 @@ public class AssetBundle
         return reference;
     }
 
-    private Reference GenerateLinkReference(object fieldValue, 
+    private IReference GenerateLinkReference(object obj, 
         IDictionary<object, BundleDataBlock> blocks, Guid guid)
     {
         var reference = new LinkReference(guid);
-        Serialize(fieldValue.GetType(), guid, fieldValue, blocks);
+        Serialize(obj.GetType(), guid, obj, blocks);
         return reference; 
     }
 
@@ -152,7 +156,7 @@ public class AssetBundle
         dictionary.Clear();
         return value;
     }
-    private object Deserialize(Guid guid, IDictionary<Guid, object> objects)
+    public object Deserialize(Guid guid, IDictionary<Guid, object> objects)
     {
         if (objects.TryGetValue(guid, out var obj)) return obj;
         var block = this[guid];
@@ -165,8 +169,13 @@ public class AssetBundle
         objects.Add(guid, obj);
         if (obj is GameObject gameObject) gameObject.GUID = guid;
 
-        if (typeof(IAssetSerializable).IsAssignableFrom(block.Type))
-            ((IAssetSerializable)obj).Deserialize(block, this);
+        if (obj.GetType().FullName!.Contains("System.Collections.Generic.KeyValuePair`2"))
+        {
+            obj.GetType().GetField("key", Flags)!.SetValue(obj,
+                block.References["key"].Get(obj.GetType().GenericTypeArguments[0], g => Deserialize(g, objects)));
+            obj.GetType().GetField("value", Flags)!.SetValue(obj,
+                block.References["value"].Get(obj.GetType().GenericTypeArguments[1], g => Deserialize(g, objects)));
+        }
         else if (typeof(IBinarySerializable).IsAssignableFrom(block.Type))
         {
             if (block.References["data"]
@@ -188,7 +197,14 @@ public class AssetBundle
                 }
                 catch (Exception)
                 {
-                    info.SetValue(obj, Convert.ChangeType(o, info.FieldType));
+                    try
+                    {
+                        info.SetValue(obj, Convert.ChangeType(o, info.FieldType));
+                    }
+                    catch (Exception e)
+                    {
+                        throw new FormatException($"Unable to convert field {info} of {obj}", e);
+                    }
                 }
             }
 
@@ -204,9 +220,19 @@ public class AssetBundle
                 }
                 catch (Exception)
                 {
-                    info.SetValue(obj, Convert.ChangeType(0, info.PropertyType));
+                    try
+                    {
+                        info.SetValue(obj, Convert.ChangeType(0, info.PropertyType));
+                    }
+                    catch (Exception e)
+                    {
+                        throw new FormatException($"Unable to convert property {info} of {obj}", e);
+                    }
                 }
             }
+            
+            if (typeof(IAssetSerializable).IsAssignableFrom(block.Type))
+                ((IAssetSerializable)obj).Deserialize(block, this, objects);
         }
 
         return obj;

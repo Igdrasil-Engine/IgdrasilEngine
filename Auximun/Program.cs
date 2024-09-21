@@ -2,7 +2,6 @@
 using IgdrasilEngine.Editor;
 using IgdrasilEngine.Editor.Drawables;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.ECS.Events;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Projections;
@@ -22,7 +21,7 @@ using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap;
 using IgdrasilEngine.Engine.Tilemap.Collision;
-using IgdrasilEngine.Engine.UI.Components;
+using IgdrasilEngine.Engine.UI;
 using IgdrasilEngine.Engine.UI.Systems;
 using Silk.NET.Input;
 using Silk.NET.Maths;
@@ -57,7 +56,7 @@ TaskManager.AddTask(() =>
     InputSystem.SelectKeyboard(0);
     
     var action = new ButtonAction(new SimpleInteraction());
-    action.Performed += (device, o) =>
+    action.Performed += (device, _) =>
     {
         if (device is IMouse mouse)
             invoker.Invoke(new Vector2I((int) mouse.Position.X, (int) mouse.Position.Y));

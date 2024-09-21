@@ -1,15 +1,16 @@
-﻿using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Math.Vectors;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Distributions;
 
 public class CurveDistribution : IDistribution
 {
-    public Vector2 StartPoint;
-    public float StartWeight;
+    [SerializableField] public Vector2 StartPoint;
+    [SerializableField] public float StartWeight;
     
-    public Vector2 EndPoint;
-    public float EndWeight;
+    [SerializableField] public Vector2 EndPoint;
+    [SerializableField] public float EndWeight;
 
     public CurveDistribution(Vector2 startPoint, float startWeight, Vector2 endPoint, float endWeight)
     {

@@ -19,7 +19,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
     private float _rotation;
     private Vector2 _center = Vector2.Zero;
     
-    private readonly List<Transform> _children = new();
+    [SerializableField("Children")] private readonly List<Transform> _children = new();
     
     [SerializableField] [EditInInspector] public Transform? Parent
     {
@@ -28,7 +28,8 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
         {
             if (_parent != null)
             {
-                _parent._children.Remove(this);
+                if (_parent._children != null)
+                    _parent._children.Remove(this);
                 _parent.Changed -= OnChange;
             }
             
@@ -36,7 +37,8 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             
             if (_parent != null)
             {
-                _parent._children.Add(this);
+                if (_parent._children != null)
+                    _parent._children.Add(this);
                 _parent.Changed += OnChange;
             }
         }

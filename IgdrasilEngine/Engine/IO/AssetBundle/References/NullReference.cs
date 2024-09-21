@@ -1,8 +1,6 @@
-﻿using IgdrasilEngine.Engine.IO.Container;
+﻿namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
-namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
-
-public class NullReference : Reference
+public class NullReference : IReference
 {
     public object? Get(Type type, Func<Guid, object> deserialize)
     {

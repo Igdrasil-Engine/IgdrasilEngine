@@ -1,5 +1,4 @@
 ﻿using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.ECS.Events;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
@@ -19,8 +18,9 @@ public abstract class AbstractBoxCollider : RectBVH2DTransform<AbstractBoxCollid
     private Vector2 _position = Vector2.Zero;
     private float _rotation;
 
-    public Event<Hit> OnCollision { set; get; } = new();
+    public event Action<Hit> OnCollision;
 
+    
     public Vector2 Center
     {
         get => _center;

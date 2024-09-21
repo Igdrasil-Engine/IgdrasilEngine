@@ -107,7 +107,7 @@ public class Viewport
         return new Vector3(
             2f * vec.X / ViewRect.X - 1,
             1 - 2f * vec.Y / ViewRect.Y,
-            0
+            1
         );
     }
     public Vector2I WorldToScreen(Vector3 vec)

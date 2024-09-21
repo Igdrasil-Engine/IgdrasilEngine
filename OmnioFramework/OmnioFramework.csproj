@@ -7,10 +7,11 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <Folder Include="Items\LootTables\" />
+      <Folder Include="Items\Weapons\" />
       <Folder Include="Magic\Components\" />
       <Folder Include="Magic\Instructions\" />
       <Folder Include="Magic\Systems\" />
-      <Folder Include="Weapon\" />
     </ItemGroup>
 
     <ItemGroup>

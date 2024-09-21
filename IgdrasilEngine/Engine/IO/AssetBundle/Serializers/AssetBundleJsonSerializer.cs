@@ -1,7 +1,6 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Nodes;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
-using IgdrasilEngine.Engine.IO.Container;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
@@ -38,7 +37,7 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
         return memoryStream.ToArray();
 
     }
-    private static JsonNode SerializeReference(Reference reference)
+    private static JsonNode SerializeReference(IReference reference)
     {
         return reference switch
         {
@@ -165,7 +164,7 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
             return container;
         }
     }
-    private static Reference DeserializeReference(JsonNode referenceNode)
+    private static IReference DeserializeReference(JsonNode referenceNode)
     {
         switch (referenceNode)
         {

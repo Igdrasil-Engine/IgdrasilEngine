@@ -1,6 +1,5 @@
 ﻿using System.Globalization;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
-using IgdrasilEngine.Engine.IO.Container;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
@@ -34,7 +33,7 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
         return memoryStream.ToArray();
     }
 
-    private static YamlNode SerializeReference(Reference reference)
+    private static YamlNode SerializeReference(IReference reference)
     {
         return reference switch
         {
@@ -172,7 +171,7 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
         return decoded ? container : null;
     }
 
-    private static Reference DeserializeReference(YamlNode referenceYaml)
+    private static IReference DeserializeReference(YamlNode referenceYaml)
     {
         switch (referenceYaml)
         {

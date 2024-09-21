@@ -1,6 +1,8 @@
-﻿namespace IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Editor.Attributes;
+
+namespace IgdrasilEngine.Engine.ECS;
 
 public abstract class Component : GameObject
 {
-    public abstract Entity? Entity { get; internal set; }
+    [SerializableField] public abstract Entity? Entity { get; internal set; }
 }

@@ -1,9 +1,39 @@
-﻿using IgdrasilEngine.Engine.ECS.Events;
+﻿using System.Globalization;
+using IgdrasilEngine.Editor.Attributes;
 
 namespace IgdrasilEngine.Engine.Localization;
 
 public class LocalizedString
 {
-    public string Text { get; }
+    [SerializableField] private readonly Dictionary<string, string> _localizedStrings = new();
+
+    public LocalizedString()
+    {
+    }
+    
+    
+    public string Text { get; private set; }
     public event Action<string>? OnChanged;
+    
+    
+    public string this[CultureInfo info]
+    {
+        get => _localizedStrings[info.ThreeLetterISOLanguageName];
+        set => _localizedStrings[info.ThreeLetterISOLanguageName] = value;
+    }
+    public void Remove(CultureInfo info)
+    {
+        _localizedStrings.Remove(info.ThreeLetterISOLanguageName);
+    }
+
+    protected internal void ChangeLanguage(string language)
+    {
+        Text = _localizedStrings.GetValueOrDefault(language, _localizedStrings.Values.FirstOrDefault(""));
+        OnChanged?.Invoke(Text);
+    }
+
+    public override string ToString()
+    {
+        return Text;
+    }
 }

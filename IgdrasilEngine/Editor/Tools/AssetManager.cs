@@ -4,7 +4,6 @@ using IgdrasilEngine.Engine.Audio;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
-using IgdrasilEngine.Engine.IO.Container;
 using IgdrasilEngine.Engine.Utils;
 using YamlDotNet.RepresentationModel;
 

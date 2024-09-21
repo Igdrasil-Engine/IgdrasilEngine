@@ -1,5 +1,4 @@
 ﻿using IgdrasilEngine.Engine.IO.AssetBundle.References;
-using IgdrasilEngine.Engine.IO.Container;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
@@ -29,7 +28,7 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
         return stream.ToArray();
     }
 
-    private static void SerializeReference(Reference value, BinaryWriter writer)
+    private static void SerializeReference(IReference value, BinaryWriter writer)
     {
         switch (value)
         {
@@ -89,7 +88,7 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
         return container;
     }
 
-    private static Reference DeserializeReference(BinaryReader reader)
+    private static IReference DeserializeReference(BinaryReader reader)
     {
         var refType = reader.ReadInt32();
         return refType switch

@@ -8,8 +8,8 @@ namespace IgdrasilEngine.Engine.Graphics.Structures;
 [Serializable]
 public class Material
 {
-    [SerializableField] public string ShaderName { get; }
-    [SerializableField] public List<Property> Properties { get; }
+    [SerializableField] public string ShaderName { get; private set; }
+    [SerializableField] public List<Property> Properties { get; private set; }
     
     private Material() {}
 

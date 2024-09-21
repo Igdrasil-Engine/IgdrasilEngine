@@ -20,7 +20,7 @@ public class ButtonController : ECS.System
         if (transform == null) return;
         var action = new Action<Vector2I>(pos => CreateCall(pos, transform, button));
         _actions.Add(entity.GUID, action);
-        button.Invoker += action;
+        button.Invoker.Add(action);
     }
 
     public override void End(Entity entity)
@@ -29,7 +29,7 @@ public class ButtonController : ECS.System
         var button = entity.GetFirstComponent<Button>();
         if (button == null) return;
         if (transform == null) return;
-        button.Invoker += _actions[entity.GUID];
+        button.Invoker.Remove(_actions[entity.GUID]);
         _actions.Remove(entity.GUID);
     }
 
@@ -37,16 +37,18 @@ public class ButtonController : ECS.System
     {
         var scene = SceneManager.Current;
         if (scene is null) return;
+        var tm = Matrix3x3.Expand(transform.ToMatrix()).Inverted();
+        var aabb = transform.BoundaryBox;
         foreach (var state in scene.Cameras.Select(camera => camera.GetFirstComponent<CameraState>()))
         {
             if (state?.Viewport == null) return;
             var worldPos = state.Viewport.ScreenToWorld(pos);
-            var aabb = transform.AABB;
-            if (worldPos.X < aabb.Min.X) continue;
-            if (worldPos.X > aabb.Max.X) continue;
-            if (worldPos.Y < aabb.Min.Y) continue;
-            if (worldPos.Y > aabb.Max.Y) continue;
-            button.OnClick.Invoke();
+            var localPos = tm * new Vector4(worldPos);
+            if (localPos.X < aabb.Min.X) continue;
+            if (localPos.X > aabb.Max.X) continue;
+            if (localPos.Y < aabb.Min.Y) continue;
+            if (localPos.Y > aabb.Max.Y) continue;
+            button.Click();
             return;
         }
     }

@@ -1,12 +1,13 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
+using IgdrasilEngine.Editor.Attributes;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Noises.Perlin;
 
 public class GradientNoise3D : INoise<Vector3, Vector3>
 {
-    private readonly ulong _seed;
+    [SerializableField] private readonly ulong _seed;
 
     public GradientNoise3D(ulong seed)
     {
