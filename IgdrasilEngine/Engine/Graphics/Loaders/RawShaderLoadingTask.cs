@@ -5,9 +5,9 @@ namespace IgdrasilEngine.Engine.Graphics.Loaders;
 public class RawShaderLoadingTask : GraphicsLoadingTask
 {
     private readonly string _name;
-    private readonly RawShaderProgram _shaders;
+    private readonly CompiledShaderProgram _shaders;
 
-    public RawShaderLoadingTask(string name, RawShaderProgram shaderProgram)
+    public RawShaderLoadingTask(string name, CompiledShaderProgram shaderProgram)
     {
         _name = name;
         _shaders = shaderProgram;

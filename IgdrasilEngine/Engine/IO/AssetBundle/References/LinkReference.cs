@@ -12,7 +12,7 @@ public class LinkReference : IReference
 
     public object? Get(Type type, Func<Guid, object> deserialize)
     {
-        return deserialize.Invoke(GUID);
+        return typeof(Guid).IsAssignableFrom(type) ? GUID : deserialize.Invoke(GUID);
     }
 
     protected bool Equals(LinkReference other)

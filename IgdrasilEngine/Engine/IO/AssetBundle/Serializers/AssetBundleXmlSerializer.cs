@@ -80,36 +80,37 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
     public AssetBundle? Deserialize(byte[] data)
     {
         var xml = new XmlDocument();
-        using(var memoryStream = new MemoryStream(data, false))
-            xml.Load(new StreamReader(memoryStream));
-        
+        using (var memoryStream = new MemoryStream(data, false))
+        using (var reader = new StreamReader(memoryStream))
+            xml.Load(reader);
+
         var container = new AssetBundle();
         var root = xml.DocumentElement;
         if (root is not { Name: "container" }) return null;
-        
+
         foreach (XmlElement blockXml in root)
             if (blockXml.Name == "block")
             {
                 var block = new BundleDataBlock(Guid.Parse(
-                    blockXml.Attributes.GetNamedItem("guid")?.Value 
-                    ?? throw new XmlException("Block without guid attribute!")),
-                    Type.GetType(blockXml.Attributes.GetNamedItem("type")?.Value 
-                                 ?? throw new XmlException("Block without type attribute!")) 
+                        blockXml.Attributes.GetNamedItem("guid")?.Value
+                        ?? throw new XmlException("Block without guid attribute!")),
+                    Type.GetType(blockXml.Attributes.GetNamedItem("type")?.Value
+                                 ?? throw new XmlException("Block without type attribute!"))
                     ?? throw new XmlException("Block without type attribute!"));
                 container.Add(block);
-                
+
                 foreach (XmlElement referenceXml in blockXml.ChildNodes)
                     if (referenceXml.Name == "reference")
                     {
                         block.References.Add(
-                            referenceXml.Attributes.GetNamedItem("name")?.Value 
+                            referenceXml.Attributes.GetNamedItem("name")?.Value
                             ?? throw new XmlException("Reference without name attribute!"),
                             DeserializeReference(referenceXml)
                         );
                     }
             }
-        
-        
+
+
         return container;
     }
 

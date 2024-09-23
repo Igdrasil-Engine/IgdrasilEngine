@@ -8,5 +8,6 @@ public interface ISkill
     [SerializableField] public LocalizedString Name { get; }
     [SerializableField] public LocalizedString Description { get; }
 
-    public void Use(Pawns.Pawn pawn);
+    public void Apply(Pawn pawn);
+    public void Cancel(Pawn pawn);
 }

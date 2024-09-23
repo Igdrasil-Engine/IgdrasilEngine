@@ -12,13 +12,12 @@ public class StringReference : IReference
     }
 
 
-    public object? Get(Type type, Func<Guid, object> deserialize)
+    public object Get(Type type, Func<Guid, object> deserialize)
     {
         if (typeof(byte[]).IsAssignableFrom(type)) 
             return Compression.Decompress(Convert.FromBase64String(Value));
         if (typeof(Enum).IsAssignableFrom(type)) 
             return Enum.Parse(type, Value);
-        
         return Value;
     }
 

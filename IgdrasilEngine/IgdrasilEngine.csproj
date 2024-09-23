@@ -26,7 +26,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Editor\IO\" />
       <Folder Include="Engine\AI\Brain\" />
     </ItemGroup>
 

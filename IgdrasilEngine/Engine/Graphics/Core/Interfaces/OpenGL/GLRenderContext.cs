@@ -15,7 +15,7 @@ public class GLRenderContext : IRenderContext
         _gl = gl;
     }
 
-    public IShader CreateShader(RawShaderProgram shaderProgram)
+    public IShader CreateShader(CompiledShaderProgram shaderProgram)
     {
         return new GLShader(_gl, shaderProgram);
     }

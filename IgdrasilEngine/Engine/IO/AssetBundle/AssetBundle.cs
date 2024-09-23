@@ -26,6 +26,11 @@ public class AssetBundle
     {
         return _blocks.Remove(uuid);
     }
+
+    public void Clear()
+    {
+        _blocks.Clear();
+    }
     public BundleDataBlock this[Guid guid] => _blocks[guid];
     public int Length => _blocks.Count;
     public IEnumerable<Guid> GUIDs => _blocks.Keys;
@@ -122,6 +127,7 @@ public class AssetBundle
             float value => new RealNumberReference(value),
             double value => new RealNumberReference(value),
             Enum @enum => new StringReference(@enum.ToString()),
+            Guid guid => new LinkReference(guid),
             byte[] value => new StringReference(Convert.ToBase64String(
                 Compression.Compress(value, CompressionLevel.Optimal))),
             IConvertible value => new StringReference(value.ToString(CultureInfo.InvariantCulture)),

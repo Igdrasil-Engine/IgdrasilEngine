@@ -5,12 +5,14 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Input;
 using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Engine.Utils;
 using Silk.NET.Windowing;
 
 namespace IgdrasilEngine.Engine;
 
 public static class IgdrasilEngine
 {
+    public static ResourceTree Resources { get; } = new();
     public static GameWindow? Window { get; private set; }
     public static IRenderContext? Context => Window?.Context;
     
@@ -45,6 +47,10 @@ public static class IgdrasilEngine
     public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders)
     {
         AddLoadingTask(new ShaderLoadingTask(name, shaders));
+    }
+    public static void LoadShader(string name, CompiledShaderProgram shader)
+    {
+        AddLoadingTask(new RawShaderLoadingTask(name, shader));
     }
 
     public static void LoadTexture(string name, RawImage image)

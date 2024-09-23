@@ -302,7 +302,7 @@ public class AssetBundleTests
         bundle.Serialize(scene);
         var data = _serializer.Serialize(bundle);
         bundle = _serializer.Deserialize(data);
-        File.WriteAllBytes(@"D:\Projects\C#Projects\Auximun\EngineUnitTests\scene.asset", data);
+        File.WriteAllBytes(@"D:\Projects\C#Projects\Auximun\EngineUnitTests\TestData\test.scene", data);
         Console.WriteLine(bundle.ToString(_serializer));
 
         Assert.That(bundle.Deserialize(scene.GUID), Is.EqualTo(scene));

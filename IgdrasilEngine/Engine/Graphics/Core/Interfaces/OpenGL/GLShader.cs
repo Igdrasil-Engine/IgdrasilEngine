@@ -44,7 +44,7 @@ public class GLShader : IShader
         }
     }
 
-    internal GLShader(GL gl, RawShaderProgram shaderProgram)
+    internal GLShader(GL gl, CompiledShaderProgram shaderProgram)
     {
         _gl = gl;
         _program = gl.CreateProgram();
@@ -62,14 +62,14 @@ public class GLShader : IShader
         _gl.UseProgram(_program);
     }
 
-    public RawShaderProgram Export()
+    public CompiledShaderProgram Export()
     {
         var length = new int[1];
         _gl.GetProgram(_program, ProgramPropertyARB.ProgramBinaryLength, length);
 
         var binary = new Span<byte>(new byte[length[0]]);
         _gl.GetProgramBinary(_program, out _, out var format, binary);
-        return new RawShaderProgram(binary.ToArray(), (int)format);
+        return new CompiledShaderProgram(binary.ToArray(), (int)format);
     }
 
     public uint GetAttributeLocation(string name)

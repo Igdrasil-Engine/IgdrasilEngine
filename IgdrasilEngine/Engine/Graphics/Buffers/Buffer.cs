@@ -7,7 +7,7 @@ public class Buffer<T>
     public T this[string name]
     {
         get => _shaders[name];
-        set => _shaders[name] = value;
+        protected internal set => _shaders[name] = value;
     }
 
     public bool Contains(string name)
@@ -15,7 +15,7 @@ public class Buffer<T>
         return _shaders.ContainsKey(name);
     }
 
-    public bool Remove(string name)
+    protected internal bool Remove(string name)
     {
         return _shaders.Remove(name);
     }

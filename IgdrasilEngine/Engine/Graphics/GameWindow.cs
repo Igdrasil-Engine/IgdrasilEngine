@@ -65,8 +65,6 @@ public class GameWindow
         };
     }
     
-    
-    
     public void Run()
     {
         Window.IsVisible = true;
