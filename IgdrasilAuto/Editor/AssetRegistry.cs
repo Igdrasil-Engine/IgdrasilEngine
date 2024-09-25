@@ -1,8 +1,8 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 
-namespace IgdrasilAuto.Editor.Packing;
+namespace IgdrasilAuto.Editor;
 
-internal class AssetRegistry
+public class AssetRegistry
 {
     [SerializableField] private readonly List<Item> _items = new();
     public IReadOnlyList<Item> Items => _items;

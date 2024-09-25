@@ -1,43 +1,54 @@
 ﻿using IgdrasilEngine.Engine.Utils;
 using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilAuto.Editor;
+namespace IgdrasilEngineEditor.Tools;
 
 public static class AssetManager
 {
+    public static string AssetDir = Directory.GetCurrentDirectory();
     internal static readonly Dictionary<string, (Guid guid, string hash, YamlMappingNode properties)> Assets = new();
     
-    public static void UpdateAssetRegistry(string directory, Func<IEnumerable<string>, int> conflictResolver)
+    public static void UpdateAssetRegistry(Func<IEnumerable<string>, int> conflictResolver)
     {
         List<string> conflictFiles = new();
-        var files = Directory.GetFiles(directory, "*", SearchOption.AllDirectories);
+        var files = Directory.GetFiles(AssetDir, "*", SearchOption.AllDirectories);
         foreach (var file in files)
         {
+            var rel = ToAssetPath(file);
             string hash;
             using(var stream = File.OpenRead(file))
                 hash = Hash.GenerateSha256(stream);
             
-            if (Assets.TryGetValue(file, out var value))
-                Assets[file] = (value.guid, hash, value.properties);
+            if (Assets.TryGetValue(rel, out var value))
+                Assets[rel] = (value.guid, hash, value.properties);
             else
             {
                 conflictFiles.Clear();
                 foreach (var (key, (_, h, _)) in Assets)
-                    if (hash == h && files.Contains(key))
+                    if (hash == h && !files.Contains(FromAssetPath(key)))
                         conflictFiles.Add(key);
 
                 if (conflictFiles.Count > 0)
                 {
                     var key = conflictFiles.Count > 1 ? conflictFiles[conflictResolver.Invoke(conflictFiles)] : conflictFiles[0];
-                    Assets[file] = (Assets[key].guid, hash, properties: Assets[key].properties);
+                    Assets[rel] = (Assets[key].guid, hash, properties: Assets[key].properties);
                     Assets.Remove(key);
                 }
-                else Assets.Add(file, (Guid.NewGuid(), hash, new YamlMappingNode()));
+                else Assets.Add(rel, (Guid.NewGuid(), hash, new YamlMappingNode()));
             }
         }
         
-        foreach (var key in Assets.Keys.Where(key => !files.Contains(key)))
+        foreach (var key in Assets.Keys.Where(key => !files.Contains(FromAssetPath(key))))
             Assets.Remove(key);
+    }
+
+    public static string ToAssetPath(string path)
+    {
+        return Path.GetRelativePath(AssetDir, path);
+    }
+    public static string FromAssetPath(string path)
+    {
+        return Path.GetFullPath(path, AssetDir);
     }
 
     public static YamlMappingNode GetProperties(string path)
@@ -75,7 +86,7 @@ public static class AssetManager
         
         
         using var writer = new StreamWriter(path);
-        new YamlStream { new YamlDocument(node) }.Save(writer);
+        new YamlStream { new YamlDocument(node) }.Save(writer, false);
     }
     public static void LoadAssetRegistry(string path)
     {

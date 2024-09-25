@@ -5,9 +5,9 @@ using NAudio.Lame;
 using NAudio.Wave;
 using Silk.NET.OpenAL;
 
-namespace IgdrasilAuto.Editor.Packing.Assets;
+namespace IgdrasilAuto.Editor.Assets;
 
-internal struct AudioAsset
+public struct AudioAsset
 {
     [SerializableField] public Codec AudioCodec { get; private set; }
     [SerializableField] public byte[] Data { get; private set; }

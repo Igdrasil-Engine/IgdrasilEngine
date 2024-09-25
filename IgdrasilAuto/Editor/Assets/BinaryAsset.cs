@@ -1,6 +1,6 @@
-﻿namespace IgdrasilAuto.Editor.Packing.Assets;
+﻿namespace IgdrasilAuto.Editor.Assets;
 
-internal struct BinaryAsset
+public struct BinaryAsset
 {
     public byte[] Data { get; private set; }
 

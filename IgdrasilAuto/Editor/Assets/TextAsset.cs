@@ -1,6 +1,6 @@
-﻿namespace IgdrasilAuto.Editor.Packing.Assets;
+﻿namespace IgdrasilAuto.Editor.Assets;
 
-internal struct TextAsset
+public struct TextAsset
 {
     public string Text { get; private set; }
 

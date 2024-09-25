@@ -1,5 +1,6 @@
 ﻿using System.IO.Compression;
-using IgdrasilAuto.Editor.Packing.Assets;
+using IgdrasilAuto.Editor;
+using IgdrasilAuto.Editor.Assets;
 using IgdrasilEngine.Engine.Audio;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
@@ -10,7 +11,7 @@ using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilAuto.Editor.Packing;
+namespace IgdrasilEngineEditor.Tools.Packing;
 
 public class AssetPacker
 {
@@ -44,8 +45,9 @@ public class AssetPacker
         }
         
         var registry = new AssetRegistry();
-        foreach (var (path, (guid, _, properties)) in AssetManager.Assets)
+        foreach (var (rel, (guid, _, properties)) in AssetManager.Assets)
         {
+            var path = AssetManager.FromAssetPath(rel);
             var name = Path.GetFileNameWithoutExtension(path);
             PackInBundle(GetAsset(path, properties, ref name), guid);
             registry.AddItem(new AssetRegistry.Item(

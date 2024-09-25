@@ -1,13 +1,10 @@
-﻿using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Xml;
+﻿using System.Xml;
 using System.Xml.Linq;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using Silk.NET.OpenGL;
-using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilAuto.Editor.Packing.Assets;
+namespace IgdrasilAuto.Editor.Assets;
 
 public struct ShaderAsset : IEquatable<ShaderAsset>
 {

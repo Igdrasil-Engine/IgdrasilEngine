@@ -2,9 +2,9 @@
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.Encoding;
 
-namespace IgdrasilAuto.Editor.Packing.Assets;
+namespace IgdrasilAuto.Editor.Assets;
 
-internal struct ImageAsset
+public struct ImageAsset
 {
     [SerializableField("Codec")] public Codec ImageCodec { get; private set; }
     [SerializableField] public byte[] Data { get; private set; }

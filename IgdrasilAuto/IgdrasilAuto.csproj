@@ -7,10 +7,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <Folder Include="Engine\AssetManagement\" />
-    </ItemGroup>
-
-    <ItemGroup>
       <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
     </ItemGroup>
 

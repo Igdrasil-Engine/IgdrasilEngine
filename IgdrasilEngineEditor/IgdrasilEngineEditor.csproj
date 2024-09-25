@@ -8,12 +8,21 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\AstraBaker\AstraBaker.csproj" />
+      <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
+      <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
       <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
+      <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
+      <ProjectReference Include="..\IgdrasilSteamworks\IgdrasilSteamworks.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-      <None Remove="coin.png_restored.png" />
-      <None Remove="test.jpg_restored.png" />
+      <Folder Include="UI\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.Build" Version="17.11.4" ExcludeAssets="runtime"/>
+      <PackageReference Include="Microsoft.Build.Locator" Version="1.7.8" />
     </ItemGroup>
 
 </Project>

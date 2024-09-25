@@ -2,7 +2,7 @@
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Physics.Components;
 
-namespace Auximun;
+namespace IgdrasilEngineEditor;
 
 public class Rotate : IgdrasilEngine.Engine.ECS.System
 {

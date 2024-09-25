@@ -360,7 +360,6 @@
 // using var output = new FileStream(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\atlas.png", FileMode.Create);
 // atlas.SavePng(output);
 
-using Auximun;
 using IgdrasilEngine.Editor;
 using IgdrasilEngine.Editor.Drawables;
 using IgdrasilEngine.Engine.ECS;
@@ -385,6 +384,7 @@ using IgdrasilEngine.Engine.Tilemap;
 using IgdrasilEngine.Engine.Tilemap.Collision;
 using IgdrasilEngine.Engine.UI;
 using IgdrasilEngine.Engine.UI.Systems;
+using IgdrasilEngineEditor;
 using Silk.NET.Input;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
@@ -766,3 +766,10 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
 //     }
 // }
 
+// using IgdrasilEngineEditor.Tools.Building;
+//
+// ProjectManager.Init();
+// ProjectManager.Create(@"D:\Projects\C#Projects\Auximun\EditorTests\Data\Test", "Test", "0.5.0");
+// ProjectManager.Update(_ => 0);
+// ProjectManager.Save();
+// return;

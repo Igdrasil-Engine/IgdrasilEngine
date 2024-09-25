@@ -1,6 +1,5 @@
-﻿using System.IO.Compression;
-using IgdrasilAuto.Editor.Packing;
-using IgdrasilAuto.Editor.Packing.Assets;
+﻿using IgdrasilAuto.Editor;
+using IgdrasilAuto.Editor.Assets;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
@@ -14,7 +13,7 @@ namespace IgdrasilAuto.Engine;
 public static class IgdrasilLoader
 {
     private static readonly List<string> Paths = new();
-    private static AssetBundle Bundle;
+    private static AssetBundle? Bundle;
 
     public static bool IsDebug = false;
     public static string StartScene = "";
@@ -25,11 +24,9 @@ public static class IgdrasilLoader
         Size = new Vector2D<int>(1280, 720),
         Title = "Test",
         WindowBorder = WindowBorder.Fixed,
-        FramesPerSecond = 60,
-        UpdatesPerSecond = -1,
         PreferredDepthBufferBits = 32,
         VideoMode = VideoMode.Default,
-        VSync = false
+        VSync = true
     };
     public static RenderEngine Engine = RenderEngine.OpenGL;
     public static int Threads = 8;
@@ -37,7 +34,9 @@ public static class IgdrasilLoader
     public static void AddPackagePath(string path) => Paths.Add(path);
     public static void DeserializePackages(IAssetBundleSerializer serializer)
     {
-        foreach (var path in Paths)
+        Bundle?.Clear();
+        Bundle = new AssetBundle();
+        foreach (var path in Paths) 
         {
             var bundle = serializer.Deserialize(File.ReadAllBytes(path));
             if (bundle is null) throw new Exception($"Failed to load package {path}");
@@ -55,6 +54,7 @@ public static class IgdrasilLoader
 
     private static void Unpack(Guid entrypoint)
     {
+        if (Bundle == null) return;
         if (Bundle.Deserialize(entrypoint) is not AssetRegistry registry)
             throw new NullReferenceException("Failed to load asset registry!");
 
@@ -72,7 +72,7 @@ public static class IgdrasilLoader
                 case ImageAsset image:
                     var img = image.Decode();
                     LoadTexture(item.Name, img);
-                    Resources.Add(item.Path, img);
+                    // Resources.Add(item.Path, img);
                     break;
                 case ShaderAsset shader:
                     LoadShader(item.Name, shader.Scripts);
@@ -91,7 +91,6 @@ public static class IgdrasilLoader
                     break;
             }
         }
-
         Bundle.Clear();
     }
 }

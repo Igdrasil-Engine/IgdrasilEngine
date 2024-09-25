@@ -1,8 +1,9 @@
 ﻿using IgdrasilAuto.Editor;
-using IgdrasilAuto.Editor.Packing;
-using IgdrasilAuto.Editor.Packing.Assets;
+using IgdrasilAuto.Editor.Assets;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
+using IgdrasilEngineEditor.Tools;
+using IgdrasilEngineEditor.Tools.Packing;
 using Silk.NET.OpenGL;
 
 namespace EngineUnitTests;
@@ -64,7 +65,7 @@ public class PackerTests
     public void TestPacking()
     {
         var path = @"D:\Projects\C#Projects\Auximun\EngineUnitTests\TestData";
-        AssetManager.UpdateAssetRegistry(path, _ => 0);
+        AssetManager.UpdateAssetRegistry(_ => 0);
         
         var sceneProp = AssetManager.GetProperties(@"D:\Projects\C#Projects\Auximun\EngineUnitTests\TestData\test.scene");
         sceneProp.Add("Type", "Container");
