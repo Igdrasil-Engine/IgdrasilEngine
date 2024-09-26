@@ -30,7 +30,7 @@ public static class IgdrasilEngine
         // TaskManager.AddTask(Window.GetTask());
         // TaskManager.Start();
         
-        if (!SceneManager.Load(startScene) && !SceneManager.Load(0))
+        if (!SceneManager.LoadCopy(startScene) && !SceneManager.LoadCopy(0))
             throw new ApplicationException("Scene list is empty!");
         
         Window.Update += delta =>
@@ -42,6 +42,12 @@ public static class IgdrasilEngine
         };
         Window.Closing += TaskManager.Stop;
         Window.Run();
+    }
+
+    public static void Close()
+    {
+        Window.Close();
+        Window?.Window.Close();
     }
 
     public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders)

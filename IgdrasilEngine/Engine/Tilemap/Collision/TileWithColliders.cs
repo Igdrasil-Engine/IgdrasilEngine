@@ -1,17 +1,19 @@
-﻿using IgdrasilEngine.Engine.Math.Box;
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Math.Box;
 
 namespace IgdrasilEngine.Engine.Tilemap.Collision;
 
 public class TileWithColliders : Tile
 {
-    public IReadOnlyList<TileCollider> Colliders { get; }
+    [SerializableField] private TileCollider[] _colliders;
+    public IReadOnlyList<TileCollider> Colliders => _colliders;
     public TileWithColliders(string textureName, Box2 uv, TileCollider[] colliders) : base(textureName, uv)
     {
-        Colliders = colliders;
+        _colliders = colliders;
     }
 
     public TileWithColliders(string textureName, TileCollider[] colliders) : base(textureName)
     {
-        Colliders = colliders;
+        _colliders = colliders;
     }
 }

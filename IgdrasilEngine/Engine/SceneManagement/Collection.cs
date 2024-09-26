@@ -17,6 +17,8 @@ public class Collection : GameObject
     
     private readonly ConcurrentDictionary<(Entity, ECS.System), bool> _status = new();
 
+    protected internal Collection() { }
+
     public Collection(bool executeParentSystems = true)
     {
         ExecuteParentSystems = executeParentSystems;

@@ -1,9 +1,9 @@
 ﻿using IgdrasilAuto.Editor;
 using IgdrasilAuto.Editor.Assets;
+using IgdrasilAuto.Editor.Tools;
+using IgdrasilAuto.Editor.Tools.Packing;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
-using IgdrasilEngineEditor.Tools;
-using IgdrasilEngineEditor.Tools.Packing;
 using Silk.NET.OpenGL;
 
 namespace EngineUnitTests;
@@ -14,7 +14,7 @@ public class PackerTests
     [Test]
     public void TestShaderAsset()
     {
-        var shader = new ShaderAsset(new[]
+        var shader = new ShaderProgram(new[]
         {
             new ShaderScript(ShaderType.VertexShader, 
                 """
@@ -57,7 +57,7 @@ public class PackerTests
 
         var path = @"D:\Projects\C#Projects\Auximun\EngineUnitTests\TestData\test.shader";
         shader.Save(path);
-        var result = new ShaderAsset(path);
+        var result = new ShaderProgram(path);
         Assert.That(result, Is.EqualTo(shader));
     }
 

@@ -12,9 +12,9 @@ public class AssetRegistry
     
     public class Item
     {
-        [SerializableField] public Guid Guid { get; }
-        [SerializableField] public string Path { get; }
-        [SerializableField] public string Name { get; }
+        [SerializableField] public Guid Guid { get; private set; }
+        [SerializableField] public string Path { get; private set; }
+        [SerializableField] public string Name { get; private set; }
 
         public Item(Guid guid, string path, string name)
         {

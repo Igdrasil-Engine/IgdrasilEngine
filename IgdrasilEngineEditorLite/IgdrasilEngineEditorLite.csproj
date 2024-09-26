@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net7.0-windows</TargetFramework>
+        <Nullable>enable</Nullable>
+        <UseWPF>true</UseWPF>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\AstraBaker\AstraBaker.csproj" />
+      <ProjectReference Include="..\EngineUnitTests\EngineUnitTests.csproj" />
+      <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
+      <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
+      <ProjectReference Include="..\IgdrasilEngineEditor\IgdrasilEngineEditor.csproj" />
+      <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
+      <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
+      <ProjectReference Include="..\IgdrasilSteamworks\IgdrasilSteamworks.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -4,6 +4,7 @@ using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Physics.Components;
+using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
@@ -50,6 +51,8 @@ public class Viewport
         }
     }
 
+    [SerializableField] public bool AutoResize { get; set; } = false;
+    
     public Viewport() { }
 
     public Viewport(Transform transform, Box3 view, CameraProjections projection)
@@ -127,6 +130,16 @@ public class Viewport
 
     public virtual void Start()
     {
+        IgdrasilEngine.Window!.Window.Resize += Resize;
+    }
+
+    public virtual void Stop()
+    {
+        IgdrasilEngine.Window!.Window.Resize -= Resize;
+    }
+
+    public virtual void StartRender()
+    {
         if (IgdrasilEngine.Context == null) return;
         IgdrasilEngine.Context.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
     }
@@ -134,5 +147,10 @@ public class Viewport
     {
         if (IgdrasilEngine.Context == null) return;
         drawable.Draw(this, state);
+    }
+
+    private void Resize(Vector2D<int> rect)
+    {
+        if (AutoResize) ViewRect = new Vector2I(rect.X, rect.Y);
     }
 }

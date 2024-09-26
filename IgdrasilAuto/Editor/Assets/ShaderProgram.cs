@@ -6,18 +6,18 @@ using Silk.NET.OpenGL;
 
 namespace IgdrasilAuto.Editor.Assets;
 
-public struct ShaderAsset : IEquatable<ShaderAsset>
+public struct ShaderProgram : IEquatable<ShaderProgram>
 {
     [SerializableField("Scripts")] private List<ShaderScript> _scripts;
     public IReadOnlyList<ShaderScript> Scripts => _scripts;
     public string? Name { get; set; }
 
-    public ShaderAsset(IEnumerable<ShaderScript> scripts)
+    public ShaderProgram(IEnumerable<ShaderScript> scripts)
     {
         _scripts = scripts.ToList();
     }
 
-    public ShaderAsset(string path)
+    public ShaderProgram(string path)
     {
         var xml = new XmlDocument();
         xml.Load(path);
@@ -58,7 +58,7 @@ public struct ShaderAsset : IEquatable<ShaderAsset>
         return node;
     }
 
-    public bool Equals(ShaderAsset other)
+    public bool Equals(ShaderProgram other)
     {
         if (other._scripts.Count != _scripts.Count) return false;
         var set = other._scripts.ToHashSet();
@@ -68,7 +68,7 @@ public struct ShaderAsset : IEquatable<ShaderAsset>
 
     public override bool Equals(object? obj)
     {
-        return obj is ShaderAsset other && Equals(other);
+        return obj is ShaderProgram other && Equals(other);
     }
 
     public override int GetHashCode()

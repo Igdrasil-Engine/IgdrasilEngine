@@ -14,6 +14,9 @@ public class Scene : Collection
     
     public readonly RectBVH2D<Transform> Transforms = new();
     private readonly PriorityQueue<(Entity, ECS.System, RenderData), float> _renderOrder = new();
+
+    private Scene() {}
+
     public Scene(bool executeParentSystems = false) : base(executeParentSystems) { }
 
     public void Render(Viewport viewport, float delta)

@@ -7,6 +7,7 @@ using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Editor.IO.Serializables;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.Utils;
+using Newtonsoft.Json.Serialization;
 using static System.Text.Encoding;
 using Convert = System.Convert;
 
@@ -168,7 +169,7 @@ public class AssetBundle
         var block = this[guid];
         
         try {
-            obj = Activator.CreateInstance(block.Type);
+            obj = Activator.CreateInstance(block.Type, Flags, null, null, CultureInfo.InvariantCulture);
         }catch (MissingMethodException) {
             obj = RuntimeHelpers.GetUninitializedObject(block.Type);
         }
@@ -228,7 +229,7 @@ public class AssetBundle
                 {
                     try
                     {
-                        info.SetValue(obj, Convert.ChangeType(0, info.PropertyType));
+                        info.SetValue(obj, Convert.ChangeType(o, info.PropertyType));
                     }
                     catch (Exception e)
                     {

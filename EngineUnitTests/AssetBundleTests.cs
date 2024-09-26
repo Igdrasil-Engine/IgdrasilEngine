@@ -205,6 +205,7 @@ public class AssetBundleTests
     public void TestSceneSerialization()
     {
         var bundle = new AssetBundle();
+        var material = new Material("Unlit");
         var scene = new Scene();
         scene.Systems.Add(new Renderer());
         scene.Systems.Add(new ButtonController());
@@ -219,6 +220,7 @@ public class AssetBundleTests
         collection1 = new Collection();
         AddComponent(collection1, "coin", new Vector2(0, 4), transform);
         scene.Collections["next2"] = collection1;
+
 
         var bvhDraw = new Collection();
         var entity = new Entity();
@@ -276,6 +278,7 @@ public class AssetBundleTests
         });
         var tilemap = new Tilemap<TileWithColliders>
         {
+            Material = material,
             ZIndex = 1,
             GridSize = new Vector2(1, 1)
         };
@@ -295,7 +298,6 @@ public class AssetBundleTests
         tilemapEntity.AddComponent(tilemap);
         collection1.Entities.Add(tilemapEntity);
         collection1.Systems.Add(new TilemapColliderController());
-
 
         scene.Collections["tilemap"] = collection1;
 

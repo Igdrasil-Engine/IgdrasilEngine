@@ -1,4 +1,7 @@
-﻿namespace IgdrasilEngineEditor.Tools.Engine;
+﻿using System.Collections.Generic;
+using Microsoft.IO;
+
+namespace IgdrasilEngineEditor.Tools.Engine;
 
 public class VersionManager
 {

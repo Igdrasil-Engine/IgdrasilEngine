@@ -54,7 +54,7 @@ public class GLPipeline : IGraphicsPipeline
             var viewport = state.Viewport;
             if (viewport == null) return;
             viewport.Transform = transform;
-            viewport.Start();
+            viewport.StartRender();
             scene.Render(viewport, delta);
         }
     }
