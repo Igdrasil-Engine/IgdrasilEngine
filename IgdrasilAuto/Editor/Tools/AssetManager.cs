@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.ResourceTree;
 using YamlDotNet.RepresentationModel;
 
 namespace IgdrasilAuto.Editor.Tools;
@@ -6,7 +7,8 @@ namespace IgdrasilAuto.Editor.Tools;
 public static class AssetManager
 {
     public static string AssetDir = Directory.GetCurrentDirectory();
-    internal static readonly Dictionary<string, (Guid guid, string hash, YamlMappingNode properties)> Assets = new();
+    
+    internal static readonly ResourceTree<Asset> Assets = new(null);
     
     public static void UpdateAssetRegistry(Func<IEnumerable<string>, int> conflictResolver)
     {
@@ -20,7 +22,7 @@ public static class AssetManager
                 hash = Hash.GenerateSha256(stream);
             
             if (Assets.TryGetValue(rel, out var value))
-                Assets[rel] = (value.guid, hash, value.properties);
+                value.Hash = hash;
             else
             {
                 conflictFiles.Clear();
@@ -31,10 +33,10 @@ public static class AssetManager
                 if (conflictFiles.Count > 0)
                 {
                     var key = conflictFiles.Count > 1 ? conflictFiles[conflictResolver.Invoke(conflictFiles)] : conflictFiles[0];
-                    Assets[rel] = (Assets[key].guid, hash, properties: Assets[key].properties);
+                    Assets[rel] = new Asset(Assets[key].Guid, hash, Assets[key].Properties);
                     Assets.Remove(key);
                 }
-                else Assets.Add(rel, (Guid.NewGuid(), hash, new YamlMappingNode()));
+                else Assets.Add(rel, new Asset(Guid.NewGuid(), hash, new YamlMappingNode()));
             }
         }
         
@@ -51,14 +53,14 @@ public static class AssetManager
         return Path.GetFullPath(path, AssetDir);
     }
 
-    public static YamlMappingNode GetProperties(string path)
+    public static YamlMappingNode? GetProperties(string path)
     {
-        return Assets[path].properties;
+        return Assets[path]?.Properties;
     }
     public static void ChangeGuid(string path, Guid guid)
     {
-        var (_, hash, properties) = Assets[path];
-        Assets[path] = (guid, hash, properties);
+        if (Assets[path] == null) return;
+        Assets[path].Guid = guid;
     }
     public static void Move(string from, string to)
     {
@@ -107,8 +109,49 @@ public static class AssetManager
                     || hashNode.Value == null) continue;
                 if (assetData["Data"] is not YamlMappingNode data) continue;
                 
-                Assets[assetPath.Value] = (guid, hashNode.Value, data);
+                Assets[assetPath.Value] = new Asset(guid, hashNode.Value, data);
             }
         }
     }
+    
+    public static IReadOnlyResourceTree<Asset> GetAssets() => Assets;
+
+    public class Asset
+    {
+        public Guid Guid;
+        public string Hash;
+        public YamlMappingNode Properties;
+
+        public Asset(Guid guid, string hash, YamlMappingNode properties)
+        {
+            Guid = guid;
+            Hash = hash;
+            Properties = properties;
+        }
+
+        public void Deconstruct(out Guid guid, out string hash, out YamlMappingNode properties)
+        {
+            guid = Guid;
+            hash = Hash;
+            properties = Properties;
+        }
+
+        protected bool Equals(Asset other)
+        {
+            return Guid.Equals(other.Guid) && Hash == other.Hash && Properties.Equals(other.Properties);
+        }
+
+        public override bool Equals(object? obj)
+        {
+            if (obj is null) return false;
+            if (ReferenceEquals(this, obj)) return true;
+            if (obj.GetType() != GetType()) return false;
+            return Equals((Asset)obj);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Guid, Hash, Properties);
+        }
+    } 
 }

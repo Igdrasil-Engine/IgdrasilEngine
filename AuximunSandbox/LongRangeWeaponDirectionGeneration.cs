@@ -139,14 +139,13 @@ public class LongRangeWeaponDirectionGeneration
 
         var cameraCollection = new Collection();
         var camera = new Entity();
-        var t = new Transform()
+        camera.AddComponent(new Transform
         {
             Position = new Vector2(0, -1)
-        };
-        camera.AddComponent(t);
+        });
         camera.AddComponent(new CameraState
         {
-            Viewport = new Viewport(t, CameraProjections.Orthographic,
+            Viewport = new Viewport(CameraProjections.Orthographic,
                 new Vector2I(1280, 720), 5, -10, 10)
         });
 

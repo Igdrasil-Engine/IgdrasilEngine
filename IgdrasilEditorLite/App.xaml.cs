@@ -49,6 +49,7 @@ namespace IgdrasilEditorLite
                 // services.AddSingleton<HomeViewModel>();
                 services.AddSingleton<SceneEditorPage>();
                 // services.AddSingleton<SceneEditorViewModel>();
+                services.AddSingleton<AssetExplorerPage>();
             }).Build();
 
         /// <summary>

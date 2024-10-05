@@ -5,6 +5,8 @@ namespace Core;
 
 public class Core : IAdditionalPackage
 {
+    public PackageInfo PackageInfo { get; set; }
+
     public void Initialize()
     {
         

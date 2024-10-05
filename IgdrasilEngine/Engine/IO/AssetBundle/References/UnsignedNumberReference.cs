@@ -1,8 +1,10 @@
-﻿namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
+﻿using IgdrasilEngine.Editor.Attributes;
+
+namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class UnsignedNumberReference : IReference
 {
-    public ulong Value { get; }
+    [SerializableField] public ulong Value { get; }
     public uint ToInt => (uint) Value;
     public ushort ToShort => (ushort) Value;
     public byte ToByte => (byte) Value;

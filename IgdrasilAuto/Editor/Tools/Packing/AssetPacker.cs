@@ -87,31 +87,19 @@ public class AssetPacker
 
     protected internal static object GetAsset(string path, YamlMappingNode properties, bool compileShaders, ref string name)
     {
-        switch ((properties["Type"] as YamlScalarNode)?.Value)
+        switch ((properties["Type"] as YamlScalarNode)?.Value?.ToLower())
         {
-            case "Container":
+            case "container":
             {
                 var data = File.ReadAllBytes(path);
                 AssetBundle? container;
-                var serializer = (properties["Serializer"] as YamlScalarNode)?.Value;
-                container = serializer switch
-                {
-                    "Binary" => Enum.TryParse<CompressionLevel>(
-                        (properties["CompressionLevel"] as YamlScalarNode)?.Value, out var compressionLevel)
-                        ? new AssetBundleCompressedSerializer(compressionLevel).Deserialize(data)
-                        : new AssetBundleBinarySerializer().Deserialize(data),
-                    "JSON" => new AssetBundleJsonSerializer().Deserialize(data),
-                    "Property" => new AssetBundlePropertySerializer().Deserialize(data),
-                    "XML" => new AssetBundleXmlSerializer().Deserialize(data),
-                    "YAML" => new AssetBundleYamlSerializer().Deserialize(data),
-                    _ => throw new NotSupportedException($"Unknown serializer type: {serializer}")
-                };
+                container = GetAssetBundleSerializer(properties).Deserialize(data);
                 if (container == null)
                     throw new NullReferenceException("File not deserialized!");
                 
                 return container;
             }
-            case "Audio":
+            case "audio":
             {
                 var image = new AudioFile(path);
                 var codec = Enum.Parse<AudioAsset.Codec>((properties["Codec"] as YamlScalarNode)?.Value!);
@@ -131,7 +119,7 @@ public class AssetPacker
                     return Array.Empty<int>();
                 });
             }
-            case "Shader":
+            case "shader":
             {
                 var asset = new ShaderProgram(path);
                 if (asset.Name != null) name = asset.Name;
@@ -139,12 +127,12 @@ public class AssetPacker
                 if (!compileShaders) return asset;
                 return CompiledShaderProgram.Compile(_gl, asset.Scripts);
             }
-            case "Compiled Shader":
+            case "compiled shader":
             {
                 using var stream = File.OpenRead(path);
                 return new CompiledShaderProgram(stream);
             }
-            case "Image":
+            case "image":
             {
                 using var stream = File.OpenRead(path);
                 var image = new RawImage(stream);
@@ -165,13 +153,42 @@ public class AssetPacker
                     return Array.Empty<int>();
                 });
             }
-            case "Text":
+            case "text":
+            {
+                return new TextAsset(File.ReadAllText(path));
+            }
+            case "binary":
             {
                 return new TextAsset(File.ReadAllText(path));
             }
             default:
+                throw new NotSupportedException($"Unknown asset type: {properties["Type"]}");
+        }
+    }
+
+    public static IAssetBundleSerializer GetAssetBundleSerializer(YamlMappingNode properties)
+    {
+        var serializer = (properties["Serializer"] as YamlScalarNode)?.Value;
+        return serializer?.ToLower() switch 
+        {
+            "binary" => AssetBundleBinarySerializer(),
+            "json" => new AssetBundleJsonSerializer(),
+            "property" => new AssetBundlePropertySerializer(),
+            "xml" => new AssetBundleXmlSerializer(),
+            "yaml" => new AssetBundleYamlSerializer(),
+            _ => throw new NotSupportedException($"Unknown serializer type: {serializer}")
+        };
+
+        AssetBundleBinarySerializer AssetBundleBinarySerializer()
+        {
+            try
             {
-                return new BinaryAsset(File.ReadAllBytes(path));
+                var level = Enum.Parse<CompressionLevel>((properties["CompressionLevel"] as YamlScalarNode)?.Value!);
+                return new AssetBundleCompressedSerializer(level);
+            }
+            catch
+            {
+                return new AssetBundleBinarySerializer();
             }
         }
     }

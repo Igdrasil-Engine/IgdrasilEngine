@@ -67,7 +67,7 @@ public static class IgdrasilLoader
         Start(StartScene, !IsDebug);
     }
 
-    private static void Unpack(Guid entrypoint)
+    public static void Unpack(Guid entrypoint)
     {
         if (Bundle.Deserialize(entrypoint) is not AssetRegistry registry)
             throw new NullReferenceException("Failed to load asset registry!");

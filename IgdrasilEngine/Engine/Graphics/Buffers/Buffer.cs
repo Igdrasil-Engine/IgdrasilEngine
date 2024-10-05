@@ -2,21 +2,21 @@
 
 public class Buffer<T>
 {
-    private readonly Dictionary<string, T> _shaders = new();
+    private readonly Dictionary<string, T> _buffer = new();
 
     public T this[string name]
     {
-        get => _shaders[name];
-        protected internal set => _shaders[name] = value;
+        get => _buffer[name];
+        protected internal set => _buffer[name] = value;
     }
 
     public bool Contains(string name)
     {
-        return _shaders.ContainsKey(name);
+        return _buffer.ContainsKey(name);
     }
 
     protected internal bool Remove(string name)
     {
-        return _shaders.Remove(name);
+        return _buffer.Remove(name);
     }
 }

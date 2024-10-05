@@ -2,6 +2,7 @@
 using System.IO;
 using System.Windows.Controls;
 using IgdrasilAuto.Engine;
+using IgdrasilEditorLite.Views.Windows;
 using IgdrasilEngineEditor.Tools.Building;
 
 namespace IgdrasilEditorLite.Views.Pages
@@ -45,6 +46,7 @@ namespace IgdrasilEditorLite.Views.Pages
             if (result == true)
             {
                 ProjectManager.Create(dialog.FolderName, dialog.FolderName[(dialog.FolderName.LastIndexOf('\\') + 1)..], "0.5.0");
+                (Window.GetWindow(this) as MainWindow)?.ViewModel.UpdateMenu();
             }
         }
 
@@ -63,6 +65,7 @@ namespace IgdrasilEditorLite.Views.Pages
             {
                 var path = dialog.FileName.Replace(Path.GetFileName(dialog.FileName), "");
                 ProjectManager.Load(path);
+                (Window.GetWindow(this) as MainWindow)?.ViewModel.UpdateMenu();
             }
         }
 

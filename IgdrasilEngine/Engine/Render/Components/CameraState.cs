@@ -10,36 +10,5 @@ namespace IgdrasilEngine.Engine.Render.Components;
 public class CameraState : Component
 {
     public override Entity? Entity { get; internal set; }
-    [EditInInspector] public Viewport? Viewport;
-
-    private ICameraProjection? _projection;
-        
-    [EditInInspector] public ICameraProjection? Projection
-    {
-        get => _projection;
-        set
-        {
-            _projection = value;
-            UpdateTransforms();
-        }
-    }
-
-    private Box3 _cameraView;
-    [EditInInspector] public Box3 CameraView
-    {
-        get => _cameraView;
-        set
-        {
-            _cameraView = value;
-            UpdateTransforms();
-        }
-    }
-
-    public Matrix4x4 ViewTransform { get; private set; }
-
-    private void UpdateTransforms()
-    {
-        if (Projection == null) return;
-        ViewTransform = Projection.ComputeTransform(CameraView);
-    }
+    [SerializableField] [EditInInspector] public Viewport? Viewport;
 }

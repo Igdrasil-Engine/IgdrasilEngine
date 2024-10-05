@@ -1,8 +1,10 @@
-﻿namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
+﻿using IgdrasilEngine.Editor.Attributes;
+
+namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class SignedNumberReference : IReference
 {
-    public long Value { get; }
+    [SerializableField] public long Value { get; }
     public int ToInt => (int) Value;
     public short ToShort => (short) Value;
     public sbyte ToByte => (sbyte) Value;

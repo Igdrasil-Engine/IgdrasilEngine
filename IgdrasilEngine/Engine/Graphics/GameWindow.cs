@@ -77,8 +77,8 @@ public class GameWindow
     }
     private void OnRender(double delta)
     {
-        TaskManager.RenderUpdate();
         _pipeline?.OnRender((float)delta);
+        TaskManager.RenderUpdate();
         Window.SwapBuffers();
     }
 

@@ -5,5 +5,4 @@ public enum CameraProjections
     Orthographic = 0,
     Perspective = 1,
     InfinitePerspective = 2
-    
 }

@@ -21,6 +21,8 @@ public static class ProjectManager
     public static string? Name => _project == null ? null : _name;
     public static string? EngineVersion => _project == null ? null : _engineVersion;
 
+    public static bool IsProjectLoaded => _project != null;
+
     public static void Init()
     {
         var instance = MSBuildLocator.QueryVisualStudioInstances().MaxBy(x => x.Version);
@@ -74,6 +76,7 @@ public static class ProjectManager
     public static void Update(Func<IEnumerable<string>, int> conflictResolver)
     {
         AssetManager.UpdateAssetRegistry(conflictResolver);
+        Save();
     }
     public static void Save()
     {

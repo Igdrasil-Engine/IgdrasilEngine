@@ -1,8 +1,10 @@
-﻿namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
+﻿using IgdrasilEngine.Editor.Attributes;
+
+namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class RealNumberReference : IReference
 {
-    public double Value { get; }
+    [SerializableField] public double Value { get; }
     public float ToFloat => (float) Value;
 
     public RealNumberReference(double value)

@@ -4,6 +4,7 @@ using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.Runtime.Tasks;
+using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 

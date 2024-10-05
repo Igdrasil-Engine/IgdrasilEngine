@@ -3,8 +3,6 @@ using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using IgdrasilAuto.Engine;
 using Silk.NET.Core.Contexts;
-using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.SceneManagement;
 using WindowState = Silk.NET.Windowing.WindowState;
 
 namespace IgdrasilEditorLite.Views
@@ -22,8 +20,9 @@ namespace IgdrasilEditorLite.Views
         protected override HandleRef BuildWindowCore(HandleRef hwndParent)
         {
             var options = WindowOptions.Default;
+            options.ShouldSwapAutomatically = false;
+            
             // options.IsContextControlDisabled = true;
-            // options.ShouldSwapAutomatically = true;
             options.WindowState = WindowState.Normal;
             IgdrasilLoader.Options = options;
             Task.Run(() => IgdrasilLoader.Run(IgdrasilLoader.LoadAssets()));
@@ -46,7 +45,7 @@ namespace IgdrasilEditorLite.Views
 
         protected override void DestroyWindowCore(HandleRef hwnd)
         {
-            IgdrasilEngine.Engine.IgdrasilEngine.Close();
+            IgdrasilEngine.Engine.IgdrasilEngine.Exit();
         }
 
     }

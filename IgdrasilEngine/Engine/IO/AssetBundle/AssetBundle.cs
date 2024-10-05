@@ -17,7 +17,7 @@ public class AssetBundle
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
-    private readonly Dictionary<Guid, BundleDataBlock> _blocks = new();
+    [SerializableField] private readonly Dictionary<Guid, BundleDataBlock> _blocks = new();
 
     public bool Add(BundleDataBlock block)
     {
@@ -169,7 +169,7 @@ public class AssetBundle
         var block = this[guid];
         
         try {
-            obj = Activator.CreateInstance(block.Type, Flags, null, null, CultureInfo.InvariantCulture);
+            obj = Activator.CreateInstance(block.Type, true);
         }catch (MissingMethodException) {
             obj = RuntimeHelpers.GetUninitializedObject(block.Type);
         }

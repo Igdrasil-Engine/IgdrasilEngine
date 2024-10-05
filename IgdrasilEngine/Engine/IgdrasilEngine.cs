@@ -6,13 +6,14 @@ using IgdrasilEngine.Engine.Input;
 using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.ResourceTree;
 using Silk.NET.Windowing;
 
 namespace IgdrasilEngine.Engine;
 
 public static class IgdrasilEngine
 {
-    public static ResourceTree Resources { get; } = new();
+    public static ResourceTree<object> Resources { get; } = new(null);
     public static GameWindow? Window { get; private set; }
     public static IRenderContext? Context => Window?.Context;
     
@@ -31,6 +32,7 @@ public static class IgdrasilEngine
         // TaskManager.Start();
         
         if (!SceneManager.LoadCopy(startScene) && !SceneManager.LoadCopy(0))
+        // if (!SceneManager.Load(startScene) && !SceneManager.Load(0))
             throw new ApplicationException("Scene list is empty!");
         
         Window.Update += delta =>
@@ -44,10 +46,9 @@ public static class IgdrasilEngine
         Window.Run();
     }
 
-    public static void Close()
+    public static void Exit()
     {
-        Window.Close();
-        Window?.Window.Close();
+        Window?.Close();
     }
 
     public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders)

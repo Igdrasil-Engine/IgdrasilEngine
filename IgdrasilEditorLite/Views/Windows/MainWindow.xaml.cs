@@ -47,7 +47,7 @@ namespace IgdrasilEditorLite.Views.Windows
         {
             base.OnClosed(e);
 
-            // Make sure that closing this window will begin the process of closing the application.
+            IgdrasilEngine.Engine.IgdrasilEngine.Exit();
             Application.Current.Shutdown();
         }
 

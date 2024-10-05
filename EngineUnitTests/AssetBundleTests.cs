@@ -1,8 +1,11 @@
+using System.Collections;
 using System.IO.Compression;
+using System.Reflection;
 using IgdrasilEngine.Editor;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Editor.Drawables;
 using IgdrasilEngine.Editor.IO.Serializables;
+using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Projections;
@@ -208,7 +211,6 @@ public class AssetBundleTests
         var material = new Material("Unlit");
         var scene = new Scene();
         scene.Systems.Add(new Renderer());
-        scene.Systems.Add(new ButtonController());
 
         var collection1 = new Collection();
         var transform = AddComponent(collection1, "bottle", new Vector2(0, 0), null);
@@ -220,45 +222,17 @@ public class AssetBundleTests
         collection1 = new Collection();
         AddComponent(collection1, "coin", new Vector2(0, 4), transform);
         scene.Collections["next2"] = collection1;
-
-
-        var bvhDraw = new Collection();
-        var entity = new Entity();
-        entity.AddComponent(new Transform());
-        var transformBvhDrawable = new RectBVHDrawable<Transform>
-        {
-            BVH = scene.Transforms,
-            Color = Colors.Red
-        };
-        entity.AddComponent(new RectBVHRenderData<Transform>
-        {
-            Drawable = transformBvhDrawable,
-            ZIndex = -2.1f
-        });
-        var colliderBvhDrawable = new RectBVHDrawable<AbstractBoxCollider>
-        {
-            BVH = Physics.GetColliders(),
-            Color = Colors.Blue
-        };
-        entity.AddComponent(new RectBVHRenderData<AbstractBoxCollider>
-        {
-            Drawable = colliderBvhDrawable,
-            ZIndex = -2
-        });
-        bvhDraw.Entities.Add(entity);
-        scene.Collections["bvh"] = bvhDraw;
-
-
+        
         collection1 = new Collection();
         var camera = new Entity();
-        var t = new Transform()
+        var t = new Transform
         {
             Position = new Vector2(0, 0)
         };
         camera.AddComponent(t);
         camera.AddComponent(new CameraState
         {
-            Viewport = new Viewport(t, CameraProjections.Orthographic,
+            Viewport = new Viewport(CameraProjections.Orthographic,
                 new Vector2I(1280, 720), 40, -10, 10)
         });
 
@@ -304,10 +278,11 @@ public class AssetBundleTests
         bundle.Serialize(scene);
         var data = _serializer.Serialize(bundle);
         bundle = _serializer.Deserialize(data);
-        File.WriteAllBytes(@"D:\Projects\C#Projects\Auximun\EngineUnitTests\TestData\test.scene", data);
-        Console.WriteLine(bundle.ToString(_serializer));
+        File.WriteAllBytes(@"D:\Projects\C#Projects\Auximun\EngineUnitTests\TestData\Sample Scene.scene", data);
+        // Console.WriteLine(bundle.ToString(_serializer));
 
-        Assert.That(bundle.Deserialize(scene.GUID), Is.EqualTo(scene));
+        var deserialized = bundle.Deserialize(scene.GUID) as Scene;
+        Assert.That(scene.Equals(deserialized));
     }
 
     private Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
@@ -337,16 +312,6 @@ public class AssetBundleTests
             // Scale = new Vector2(0.6f, 0.6f)
         };
         entity.AddComponent(boxCollider);
-        var colliderDrawable = new BoxColliderDrawable
-        {
-            Collider = boxCollider,
-            Color = Colors.Green
-        };
-        entity.AddComponent(new BoxColliderRenderData
-        {
-            Drawable = colliderDrawable
-        });
-        s.Entities.Add(entity);
         return t;
     }
 }

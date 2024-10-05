@@ -9,8 +9,8 @@ public class GLRenderContext : IRenderContext
     private readonly GL _gl;
     private readonly Buffer<IShader> _shaderBuffer = new();
     private readonly Buffer<ITexture> _textureBuffer = new();
-    
-    internal GLRenderContext(GL gl)
+
+    public GLRenderContext(GL gl)
     {
         _gl = gl;
     }

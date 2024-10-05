@@ -1,12 +1,13 @@
 ﻿using System.Collections;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using IgdrasilEngine.Editor.Attributes;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class ArrayReference : IReference
 {
-    public List<IReference> References { get; }
+    [SerializableField] public List<IReference> References { get; }
 
     public ArrayReference(List<IReference> references)
     {

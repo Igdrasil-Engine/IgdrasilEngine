@@ -394,42 +394,10 @@ using Button = IgdrasilEngine.Engine.UI.Components.Button;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 var random = new Random();
-Initialize(new WindowOptions {
-    API = GraphicsAPI.None,
-    Position = new Vector2D<int>(100, 100),
-    Size = new Vector2D<int>(1280, 720),
-    Title = "Test",
-    WindowBorder = WindowBorder.Fixed,
-    FramesPerSecond = 60,
-    UpdatesPerSecond = -1,
-    PreferredDepthBufferBits = 32,
-    VideoMode = VideoMode.Default,
-    VSync = false
-}, RenderEngine.OpenGL, 8);
+var options = WindowOptions.Default;
+options.ShouldSwapAutomatically = false;
+Initialize(options, RenderEngine.OpenGL, 8);
 
-
-InputSystem.CurrentMapping = "Default";
-var system = new InputSystem();
-var invoker = new Event<Vector2I>();
-
-TaskManager.AddTask(() =>
-{
-    InputSystem.SelectMouse(0);
-    InputSystem.SelectKeyboard(0);
-    
-    var action = new ButtonAction(new SimpleInteraction());
-    action.Performed += (device, _) =>
-    {
-        if (device is IMouse mouse)
-            invoker.Invoke(new Vector2I((int) mouse.Position.X, (int) mouse.Position.Y));
-    };
-
-    action.AddBinding(InputSystem.CurrentMapping, new MouseClickBinding(MouseButton.Left));
-    system.AddAction("Mouse Click", action);
-});
-
-
-// var font = new MeshTTF().Load(@"D:\Projects\C#Projects\Auximun\Auximun\Roboto\Roboto-Regular.ttf");
 LoadShader("Unlit", new[]
 {
     new ShaderScript(ShaderType.VertexShader, 
@@ -535,7 +503,6 @@ using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\bott
     };
     LoadTexture("bottle", bottle);
 }
-// TextureBuffer.Load(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());
 
 var scene = new Scene();
 scene.Systems.Add(new Renderer());
@@ -571,44 +538,15 @@ AddComponent(collection1, "coin",new Vector2(0, 4), transform);
 // collection1.Entities.Add(text);
 scene.Collections["next2"] = collection1;
 
-
-var bvhDraw = new Collection();
-var entity = new Entity();
-entity.AddComponent(new Transform());
-var transformBvhDrawable = new RectBVHDrawable<Transform>
-{
-    BVH = scene.Transforms,
-    Color = Colors.Red
-};
-entity.AddComponent(new RectBVHRenderData<Transform>
-{
-    Drawable = transformBvhDrawable,
-    ZIndex = -2.1f
-});
-var colliderBvhDrawable = new RectBVHDrawable<AbstractBoxCollider>
-{
-    BVH = Physics.GetColliders(),
-    Color = Colors.Blue
-};
-entity.AddComponent(new RectBVHRenderData<AbstractBoxCollider>
-{
-    Drawable = colliderBvhDrawable,
-    ZIndex = -2
-});
-bvhDraw.Entities.Add(entity);
-scene.Collections["bvh"] = bvhDraw;
-
-
 collection1 = new Collection();
 var camera = new Entity();
-var t = new Transform()
+camera.AddComponent(new Transform
 {
     Position = new Vector2(0, 0)
-};
-camera.AddComponent(t);
+});
 camera.AddComponent(new CameraState
 {
-    Viewport = new Viewport(t, CameraProjections.Orthographic, 
+    Viewport = new Viewport(CameraProjections.Orthographic, 
         new Vector2I(1280, 720), 40, -10, 10)
 });
 
@@ -647,10 +585,6 @@ tilemapEntity.AddComponent(tilemap);
 collection1.Entities.Add(tilemapEntity);
 collection1.Systems.Add(new Rotate(-0.1f));
 collection1.Systems.Add(new TilemapColliderController());
-
-var button = new Button(invoker);
-button.OnClick += () => Console.WriteLine("Tilemap " + t.Position);
-tilemapEntity.AddComponent(button);
 
 scene.Collections["tilemap"] = collection1;
 
@@ -711,20 +645,7 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
         // Scale = new Vector2(0.6f, 0.6f)
     };
     entity.AddComponent(boxCollider);
-    var colliderDrawable = new BoxColliderDrawable
-    {
-        Collider = boxCollider,
-        Color = Colors.Green
-    };
-    entity.AddComponent(new BoxColliderRenderData
-    {
-        Drawable = colliderDrawable,
-        ZIndex = -(3f + random.NextNormalizedFloat())
-    });
-
-    var button = new Button(invoker);
-    button.OnClick += () => Console.WriteLine(tex + " " + t.Position);
-    entity.AddComponent(button);
+    
     s.Entities.Add(entity);
     return t;
 }

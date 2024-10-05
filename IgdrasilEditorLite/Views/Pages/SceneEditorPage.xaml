@@ -5,20 +5,18 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:IgdrasilEditorLite.Views.Pages"
       xmlns:Views="clr-namespace:IgdrasilEditorLite.Views" x:Class="IgdrasilEditorLite.Views.Pages.SceneEditorPage"
-      mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800">
+      mc:Ignorable="d"
+      Title="Scene Editor">
 
 
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="9*"/>
         </Grid.ColumnDefinitions>
-        <TreeView/>
+        <TreeView x:Name="SceneView"/>
         <GridSplitter Grid.Column="1" Width="3" HorizontalAlignment="Center"/>
-        <Views:IgdrasilEngineWindowHost Grid.Column="2" x:Name="RenderHost" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" SizeChanged="OnRenderAreaResize"/>
-
-
+        <Views:IgdrasilEngineWindowHost Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" SizeChanged="OnRenderAreaResize" Margin="10"/>
     </Grid>
 </Page>

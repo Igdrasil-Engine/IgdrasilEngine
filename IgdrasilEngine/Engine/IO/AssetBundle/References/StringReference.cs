@@ -1,10 +1,11 @@
-﻿using IgdrasilEngine.Engine.Utils;
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class StringReference : IReference
 {
-    public string Value { get; }
+    [SerializableField] public string Value { get; }
 
     public StringReference(string value)
     {
