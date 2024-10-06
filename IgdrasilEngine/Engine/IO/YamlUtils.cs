@@ -7,10 +7,12 @@ public static class YamlUtils
 {
     private static readonly ISerializer Serializer = new SerializerBuilder()
         .WithNamingConvention(CamelCaseNamingConvention.Instance)
+        .EnablePrivateConstructors()
         .Build();
     
     private static readonly IDeserializer Deserializer = new DeserializerBuilder()
         .WithNamingConvention(CamelCaseNamingConvention.Instance)
+        .EnablePrivateConstructors()
         .Build();
     public static string Serialize(object value)
     {

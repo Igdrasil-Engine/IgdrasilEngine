@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngineEditor.Tools.Engine;
+﻿namespace IgdrasilEditorLite.Tools.Engine;
 
 public class EngineVersionData
 {

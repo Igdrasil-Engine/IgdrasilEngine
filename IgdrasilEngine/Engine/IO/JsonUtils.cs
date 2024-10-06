@@ -9,7 +9,8 @@ public static class JsonUtils
     {
         var serializer = JsonSerializer.Create(new JsonSerializerSettings
         {
-            Formatting = PrettyPrint ? Formatting.Indented : Formatting.None
+            Formatting = PrettyPrint ? Formatting.Indented : Formatting.None,
+            NullValueHandling = NullValueHandling.Ignore
         });
         using var stream = new MemoryStream();
         using (var writer = new StreamWriter(stream, leaveOpen: true))
@@ -23,7 +24,10 @@ public static class JsonUtils
     }
     public static object? Deserialize(string value, Type type)
     {
-        var serializer = JsonSerializer.Create();
+        var serializer = JsonSerializer.Create(new JsonSerializerSettings
+        {
+            ConstructorHandling = ConstructorHandling.AllowNonPublicDefaultConstructor,
+        });
         using var stream = new MemoryStream();
         using(var writer = new StreamWriter(stream, leaveOpen: true))
             writer.Write(value);

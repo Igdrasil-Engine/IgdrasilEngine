@@ -6,8 +6,8 @@ using System.Windows.Media.Imaging;
 using IgdrasilAuto.Editor.Assets;
 using IgdrasilAuto.Editor.Tools;
 using IgdrasilAuto.Editor.Tools.Packing;
+using IgdrasilEditorLite.Tools.Building;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
-using IgdrasilEngineEditor.Tools.Building;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 using YamlDotNet.RepresentationModel;
@@ -92,6 +92,8 @@ public partial class AssetExplorerPage : Page
         }
         if (node.Value != null)
         {
+            if (!node.Value.Properties.Children.ContainsKey("Type"))
+                node.Value.Properties.Add("Type", "Text");
             var type = node.Value.Properties["Type"] as YamlScalarNode;
             var item = new TreeViewItem
             {
@@ -213,6 +215,8 @@ public partial class AssetExplorerPage : Page
                     Foreground = Brushes.White
                 };
                 
+                if (!_asset.Properties.Children.ContainsKey("Serializer"))
+                    _asset.Properties.Add("Serializer", "YAML");
                 var serializerField = new ComboBox
                 {
                     SelectedValue = (_asset?.Properties["Serializer"] as YamlScalarNode)?.Value ?? "YAML",

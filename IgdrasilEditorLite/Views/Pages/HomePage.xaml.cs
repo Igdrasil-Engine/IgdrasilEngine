@@ -2,8 +2,8 @@
 using System.IO;
 using System.Windows.Controls;
 using IgdrasilAuto.Engine;
+using IgdrasilEditorLite.Tools.Building;
 using IgdrasilEditorLite.Views.Windows;
-using IgdrasilEngineEditor.Tools.Building;
 
 namespace IgdrasilEditorLite.Views.Pages
 {
@@ -71,15 +71,7 @@ namespace IgdrasilEditorLite.Views.Pages
 
         private void Compile_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new Microsoft.Win32.OpenFolderDialog
-            {
-                Multiselect = false
-            };
-            var result = dialog.ShowDialog();
-            if (result == true)
-            {
-                ProjectManager.Build(dialog.FolderName);
-            }
+            ProjectManager.Build();
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)

@@ -1,6 +1,6 @@
 ﻿using System.IO;
 
-namespace IgdrasilEngineEditor.Tools.Engine;
+namespace IgdrasilEditorLite.Tools.Engine;
 
 public class VersionManager
 {

@@ -1,15 +1,17 @@
 ﻿using System.IO;
-using IgdrasilAuto.Editor;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using IgdrasilAuto.Editor.Tools;
+using IgdrasilEditorLite.Tools.Building.Actions;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.SceneManagement;
 using Microsoft.Build.Evaluation;
-using Microsoft.Build.Framework;
 using Microsoft.Build.Locator;
 using SearchOption = System.IO.SearchOption;
 
-namespace IgdrasilEngineEditor.Tools.Building;
+namespace IgdrasilEditorLite.Tools.Building;
 
 public static class ProjectManager
 {
@@ -17,11 +19,14 @@ public static class ProjectManager
     private static string _name = "";
     private static string _engineVersion = "";
     private static Project? _project;
+    private static List<IBuildAction>? _pipeline;
     
     public static string? Name => _project == null ? null : _name;
+    public static string? ProjectPath => _project == null ? null : _path;
     public static string? EngineVersion => _project == null ? null : _engineVersion;
 
     public static bool IsProjectLoaded => _project != null;
+    public static Project? Project => _project;
 
     public static void Init()
     {
@@ -36,6 +41,7 @@ public static class ProjectManager
         _engineVersion = engineVersion;
         
         _project = new Project(ProjectCollection.GlobalProjectCollection);
+        _pipeline = [ new BuildProject() ];
         
         _project.SetProperty("OutputType", "Exe");
         _project.SetProperty("Nullable", "enable");
@@ -72,6 +78,8 @@ public static class ProjectManager
         _engineVersion = _project.GetPropertyValue("EngineVersion");
         AssetManager.LoadAssetRegistry($@"{_path}\registry.yaml");
         AssetManager.AssetDir = $@"{_path}\Assets";
+
+        LoadPipeline();
     }
     public static void Update(Func<IEnumerable<string>, int> conflictResolver)
     {
@@ -85,6 +93,7 @@ public static class ProjectManager
         
         _project.SetProperty("TargetFramework", "net7.0");
         _project.Save($@"{_path}\{_name}.csproj");
+        SavePipeline();
     }
     public static void Unload()
     {
@@ -96,15 +105,61 @@ public static class ProjectManager
 
     public static void Rename(string newName)
     {
+        if (_project == null) return;
         _name = newName;
         Save();
     }
     
     
 
-    public static void Build(string path, params ILogger[] loggers)
+    public static void Build()
     {
+        if (_project == null) return;
+        if (_pipeline == null) return;
         Save();
-        _project?.Build(loggers);
+        
+        var env = new Dictionary<string, object?>
+        {
+            { "Name", Name },
+            { "Path", ProjectPath },
+            { "Project", Project },
+            { "Engine Version", EngineVersion }
+        };
+        foreach (var action in _pipeline)
+            action.Execute(env);
+        env.Clear();
+    }
+
+    
+    private static void LoadPipeline()
+    {
+        var array = JsonNode.Parse(File.ReadAllText($@"{_path}\pipeline.json"))?.AsArray();
+        if (array == null) throw new FileNotFoundException();
+        _pipeline = [];
+        foreach (var node in array)
+        {
+            var type = Type.GetType(node?.AsObject()["Type"]?.GetValue<string>() 
+                                    ?? throw new FileFormatException()) ?? throw new FileFormatException();
+            var action = node.AsObject()["Data"]?.Deserialize(type) as IBuildAction;
+            if (action == null) throw new FileFormatException();
+            _pipeline.Add(action);
+        }
+    }
+    private static void SavePipeline()
+    {
+        var array = new JsonArray();
+        _pipeline?.ForEach(action =>
+        {
+            var type = action.GetType();
+            array.Add(new JsonObject([
+                new KeyValuePair<string, JsonNode?>("Type", type.AssemblyQualifiedName ?? type.FullName ?? type.Name),
+                new KeyValuePair<string, JsonNode?>("Data", JsonSerializer.SerializeToNode(action))
+            ]));
+        });
+        File.WriteAllText($@"{_path}\pipeline.json", array.ToJsonString(new JsonSerializerOptions
+        {
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            WriteIndented = true
+        }));
     }
 }
