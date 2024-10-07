@@ -5,6 +5,7 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.Structures;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;

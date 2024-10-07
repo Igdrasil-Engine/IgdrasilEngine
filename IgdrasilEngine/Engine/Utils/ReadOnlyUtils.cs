@@ -1,6 +1,6 @@
 ﻿namespace IgdrasilEngine.Engine.Utils;
 
-public static class ReadOnly
+public static class ReadOnlyUtils
 {
     public static int IndexOf<T>( this IReadOnlyList<T> self, T elementToFind )
     {

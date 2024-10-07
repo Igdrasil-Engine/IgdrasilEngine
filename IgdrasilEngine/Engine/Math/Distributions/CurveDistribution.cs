@@ -70,7 +70,7 @@ public class CurveDistribution : IDistribution
                 roots = SolveSquareEquation(eb, ec, ed);
             else if (c != 0)
                 roots = new[] { -ec / ed };
-            else return random.NextNormalizedFloat() * (EndPoint.X - StartPoint.X) + StartPoint.X;
+            else return random.NextFloat() * (EndPoint.X - StartPoint.X) + StartPoint.X;
             
             var coef = roots.Where(x => x is >= 0 and <= 1).Select(
                 x =>
@@ -78,8 +78,8 @@ public class CurveDistribution : IDistribution
                     var x2 = x * x;
                     return (x2 * (a * x + b) + c * x + d) * MathF.Exp(x);
                 }).Max();
-            var t = random.NextNormalizedFloat();
-            var e = -MathF.Log(0.368f + random.NextNormalizedFloat() * 0.632f);
+            var t = random.NextFloat();
+            var e = -MathF.Log(0.368f + random.NextFloat() * 0.632f);
             var e2 = e * e;
             if (t < (e2 * (a * e + b) + c * e + d) * MathF.Exp(e) / coef)
                 return e * (EndPoint.X - StartPoint.X) + StartPoint.X;
@@ -99,7 +99,7 @@ public class CurveDistribution : IDistribution
             var c = 3 * (p0w - StartPoint.Y);
             var d = StartPoint.Y;
 
-            var y = random.NextNormalizedFloat() * MathF.Abs(a + b + c + d);
+            var y = random.NextFloat() * MathF.Abs(a + b + c + d);
 
 
             float t;

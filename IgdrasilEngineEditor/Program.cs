@@ -638,7 +638,7 @@ Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
     {
         Material = material,
         Sprite = drawable,
-        ZIndex = -(1f + random.NextNormalizedFloat())
+        ZIndex = -(1f + random.NextFloat())
     });
     var boxCollider = new BoxCollider()
     {

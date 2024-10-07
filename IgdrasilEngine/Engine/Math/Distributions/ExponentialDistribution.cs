@@ -18,6 +18,6 @@ public class ExponentialDistribution : IDistribution
 
     public float RandomValue(Random random)
     {
-        return -MathF.Log(1 - random.NextNormalizedFloat()) / Alpha;
+        return -MathF.Log(1 - random.NextFloat()) / Alpha;
     }
 }

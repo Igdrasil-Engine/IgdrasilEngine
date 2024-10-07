@@ -27,7 +27,7 @@ public class NormalDistribution : IDistribution
 
     public float RandomValue(Random random)
     {
-        return Approx(random.NextNormalizedFloat());
+        return Approx(random.NextFloat());
     }
 
     private float Approx(float y)

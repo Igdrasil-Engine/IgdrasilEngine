@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEditorLite.Tools.Building.Actions;
 
@@ -9,11 +10,7 @@ public class AddFile : IBuildAction
     
     public void Execute(Dictionary<string, object?> env)
     {
-        File.WriteAllText($"{ProjectManager.ProjectPath}/{Path}", StringFormat(Content, env));
-    }
-    private static string StringFormat(string format, IDictionary<string, object?> values)
-    {
-        return values.Aggregate(format, (current, p) => 
-            current.Replace("{" + p.Key + "}", p.Value?.ToString()));
+        File.WriteAllText($"{ProjectManager.ProjectPath}/{Path}", 
+            Content.Format(env.Select(pair => (pair.Key, pair.Value?.ToString() ?? "")).ToDictionary()));
     }
 }

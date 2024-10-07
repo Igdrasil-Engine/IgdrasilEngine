@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.Localization;
 
@@ -11,6 +12,8 @@ public class LocalizedString
     
     
     public string Text { get; private set; }
+    
+    
     public event Action<string>? OnChanged;
     
     
@@ -19,6 +22,7 @@ public class LocalizedString
         get => _localizedStrings[info.ThreeLetterISOLanguageName];
         set => _localizedStrings[info.ThreeLetterISOLanguageName] = value;
     } 
+    
     public void Remove(CultureInfo info) =>
         _localizedStrings.Remove(info.ThreeLetterISOLanguageName);
     

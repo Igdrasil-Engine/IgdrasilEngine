@@ -1,5 +1,5 @@
 ﻿
-namespace IgdrasilEngine.Engine.Utils;
+namespace IgdrasilEngine.Engine.Utils.Structures;
 
 public class SortedTree<T>
 {

@@ -1,8 +1,7 @@
-﻿using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 
-namespace IgdrasilEngine.Engine.Utils;
+namespace IgdrasilEngine.Engine.Utils.Structures;
 
 public class HashTree2D<T> where T : ITransformable
 {

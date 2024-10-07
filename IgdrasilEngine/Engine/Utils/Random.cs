@@ -31,9 +31,26 @@ public class Random
 
         return _state0 + _state1;
     }
+    public ulong NextULong(ulong range)
+    {
+        return NextULong() % range;
+    }
+    public ulong NextULong(ulong from, ulong to)
+    {
+        return from + NextULong(to - from);
+    }
+    
     public long NextLong()
     {
         return (long)NextULong();
+    }
+    public long NextLong(long range)
+    {
+        return long.Abs(NextLong() % range);
+    }
+    public long NextLong(long from, long to)
+    {
+        return from + NextLong(to - from);
     }
 
     public int NextInt()
@@ -41,10 +58,27 @@ public class Random
         var value = NextULong();
         return (int)(value ^ (value >> 32));
     }
+    public int NextInt(int range)
+    {
+        return int.Abs(NextInt() % range);
+    }
+    public int NextInt(int from, int to)
+    {
+        return from + NextInt(to - from);
+    }
+    
     public uint NextUInt()
     {
         var value = NextULong();
         return (uint)(value ^ (value >> 32));
+    }
+    public uint NextUInt(uint range)
+    {
+        return NextUInt() % range;
+    }
+    public uint NextUInt(uint from, uint to)
+    {
+        return from + NextUInt(to - from);
     }
 
     public short NextShort()
@@ -71,22 +105,40 @@ public class Random
     
     public double NextDouble()
     {
-        return BitConverter.UInt64BitsToDouble(NextULong());
+        return (double) NextULong() / ulong.MaxValue;
     }
-    public float NextFloat()
+    public double NextDouble(double range)
     {
-        return BitConverter.Int32BitsToSingle(NextInt());
+        return NextDouble() * range;
     }
-    public float NextNormalizedFloat()
+    public double NextDouble(double from, double to)
+    {
+        return from + NextDouble(to - from);
+    }
+    
+    public float NextFloat()
     {
         return (float) NextUInt() / uint.MaxValue;
     }
+    public float NextFloat(float range)
+    {
+        return NextFloat() * range;
+    }
+    public float NextFloat(float from, float to)
+    {
+        return from + NextFloat(to - from);
+    }
+    
     public Half NextHalf()
     {
-        return BitConverter.Int16BitsToHalf(NextShort());
+        return (Half) NextUShort() / (Half) ushort.MaxValue;
     }
-    public float NextGaussian()
+    public Half NextHalf(Half range)
     {
-        return BitConverter.Int32BitsToSingle(NextInt());
+        return NextHalf() * range;
+    }
+    public Half NextHalf(Half from, Half to)
+    {
+        return from + NextHalf(to - from);
     }
 }

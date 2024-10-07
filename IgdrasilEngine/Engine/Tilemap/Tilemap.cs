@@ -54,14 +54,14 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
 
     public void AddTileToTilemap(string name, T tile)
     {
-        var uid = UID.Generate(_tiles.Keys.GetEnumerator());
+        var uid = UID.GenerateInt(_tiles.Keys);
         _tiles[uid] = tile;
         _tileNames[name] = uid;
     }
     public void RemoveTileFromTilemap(string name)
     {
-        if (!_tileNames.ContainsKey(name)) return;
-        _tiles.Remove(_tileNames[name]);
+        if (!_tileNames.TryGetValue(name, out var tileName)) return;
+        _tiles.Remove(tileName);
         _tileNames.Remove(name);
     }
 
