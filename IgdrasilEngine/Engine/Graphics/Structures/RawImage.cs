@@ -1,5 +1,4 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using Silk.NET.OpenCL;
 using Silk.NET.OpenGL;
 using StbImageSharp;
 using StbImageWriteSharp;
@@ -10,11 +9,11 @@ namespace IgdrasilEngine.Engine.Graphics.Structures;
 [Serializable]
 public struct RawImage
 {
-    [SerializableField] public uint Width { get; }
-    [SerializableField] public uint Height { get; }
-    [SerializableField] public byte[] Data { get; }
+    [SerializableField] public uint Width { get; private set; }
+    [SerializableField] public uint Height { get; private set;  }
+    [SerializableField] public byte[] Data { get; private set;  }
 
-    [SerializableField] public List<Parameter> Parameters { get; }
+    [SerializableField] public List<Parameter> Parameters { get; private set; }
 
     public RawImage() { }
 
@@ -66,8 +65,8 @@ public struct RawImage
     [Serializable]
     public class Parameter
     {
-        [SerializableField] public TextureParameterName Name { get; }
-        [SerializableField] public int Value;
+        [SerializableField] public TextureParameterName Name { get; private set; }
+        [SerializableField] public int Value { get; private set; }
 
         public Parameter(TextureParameterName name, int value)
         {

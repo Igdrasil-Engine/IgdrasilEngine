@@ -10,9 +10,9 @@ public class GLPipeline : IGraphicsPipeline
 {
     private GL _gl;
     private GLRenderContext _context;
-    private readonly List<IGraphicsLoadingTask> _loaders;
+    private readonly List<GraphicsLoadingTask> _loaders;
 
-    internal GLPipeline(List<IGraphicsLoadingTask> loaders)
+    internal GLPipeline(List<GraphicsLoadingTask> loaders)
     {
         _loaders = loaders;
     }
@@ -54,7 +54,7 @@ public class GLPipeline : IGraphicsPipeline
             var viewport = state.Viewport;
             if (viewport == null) return;
             viewport.Transform = transform;
-            viewport.Start();
+            viewport.StartRender();
             scene.Render(viewport, delta);
         }
     }

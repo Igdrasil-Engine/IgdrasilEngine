@@ -1,0 +1,21 @@
+﻿<Page
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:IgdrasilEditorLite.Views.Pages"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" x:Class="IgdrasilEditorLite.Views.Pages.HomePage"
+      mc:Ignorable="d"
+      Title="Home">
+
+    <Grid>
+        <ui:TextBox HorizontalAlignment="Left" Name="SceneName" Margin="10,131,0,0" VerticalAlignment="Top" MaxLines="1" Text="Sample Scene" ToolTip="Scene Name" TextWrapping="WrapWithOverflow" FontStretch="Normal" Width="200" TextChanged="SceneName_TextChanged"/>
+        <ui:Button x:Name="NewProject" Content="New Project" Margin="10,10,0,0" VerticalAlignment="Top" Click="NewProject_Click"/>
+        <ui:Button x:Name="Compile" Content="Compile" Margin="0,0,10,10" VerticalAlignment="Bottom" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Compile_Click"/>
+        <ui:Button x:Name="OpenProject" Content="Open Project" Margin="114,10,0,0" VerticalAlignment="Top" Click="OpenProject_Click"/>
+        <ui:NumberBox x:Name="ThreadCount" HorizontalAlignment="Left" Margin="10,171,0,0" TextWrapping="Wrap" Text="8" VerticalAlignment="Top" ToolTip="Thread Count" Maximum="1022" Minimum="0" TextChanged="ThreadCount_TextChanged"/>
+        <ui:ToggleSwitch x:Name="DebugMode" Content="Debug Mode" Margin="10,0,0,0" ToolTip="Debug Mode" Checked="DebugMode_Checked" IsChecked="True"/>
+        <ui:Button x:Name="Save" Content="Save" Margin="0,0,90,10" VerticalAlignment="Bottom" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Save_Click"/>
+        <ui:Button x:Name="Update" Content="Update" Margin="0,0,148,10" VerticalAlignment="Bottom" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Update_Click"/>
+    </Grid>
+</Page>

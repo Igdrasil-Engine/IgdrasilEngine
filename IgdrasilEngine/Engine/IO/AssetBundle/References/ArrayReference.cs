@@ -1,0 +1,71 @@
+﻿using System.Collections;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using IgdrasilEngine.Editor.Attributes;
+
+namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
+
+public class ArrayReference : IReference
+{
+    [SerializableField] public List<IReference> References { get; }
+
+    public ArrayReference(List<IReference> references)
+    {
+        References = references;
+    }
+
+    public ArrayReference() : this(new List<IReference>()) { }
+
+    public object? Get(Type type, Func<Guid, object> deserialize)
+    {
+        if (type.IsArray)
+        {
+            var array = References.Select(reference => reference.Get(type.GetElementType()!, deserialize)).ToArray();
+            var wrappedArray = Array.CreateInstance(type.GetElementType()!, array.Length);
+            array.CopyTo(wrappedArray, 0);
+            return wrappedArray;
+        }
+
+        if (typeof(IList).IsAssignableFrom(type))
+        {
+            var list = (IList?)Activator.CreateInstance(type);
+            foreach (var o in References.Select(reference => 
+                         reference.Get(type.GenericTypeArguments[0], deserialize)))
+                list?.Add(o);
+            return list;
+        }
+
+        if (typeof(IDictionary).IsAssignableFrom(type))
+        {
+            var dictionary = (IDictionary?)Activator.CreateInstance(type);
+            References.ForEach(reference =>
+            {
+                var obj = reference.Get(typeof(KeyValuePair<,>), deserialize);
+                var key = obj?.GetType().GetProperty("Key")?.GetValue(obj);
+                var value = obj?.GetType().GetProperty("Value")?.GetValue(obj);
+                dictionary?.Add(key, value);
+            });
+            return dictionary;
+        }
+
+        return null;
+    }
+
+    protected bool Equals(ArrayReference other)
+    {
+        return References.Equals(other.References);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is null) return false;
+        if (ReferenceEquals(this, obj)) return true;
+        if (obj.GetType() != GetType()) return false;
+        return Equals((ArrayReference)obj);
+    }
+
+    public override int GetHashCode()
+    {
+        return References.GetHashCode();
+    }
+}

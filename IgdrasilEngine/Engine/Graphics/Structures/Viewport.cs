@@ -4,6 +4,7 @@ using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Physics.Components;
+using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
@@ -11,11 +12,27 @@ namespace IgdrasilEngine.Engine.Graphics.Structures;
 [Serializable]
 public class Viewport
 {
+    private Vector2I _viewRect= new(1280, 720);
     private Box3 _view;
     private ICameraProjection? _projection;
-    
-    [SerializableField] public Vector2I ViewRect = new(1280, 720);
-    [SerializableField] public Box3 View 
+
+    [EditInInspector]
+    [SerializableField]
+    public Vector2I ViewRect
+    {
+        get => _viewRect;
+        set
+        {
+            _viewRect = value;
+            if (!RecomputeView) return;
+            var size = View.HalfSize;
+            size.Y = size.X * _viewRect.Y / _viewRect.X;
+            var center = View.Center;
+            View = new Box3(center - size, center + size);
+        }
+    }
+
+    [EditInInspector] [SerializableField] public Box3 View 
     { 
         get => _view;
         set
@@ -24,8 +41,8 @@ public class Viewport
             CalculateViewTransform();
         }
     }
-    [SerializableField] public Transform Transform { get; set; }
-    [SerializableField] public CameraProjections? Projection
+    public Transform? Transform { get; set; }
+    [EditInInspector] [SerializableField] public CameraProjections Projection
     {
         get
         {
@@ -50,19 +67,20 @@ public class Viewport
         }
     }
 
-    public Viewport() { }
+    [EditInInspector] [SerializableField] public bool AutoResize { get; set; } = true;
+    [EditInInspector] [SerializableField] public bool RecomputeView { get; set; } = true;
+    
+    private Viewport() { }
 
-    public Viewport(Transform transform, Box3 view, CameraProjections projection)
+    public Viewport(Box3 view, CameraProjections projection)
     {
-        Transform = transform;
         View = view;
         Projection = projection;
     }
 
-    public Viewport(Transform transform, CameraProjections projection, 
+    public Viewport(CameraProjections projection, 
         Vector2I screenSize, float width, float minZ, float maxZ)
     {
-        Transform = transform;
         ViewRect = screenSize;
         width *= 0.5f;
         var height = width * screenSize.Y / screenSize.X;
@@ -75,24 +93,24 @@ public class Viewport
     
     public Vector3 WorldToView(Vector3 vec)
     {
-        var tm = Matrix3x3.Expand(Transform.ToMatrix());
+        var tm = Matrix3x3.Expand(Transform?.ToMatrix() ?? Matrix3x3.Identity);
         return new Vector3((tm * _wtv) * new Vector4(vec));
     }
     public Vector3 ViewToWorld(Vector3 vec)
     {
-        var tm = Matrix3x3.Expand(Transform.ToMatrix());
+        var tm = Matrix3x3.Expand(Transform?.ToMatrix() ?? Matrix3x3.Identity);
         return new Vector3(new Vector4(vec) * (tm * _wtv).Inverted());
     }
 
     public Matrix4x4 WorldToView(Matrix4x4 mtx)
     {
-        var tm = Matrix3x3.Expand(Transform.ToMatrix());
-        return (tm * _wtv) * mtx;
+        var tm = Matrix3x3.Expand(Transform?.ToMatrix() ?? Matrix3x3.Identity);
+        return tm * _wtv * mtx;
     }
 
     public Matrix4x4 ViewToWorld(Matrix4x4 mtx)
     {
-        var tm = Matrix3x3.Expand(Transform.ToMatrix());
+        var tm = Matrix3x3.Expand(Transform?.ToMatrix() ?? Matrix3x3.Identity);
         return mtx * (tm * _wtv).Inverted();
     }
     public Vector2I ViewToScreen(Vector3 vec)
@@ -107,7 +125,7 @@ public class Viewport
         return new Vector3(
             2f * vec.X / ViewRect.X - 1,
             1 - 2f * vec.Y / ViewRect.Y,
-            0
+            1
         );
     }
     public Vector2I WorldToScreen(Vector3 vec)
@@ -127,6 +145,16 @@ public class Viewport
 
     public virtual void Start()
     {
+        IgdrasilEngine.Window!.Window.Resize += Resize;
+    }
+
+    public virtual void Stop()
+    {
+        IgdrasilEngine.Window!.Window.Resize -= Resize;
+    }
+
+    public virtual void StartRender()
+    {
         if (IgdrasilEngine.Context == null) return;
         IgdrasilEngine.Context.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
     }
@@ -134,5 +162,10 @@ public class Viewport
     {
         if (IgdrasilEngine.Context == null) return;
         drawable.Draw(this, state);
+    }
+
+    private void Resize(Vector2D<int> rect)
+    {
+        if (AutoResize) ViewRect = new Vector2I(rect.X, rect.Y);
     }
 }

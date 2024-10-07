@@ -17,6 +17,7 @@ public interface IRenderContext
     public void SetPolygonMode(TriangleFace face, PolygonMode mode);
     public void SetBlend(BlendingFactor source, BlendingFactor destination);
     public IShader CreateShader(IReadOnlyList<ShaderScript> shaders);
+    public IShader CreateShader(CompiledShaderProgram shaderProgram);
     public void Clear(ClearBufferMask mask);
     public void DrawArrays(PrimitiveType primitiveType, int shift, uint size);
     public void DrawElements(PrimitiveType primitiveType, int shift, uint size, DrawElementsType type);

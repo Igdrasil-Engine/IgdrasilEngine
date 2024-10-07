@@ -1,11 +1,12 @@
 ﻿using System.Numerics;
+using IgdrasilEngine.Editor.Attributes;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Noises.Perlin;
 
 public class CurlNoise2D : INoise<Vector2, Vector2>
 {
-    private readonly ulong _seed;
+    [SerializableField] private readonly ulong _seed;
 
     public CurlNoise2D(ulong seed)
     {

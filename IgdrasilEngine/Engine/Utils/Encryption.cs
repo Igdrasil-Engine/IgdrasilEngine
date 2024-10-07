@@ -4,11 +4,14 @@ namespace IgdrasilEngine.Engine.Utils;
 
 public static class Encryption
 {
-    private static readonly byte[] Salt = { 10, 20, 30 , 40, 50, 60, 70, 80};
-    public static byte[] CreateKey(string word, int keyBytes = 32)
+    private static readonly byte[] KeySalt = { 53, 54, 44, 146, 235, 179, 131, 9 };
+    private static readonly byte[] IVSalt = { 254, 86, 189, 200, 236, 55, 44, 188 };
+    public static byte[] CreateKey(string word, int keyBytes = 32) => CreateSequence(word, KeySalt, keyBytes);
+    public static byte[] CreateIV(string word, int keyBytes = 32) => CreateSequence(word, IVSalt, keyBytes);
+    private static byte[] CreateSequence(string word, byte[] salt, int keyBytes = 32)
     {
         const int iterations = 300;
-        var keyGenerator = new Rfc2898DeriveBytes(word, Salt, iterations, HashAlgorithmName.SHA512);
+        using var keyGenerator = new Rfc2898DeriveBytes(word, salt, iterations, HashAlgorithmName.SHA512);
         return keyGenerator.GetBytes(keyBytes);
     }
     

@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Graphics.Loaders;
 
-public class ShaderLoadingTask : IGraphicsLoadingTask
+public class ShaderLoadingTask : GraphicsLoadingTask
 {
     private readonly string _name;
     private readonly IReadOnlyList<ShaderScript> _shaders;
@@ -13,13 +13,13 @@ public class ShaderLoadingTask : IGraphicsLoadingTask
         _shaders = shaders;
     }
 
-    public void Load()
+    protected override void OnLoad()
     {
         var shader = IgdrasilEngine.Context.CreateShader(_shaders);
         IgdrasilEngine.Context.GetShaderBuffer()[_name] = shader;
     }
 
-    public void Unload()
+    protected override void OnUnload()
     {
         var buffer = IgdrasilEngine.Context.GetShaderBuffer();
         buffer[_name].Dispose();

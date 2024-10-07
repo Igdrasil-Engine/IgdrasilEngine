@@ -4,6 +4,7 @@ using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.Runtime.Tasks;
+using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
@@ -16,6 +17,8 @@ public class Collection : GameObject
     [SerializableField] [EditInInspector] public readonly List<ECS.System> Systems = new();
     
     private readonly ConcurrentDictionary<(Entity, ECS.System), bool> _status = new();
+
+    protected internal Collection() { }
 
     public Collection(bool executeParentSystems = true)
     {

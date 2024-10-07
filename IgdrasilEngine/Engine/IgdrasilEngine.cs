@@ -5,12 +5,15 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Input;
 using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.ResourceTree;
 using Silk.NET.Windowing;
 
 namespace IgdrasilEngine.Engine;
 
 public static class IgdrasilEngine
 {
+    public static ResourceTree<object> Resources { get; } = new(null);
     public static GameWindow? Window { get; private set; }
     public static IRenderContext? Context => Window?.Context;
     
@@ -28,7 +31,8 @@ public static class IgdrasilEngine
         // TaskManager.AddTask(Window.GetTask());
         // TaskManager.Start();
         
-        if (!SceneManager.Load(startScene) && !SceneManager.Load(0))
+        if (!SceneManager.LoadCopy(startScene) && !SceneManager.LoadCopy(0))
+        // if (!SceneManager.Load(startScene) && !SceneManager.Load(0))
             throw new ApplicationException("Scene list is empty!");
         
         Window.Update += delta =>
@@ -42,9 +46,18 @@ public static class IgdrasilEngine
         Window.Run();
     }
 
+    public static void Exit()
+    {
+        Window?.Close();
+    }
+
     public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders)
     {
         AddLoadingTask(new ShaderLoadingTask(name, shaders));
+    }
+    public static void LoadShader(string name, CompiledShaderProgram shader)
+    {
+        AddLoadingTask(new RawShaderLoadingTask(name, shader));
     }
 
     public static void LoadTexture(string name, RawImage image)
@@ -52,13 +65,13 @@ public static class IgdrasilEngine
         AddLoadingTask(new TextureLoadingTask(name, image));
     }
 
-    public static void AddLoadingTask(IGraphicsLoadingTask task)
+    public static void AddLoadingTask(GraphicsLoadingTask task)
     {
         Window?.Loaders.Add(task);
         if (Context != null)
             task.Load();
     }
-    public static void RemoveLoadingTask(IGraphicsLoadingTask task)
+    public static void RemoveLoadingTask(GraphicsLoadingTask task)
     {
         Window?.Loaders.Remove(task);
     }

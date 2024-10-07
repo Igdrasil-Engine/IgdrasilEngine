@@ -8,7 +8,7 @@ public class Rigidbody : ECS.System
 {
     public override void Start(Entity entity)
     {
-        var collider = entity.GetFirstComponent<BoxCollider>();
+        var collider = entity.GetFirstComponent<AbstractBoxCollider>();
         if (collider == null) return;
         collider.OnCollision += OnCollision;
     }
@@ -19,10 +19,10 @@ public class Rigidbody : ECS.System
         if (transform == null) return;
         var rigidbody = entity.GetFirstComponent<RigidbodyData>();
         if (rigidbody == null || rigidbody.IsStatic) return;
-        var colliders = entity.GetComponents<BoxCollider>();
+        var colliders = entity.GetComponents<AbstractBoxCollider>();
         if (colliders == null) return;
 
-        foreach (var collider in colliders.OfType<BoxCollider>())
+        foreach (var collider in colliders.OfType<AbstractBoxCollider>())
             collider.TestCollision();
         
         rigidbody.Velocity += rigidbody.Acceleration * deltaTime;
@@ -43,7 +43,7 @@ public class Rigidbody : ECS.System
 
     public override void End(Entity entity)
     {
-        var collider = entity.GetFirstComponent<BoxCollider>();
+        var collider = entity.GetFirstComponent<AbstractBoxCollider>();
         if (collider == null) return;
         collider.OnCollision -= OnCollision;
     }

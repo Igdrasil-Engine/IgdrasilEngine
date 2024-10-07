@@ -5,10 +5,10 @@ namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.Vulkan;
 
 public class VulkanPipeline : IGraphicsPipeline
 {
-    private readonly List<IGraphicsLoadingTask> _loaders;
+    private readonly List<GraphicsLoadingTask> _loaders;
     private Vk _vk;
 
-    public VulkanPipeline(List<IGraphicsLoadingTask> loaders)
+    public VulkanPipeline(List<GraphicsLoadingTask> loaders)
     {
         _loaders = loaders;
     }

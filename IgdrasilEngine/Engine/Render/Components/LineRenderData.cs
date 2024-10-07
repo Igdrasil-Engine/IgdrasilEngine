@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Structures;
@@ -8,6 +9,7 @@ namespace IgdrasilEngine.Engine.Render.Components;
 
 public class LineRenderData : RenderData
 {
+    public override Entity? Entity { get; internal set; }
     [SerializableField] [EditInInspector] public LineDrawable? Drawable;
 
     public LineRenderData()

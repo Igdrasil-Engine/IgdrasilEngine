@@ -1,10 +1,13 @@
 ﻿
+using IgdrasilEngine.Engine.IO.AssetBundle;
+
 namespace IgdrasilEngine.Engine.SceneManagement;
 
 public static class SceneManager
 {
     internal static Scene? Current { get; private set; }
     private static Dictionary<string, Scene> _scenes = new();
+    private static readonly AssetBundle CopyBuffer = new();
     
     public static Scene GetScene(string name)
     {
@@ -33,11 +36,35 @@ public static class SceneManager
         Load(scene);
         return true;
     }
+    public static bool LoadCopy(int id)
+    {
+        id++;
+        if (_scenes.Values.Count < id) return false;
+        Scene? scene = null;
+        foreach (var scenesValue in _scenes.Values)
+        {
+            scene = scenesValue;
+            id--;
+            if (id == 0) break;
+        }
+        
+        if (scene == null) return false;
+        if (Equals(scene, Current)) return false;
+        LoadCopy(scene);
+        return true;
+    }
     public static bool Load(string name)
     {
         if (!_scenes.TryGetValue(name, out var scene)) return false;
         if (Equals(scene, Current)) return false;
         Load(scene);
+        return true;
+    }
+    public static bool LoadCopy(string name)
+    {
+        if (!_scenes.TryGetValue(name, out var scene)) return false;
+        if (Equals(scene, Current)) return false;
+        LoadCopy(scene);
         return true;
     }
     private static void Load(Scene scene)
@@ -47,11 +74,22 @@ public static class SceneManager
         Physics.Physics.Load(Current);
         Current.Start();
     }
+    private static void LoadCopy(Scene scene)
+    {
+        Unload();
+        
+        CopyBuffer.Serialize(scene);
+        Current = (Scene) CopyBuffer.Deserialize(scene.GUID);
+        CopyBuffer.Clear();
+        
+        Physics.Physics.Load(Current);
+        Current.Start();
+    }
     private static void Unload()
     {
         if (Current == null) return;
         Current.End();
-        Current = null;
         Physics.Physics.Unload();
+        Current = null;
     }
 }

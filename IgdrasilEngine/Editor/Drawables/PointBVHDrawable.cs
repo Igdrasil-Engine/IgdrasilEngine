@@ -31,7 +31,9 @@ public class PointBVHDrawable<T> : IDrawable where T : PointBVH2DTransform<T>
     }
 
     public void Draw(Viewport viewport, RenderState state)
-    {  if (Context == null)
+    {  
+        if (!_task.Loaded) return;
+        if (Context == null)
             throw new RenderContextException("Render context not exists!");
         if (state.Material == null || !state.Material.IsShaderExists()) return;
         
@@ -64,7 +66,7 @@ public class PointBVHDrawable<T> : IDrawable where T : PointBVH2DTransform<T>
 
     public Box2 GetBounds()
     {
-        return new Box2(-0.5f, -0.5f, 0.5f, 0.5f);
+        return BVH.GetBoundaryBox();
     }
 
     public void Dispose()
@@ -74,23 +76,23 @@ public class PointBVHDrawable<T> : IDrawable where T : PointBVH2DTransform<T>
     }
 
     
-    private class RectBVHLoadingTask : IGraphicsLoadingTask
+    private class RectBVHLoadingTask : GraphicsLoadingTask
     {
         public IVertexBuffer<float> Vertices;
         public IVertexBuffer<uint> Triangles;
         public IVertexAttributes Attributes;
 
-        public void Load()
+        protected override void OnLoad()
         {
             Attributes = Context.CreateVertexAttributes();
             Vertices = Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
-            Vertices.Load(new float[1024 * 16], BufferUsageARB.StaticDraw);
+            Vertices.Load(new float[4096 * 16], BufferUsageARB.StaticDraw);
 
             Triangles = Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
-            Triangles.Load(new uint[1024 * 6], BufferUsageARB.StaticDraw);
+            Triangles.Load(new uint[4096 * 6], BufferUsageARB.StaticDraw);
         }
 
-        public void Unload()
+        protected override void OnUnload()
         {
             Vertices.Dispose();
             Triangles.Dispose();

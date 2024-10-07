@@ -9,10 +9,15 @@ public class GLRenderContext : IRenderContext
     private readonly GL _gl;
     private readonly Buffer<IShader> _shaderBuffer = new();
     private readonly Buffer<ITexture> _textureBuffer = new();
-    
-    internal GLRenderContext(GL gl)
+
+    public GLRenderContext(GL gl)
     {
         _gl = gl;
+    }
+
+    public IShader CreateShader(CompiledShaderProgram shaderProgram)
+    {
+        return new GLShader(_gl, shaderProgram);
     }
 
     public void Clear(ClearBufferMask mask)

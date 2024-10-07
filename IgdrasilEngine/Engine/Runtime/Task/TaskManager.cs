@@ -14,9 +14,12 @@ public static class TaskManager
     private static List<ITask> _renderTasks = new();
 
     
+    private static Queue<int> _requestCycle = new();
+    private static (double rate, bool updated)[] _workerRates;
     public static void Initialize(int workerThreads)
     {
         _workerPools = new ThreadPool[workerThreads];
+        _workerRates = new (double, bool)[workerThreads];
         for (var i = 0; i < _workerPools.Length; i++)
         {
             var rate = (double) i / (_workerPools.Length - 1);
@@ -56,17 +59,17 @@ public static class TaskManager
             workerPool.CancelTask(task);
         
     }
-    public static void AddTask(Action task, Func<bool> condition, Func<bool> expires, bool needWait = false)
+    public static void AddTask(Action task, Func<bool> condition, Func<bool> expires)
     {
-        AddTask(new SimpleTask(task, condition, expires, needWait));
+        AddTask(new SimpleTask(task, condition, expires, false));
     }
-    public static void AddTask(Action task, Func<bool> condition, bool needWait = false)
+    public static void AddTask(Action task, Func<bool> condition)
     {
-        AddTask(new SimpleTask(task, condition, () => false, needWait));
+        AddTask(new SimpleTask(task, condition, () => false, false));
     }
     public static void AddTask(Action task, bool needWait = false)
     {
-        AddTask(task, () => true, needWait);
+        AddTask(new SimpleTask(task, () => true, () => false, needWait));
     }
     public static void AddRenderTask(ITask task)
     {
@@ -79,27 +82,54 @@ public static class TaskManager
     
     public static void Update()
     {
-        foreach (var workerPool in _workerPools)
-            if (workerPool.IsTasksRequested)
+        _requestCycle.Clear();
+        for (var i = 0; i < _workerPools.Length; i++)
+            if (_workerPools[i].IsTasksRequested)
             {
-                var updated = false;
-                var rate = workerPool.Tps;
-                while (rate >= 0 && _workerWaitlist.TryDequeue(out var task))
-                {
-                    if (task == null) continue;
-                    workerPool.AddTask(task);
-                    rate--;
-                    updated = true;
-                }
-
-                if (updated)
-                {
-                    // TODO: Delete debug console writer
-                    // Console.WriteLine($"{workerPool.Name} request more tasks!");
-                    workerPool.CompleteRequest();
-                }
-                if (_workerWaitlist.Count == 0) break;
+                _requestCycle.Enqueue(i);
+                _workerRates[i] = (_workerPools[i].Tps, false);
             }
+
+        while (_requestCycle.TryDequeue(out var i))
+        {
+            var workerPool = _workerPools[i];
+            if (_workerRates[i].rate < 0) continue;
+            if (!_workerWaitlist.TryDequeue(out var task)) break;
+            workerPool.AddTask(task);
+            _workerRates[i] = (_workerRates[i].rate - 1, true);
+            _requestCycle.Enqueue(i);
+        }
+        for (var i = 0; i < _workerRates.Length; i++)
+            if (_workerRates[i].updated)
+            {
+                var workerPool = _workerPools[i];
+                // Debug console writer
+                // Console.WriteLine($"{workerPool.Name} request more tasks! TPS: {workerPool.Tps:f2}");
+                workerPool.CompleteRequest();
+            }
+        
+
+        // foreach (var workerPool in _workerPools)
+        //     if (workerPool.IsTasksRequested)
+        //     {
+        //         var updated = false;
+        //         var rate = workerPool.Tps;
+        //         while (rate >= 0 && _workerWaitlist.TryDequeue(out var task))
+        //         {
+        //             if (task == null) continue;
+        //             workerPool.AddTask(task);
+        //             rate--;
+        //             updated = true;
+        //         }
+        //
+        //         if (updated)
+        //         {
+        //             // Debug console writer
+        //             Console.WriteLine($"{workerPool.Name} request more tasks! TPS: {workerPool.Tps:f2}");
+        //             workerPool.CompleteRequest();
+        //         }
+        //         if (_workerWaitlist.Count == 0) break;
+        //     }
     }
 
     public static void WaitAll()
@@ -210,7 +240,10 @@ public static class TaskManager
         public void Stop()
         {
             _running = false;
-            IsTasksRequested = true;
+            lock (this)
+            {
+                Monitor.Pulse(this);
+            }
         }
 
         private void ThreadStart()

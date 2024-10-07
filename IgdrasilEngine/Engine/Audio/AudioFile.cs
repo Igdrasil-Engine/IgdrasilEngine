@@ -17,22 +17,19 @@ public struct AudioFile
         SampleRate = sampleRate;
     }
 
-    public static AudioFile Load(Stream stream)
+    public AudioFile(Stream stream)
     {
         try {
             using var reader = new StreamMediaFoundationReader(stream);
-
-            var audioData = new byte[reader.Length];
-            reader.Read(audioData, 0, audioData.Length);
-            var format = reader.WaveFormat.Channels switch
+            Data = new byte[reader.Length];
+            reader.Read(Data, 0, Data.Length);
+            Format = reader.WaveFormat.Channels switch
             {
                 1 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Mono8 : BufferFormat.Mono16,
                 2 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Stereo8 : BufferFormat.Stereo16,
                 _ => throw new FormatException("Audio format is not supported!")
             };
-            var sampleRate = reader.WaveFormat.SampleRate;
-            
-            return new AudioFile(format, audioData, sampleRate);
+            SampleRate = reader.WaveFormat.SampleRate;
         }
         catch (Exception)
         {
@@ -41,22 +38,21 @@ public struct AudioFile
 
         throw new FormatException("Audio format is not supported!");
     }
-    public static AudioFile Load(string file)
+    
+    public AudioFile(string file)
     {
         try {
             using var reader = new AudioFileReader(file);
 
-            var audioData = new byte[reader.Length];
-            reader.Read(audioData, 0, audioData.Length);
-            var format = reader.WaveFormat.Channels switch
+            Data = new byte[reader.Length];
+            reader.Read(Data, 0, Data.Length);
+            Format = reader.WaveFormat.Channels switch
             {
                 1 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Mono8 : BufferFormat.Mono16,
                 2 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Stereo8 : BufferFormat.Stereo16,
                 _ => throw new FormatException("Audio format is not supported!")
             };
-            var sampleRate = reader.WaveFormat.SampleRate;
-            
-            return new AudioFile(format, audioData, sampleRate);
+            SampleRate = reader.WaveFormat.SampleRate;
         }
         catch (Exception)
         {

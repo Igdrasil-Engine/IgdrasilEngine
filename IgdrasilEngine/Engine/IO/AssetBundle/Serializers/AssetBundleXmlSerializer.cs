@@ -1,0 +1,153 @@
+﻿using System.Globalization;
+using System.Xml;
+using System.Xml.Linq;
+using IgdrasilEngine.Engine.IO.AssetBundle.References;
+
+namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
+
+public class AssetBundleXmlSerializer : IAssetBundleSerializer
+{
+
+    public AssetBundleXmlSerializer() { }
+
+    public byte[] Serialize(AssetBundle container)
+    {
+        var xml = new XDocument();
+        var containerXml = new XElement("container");
+        xml.Add(containerXml);
+
+        foreach (var guid in container.GUIDs)
+        {
+            var block = container[guid];
+            var blockXml = new XElement("block");
+            containerXml.Add(blockXml);
+            
+            blockXml.Add(new XAttribute("guid", guid));
+            blockXml.Add(new XAttribute("type", block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name));
+
+            foreach (var (key, value) in block.References)
+            { 
+                var referenceXml = SerializeReference(value);
+                referenceXml.Add(new XAttribute("name", key));
+                blockXml.Add(referenceXml);
+            }
+        }
+
+        using var memoryStream = new MemoryStream();
+        using (var writer = new StreamWriter(memoryStream))
+            xml.Save(writer);
+            
+        return memoryStream.ToArray();
+    }
+
+    private static XElement SerializeReference(IReference value)
+    {
+        var referenceXml = new XElement("reference");
+        switch (value)
+        {
+            case LinkReference reference:
+                referenceXml.Add(new XAttribute("type", "Link"));
+                referenceXml.Add(reference.GUID);
+                break;
+            case NullReference:
+                referenceXml.Add(new XAttribute("type", "Null"));
+                break;
+            case RealNumberReference reference:
+                referenceXml.Add(new XAttribute("type", "RealNumber"));
+                referenceXml.Add(reference.Value);
+                break;
+            case SignedNumberReference reference:
+                referenceXml.Add(new XAttribute("type", "SignedNumber"));
+                referenceXml.Add(reference.Value);
+                break;
+            case StringReference reference:
+                referenceXml.Add(new XAttribute("type", "String"));
+                referenceXml.Add(reference.Value);
+                break;
+            case UnsignedNumberReference reference:
+                referenceXml.Add(new XAttribute("type", "UnsignedNumber"));
+                referenceXml.Add(reference.Value);
+                break;
+            case ArrayReference reference:
+                referenceXml.Add(new XAttribute("type", "Array"));
+                foreach (var subReference in reference.References)
+                    referenceXml.Add(SerializeReference(subReference));
+                break;
+        }
+        return referenceXml;
+    }
+
+    public AssetBundle? Deserialize(byte[] data)
+    {
+        var xml = new XmlDocument();
+        using (var memoryStream = new MemoryStream(data, false))
+        using (var reader = new StreamReader(memoryStream))
+            xml.Load(reader);
+
+        var container = new AssetBundle();
+        var root = xml.DocumentElement;
+        if (root is not { Name: "container" }) return null;
+
+        foreach (XmlElement blockXml in root)
+            if (blockXml.Name == "block")
+            {
+                var block = new BundleDataBlock(Guid.Parse(
+                        blockXml.Attributes.GetNamedItem("guid")?.Value
+                        ?? throw new XmlException("Block without guid attribute!")),
+                    Type.GetType(blockXml.Attributes.GetNamedItem("type")?.Value
+                                 ?? throw new XmlException("Block without type attribute!"))
+                    ?? throw new XmlException("Block without type attribute!"));
+                container.Add(block);
+
+                foreach (XmlElement referenceXml in blockXml.ChildNodes)
+                    if (referenceXml.Name == "reference")
+                    {
+                        block.References.Add(
+                            referenceXml.Attributes.GetNamedItem("name")?.Value
+                            ?? throw new XmlException("Reference without name attribute!"),
+                            DeserializeReference(referenceXml)
+                        );
+                    }
+            }
+
+
+        return container;
+    }
+
+    private static IReference DeserializeReference(XmlElement referenceXml)
+    {
+        return (referenceXml.Attributes.GetNamedItem("type")?.Value 
+                ?? throw new XmlException("Reference without type attribute!")) switch
+        {
+            "Link" => new LinkReference(Guid.Parse(
+                referenceXml.FirstChild?.Value 
+                ?? throw new XmlException("Reference without value!"))),
+            "Null" => new NullReference(),
+            "RealNumber" => new RealNumberReference(double.Parse(
+                referenceXml.FirstChild?.Value 
+                ?? throw new XmlException("Reference without value!"),
+                CultureInfo.InvariantCulture)),
+            "SignedNumber" => new SignedNumberReference(long.Parse(
+                referenceXml.FirstChild?.Value 
+                ?? throw new XmlException("Reference without value!"),
+                CultureInfo.InvariantCulture)),
+            "String" => new StringReference(
+                referenceXml.FirstChild?.Value 
+                ?? throw new XmlException("Reference without value!")),
+            "UnsignedNumber" => new UnsignedNumberReference(ulong.Parse(
+                referenceXml.FirstChild?.Value 
+                ?? throw new XmlException("Reference without value!"),
+                CultureInfo.InvariantCulture)),
+            "Array" => DeserializeArrayReference(referenceXml),
+            _ => throw new NotImplementedException("Reference not implemented!")
+        };
+    }
+
+    private static ArrayReference DeserializeArrayReference(XmlElement referenceXml)
+    {
+        var reference = new ArrayReference();
+        foreach (XmlElement node in referenceXml.ChildNodes)
+            reference.References.Add(DeserializeReference(node));
+        return reference;
+    }
+}

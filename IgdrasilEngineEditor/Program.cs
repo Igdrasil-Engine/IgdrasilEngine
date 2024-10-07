@@ -342,20 +342,355 @@
 // Console.WriteLine($"World:\n{worldMtx}");
 // Console.WriteLine($"View:\n{viewport.WorldToView(worldMtx)}");
 
-using IgdrasilEngine.Editor.Tools;
+// using IgdrasilEngine.Editor.Tools;
+// using IgdrasilEngine.Engine.Graphics.Structures;
+//
+// var paths = Directory.GetFiles(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\2D Pixel Dungeon Asset Pack", "*.png", SearchOption.AllDirectories);
+//
+//
+// var images = new RawImage[paths.Length];
+// for (var i = 0; i < paths.Length; i++)
+// {
+//     Console.WriteLine($"File: {paths[i]}");
+//     using var input = new FileStream(paths[i], FileMode.Open);
+//     images[i] = new RawImage(input);
+// }
+//
+// var atlas = AtlasGenerator.GenerateAtlas(images, out var remappers);
+// using var output = new FileStream(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\atlas.png", FileMode.Create);
+// atlas.SavePng(output);
+
+using IgdrasilEngine.Editor;
+using IgdrasilEngine.Editor.Drawables;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Drawables;
+using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Input;
+using IgdrasilEngine.Engine.Input.Actions;
+using IgdrasilEngine.Engine.Input.Bindings.Mouse;
+using IgdrasilEngine.Engine.Input.Interactions;
+using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Physics;
+using IgdrasilEngine.Engine.Physics.Components;
+using IgdrasilEngine.Engine.Render;
+using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Render.Systems;
+using IgdrasilEngine.Engine.Runtime;
+using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Engine.Tilemap;
+using IgdrasilEngine.Engine.Tilemap.Collision;
+using IgdrasilEngine.Engine.UI;
+using IgdrasilEngine.Engine.UI.Systems;
+using IgdrasilEngineEditor;
+using Silk.NET.Input;
+using Silk.NET.Maths;
+using Silk.NET.OpenGL;
+using Silk.NET.Windowing;
+using static IgdrasilEngine.Engine.IgdrasilEngine;
+using Button = IgdrasilEngine.Engine.UI.Components.Button;
+using Random = IgdrasilEngine.Engine.Utils.Random;
 
-var paths = Directory.GetFiles(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\2D Pixel Dungeon Asset Pack", "*.png", SearchOption.AllDirectories);
+var random = new Random();
+var options = WindowOptions.Default;
+options.ShouldSwapAutomatically = false;
+Initialize(options, RenderEngine.OpenGL, 8);
 
-
-var images = new RawImage[paths.Length];
-for (var i = 0; i < paths.Length; i++)
+LoadShader("Unlit", new[]
 {
-    Console.WriteLine($"File: {paths[i]}");
-    using var input = new FileStream(paths[i], FileMode.Open);
-    images[i] = new RawImage(input);
+    new ShaderScript(ShaderType.VertexShader, 
+        """
+        #version 330 core
+        
+        layout(location = 0) in vec2 Position;
+        layout(location = 1) in vec2 UV;
+        
+        uniform mat4 transform;
+        uniform float zIndex;
+        
+        out vec2 uv;
+        
+        void main(void)
+        {
+            uv = UV;
+        
+            vec4 pos = transform * vec4(Position, zIndex, 1.0);
+            gl_Position = pos;
+        }                             
+        """),
+                                              
+    new ShaderScript(ShaderType.FragmentShader, 
+        """
+        #version 330
+        
+        out vec4 outputColor;
+        
+        uniform vec4 color;
+        in vec2 uv;
+        
+        uniform sampler2D tex;
+        
+        void main()
+        {
+            outputColor = texture(tex, uv) * color;
+        }
+        """)
+});
+
+LoadShader("DefaultOutline", new[]
+{
+    new ShaderScript(ShaderType.VertexShader, 
+        """
+        #version 330 core
+
+        layout(location = 0) in vec2 Position;
+        layout(location = 1) in vec2 UV;
+
+        uniform mat4 transform;
+        uniform float zIndex;
+
+        out vec2 uv;
+
+        void main(void)
+        {
+            uv = UV;
+        
+            vec4 pos = transform * vec4(Position, zIndex, 1.0);
+            gl_Position = pos;
+        }                             
+        """),
+                                              
+    new ShaderScript(ShaderType.FragmentShader, 
+        """
+        #version 330
+
+        out vec4 outputColor;
+
+        uniform vec4 color;
+        in vec2 uv;
+
+        uniform sampler2D tex;
+
+        void main()
+        {
+            vec2 mod = 2 * abs(uv - 0.5);
+            outputColor = color * pow(max(mod.x, mod.y), 10);
+        }
+        """)
+});
+var material = new Material("Unlit");
+
+using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\coin.png", FileMode.Open))
+{
+    var coin = new RawImage(stream);
+    coin.Parameters.Add(new RawImage.Parameter(TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest));
+    coin.Parameters.Add(new RawImage.Parameter(TextureParameterName.TextureMagFilter, (int)TextureMinFilter.Nearest));
+    LoadTexture("coin", coin);
 }
 
-var atlas = AtlasGenerator.GenerateAtlas(images, out var remappers);
-using var output = new FileStream(@"D:\Projects\C#Projects\Auximun\IgdrasilEngineEditor\atlas.png", FileMode.Create);
-atlas.SavePng(output);
+
+using (var stream = new FileStream(@"D:\Projects\C#Projects\Auximun\Auximun\bottle.png", FileMode.Open))
+{
+    var bottle = new RawImage(stream)
+    {
+        Parameters =
+        {
+            new RawImage.Parameter(TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest),
+            new RawImage.Parameter(TextureParameterName.TextureMagFilter, (int)TextureMinFilter.Nearest)
+        }
+    };
+    LoadTexture("bottle", bottle);
+}
+
+var scene = new Scene();
+scene.Systems.Add(new Renderer());
+scene.Systems.Add(new ButtonController());
+
+var collection1 = new Collection();
+var transform = AddComponent(collection1, "bottle", new Vector2(0, 0), null);
+collection1.Systems.Add(new Rotate(1f));
+scene.Collections["next1"] = collection1;
+var collection2 = new Collection();
+AddComponent(collection2, "coin",new Vector2(2, 2), null);
+collection1.Collections["next"] = collection2;
+
+collection1 = new Collection();
+AddComponent(collection1, "coin",new Vector2(0, 4), transform);
+// var text = new Entity();
+// text.AddComponent(new TextRenderData()
+// {
+//     Text =
+//     {
+//         Font = font,
+//         Content = "Hello world!"
+//     }
+// });
+// var t = new Transform(text)
+// {
+//     Position = new Vector2(3, 3),
+//     Rotation = 0,
+//     Scale = new Vector2(1.3f, 1.3f),
+//     Center = new Vector2(0, 0)
+// };
+// text.AddComponent(t);
+// collection1.Entities.Add(text);
+scene.Collections["next2"] = collection1;
+
+collection1 = new Collection();
+var camera = new Entity();
+camera.AddComponent(new Transform
+{
+    Position = new Vector2(0, 0)
+});
+camera.AddComponent(new CameraState
+{
+    Viewport = new Viewport(CameraProjections.Orthographic, 
+        new Vector2I(1280, 720), 40, -10, 10)
+});
+
+collection1.Entities.Add(camera);
+collection1.Systems.Add(new Camera());
+scene.Collections["camera"] = collection1;
+
+
+ collection1 = new Collection
+{
+    // ExecuteParentSystems = false // Not need after tilemap render pipeline rewrite
+};
+var tilemapEntity = new Entity();
+tilemapEntity.AddComponent(new Transform
+{
+    Scale = new Vector2(2, 2)
+});
+var tilemap = new Tilemap<TileWithColliders>
+{
+    Material = material,
+    ZIndex = 1,
+    GridSize = new Vector2(1, 1)
+};
+tilemap.AddTileToTilemap("coin", new TileWithColliders("coin", 
+    new Box2(0.2f, 0.2f, 0.8f, 0.8f), new[] {
+    new TileCollider()
+}));
+tilemap.AddTileToTilemap("bottle", new TileWithColliders("bottle", 
+    new Box2(0.2f, 0.2f, 0.8f, 0.8f), new[] {
+    new TileCollider()
+}));
+for (var y = -3; y <= 3; y++)
+    for (var x = -3; x <= 3; x++)
+        tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
+tilemapEntity.AddComponent(tilemap);
+collection1.Entities.Add(tilemapEntity);
+collection1.Systems.Add(new Rotate(-0.1f));
+collection1.Systems.Add(new TilemapColliderController());
+
+scene.Collections["tilemap"] = collection1;
+
+
+SceneManager.Add("test", scene);
+
+
+// var container = new Container();
+// // container.AddContent(new EngineRequest("AddTex", "coin", TextureBuffer.Get("coin")));
+// // container.AddContent(new EngineRequest("AddTex", "bottle", TextureBuffer.Get("bottle")));
+// container.AddContent(scene);
+// container.AddContent(new[] {1, 2, 3});
+// container.Save(@"D:\Projects\C#Projects\Auximun\Auximun\container.yaml", new ContainerYaml());
+// container = Container.Load(@"D:\Projects\C#Projects\Auximun\Auximun\container.yaml", new ContainerYaml());
+// TextureBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\tex.yaml", new CompositeTextureYaml());
+
+// var localization = new Localization();
+// localization.AddTranslation("slime", "Slime");
+// localization.AddTranslation("stone", "Stone");
+// localization.AddTranslation("wood", "Wood");
+// LocalizationBuffer.Add("en", localization);
+// localization = new Localization();
+// localization.AddTranslation("slime", "Слизь");
+// localization.AddTranslation("stone", "Камень");
+// localization.AddTranslation("wood", "Дерево");
+// LocalizationBuffer.Add("ru", localization);
+// LocalizationBuffer.Save(@"D:\Projects\C#Projects\Auximun\Auximun\locale.yaml", new LanguageYaml());
+
+Start("");
+return;
+
+Transform AddComponent(Collection s, string tex, Vector2 pos, Transform? parent)
+{
+    var entity = new Entity();
+
+    var t = new Transform(parent)
+    {
+        Position = pos,
+        Rotation = 0,
+        Scale = new Vector2(1.3f, 1.3f),
+        Center = new Vector2(0, 0)
+    };
+    entity.AddComponent(t);
+
+    var drawable = new Sprite
+    {
+        TextureName = tex,
+        UV = new Box2(0.2f, 0.2f, 0.8f, 0.8f)
+    };
+    entity.AddComponent(new SpriteRenderData
+    {
+        Material = material,
+        Sprite = drawable,
+        ZIndex = -(1f + random.NextFloat())
+    });
+    var boxCollider = new BoxCollider()
+    {
+        // Scale = new Vector2(0.6f, 0.6f)
+    };
+    entity.AddComponent(boxCollider);
+    
+    s.Entities.Add(entity);
+    return t;
+}
+
+
+// using IgdrasilEngine.Engine.Utils;
+//
+// var tree = new SortedTree<Container>(Comparer<Container>.Create((a, b) => a.val - b.val));
+// for (var i = 0; i < 10; i++)
+//     tree.Add(new Container(Random.Shared.Next(100)));
+//
+// Console.WriteLine("Start:");
+// tree.Execute(Console.WriteLine);
+// Console.WriteLine();
+//
+// Console.WriteLine("Before Update:");
+// tree.Execute(c => c.val = Random.Shared.Next(100));
+// tree.Execute(Console.WriteLine);
+// Console.WriteLine();
+//
+// tree.Update();
+// Console.WriteLine("After Update:");
+// tree.Execute(Console.WriteLine);
+// Console.WriteLine();
+// return;
+//
+// class Container
+// {
+//     public int val;
+//
+//     public Container(int val)
+//     {
+//         this.val = val;
+//     }
+//
+//     public override string ToString()
+//     {
+//         return val.ToString();
+//     }
+// }
+
+// using IgdrasilEngineEditor.Tools.Building;
+//
+// ProjectManager.Init();
+// ProjectManager.Create(@"D:\Projects\C#Projects\Auximun\EditorTests\Data\Test", "Test", "0.5.0");
+// ProjectManager.Update(_ => 0);
+// ProjectManager.Save();
+// return;

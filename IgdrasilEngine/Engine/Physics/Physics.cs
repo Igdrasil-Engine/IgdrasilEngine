@@ -5,30 +5,35 @@ using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Engine.Tilemap.Collision;
 using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.Physics;
 
 public static class Physics
 {
-    private static readonly RectBVH2D<BoxCollider> Colliders = new();
-    private static readonly List<BoxCollider> Buffer = new();
+    private static readonly RectBVH2D<AbstractBoxCollider> Colliders = new();
+    private static readonly List<AbstractBoxCollider> Buffer = new();
     
     internal static void Load(Collection collection)
     {
-        foreach (var collider in collection.Entities.Select(entity => entity.GetFirstComponent<BoxCollider>()))
-            if (collider is not null)
-                Colliders.OptimizedAdd(collider);
+        foreach (var collider in collection.Entities.SelectMany(entity => 
+                     entity.GetComponents<AbstractBoxCollider>() ?? Array.Empty<Component>()))
+            if (collider is AbstractBoxCollider boxCollider)
+                Colliders.OptimizedAdd(boxCollider);
         
         foreach (var value in collection.Collections.Values)
             Load(value);
     }
+    public static void AddCollider(AbstractBoxCollider collider) => Colliders.OptimizedAdd(collider);
+    public static void RemoveCollider(AbstractBoxCollider collider) => Colliders.Remove(collider);
+    
     internal static void Unload()
     {
         Colliders.Clear();
     }
 
-    public static RectBVH2D<BoxCollider> GetColliders()
+    public static RectBVH2D<AbstractBoxCollider> GetColliders()
     {
         return Colliders;
     }
@@ -190,7 +195,7 @@ public static class Physics
         Buffer.Clear();
     }
 
-    public static void NearestColliders(Vector2 position, float radius, List<BoxCollider> colliders)
+    public static void NearestColliders(Vector2 position, float radius, List<AbstractBoxCollider> colliders)
     {
         Colliders.FindNearest(position, radius, colliders);
     }

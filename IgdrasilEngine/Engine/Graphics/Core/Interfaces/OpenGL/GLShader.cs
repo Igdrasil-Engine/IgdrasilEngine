@@ -44,6 +44,14 @@ public class GLShader : IShader
         }
     }
 
+    internal GLShader(GL gl, CompiledShaderProgram shaderProgram)
+    {
+        _gl = gl;
+        _program = gl.CreateProgram();
+        _gl.ProgramBinary(_program, (GLEnum)shaderProgram.Format, 
+            new ReadOnlySpan<byte>(shaderProgram.Binary), (uint)shaderProgram.Binary.Length);
+    }
+
     public void Dispose()
     {
         _gl.DeleteProgram(_program);
@@ -52,6 +60,16 @@ public class GLShader : IShader
     public void Apply()
     {
         _gl.UseProgram(_program);
+    }
+
+    public CompiledShaderProgram Export()
+    {
+        var length = new int[1];
+        _gl.GetProgram(_program, ProgramPropertyARB.ProgramBinaryLength, length);
+
+        var binary = new Span<byte>(new byte[length[0]]);
+        _gl.GetProgramBinary(_program, out _, out var format, binary);
+        return new CompiledShaderProgram(binary.ToArray(), (int)format);
     }
 
     public uint GetAttributeLocation(string name)

@@ -1,12 +1,14 @@
-﻿using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.ECS;
 using Silk.NET.OpenAL;
 
 namespace IgdrasilEngine.Engine.Audio.Components;
 
 public class AudioSource : Component
 {
-    public bool PlayOnLoad { get; set; } = false;
-    public List<AudioClip> Clips { get; } = new();
+    public override Entity? Entity { get; internal set; }
+    [SerializableField] public bool PlayOnLoad { get; set; } = false;
+    [SerializableField] public List<AudioClip> Clips { get; } = new();
 
     
     protected internal uint Id;

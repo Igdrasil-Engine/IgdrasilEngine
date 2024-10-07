@@ -1,12 +1,14 @@
 ﻿using System.Numerics;
 using System.Runtime.CompilerServices;
+using IgdrasilEngine.Editor.Attributes;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Noises.Perlin;
 
 public class CurlNoise3D : INoise<Vector3, Vector3>
 {
-    private readonly GradientNoise3D _noise1, _noise2;
+    [SerializableField] private readonly GradientNoise3D _noise1;
+    [SerializableField] private readonly GradientNoise3D _noise2;
 
     public CurlNoise3D(GradientNoise3D noise1, GradientNoise3D noise2)
     {
