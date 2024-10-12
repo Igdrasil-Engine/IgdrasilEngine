@@ -8,8 +8,8 @@ namespace IgdrasilEngine.Engine.Render.Components;
 
 public abstract class RenderData : Component, IComparable<RenderData>
 {
-    [SerializableField] [EditInInspector] public float ZIndex;
-    [SerializableField] [EditInInspector] public Material? Material = null;
+    [SerializableField] [ShowInInspector] public float ZIndex;
+    [SerializableField] [ShowInInspector] public Material? Material = null;
     
     public abstract IDrawable? GetDrawable();
     public abstract Box2 GetDrawableSize();

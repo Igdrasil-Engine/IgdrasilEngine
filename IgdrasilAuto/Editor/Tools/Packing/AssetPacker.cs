@@ -49,7 +49,9 @@ public class AssetPacker
         {
             var path = AssetManager.FromAssetPath(rel);
             var name = Path.GetFileNameWithoutExtension(path);
-            PackInBundle(GetAsset(path, properties, CompileShaders, ref name), guid);
+            var asset = GetAsset(path, properties, CompileShaders, ref name);
+            if (asset == null) continue;
+            PackInBundle(asset, guid);
             registry.AddItem(new AssetRegistry.Item(
                 guid, 
                 rel.Replace(Path.GetExtension(path), ""), 
@@ -86,7 +88,13 @@ public class AssetPacker
                 selected.Add(bundle[g]);
     }
 
-    protected internal static object GetAsset(string path, YamlMappingNode properties, bool compileShaders, ref string name)
+    public static object? GetAsset(string path)
+    {
+        var fsPath = AssetManager.FromAssetPath(path);
+        var name = Path.GetFileNameWithoutExtension(fsPath);
+        return GetAsset(fsPath, AssetManager.GetProperties(path), false, ref name);
+    }
+    protected internal static object? GetAsset(string path, YamlMappingNode properties, bool compileShaders, ref string name)
     {
         switch ((properties["Type"] as YamlScalarNode)?.Value?.ToLower())
         {
@@ -158,9 +166,13 @@ public class AssetPacker
             {
                 return new TextAsset(File.ReadAllText(path));
             }
+            case "code":
+            {
+                return null;
+            }
             case "binary":
             {
-                return new TextAsset(File.ReadAllText(path));
+                return new BinaryAsset(File.ReadAllBytes(path));
             }
             default:
                 throw new NotSupportedException($"Unknown asset type: {properties["Type"]}");

@@ -10,7 +10,7 @@ namespace IgdrasilEngine.Engine.Render.Components;
 public class SpriteRenderData : RenderData
 {
     public override Entity? Entity { get; internal set; }
-    [SerializableField] [EditInInspector] public Sprite? Sprite;
+    [SerializableField] [ShowInInspector] public Sprite? Sprite;
 
     public SpriteRenderData()
     {

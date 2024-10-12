@@ -25,6 +25,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IgdrasilAuto", "IgdrasilAut
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IgdrasilEditorLite", "IgdrasilEditorLite\IgdrasilEditorLite.csproj", "{1850A9EE-E2CC-4C7C-A18A-A7263BCA3101}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NodeGraph.NET6", "NodeGraph.NET6\NodeGraph.NET6.csproj", "{C3F7C5D3-1E2D-4C21-8904-38A49478D464}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -67,6 +69,10 @@ Global
 		{1850A9EE-E2CC-4C7C-A18A-A7263BCA3101}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1850A9EE-E2CC-4C7C-A18A-A7263BCA3101}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1850A9EE-E2CC-4C7C-A18A-A7263BCA3101}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C3F7C5D3-1E2D-4C21-8904-38A49478D464}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3F7C5D3-1E2D-4C21-8904-38A49478D464}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3F7C5D3-1E2D-4C21-8904-38A49478D464}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3F7C5D3-1E2D-4C21-8904-38A49478D464}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -81,6 +87,7 @@ Global
 		{1C31DC15-2537-4596-A339-6BCCB060D6C1} = {C9497355-B76F-4B70-95AF-A24CE94AF6DC}
 		{5F19D1A7-F3ED-4802-88D0-B5DB011313C6} = {C9497355-B76F-4B70-95AF-A24CE94AF6DC}
 		{1850A9EE-E2CC-4C7C-A18A-A7263BCA3101} = {4AD80593-BE33-40B8-AF72-814245D7A746}
+		{C3F7C5D3-1E2D-4C21-8904-38A49478D464} = {4AD80593-BE33-40B8-AF72-814245D7A746}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {EE41A3D1-3C66-4501-A934-176F2B80DA18}

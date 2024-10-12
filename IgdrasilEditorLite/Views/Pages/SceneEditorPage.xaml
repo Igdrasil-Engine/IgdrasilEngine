@@ -3,20 +3,76 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:IgdrasilEditorLite.Views.Pages"
-      xmlns:Views="clr-namespace:IgdrasilEditorLite.Views" x:Class="IgdrasilEditorLite.Views.Pages.SceneEditorPage"
+      x:Class="IgdrasilEditorLite.Views.Pages.SceneEditorPage"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       mc:Ignorable="d"
-      Title="Scene Editor">
+      Title="Scene Editor"
+      ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
+      ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
 
 
-    <Grid>
+    <Grid x:Name="Root">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="5*"/>
             <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="9*"/>
+            <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <TreeView x:Name="SceneView"/>
-        <GridSplitter Grid.Column="1" Width="3" HorizontalAlignment="Center"/>
-        <Views:IgdrasilEngineWindowHost Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" SizeChanged="OnRenderAreaResize" Margin="10"/>
+        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="3*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Menu x:Name="Selector"  HorizontalAlignment="Stretch"/>
+            <ContentControl Grid.Row="1" x:Name="Editor" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+            <GridSplitter Grid.Row="2" Height="3" VerticalAlignment="Center" HorizontalAlignment="Stretch"  />
+            <Grid Grid.Row="3" Background="Transparent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="100"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="4*" MinWidth="100"/>
+                </Grid.ColumnDefinitions>
+                <TreeView x:Name="FileTree" Margin="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                <GridSplitter Grid.Column="1" ResizeBehavior="PreviousAndNext" Width="3" HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
+                <ItemsControl Grid.Column="2" x:Name="FileGrid" Margin="10" Background="Transparent"
+                              HorizontalAlignment="Stretch" 
+                              VerticalAlignment="Stretch">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Tag="{Binding}" Background="Transparent"
+                                  ContextMenu="{Binding Menu}" 
+                                  MouseLeftButtonDown="FileCell_OnMouseLeftDown" Margin="5">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <ContentControl Content="{Binding Image}" Foreground="White"/>
+                                <ui:TextBlock Grid.Row="1" Text="{Binding Title}" Foreground="White" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </Grid>
+        <GridSplitter Grid.Column="1" Width="3" HorizontalAlignment="Center" VerticalAlignment="Stretch" />
+        <ScrollViewer Grid.Column="2" PanningMode="VerticalOnly" 
+                      Height="{Binding ActualHeight, ElementName=Root}" 
+                      VerticalAlignment="Stretch" Background="Transparent">
+            <Grid x:Name="AssetInspector"  Background="Transparent"
+                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                  ScrollViewer.CanContentScroll="True" 
+                  ScrollViewer.PanningMode="VerticalOnly">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+            </Grid>
+        </ScrollViewer>
     </Grid>
 </Page>

@@ -13,6 +13,7 @@ public static class AssetManager
     public static void UpdateAssetRegistry(Func<IEnumerable<string>, int> conflictResolver)
     {
         List<string> conflictFiles = new();
+        
         var files = Directory.GetFiles(AssetDir, "*", SearchOption.AllDirectories);
         foreach (var file in files)
         {
@@ -40,7 +41,7 @@ public static class AssetManager
             }
         }
         
-        foreach (var key in Assets.Keys.Where(key => !Path.Exists(FromAssetPath(key))))
+        foreach (var key in Assets.Branches.Where(key => !Path.Exists(FromAssetPath(key))))
             Assets.Remove(key);
     }
 

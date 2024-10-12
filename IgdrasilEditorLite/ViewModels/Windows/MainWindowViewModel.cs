@@ -45,11 +45,12 @@ namespace IgdrasilEditorLite.ViewModels.Windows
             Icon = new SymbolIcon { Symbol = SymbolRegular.Edit24 },
             TargetPageType = typeof(Views.Pages.SceneEditorPage),
         };
-        private NavigationViewItem _assets = new()
+
+        private NavigationViewItem _build = new()
         {
-            Content = "Assets",
-            Icon = new SymbolIcon { Symbol = SymbolRegular.Folder24 },
-            TargetPageType = typeof(Views.Pages.AssetExplorerPage)
+            Content = "Build",
+            Icon = new SymbolIcon { Symbol = SymbolRegular.Wrench24 },
+            TargetPageType = typeof(Views.Pages.BuildGraphPage),
         };
 
         public void UpdateMenu()
@@ -57,12 +58,12 @@ namespace IgdrasilEditorLite.ViewModels.Windows
             if (ProjectManager.IsProjectLoaded)
             {
                 _menuItems.Add(_editor);
-                _menuItems.Add(_assets);
+                _menuItems.Add(_build);
             }
             else
             {
                 _menuItems.Remove(_editor);
-                _menuItems.Remove(_assets);
+                _menuItems.Add(_build);
             }
         }
     }

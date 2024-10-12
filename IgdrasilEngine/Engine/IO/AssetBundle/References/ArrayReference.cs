@@ -28,7 +28,7 @@ public class ArrayReference : IReference
 
         if (typeof(IList).IsAssignableFrom(type))
         {
-            var list = (IList?)Activator.CreateInstance(type);
+            var list = (IList?)Activator.CreateInstance(type, true);
             foreach (var o in References.Select(reference => 
                          reference.Get(type.GenericTypeArguments[0], deserialize)))
                 list?.Add(o);
@@ -37,7 +37,7 @@ public class ArrayReference : IReference
 
         if (typeof(IDictionary).IsAssignableFrom(type))
         {
-            var dictionary = (IDictionary?)Activator.CreateInstance(type);
+            var dictionary = (IDictionary?)Activator.CreateInstance(type, true);
             References.ForEach(reference =>
             {
                 var obj = reference.Get(typeof(KeyValuePair<,>), deserialize);

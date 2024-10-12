@@ -9,6 +9,6 @@ public interface IReadOnlyResourceTree<T> : IEnumerable<KeyValuePair<string, T>>
     public bool ContainsValue(string path);
     public IReadOnlyResourceTree<T> GetBranch(string folder);
     public bool TryGetBranch(string folder, out IReadOnlyResourceTree<T>? branch);
-    public IEnumerable<string> Keys { get; }
+    public IEnumerable<string> Branches { get; }
     public string? GetPath();
 }

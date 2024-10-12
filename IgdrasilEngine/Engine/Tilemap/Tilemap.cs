@@ -18,7 +18,7 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     [SerializableField] public override Entity? Entity { get; internal set; }
 
     [SerializableField]
-    [EditInInspector]
+    [ShowInInspector]
     public Vector2 GridSize
     {
         get => _gridSize;
