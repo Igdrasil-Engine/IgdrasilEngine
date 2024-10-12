@@ -36,6 +36,8 @@ namespace IgdrasilEditorLite.ViewModels.Pages
         }
         double _Scale = 1.0f;
 
+        public ViewModelCommand RenameCommand => _RenameCommand.Get(Rename);
+        ViewModelCommandHandler _RenameCommand = new();
         public ViewModelCommand AddGroupNodeCommand => _AddGroupNodeCommand.Get(AddGroupNode);
         ViewModelCommandHandler _AddGroupNodeCommand = new();
 
@@ -106,7 +108,7 @@ namespace IgdrasilEditorLite.ViewModels.Pages
 
 
         public IEnumerable AddNodeMenu { get; }
-        
+
         public BuildGraphViewModel()
         {
             var tree = new ResourceTree<Type>(null);
@@ -121,6 +123,13 @@ namespace IgdrasilEditorLite.ViewModels.Pages
             AddNodeMenu = BuildTree(tree);
             Reload();
         }
+
+        public bool RenameVisibility { get; set; }
+        private void Rename()
+        {
+            
+        }
+
 
         public void Reload()
         {
@@ -149,7 +158,7 @@ namespace IgdrasilEditorLite.ViewModels.Pages
         public void Save()
         {
             foreach (var model in NodeViewModels)
-                if (model is BuildActionNodeViewModel node) 
+                if (model is BuildActionNodeViewModel node)
                     node.Save();
         }
         
@@ -165,7 +174,7 @@ namespace IgdrasilEditorLite.ViewModels.Pages
                     ItemsSource = BuildTree(branch)
                 };
                 if (branch.Value != null)
-                    item.Click += (sender, e) =>
+                    item.Click += (_, _) =>
                     {
                         object? obj;
                         try {
@@ -276,7 +285,7 @@ namespace IgdrasilEditorLite.ViewModels.Pages
             
             var inputNode = NodeViewModels.First(arg => arg.Guid == args.ConnectToEndNodeGuid);
             var inputConnector = inputNode.FindConnector(args.ConnectToEndConnectorGuid);
-            args.CanConnect = outputConnector?.Type == inputConnector?.Type;
+            args.CanConnect = inputConnector.Type.IsAssignableFrom(outputConnector.Type);
         }
 
         void Connected(ConnectedLinkOperationEventArgs param)
@@ -321,7 +330,8 @@ namespace IgdrasilEditorLite.ViewModels.Pages
 
         void SelectionChanged(IList list)
         {
-
+            if (list.Count != 1) return;
+            RenameVisibility = _GroupNodeViewModels.Contains(list[0]);
         }
     }
 }

@@ -48,7 +48,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Tools\Building\Graph\Nodes\Encoding\" />
+    <Folder Include="Tools\Building\Graph\Nodes\Encoding\Json\" />
+    <Folder Include="Tools\Building\Graph\Nodes\Encoding\Xml\" />
+    <Folder Include="Tools\Building\Graph\Nodes\Encoding\Yaml\" />
     <Folder Include="Tools\Building\Graph\Nodes\Operations\" />
   </ItemGroup>
 

@@ -11,7 +11,7 @@ namespace IgdrasilEditorLite.ViewModels
     {
         Guid Guid { get; set; }
         string Label { get; set; }
-        public string Type { get; set; }
+        public Type Type { get; set; }
         bool IsEnable { get; set; }
     }
 
@@ -31,12 +31,12 @@ namespace IgdrasilEditorLite.ViewModels
         }
         string _Label = string.Empty;
         
-        public string Type
+        public Type Type
         {
             get => _Type;
             set => RaisePropertyChangedIfSet(ref _Type, value);
         }
-        string _Type = string.Empty;
+        Type _Type;
 
         public bool IsEnable
         {
@@ -52,7 +52,7 @@ namespace IgdrasilEditorLite.ViewModels
         }
         bool _AllowToConnectMultiple = false;
 
-        public NodeInputViewModel(string type, string label, bool allowToConnectMultiple)
+        public NodeInputViewModel(Type type, string label, bool allowToConnectMultiple)
         {
             Type = type;
             Label = label;
@@ -76,12 +76,12 @@ namespace IgdrasilEditorLite.ViewModels
         }
         string _Label = string.Empty;
         
-        public string Type
+        public Type Type
         {
             get => _Type;
             set => RaisePropertyChangedIfSet(ref _Type, value);
         }
-        string _Type = string.Empty;
+        Type _Type;
 
         public bool IsEnable
         {
@@ -90,7 +90,7 @@ namespace IgdrasilEditorLite.ViewModels
         }
         bool _IsEnable = true;
 
-        public NodeOutputViewModel(string type, string label)
+        public NodeOutputViewModel(Type type, string label)
         {
             Type = type;
             Label = label;

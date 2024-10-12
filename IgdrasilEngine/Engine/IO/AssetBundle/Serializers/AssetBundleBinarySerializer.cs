@@ -14,7 +14,8 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
             {
                 var block = container[guid];
                 writer.Write(block.GUID.ToString());
-                writer.Write(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name);
+                writer.Write(Convert.ToBase64String(
+                    System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name)));
                 writer.Write(block.References.Count);
                 foreach (var (key, value) in block.References)
                 {
@@ -75,7 +76,8 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
         var blockCount = reader.ReadInt32();
         for (var i = 0; i < blockCount; i++)
         {
-            var block = new BundleDataBlock(Guid.Parse(reader.ReadString()), Type.GetType(reader.ReadString()) ?? throw new InvalidOperationException());
+            var block = new BundleDataBlock(Guid.Parse(reader.ReadString()), 
+                Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(reader.ReadString()))) ?? throw new InvalidOperationException());
             var refCount = reader.ReadInt32();
             for (var j = 0; j < refCount; j++)
             {

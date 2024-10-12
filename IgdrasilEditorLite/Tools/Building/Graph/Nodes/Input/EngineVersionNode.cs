@@ -7,7 +7,7 @@ namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Input;
 public class EngineVersionNode : IBuildNode
 {
     
-    [Port(PortType.Output, "string"), ShowInInspector(false)]
+    [Port(PortType.Output), ShowInInspector(false)]
     public string? Version => ProjectManager.EngineVersion;
 
     public override void Execute() {}

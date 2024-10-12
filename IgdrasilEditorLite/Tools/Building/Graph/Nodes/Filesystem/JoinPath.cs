@@ -7,12 +7,12 @@ namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Filesystem;
 [Node("Filesystem", "Join Path")]
 public class JoinPath : IBuildNode
 {
-    [Port(PortType.Input, "string", "Path 1"), ShowInInspector]
+    [Port(PortType.Input, "Path 1"), ShowInInspector]
     public string Path1 = "";
-    [Port(PortType.Input, "string", "Path 2"), ShowInInspector]
+    [Port(PortType.Input, "Path 2"), ShowInInspector]
     public string Path2 = "";
     
-    [Port(PortType.Output, "string")]
+    [Port(PortType.Output)]
     public string Result => Path.Join(Path1, Path2);
     
     public override void Execute() { }

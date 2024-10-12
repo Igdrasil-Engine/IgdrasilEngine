@@ -7,7 +7,7 @@ namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Input;
 [Node("Input", "Project")]
 public class ProjectNode : IBuildNode
 {
-    [Port(PortType.Output, "Project"), ShowInInspector(false)]
+    [Port(PortType.Output), ShowInInspector(false)]
     public Project? Project => ProjectManager.Project;
     
     public override void Execute() {}

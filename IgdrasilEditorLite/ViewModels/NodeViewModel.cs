@@ -13,6 +13,7 @@ using IgdrasilEditorLite.Tools.Building.Graph;
 using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
+using Wpf.Ui.Controls;
 using TextBox = Wpf.Ui.Controls.TextBox;
 
 namespace IgdrasilEditorLite.ViewModels
@@ -190,36 +191,39 @@ namespace IgdrasilEditorLite.ViewModels
             foreach (var info in type.GetFields(Flags))
             {
                 var portAttribute = info.GetCustomAttribute<PortAttribute>();
-                if (portAttribute != null) AttributeToPort(portAttribute, info, () => false);
+                if (portAttribute != null) AttributeToPort(portAttribute, info, 
+                    () => false, 
+                    () => info.FieldType);
                 
                 var inspectorAttribute = info.GetCustomAttribute<ShowInInspectorAttribute>();
                 if (inspectorAttribute != null) AddFieldInInspector(grid, inspectorAttribute, info, 
-                    () => Convert.ToString(info.GetValue(node)) ?? "",
-                    str => info.SetValue(node, Convert.ChangeType(str, info.FieldType)));
+                    () => info.GetValue(node), value => info.SetValue(node, value), info.FieldType);
             }
             foreach (var info in type.GetProperties(Flags))
             {
                 var portAttribute = info.GetCustomAttribute<PortAttribute>();
-                if (portAttribute != null) AttributeToPort(portAttribute, info, () => false);
+                if (portAttribute != null) AttributeToPort(portAttribute, info, 
+                    () => false, 
+                    () => info.PropertyType);
                 
                 var inspectorAttribute = info.GetCustomAttribute<ShowInInspectorAttribute>();
                 if (inspectorAttribute != null) AddFieldInInspector(grid, inspectorAttribute, info, 
-                    () => Convert.ToString(info.GetValue(node)) ?? "",
-                    str => info.SetValue(node, Convert.ChangeType(str, info.PropertyType)));
+                    () => info.GetValue(node), value => info.SetValue(node, value), info.PropertyType);
             }
             Body = grid;
         }
 
-        private void AttributeToPort(PortAttribute attribute, MemberInfo info, Func<bool> allowToConnectMultiple)
+        private void AttributeToPort(PortAttribute attribute, MemberInfo info, 
+            Func<bool> allowToConnectMultiple, Func<Type> type)
         {
             switch (attribute.Type)
             {
                 case PortType.Input:
-                    _Inputs.Add(new NodeInputViewModel(attribute.DataType,attribute.Name ?? info.Name,
+                    _Inputs.Add(new NodeInputViewModel(type(),attribute.Name ?? info.Name,
                         allowToConnectMultiple.Invoke()));
                     break;
                 case PortType.Output:
-                    _Outputs.Add(new NodeOutputViewModel(attribute.DataType, attribute.Name ?? info.Name));
+                    _Outputs.Add(new NodeOutputViewModel(type(), attribute.Name ?? info.Name));
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
@@ -227,7 +231,7 @@ namespace IgdrasilEditorLite.ViewModels
         }
 
         private void AddFieldInInspector(Grid grid, ShowInInspectorAttribute attribute, MemberInfo info,
-            Func<string> getValue, Action<string> setValue)
+            Func<object?> getValue, Action<object?> setValue, Type dataType)
         {
             var pos = grid.RowDefinitions.Count;
             
@@ -240,18 +244,36 @@ namespace IgdrasilEditorLite.ViewModels
             };
             Grid.SetRow(label, pos);
             grid.Children.Add(label);
-            
-            var box = new TextBox
+
+            UIElement element;
+            if (typeof(Enum).IsAssignableFrom(dataType))
             {
-                IsReadOnly = !attribute.Editable,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                VerticalContentAlignment = VerticalAlignment.Center,
-                Text = getValue(),
-            };
-            box.TextChanged += (_, _) => setValue(box.Text);
-            Grid.SetRow(box, pos);
-            Grid.SetColumn(box, 1);
-            grid.Children.Add(box);
+                var box = new ComboBox
+                {
+                    SelectedValue = getValue(),
+                    ItemsSource = Enum.GetValues(dataType),
+                    IsReadOnly = true,
+                    Margin = new Thickness(10)
+                };
+                box.SelectionChanged += (_, _) => setValue(box.SelectedValue);
+                element = box;
+            }
+            else
+            {
+                var box = new TextBox
+                {
+                    IsReadOnly = !attribute.Editable,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    Text = Convert.ToString(getValue()) ?? "" ,
+                };
+                box.TextChanged += (_, _) => setValue(Convert.ChangeType(box.Text, dataType));
+                element = box;
+            }
+
+            Grid.SetRow(element, pos);
+            Grid.SetColumn(element, 1);
+            grid.Children.Add(element);
             
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
         }

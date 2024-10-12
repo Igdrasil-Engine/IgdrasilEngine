@@ -2,14 +2,14 @@
 using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 using IgdrasilEngine.Editor.Attributes;
 
-namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Input;
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Input.Variables;
 
 
-[Node("Input", "Variable")]
-public class VariableNode :  IBuildNode
+[Node("Input/Variables", "String")]
+public class StringNode : IBuildNode
 {
     
-    [Port(PortType.Output, "string"), ShowInInspector]
+    [Port(PortType.Output), ShowInInspector]
     public string Value = "";
     
     public override void Execute() { }

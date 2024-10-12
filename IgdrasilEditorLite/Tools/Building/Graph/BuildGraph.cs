@@ -39,46 +39,50 @@ public class BuildGraph
     public void Execute()
     {
         var connections = _connections.ToList();
-        var inputs = new List<Guid>();
-        while (_connections.Count > 0)
+        var inputs = new HashSet<Guid>();
+        var nodes = _nodes.Keys.ToHashSet();
+        while (nodes.Count > 0)
         {
-            inputs.AddRange(_nodes.Keys);
+            inputs.Clear();
+            foreach (var node in nodes) inputs.Add(node);
             foreach (var connection in connections)
                 inputs.Remove(connection.ToId);
-            
+
 
             foreach (var input in inputs)
             {
                 _nodes[input].Execute();
-                foreach (var connection in connections.ToList())
-                {
-                    var fromNode = _nodes[connection.FromId];
-                    if (fromNode == _nodes[input]) return;
-                    connections.Remove(connection);
-                    
-                    var fromType = fromNode.GetType();
-                    var fromFields = fromType.GetFields(Flags)
-                        .Where(field => field.GetCustomAttribute<PortAttribute>()?.Type == PortType.Input).ToList();
-                    var fromProperties = fromType.GetProperties(Flags)
-                        .Where(field => field.GetCustomAttribute<PortAttribute>()?.Type == PortType.Input).ToList();
+                nodes.Remove(input);
+            }
 
-                    var value = connection.FromPort < fromFields.Count 
-                        ? fromFields[connection.FromPort].GetValue(fromNode) 
-                        : fromProperties[connection.FromPort - fromFields.Count].GetValue(fromNode);
+            foreach (var connection in connections.ToList())
+            {
+                var fromNode = _nodes[connection.FromId];
+                if (!inputs.Contains(connection.FromId)) continue;
+                connections.Remove(connection);
+                    
+                var fromType = fromNode.GetType();
+                var fromFields = fromType.GetFields(Flags)
+                    .Where(field => field.GetCustomAttribute<PortAttribute>()?.Type == PortType.Output).ToList();
+                var fromProperties = fromType.GetProperties(Flags)
+                    .Where(field => field.GetCustomAttribute<PortAttribute>()?.Type == PortType.Output).ToList();
+
+                var value = connection.FromPort < fromFields.Count 
+                    ? fromFields[connection.FromPort].GetValue(fromNode) 
+                    : fromProperties[connection.FromPort - fromFields.Count].GetValue(fromNode);
                     
 
-                    var toNode = _nodes[connection.ToId];
-                    var toType = toNode.GetType();
-                    var toFields = toType.GetFields(Flags)
-                        .Where(field => field.GetCustomAttribute<PortAttribute>()?.Type == PortType.Output).ToList();
-                    var toProperties = toType.GetProperties(Flags)
-                        .Where(field => field.GetCustomAttribute<PortAttribute>()?.Type == PortType.Output).ToList();
+                var toNode = _nodes[connection.ToId];
+                var toType = toNode.GetType();
+                var toFields = toType.GetFields(Flags)
+                    .Where(field => field.GetCustomAttribute<PortAttribute>()?.Type == PortType.Input).ToList();
+                var toProperties = toType.GetProperties(Flags)
+                    .Where(field => field.GetCustomAttribute<PortAttribute>()?.Type == PortType.Input).ToList();
                     
-                    if (connection.ToPort < toFields.Count) 
-                        toFields[connection.ToPort].SetValue(toNode, value); 
-                    else
-                        toProperties[connection.ToPort - toFields.Count].SetValue(toNode, value); 
-                }
+                if (connection.ToPort < toFields.Count) 
+                    toFields[connection.ToPort].SetValue(toNode, value); 
+                else
+                    toProperties[connection.ToPort - toFields.Count].SetValue(toNode, value); 
             }
         }
     }

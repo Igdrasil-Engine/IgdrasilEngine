@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -132,8 +133,8 @@ public static class ProjectManager
 
             foreach (var node in nodes)
             {
-                var type = Type.GetType((node["Type"] as YamlScalarNode)?
-                    .Value ?? throw new FormatException()) ?? throw new FormatException();
+                var typeBase64 = (node["Type"] as YamlScalarNode)?.Value ?? throw new FormatException();
+                var type = Type.GetType(Encoding.UTF8.GetString(Convert.FromBase64String(typeBase64))) ?? throw new FormatException();
                 IBuildNode instance;
                 try
                 {
@@ -151,8 +152,8 @@ public static class ProjectManager
 
                 var pos = node["Position"] as YamlMappingNode ?? throw new FormatException();
                 instance.Position = new Vector2(
-                    Convert.ToSingle((pos["X"] as YamlScalarNode)?.Value ?? throw new FormatException()),
-                    Convert.ToSingle((pos["Y"] as YamlScalarNode)?.Value ?? throw new FormatException())
+                    Convert.ToSingle((pos["X"] as YamlScalarNode)?.Value ?? throw new FormatException(), CultureInfo.InvariantCulture),
+                    Convert.ToSingle((pos["Y"] as YamlScalarNode)?.Value ?? throw new FormatException(), CultureInfo.InvariantCulture)
                 );
                 Graph.Add(instance);
             }
@@ -188,7 +189,8 @@ public static class ProjectManager
                         { "Y", Convert.ToString(node.Position.Y, CultureInfo.InvariantCulture) }
                     } 
                 },
-                { "Type", node.GetType().AssemblyQualifiedName ?? node.GetType().FullName ?? node.GetType().Name },
+                { "Type", Convert.ToBase64String(Encoding.UTF8.GetBytes(
+                    node.GetType().AssemblyQualifiedName ?? node.GetType().FullName ?? node.GetType().Name)) },
                 { "Data", Convert.ToBase64String(node.Serialize()) }
             });
         

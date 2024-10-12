@@ -16,7 +16,8 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
             foreach (var guid in container.GUIDs)
             {
                 var block = container[guid];
-                writer.WriteLine($"{guid}.type={block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name}");
+                writer.WriteLine($"{guid}.type={Convert.ToBase64String(
+                    System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name))}");
                 foreach (var (key, value) in block.References)
                     SerializeReference($"{guid}.references.{key}", value, writer);
             }
@@ -114,7 +115,8 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
         {
             var blockTree = containerTree[key];
             var block = new BundleDataBlock(Guid.Parse(key), 
-                Type.GetType(blockTree["type"].Value ?? throw new FormatException()) ?? throw new FormatException());
+                Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(blockTree["type"].Value
+                    ?? throw new FormatException()))) ?? throw new FormatException());
             
             var references = blockTree["references"];
             foreach (var reference in references.Keys)
