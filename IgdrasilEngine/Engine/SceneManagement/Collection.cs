@@ -10,11 +10,11 @@ namespace IgdrasilEngine.Engine.SceneManagement;
 
 public class Collection : GameObject
 {
-    [SerializableField] [EditInInspector] public bool ExecuteParentSystems;
-    [SerializableField] [EditInInspector] public readonly Dictionary<string, Collection> Collections = new();
+    [SerializableField] [ShowInInspector] public bool ExecuteParentSystems;
+    [SerializableField] [ShowInInspector] public readonly Dictionary<string, Collection> Collections = new();
     
-    [SerializableField] [EditInInspector] public readonly List<Entity> Entities = new();
-    [SerializableField] [EditInInspector] public readonly List<ECS.System> Systems = new();
+    [SerializableField] [ShowInInspector] public readonly List<Entity> Entities = new();
+    [SerializableField] [ShowInInspector] public readonly List<ECS.System> Systems = new();
     
     private readonly ConcurrentDictionary<(Entity, ECS.System), bool> _status = new();
 

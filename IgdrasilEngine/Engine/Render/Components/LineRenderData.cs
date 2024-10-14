@@ -10,7 +10,7 @@ namespace IgdrasilEngine.Engine.Render.Components;
 public class LineRenderData : RenderData
 {
     public override Entity? Entity { get; internal set; }
-    [SerializableField] [EditInInspector] public LineDrawable? Drawable;
+    [SerializableField] [ShowInInspector] public LineDrawable? Drawable;
 
     public LineRenderData()
     {

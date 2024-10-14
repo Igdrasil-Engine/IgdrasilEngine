@@ -25,7 +25,8 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
             
             containerNode.Add(guid.ToString(), new JsonObject
             {
-                { "Type", block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name },
+                { "Type", Convert.ToBase64String(
+                    System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name)) },
                 { "References", referencesNode }
             });
         }
@@ -132,7 +133,7 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
         using (var memoryStream = new MemoryStream(data, false))
         {
             var json = JsonNode.Parse(memoryStream);
-            
+
             var container = new AssetBundle();
 
             if (json is not JsonObject node) return null;
@@ -142,15 +143,18 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
                     throw new JsonException("GUID is null!");
                 if (!Guid.TryParse(guidStr, out var guid))
                     throw new JsonException("GUID parsing error!");
-                
+
                 if (value is not JsonObject blockYaml)
                     throw new JsonException("References is not mapping!");
-                
-                var block = new BundleDataBlock(guid, Type.GetType(
-                    blockYaml["Type"]?.GetValue<string>() ?? throw new JsonException("Type not found!")) 
-                                                         ?? throw new JsonException("Type not found!"));
-                
-                foreach (var (name, referenceYaml) in blockYaml["References"]?.AsObject() ?? throw new JsonException("References not found!"))
+
+                var block = new BundleDataBlock(guid, Type.GetType(System.Text.Encoding.UTF8.GetString(
+                                                          Convert.FromBase64String(
+                                                              blockYaml["Type"]?.GetValue<string>() ??
+                                                              throw new JsonException("Type not found!"))))
+                                                      ?? throw new JsonException("Type not found!"));
+
+                foreach (var (name, referenceYaml) in blockYaml["References"]?.AsObject() ??
+                                                      throw new JsonException("References not found!"))
                 {
                     if (name == null)
                         throw new JsonException("Name is null!");
@@ -161,6 +165,7 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
 
                 container.Add(block);
             }
+
             return container;
         }
     }

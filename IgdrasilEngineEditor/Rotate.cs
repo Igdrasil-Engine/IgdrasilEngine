@@ -6,7 +6,7 @@ namespace IgdrasilEngineEditor;
 
 public class Rotate : IgdrasilEngine.Engine.ECS.System
 {
-    [SerializableField] [EditInInspector] private readonly float _speed;
+    [SerializableField] private readonly float _speed;
     public Rotate(float speed)
     {
         _speed = speed;

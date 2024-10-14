@@ -2,7 +2,7 @@
 
 public static class ReadOnlyUtils
 {
-    public static int IndexOf<T>( this IReadOnlyList<T> self, T elementToFind )
+    public static int IndexOf<T>( this IEnumerable<T> self, T elementToFind )
     {
         var i = 0;
         foreach(var element in self )

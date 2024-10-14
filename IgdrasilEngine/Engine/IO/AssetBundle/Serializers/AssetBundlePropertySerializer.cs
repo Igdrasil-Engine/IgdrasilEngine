@@ -16,7 +16,8 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
             foreach (var guid in container.GUIDs)
             {
                 var block = container[guid];
-                writer.WriteLine($"{guid}.type={block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name}");
+                writer.WriteLine($"{guid}.type={Convert.ToBase64String(
+                    System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name))}");
                 foreach (var (key, value) in block.References)
                     SerializeReference($"{guid}.references.{key}", value, writer);
             }
@@ -114,12 +115,15 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
         {
             var blockTree = containerTree[key];
             var block = new BundleDataBlock(Guid.Parse(key), 
-                Type.GetType(blockTree["type"].Value ?? throw new FormatException()) ?? throw new FormatException());
-            
-            var references = blockTree["references"];
-            foreach (var reference in references.Keys)
-                block.References.Add(reference, DeserializeReference(references[reference]));
-            
+                Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(blockTree["type"].Value
+                    ?? throw new FormatException()))) ?? throw new FormatException());
+
+            if (blockTree.Keys.Contains("references"))
+            {
+                var references = blockTree["references"];
+                foreach (var reference in references.Keys)
+                    block.References.Add(reference, DeserializeReference(references[reference]));
+            }
             container.Add(block);
         }
 
@@ -139,7 +143,7 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
             "String" => new StringReference(referenceTree["value"].Value!),
             "UnsignedNumber" => new UnsignedNumberReference(ulong.Parse(
                 referenceTree["value"].Value!, CultureInfo.InvariantCulture)),
-            "Array" => DeserializeArrayReference(referenceTree["value"]),
+            "Array" => DeserializeArrayReference(referenceTree),
             _ =>  throw new NotImplementedException("Reference not implemented!")
         };
     }
@@ -147,8 +151,10 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
     private static ArrayReference DeserializeArrayReference(PropertiesUtils.PropertyTree tree)
     {
         var reference = new ArrayReference();
-        foreach (var key in tree.Keys)
-            reference.References.Add(DeserializeReference(tree[key]));
+        if (!tree.Keys.Contains("value")) return reference;
+        var values = tree["value"];
+        foreach (var key in values.Keys)
+            reference.References.Add(DeserializeReference(values[key]));
         return reference;
     }
 }

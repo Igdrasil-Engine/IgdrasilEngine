@@ -23,7 +23,8 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
             containerXml.Add(blockXml);
             
             blockXml.Add(new XAttribute("guid", guid));
-            blockXml.Add(new XAttribute("type", block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name));
+            blockXml.Add(new XAttribute("type", Convert.ToBase64String(
+                System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name))));
 
             foreach (var (key, value) in block.References)
             { 
@@ -94,9 +95,10 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
                 var block = new BundleDataBlock(Guid.Parse(
                         blockXml.Attributes.GetNamedItem("guid")?.Value
                         ?? throw new XmlException("Block without guid attribute!")),
-                    Type.GetType(blockXml.Attributes.GetNamedItem("type")?.Value
-                                 ?? throw new XmlException("Block without type attribute!"))
-                    ?? throw new XmlException("Block without type attribute!"));
+                    Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
+                        blockXml.Attributes.GetNamedItem("type")?.Value ??
+                        throw new XmlException("Block without type attribute!")))) ??
+                    throw new XmlException("Block without type attribute!"));
                 container.Add(block);
 
                 foreach (XmlElement referenceXml in blockXml.ChildNodes)

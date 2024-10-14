@@ -7,6 +7,12 @@
     </ApplicationDefinition>
   </ItemGroup>
   <ItemGroup>
+    <Compile Update="Views\Dialogs\NamingDialog.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Pages\BuildGraphPage.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Views\Pages\HomePage.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -15,6 +21,27 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <Page Update="Views\Dialogs\NamingDialog.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\CodeEditor.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\HexEditor.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\ImageEditor.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\SceneEditor.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\TextEditor.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Pages\BuildGraphPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Update="Views\Pages\HomePage.xaml">
       <SubType>Designer</SubType>
     </Page>

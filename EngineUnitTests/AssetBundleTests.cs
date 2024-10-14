@@ -35,7 +35,10 @@ public class AssetBundleTests
     [SetUp]
     public void Setup()
     {
-        _serializer = new AssetBundleYamlSerializer();
+        // _serializer = new AssetBundleYamlSerializer();
+        // _serializer = new AssetBundleJsonSerializer();
+        // _serializer = new AssetBundleXmlSerializer();
+        _serializer = new AssetBundlePropertySerializer();
         // _serializer = new AssetBundleBinarySerializer();
         // _serializer = new AssetBundleCompressedSerializer(CompressionLevel.Optimal);
     }
@@ -276,10 +279,10 @@ public class AssetBundleTests
         scene.Collections["tilemap"] = collection1;
 
         bundle.Serialize(scene);
+        Console.WriteLine(bundle.ToString(_serializer)); 
+        
         var data = _serializer.Serialize(bundle);
         bundle = _serializer.Deserialize(data);
-        File.WriteAllBytes(@"D:\Projects\C#Projects\Auximun\EngineUnitTests\TestData\Sample Scene.scene", data);
-        // Console.WriteLine(bundle.ToString(_serializer));
 
         var deserialized = bundle.Deserialize(scene.GUID) as Scene;
         Assert.That(scene.Equals(deserialized));

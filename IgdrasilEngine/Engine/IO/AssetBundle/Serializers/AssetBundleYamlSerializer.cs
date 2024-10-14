@@ -20,7 +20,8 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
             
             containerYaml.Add(guid.ToString(), new YamlMappingNode
             {
-                { "Type", block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name },
+                { "Type", Convert.ToBase64String(
+                    System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name)) },
                 { "References", referencesYaml }
             });
         }
@@ -153,7 +154,8 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
                     throw new YamlException(key.Start, key.End,"Type parsing error!");
                 
                 var block = new BundleDataBlock(guid, 
-                    Type.GetType(typeYaml.Value) ?? throw new YamlException(key.Start, key.End,"Type parsing error!"));
+                    Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(typeYaml.Value))) 
+                    ?? throw new YamlException(key.Start, key.End,"Type parsing error!"));
                 foreach (var (nameYaml, referenceYaml) in referencesYaml)
                 {
                     if (nameYaml is not YamlScalarNode nameScalar)

@@ -6,8 +6,8 @@ namespace IgdrasilEngine.Engine.Tilemap;
 
 public class Tile
 {
-    [SerializableField] [EditInInspector] public readonly string TextureName;
-    [SerializableField] [EditInInspector] public readonly Box2 UV;
+    [SerializableField] [ShowInInspector] public readonly string TextureName;
+    [SerializableField] [ShowInInspector] public readonly Box2 UV;
 
     public Tile(string textureName, Box2 uv)
     {

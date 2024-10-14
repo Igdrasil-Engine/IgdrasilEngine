@@ -1,0 +1,37 @@
+﻿using System.IO;
+using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
+
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Logic;
+
+[Node("Logic")]
+public class Xor : BuildNode
+{
+    [Port(PortType.Input)]
+    private bool A;
+    [Port(PortType.Input)]
+    private bool B;
+    
+    [Port(PortType.Output)]
+    private bool Result;
+    public override void Execute()
+    {
+        Result = A ^ B;
+    }
+
+    public override byte[] Serialize()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(A);
+        writer.Write(B);
+        return stream.ToArray();
+    }
+
+    public override void Deserialize(byte[] data)
+    {
+        using var stream = new MemoryStream(data);
+        using var reader = new BinaryReader(stream);
+        A = reader.ReadBoolean();
+        B = reader.ReadBoolean();
+    }
+}

@@ -13,17 +13,16 @@ public class ResourceTree<T> : IReadOnlyResourceTree<T> where T : class
         Parent = parent;
     }
 
-    public T? this[string? path]
+    public T? this[string path]
     {
         get
         {
-            if (path == null) return Value;
             var pos = path.Replace('\\', '/').IndexOf('/');
             if (pos < 0)
             {
                 if (!_branches.TryGetValue(path, out var branch))
                     throw new ArgumentOutOfRangeException($"Branch {path} not exisits!");
-                return branch[null];
+                return branch.Value;
             }
             else
             {
@@ -36,23 +35,20 @@ public class ResourceTree<T> : IReadOnlyResourceTree<T> where T : class
         set => Add(path, value);
     }
 
-    public bool ContainsValue(string? path)
+    public bool ContainsValue(string path)
     {
-        if (path == null) return Value != null;
         var pos = path.Replace('\\', '/').IndexOf('/');
         if (pos < 0)
             return _branches.TryGetValue(path, out var branch) 
-                   && branch.ContainsValue(null);
+                   && branch.Value != null;
         else
             return _branches.TryGetValue(path[..pos], out var branch)
                    && branch.ContainsValue(path[(pos + 1)..]);
         
     }
-
-    public IReadOnlyResourceTree<T> GetBranch(string folder)
-    {
-        return _branches[folder];
-    }
+    
+    public IReadOnlyResourceTree<T> GetBranch(string folder) => _branches[folder];
+    
     public bool TryGetBranch(string folder, out IReadOnlyResourceTree<T>? branch)
     {
         var value = _branches.TryGetValue(folder, out var tree);
@@ -60,19 +56,16 @@ public class ResourceTree<T> : IReadOnlyResourceTree<T> where T : class
         return value;
     }
 
-    public bool TryGetValue(string? path, out T? value)
+    public bool TryGetValue(string path, out T? value)
     {
-        if (path == null)
-        {
-            value = Value;
-            return true;
-        }
-        
         var pos = path.Replace('\\', '/').IndexOf('/');
         if (pos < 0)
         {
             if (_branches.TryGetValue(path, out var branch))
-                return branch.TryGetValue(null, out value);
+            {
+                value = branch.Value;
+                return true;
+            }
         }
         else
         {
@@ -83,29 +76,24 @@ public class ResourceTree<T> : IReadOnlyResourceTree<T> where T : class
         value = null;
         return false;
     }
-    public IEnumerable<string> Keys => _branches.Keys;
+    public IEnumerable<string> Branches => _branches.Keys;
 
-    public string? GetPath()
+    public string GetPath()
     {
-        if (Parent == null) return null;
+        if (Parent == null) return "";
         var parentPath = Parent.GetPath();
-        if (parentPath == null) return Parent.Keys.First(path => Parent.GetBranch(path) == this);
-        return $"{parentPath}/{Parent.Keys.First(path => Parent.GetBranch(path) == this)}";
+        if (parentPath == null) return Parent.Branches.First(path => Parent.GetBranch(path) == this);
+        return $"{parentPath}/{Parent.Branches.First(path => Parent.GetBranch(path) == this)}";
     }
 
-    public void Add(string? path, T? value)
+    public void Add(string path, T? value)
     {
-        if (path == null)
-        {
-            Value = value;
-            return;
-        }
         var pos = path.Replace('\\', '/').IndexOf('/');
         if (pos < 0)
         {
             if (!_branches.ContainsKey(path))
                 _branches.Add(path, new ResourceTree<T>(this));
-            _branches[path].Add(null, value);
+            _branches[path].Value = value;
         }
         else
         {
@@ -115,18 +103,12 @@ public class ResourceTree<T> : IReadOnlyResourceTree<T> where T : class
             _branches[key].Add(path[(pos + 1)..], value);
         }
     }
-    public void Remove(string? path)
+    public void Remove(string path)
     {
-        if (path == null)
-        {
-            Value = null;
-            return;
-        }
-        
         var pos = path.Replace('\\', '/').IndexOf('/');
         if (pos < 0)
         {
-            _branches[path].Remove(null);
+            _branches[path].Value = null;
             if (_branches[path].Value == null && _branches[path]._branches.Count == 0)
                 _branches.Remove(path);
         }

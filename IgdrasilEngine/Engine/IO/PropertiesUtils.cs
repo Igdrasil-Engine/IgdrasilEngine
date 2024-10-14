@@ -57,6 +57,8 @@ public static class PropertiesUtils
         }
 
         public IEnumerable<string> Keys => _branches.Keys;
+        
+        public void AddBranch(string key, PropertyTree branch) => _branches[key] = branch;
 
         public void Add(string path, string value)
         {

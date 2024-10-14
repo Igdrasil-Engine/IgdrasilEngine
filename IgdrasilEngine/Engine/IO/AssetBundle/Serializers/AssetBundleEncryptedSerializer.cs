@@ -15,11 +15,11 @@ public class AssetBundleEncryptedSerializer : AssetBundleCompressedSerializer
 
     public override byte[] Serialize(AssetBundle container)
     {
-        return Encryption.Encrypt(base.Serialize(container), _key, _iv);
+        return Encryption.AesEncrypt(base.Serialize(container), _key, _iv);
     }
 
     public override AssetBundle? Deserialize(byte[] data)
     {
-        return base.Deserialize(Encryption.Decrypt(data, _key, _iv));
+        return base.Deserialize(Encryption.AesDecrypt(data, _key, _iv));
     }
 }

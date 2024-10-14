@@ -15,6 +15,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="LivetCask" Version="4.0.2" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="OSVersionExt" Version="3.0.0" />
     <PackageReference Include="WPF-UI" Version="3.0.5" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2 " />
@@ -32,6 +35,7 @@
     <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
     <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
     <ProjectReference Include="..\IgdrasilSteamworks\IgdrasilSteamworks.csproj" />
+    <ProjectReference Include="..\NodeGraph.NET6\NodeGraph.NET6.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -45,7 +49,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="ViewModels\Pages\" />
+    <Folder Include="Tools\Building\Graph\Nodes\Math\" />
   </ItemGroup>
 
 </Project>

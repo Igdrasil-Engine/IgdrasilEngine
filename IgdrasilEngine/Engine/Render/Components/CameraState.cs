@@ -10,5 +10,5 @@ namespace IgdrasilEngine.Engine.Render.Components;
 public class CameraState : Component
 {
     public override Entity? Entity { get; internal set; }
-    [SerializableField] [EditInInspector] public Viewport? Viewport;
+    [SerializableField] [ShowInInspector] public Viewport? Viewport;
 }
