@@ -1,18 +1,16 @@
 ﻿using System.IO;
 using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
-using IgdrasilEngine.Editor.Attributes;
 
-namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream.Writer;
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream.Writer.Binary;
 
 [Node("Stream/Writer", "Flush")]
 public class Flush : BuildNode
 {
+    [Port(PortType.Input)]
+    private BinaryWriter Writer;
     
-    [Port(PortType.Input, "Writer")]
-    private StreamWriter Input;
     
-    
-    public override void Execute() => Input.Flush();
+    public override void Execute() => Writer.Flush();
     public override byte[] Serialize() => [];
     public override void Deserialize(byte[] data) {}
 }

@@ -1,21 +1,21 @@
 ﻿using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 using IgdrasilEngine.Editor.Attributes;
 
-namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Encoding;
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Encoding.Converting;
 
-[Node("Encoding")]
-public class FromHex : BuildNode
+[Node("Encoding/Convert")]
+public class ToString : BuildNode
 {
     [Port(PortType.Input), ShowInInspector]
-    public string Hex;
+    public byte[] Data;
     
     [Port(PortType.Output)]
-    public byte[] Data;
+    public string String;
 
     
     
     public override void Execute() =>
-        Data = Convert.FromHexString(Hex);
+        String = System.Text.Encoding.UTF8.GetString(Data);
 
 
     public override byte[] Serialize() => [];

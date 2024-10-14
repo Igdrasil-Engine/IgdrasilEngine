@@ -1,16 +1,13 @@
 ﻿using System.IO;
 using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 
-namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream.Writer;
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream.Writer.Stream;
 
-[Node("Stream/Writer", "Create Writer")]
+[Node("Stream/Writer")]
 public class CreateStreamWriter : BuildNode
 {
-    [Port(PortType.Input, "Stream")]
-    private System.IO.Stream Input;
-    
-    [Port(PortType.Output, "Stream")]
-    private System.IO.Stream Output => Input;
+    [Port(PortType.Input)]
+    private System.IO.Stream Stream;
     
     [Port(PortType.Output)]
     private StreamWriter Writer;
@@ -18,7 +15,7 @@ public class CreateStreamWriter : BuildNode
     
     public override void Execute()
     {
-        Writer = new StreamWriter(Input);
+        Writer = new StreamWriter(Stream);
     }
 
     public override byte[] Serialize() => [];

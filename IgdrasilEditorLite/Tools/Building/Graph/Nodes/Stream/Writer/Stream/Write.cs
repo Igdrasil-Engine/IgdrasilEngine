@@ -1,21 +1,20 @@
 ﻿using System.IO;
-using System.Text;
 using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 using IgdrasilEngine.Editor.Attributes;
 
-namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream.Writer;
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream.Writer.Stream;
 
-[Node("Stream/Writer", "Write Line")]
-public class WriteLine : BuildNode
+[Node("Stream/Writer/Stream", "Write")]
+public class Write : BuildNode
 {
+    [Port(PortType.Input)]
+    private StreamWriter Writer;
     
-    [Port(PortType.Input, "Writer")]
-    private StreamWriter Input;
     [Port(PortType.Input), ShowInInspector]
-    private string Text = "";
+    private string Text = ""; 
     
     
-    public override void Execute() => Input.WriteLine(Text);
+    public override void Execute() => Writer.Write(Text);
     public override byte[] Serialize() => System.Text.Encoding.UTF8.GetBytes(Text);
     public override void Deserialize(byte[] data) => Text = System.Text.Encoding.UTF8.GetString(data);
 }

@@ -1,7 +1,6 @@
-﻿using System.IO;
-using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
+﻿using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 
-namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Math;
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Logic;
 
 [Node("Math", "Bitwise Not")]
 public class BitwiseNot : BuildNode
