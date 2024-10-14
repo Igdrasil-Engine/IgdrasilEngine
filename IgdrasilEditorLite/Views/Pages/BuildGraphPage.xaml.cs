@@ -19,7 +19,19 @@ namespace IgdrasilEditorLite.Views.Pages
 
         private void OnBuild(object sender, RoutedEventArgs e)
         {
-            ProjectManager.Build();
+            try
+            {
+                ProjectManager.Build();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.ToString(), 
+                    "Project building failed!", 
+                    MessageBoxButton.OK, 
+                    MessageBoxImage.Error
+                );
+            }
         }
 
         private void OnReload(object sender, RoutedEventArgs e)
