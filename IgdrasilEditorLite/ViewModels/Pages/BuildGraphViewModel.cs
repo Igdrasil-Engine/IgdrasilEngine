@@ -113,7 +113,7 @@ namespace IgdrasilEditorLite.ViewModels.Pages
         {
             var tree = new ResourceTree<Type>(null);
             foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(t =>
-                         typeof(IBuildNode).IsAssignableFrom(t) 
+                         typeof(BuildNode).IsAssignableFrom(t) 
                          && t is { IsAbstract: false, IsInterface: false }))
             {
                 var attribute = type.GetCustomAttribute<NodeAttribute>();
@@ -183,7 +183,7 @@ namespace IgdrasilEditorLite.ViewModels.Pages
                         }catch (MissingMethodException) {
                             obj = RuntimeHelpers.GetUninitializedObject(branch.Value);
                         }
-                        var node = (IBuildNode) obj;
+                        var node = (BuildNode) obj;
                         ProjectManager.Graph?.Add(node);
                         _NodeViewModels.Add(new BuildActionNodeViewModel(node));
                     };
@@ -285,7 +285,8 @@ namespace IgdrasilEditorLite.ViewModels.Pages
             
             var inputNode = NodeViewModels.First(arg => arg.Guid == args.ConnectToEndNodeGuid);
             var inputConnector = inputNode.FindConnector(args.ConnectToEndConnectorGuid);
-            args.CanConnect = inputConnector.Type.IsAssignableFrom(outputConnector.Type);
+            args.CanConnect = inputConnector.Type.IsAssignableFrom(outputConnector.Type) 
+                              || outputConnector.Type.IsAssignableFrom(inputConnector.Type);
         }
 
         void Connected(ConnectedLinkOperationEventArgs param)

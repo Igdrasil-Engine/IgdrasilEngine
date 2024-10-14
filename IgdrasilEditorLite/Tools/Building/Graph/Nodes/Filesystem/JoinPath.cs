@@ -5,15 +5,15 @@ using IgdrasilEngine.Editor.Attributes;
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Filesystem;
 
 [Node("Filesystem", "Join Path")]
-public class JoinPath : IBuildNode
+public class JoinPath : BuildNode
 {
     [Port(PortType.Input, "Path 1"), ShowInInspector]
-    public string Path1 = "";
+    private string Path1 = "";
     [Port(PortType.Input, "Path 2"), ShowInInspector]
-    public string Path2 = "";
+    private string Path2 = "";
     
     [Port(PortType.Output)]
-    public string Result => Path.Join(Path1, Path2);
+    private string Result => Path.Join(Path1, Path2);
     
     public override void Execute() { }
 

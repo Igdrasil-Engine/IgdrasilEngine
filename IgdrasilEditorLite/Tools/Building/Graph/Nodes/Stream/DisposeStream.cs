@@ -3,11 +3,11 @@
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream;
 
 [Node("Stream", "Dispose")]
-public class DisposeStream : IBuildNode
+public class DisposeStream : BuildNode
 {
     
     [Port(PortType.Input)]
-    public System.IO.Stream Stream;
+    private System.IO.Stream Stream;
     public override void Execute()
     {
         Stream.Dispose();

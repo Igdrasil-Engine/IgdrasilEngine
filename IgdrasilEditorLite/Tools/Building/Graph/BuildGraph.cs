@@ -11,11 +11,11 @@ namespace IgdrasilEditorLite.Tools.Building.Graph;
 public class BuildGraph
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
-    private readonly Dictionary<Guid, IBuildNode> _nodes = [];
+    private readonly Dictionary<Guid, BuildNode> _nodes = [];
     private readonly List<Connection> _connections = [];
     
-    public void Add(IBuildNode node) => _nodes.Add(node.Id, node);
-    public void Remove(IBuildNode node)
+    public void Add(BuildNode node) => _nodes.Add(node.Id, node);
+    public void Remove(BuildNode node)
     {
         _nodes.Remove(node.Id);
         _connections.RemoveAll(connection => connection.FromId == node.Id || connection.ToId == node.Id);
@@ -26,9 +26,9 @@ public class BuildGraph
         _connections.RemoveAll(connection => connection.FromId == id || connection.ToId == id);
     }
 
-    public IEnumerable<IBuildNode> GetNodes() => _nodes.Values;
+    public IEnumerable<BuildNode> GetNodes() => _nodes.Values;
     
-    public void Connect(IBuildNode fromNode, int fromPort, IBuildNode toNode, int toPort) => 
+    public void Connect(BuildNode fromNode, int fromPort, BuildNode toNode, int toPort) => 
         _connections.Add(new Connection(fromNode.Id, fromPort, toNode.Id, toPort));
     public void Connect(Guid fromNode, int fromPort, Guid toNode, int toPort) => 
         _connections.Add(new Connection(fromNode, fromPort, toNode, toPort));
@@ -51,7 +51,12 @@ public class BuildGraph
 
             foreach (var input in inputs)
             {
-                _nodes[input].Execute();
+                var node = _nodes[input];
+                if (node.CanExecute)
+                {
+                    node.Execute();
+                    node.IsCompleted = true;
+                }
                 nodes.Remove(input);
             }
 

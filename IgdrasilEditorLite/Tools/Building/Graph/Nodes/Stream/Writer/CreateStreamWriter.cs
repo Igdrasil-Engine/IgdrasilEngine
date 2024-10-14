@@ -4,16 +4,16 @@ using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream.Writer;
 
 [Node("Stream/Writer", "Create Writer")]
-public class CreateStreamWriter : IBuildNode
+public class CreateStreamWriter : BuildNode
 {
     [Port(PortType.Input, "Stream")]
-    public System.IO.Stream Input;
+    private System.IO.Stream Input;
     
     [Port(PortType.Output, "Stream")]
-    public System.IO.Stream Output => Input;
+    private System.IO.Stream Output => Input;
     
     [Port(PortType.Output)]
-    public StreamWriter Writer;
+    private StreamWriter Writer;
     
     
     public override void Execute()

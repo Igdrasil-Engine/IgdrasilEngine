@@ -17,6 +17,7 @@
   <ItemGroup>
     <PackageReference Include="LivetCask" Version="4.0.2" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="OSVersionExt" Version="3.0.0" />
     <PackageReference Include="WPF-UI" Version="3.0.5" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2 " />
@@ -48,10 +49,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Tools\Building\Graph\Nodes\Encoding\Json\" />
-    <Folder Include="Tools\Building\Graph\Nodes\Encoding\Xml\" />
-    <Folder Include="Tools\Building\Graph\Nodes\Encoding\Yaml\" />
-    <Folder Include="Tools\Building\Graph\Nodes\Operations\" />
+    <Folder Include="Tools\Building\Graph\Nodes\Math\" />
   </ItemGroup>
 
 </Project>

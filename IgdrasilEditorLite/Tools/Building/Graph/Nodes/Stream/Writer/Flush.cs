@@ -5,14 +5,11 @@ using IgdrasilEngine.Editor.Attributes;
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream.Writer;
 
 [Node("Stream/Writer", "Flush")]
-public class Flush : IBuildNode
+public class Flush : BuildNode
 {
     
     [Port(PortType.Input, "Writer")]
-    public StreamWriter Input;
-    
-    [Port(PortType.Output, "Writer")]
-    public StreamWriter Output => Input;
+    private StreamWriter Input;
     
     
     public override void Execute() => Input.Flush();

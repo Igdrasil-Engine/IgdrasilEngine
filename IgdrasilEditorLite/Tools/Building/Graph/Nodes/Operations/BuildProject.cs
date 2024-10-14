@@ -1,0 +1,20 @@
+﻿using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
+using Microsoft.Build.Framework;
+
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Operations;
+
+[Node("Operations", "Build Project")]
+public class BuildProject : BuildNode
+{
+    [Port(PortType.Input)] 
+    public List<ILogger> Loggers = [];
+    
+    public override void Execute()
+    {
+        ProjectManager.Project?.Build(Loggers);
+    }
+
+    public override byte[] Serialize() => [];
+
+    public override void Deserialize(byte[] data) { }
+}

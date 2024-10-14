@@ -55,7 +55,7 @@ public static class ProjectManager
         _project.SetProperty("RootNamespace", _name);
         
         // _project.AddItem("Reference", $@"{EngineVersionsPath}\{version}\IgdrasilEngine.dll");
-        var assetDir = Path.GetFullPath("Assets", _path);;
+        var assetDir = Path.GetFullPath("Assets", _path);
         Directory.CreateDirectory(assetDir);
         AssetManager.AssetDir = assetDir;
         Save();
@@ -135,16 +135,16 @@ public static class ProjectManager
             {
                 var typeBase64 = (node["Type"] as YamlScalarNode)?.Value ?? throw new FormatException();
                 var type = Type.GetType(Encoding.UTF8.GetString(Convert.FromBase64String(typeBase64))) ?? throw new FormatException();
-                IBuildNode instance;
+                BuildNode instance;
                 try
                 {
                     instance = Activator.CreateInstance(type, true) 
-                        as IBuildNode ?? throw new FormatException();
+                        as BuildNode ?? throw new FormatException();
                 }
                 catch (MissingMethodException)
                 {
                     instance = RuntimeHelpers.GetUninitializedObject(type) 
-                        as IBuildNode ?? throw new FormatException();
+                        as BuildNode ?? throw new FormatException();
                 }
                 instance.Deserialize(Convert.FromBase64String(
                     (node["Data"] as YamlScalarNode)?.Value ?? throw new FormatException()));

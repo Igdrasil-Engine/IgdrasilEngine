@@ -4,11 +4,11 @@ using IgdrasilEngine.Editor.Attributes;
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Input;
 
 [Node("Input", "Engine Version")]
-public class EngineVersionNode : IBuildNode
+public class EngineVersionNode : BuildNode
 {
     
     [Port(PortType.Output), ShowInInspector(false)]
-    public string? Version => ProjectManager.EngineVersion;
+    private string? Version => ProjectManager.EngineVersion;
 
     public override void Execute() {}
     public override byte[] Serialize() => [];

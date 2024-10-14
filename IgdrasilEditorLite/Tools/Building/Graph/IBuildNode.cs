@@ -1,10 +1,17 @@
-﻿using IgdrasilEngine.Editor.IO.Serializables;
+﻿using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
+using IgdrasilEngine.Editor.IO.Serializables;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEditorLite.Tools.Building.Graph;
 
-public abstract class IBuildNode : IBinarySerializable
+public abstract class BuildNode : IBinarySerializable
 {
+    [Port(PortType.Input, "Can Execute")] 
+    public bool CanExecute = true;
+    
+    [Port(PortType.Output, "Is Completed")] 
+    public bool IsCompleted = false;
+    
     public Guid Id { get; internal set; } = Guid.NewGuid();
     public Vector2 Position { get; set; }
     public abstract void Execute();

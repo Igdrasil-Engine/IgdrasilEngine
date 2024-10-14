@@ -4,11 +4,11 @@ using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream.Writer;
 
 [Node("Stream/Writer", "Dispose")]
-public class DisposeWriter : IBuildNode
+public class DisposeWriter : BuildNode
 {
     
     [Port(PortType.Input)]
-    public StreamWriter Writer;
+    private StreamWriter Writer;
     public override void Execute()
     {
         Writer.Dispose();

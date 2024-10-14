@@ -4,11 +4,11 @@ using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Stream.Reader;
 
 [Node("Stream/Reader", "Dispose")]
-public class DisposeReader : IBuildNode
+public class DisposeReader : BuildNode
 {
     
     [Port(PortType.Input)]
-    public StreamReader Reader;
+    private StreamReader Reader;
     public override void Execute()
     {
         Reader.Dispose();

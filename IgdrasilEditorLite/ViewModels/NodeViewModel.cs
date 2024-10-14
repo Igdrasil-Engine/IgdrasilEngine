@@ -3,6 +3,7 @@ using Livet;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -150,7 +151,7 @@ namespace IgdrasilEditorLite.ViewModels
 
     public class BuildActionNodeViewModel : DefaultNodeViewModel
     {
-        private readonly IBuildNode _node;
+        private readonly BuildNode _node;
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
         public string Name
@@ -173,7 +174,7 @@ namespace IgdrasilEditorLite.ViewModels
         public override IEnumerable<NodeConnectorViewModel> Outputs => _Outputs;
         readonly ObservableCollection<NodeOutputViewModel> _Outputs = new();
 
-        public BuildActionNodeViewModel(IBuildNode node)
+        public BuildActionNodeViewModel(BuildNode node)
         {
             _node = node;
             Guid = node.Id;
@@ -258,6 +259,38 @@ namespace IgdrasilEditorLite.ViewModels
                 box.SelectionChanged += (_, _) => setValue(box.SelectedValue);
                 element = box;
             }
+            else if (dataType == typeof(bool))
+            {
+                var box = new CheckBox
+                {
+                    IsChecked = (bool) getValue(),
+                    Margin = new Thickness(10)
+                };
+                box.Checked += (_, _) => setValue(box.IsChecked);
+                box.Unchecked += (_, _) => setValue(box.IsChecked);
+                element = box;
+            }
+            else if (dataType == typeof(sbyte)
+                     || dataType == typeof(ushort)
+                     || dataType == typeof(uint)
+                     || dataType == typeof(ulong)
+                     || dataType == typeof(byte)
+                     || dataType == typeof(short)
+                     || dataType == typeof(int)
+                     || dataType == typeof(long)
+                     || dataType == typeof(Half)
+                     || dataType == typeof(float)
+                     || dataType == typeof(double)
+                     || dataType == typeof(decimal))
+            {
+                var box = new NumberBox
+                {
+                    Value = Convert.ToDouble(getValue()),
+                    Margin = new Thickness(10)
+                };
+                box.ValueChanged += (_, _) => setValue(Convert.ChangeType(box.Value, dataType));
+                element = box;
+            }
             else
             {
                 var box = new TextBox
@@ -265,9 +298,9 @@ namespace IgdrasilEditorLite.ViewModels
                     IsReadOnly = !attribute.Editable,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     VerticalContentAlignment = VerticalAlignment.Center,
-                    Text = Convert.ToString(getValue()) ?? "" ,
+                    Text = Convert.ToString(getValue(), CultureInfo.InvariantCulture) ?? "" ,
                 };
-                box.TextChanged += (_, _) => setValue(Convert.ChangeType(box.Text, dataType));
+                box.TextChanged += (_, _) => setValue(Convert.ChangeType(box.Text, dataType, CultureInfo.InvariantCulture));
                 element = box;
             }
 
