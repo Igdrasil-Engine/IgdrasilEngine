@@ -6,7 +6,7 @@ using IgdrasilEngine.Editor.Attributes;
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Filesystem;
 
 
-[Node("Filesystem", "Open File")]
+[Node("Filesystem")]
 public class OpenFile : BuildNode
 {
     [Port(PortType.Input), ShowInInspector]

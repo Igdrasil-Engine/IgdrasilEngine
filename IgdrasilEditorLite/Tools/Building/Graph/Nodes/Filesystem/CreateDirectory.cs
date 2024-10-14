@@ -9,7 +9,7 @@ using OperatingSystem = OSVersionExtension.OperatingSystem;
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Filesystem;
 
 
-[Node("Filesystem", "Create Directory")]
+[Node("Filesystem")]
 public class CreateDirectory : BuildNode
 {
     [Port(PortType.Input), ShowInInspector]

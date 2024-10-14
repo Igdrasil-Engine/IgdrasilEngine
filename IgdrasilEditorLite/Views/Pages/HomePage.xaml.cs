@@ -78,7 +78,7 @@ namespace IgdrasilEditorLite.Views.Pages
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    ex.ToString(), 
+                    ex.TargetSite?.Name + "\n" + ex.Message, 
                     "Project building failed!", 
                     MessageBoxButton.OK, 
                     MessageBoxImage.Error

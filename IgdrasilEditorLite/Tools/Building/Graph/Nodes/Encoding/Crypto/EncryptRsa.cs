@@ -1,0 +1,57 @@
+﻿using System.IO;
+using System.Security.Cryptography;
+using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
+using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Utils;
+
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Encoding.Crypto;
+
+[Node("Encoding/Encryption")]
+public class EncryptRsa : BuildNode
+{
+    [Port(PortType.Input), ShowInInspector]
+    public int KeySize = 512;
+    
+    [ShowInInspector]
+    public RSAEncryptionPadding Padding = RSAEncryptionPadding.OaepSHA256;
+    
+    [Port(PortType.Input)] 
+    public byte[] Data;
+    [Port(PortType.Input)] 
+    public byte[] PublicKey;
+    
+    [Port(PortType.Output)]
+    public byte[] EncryptedData;
+    
+    public override void Execute() =>
+        EncryptedData = Encryption.RsaEncrypt(Data, PublicKey, Padding, KeySize);
+
+
+    public override byte[] Serialize()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(KeySize);
+        
+        var oaep = Padding.Mode == RSAEncryptionPaddingMode.Oaep;
+        writer.Write(oaep);
+        if (!oaep) return stream.ToArray();
+        
+        writer.Write(Padding.OaepHashAlgorithm.Name != null);
+        if (Padding.OaepHashAlgorithm.Name != null) 
+            writer.Write(Padding.OaepHashAlgorithm.Name);
+        return stream.ToArray();
+    }
+
+    public override void Deserialize(byte[] data)
+    {
+        using var stream = new MemoryStream(data);
+        using var reader = new BinaryReader(stream);
+        KeySize = reader.ReadInt32();
+        if (reader.ReadBoolean())
+            Padding = RSAEncryptionPadding.CreateOaep(new HashAlgorithmName(
+                reader.ReadBoolean() ? reader.ReadString() : null
+            ));
+        else Padding = RSAEncryptionPadding.Pkcs1;
+    }
+}

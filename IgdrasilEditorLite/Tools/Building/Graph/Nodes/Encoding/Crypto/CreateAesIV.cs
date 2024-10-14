@@ -1,28 +1,31 @@
 ﻿using System.IO;
-using System.Text;
 using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Utils;
 
-namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Filesystem;
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Encoding.Crypto;
 
-
-[Node("Filesystem", "Move")]
-public class MoveFile : BuildNode
+[Node("Encoding/Encryption")]
+public class CreateAesIV : BuildNode
 {
     [Port(PortType.Input), ShowInInspector]
-    private string Source = "";
-    
+    public int KeyBytes = 32;
     [Port(PortType.Input), ShowInInspector]
-    private string Destination = "";
-
-    public override void Execute() => File.Move(Source, Destination);
+    public string Word = "";
     
+    [Port(PortType.Output)]
+    public byte[] IV;
+    
+    public override void Execute() =>
+        IV = Encryption.AesCreateIV(Word, KeyBytes);
+
+
     public override byte[] Serialize()
     {
         using var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
-        writer.Write(Source);
-        writer.Write(Destination);
+        writer.Write(KeyBytes);
+        writer.Write(Word);
         return stream.ToArray();
     }
 
@@ -30,7 +33,7 @@ public class MoveFile : BuildNode
     {
         using var stream = new MemoryStream(data);
         using var reader = new BinaryReader(stream);
-        Source = reader.ReadString();
-        Destination = reader.ReadString();
+        KeyBytes = reader.ReadInt32();
+        Word = reader.ReadString();
     }
 }

@@ -1,0 +1,23 @@
+﻿using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
+using IgdrasilEngine.Engine.Utils;
+
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Encoding.Hashing;
+
+[Node("Encoding/Hash", "SHA1")]
+public class GenerateSha1 : BuildNode
+{
+    [Port(PortType.Input)]
+    public dynamic Data;
+    
+    [Port(PortType.Output, "Hash")]
+    public string Value;
+    
+    
+    public override void Execute() =>
+        Value = Hash.GenerateSha1(Data);
+
+
+    public override byte[] Serialize() => [];
+
+    public override void Deserialize(byte[] data) {}
+}
