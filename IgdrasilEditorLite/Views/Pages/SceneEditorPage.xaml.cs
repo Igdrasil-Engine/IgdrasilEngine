@@ -5,8 +5,8 @@ using IgdrasilAuto.Editor.Tools.Packing;
 using IgdrasilAuto.Editor.Tools;
 using IgdrasilEditorLite.Tools.Building;
 using System.Windows.Input;
-using System.Windows.Media.Imaging;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using IgdrasilEditorLite.Models;
 using IgdrasilEditorLite.Views.Dialogs;
 using Wpf.Ui.Controls;
@@ -16,12 +16,22 @@ using MenuItem = Wpf.Ui.Controls.MenuItem;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
 using TreeViewItem = Wpf.Ui.Controls.TreeViewItem;
 using IgdrasilEditorLite.Views.Elements;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics.Projections;
+using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.IO.AssetBundle;
+using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.Localization;
+using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
 using ComboBox = System.Windows.Controls.ComboBox;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using MessageBox = System.Windows.MessageBox;
 using MessageBoxButton = System.Windows.MessageBoxButton;
+using TabControl = IgdrasilEditorLite.Models.TabControl;
+using Transform = IgdrasilEngine.Engine.Physics.Components.Transform;
 
 namespace IgdrasilEditorLite.Views.Pages
 {
@@ -32,7 +42,7 @@ namespace IgdrasilEditorLite.Views.Pages
         private string _filepath = "";
         private string _filename = "";
 
-        private readonly List<FileControl> _controls = new();
+        private readonly List<TabControl> _controls = new();
 
         public SceneEditorPage()
         {
@@ -58,8 +68,9 @@ namespace IgdrasilEditorLite.Views.Pages
                 if (dialog.ShowDialog() != true) return;
                 if (!dialog.Name.Contains('/') && !dialog.Name.Contains('\\'))
                 {
-                    Directory.CreateDirectory(AssetManager.FromAssetPath(
-                        _path == "" ? dialog.SelectedName : $"{_path}/{dialog.SelectedName}"));
+                    var path = AssetManager.FromAssetPath(
+                        _path == "" ? dialog.SelectedName : $"{_path}/{dialog.SelectedName}");
+                    Directory.CreateDirectory(path);
                     
                     UpdateGrid();
                     FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
@@ -84,7 +95,26 @@ namespace IgdrasilEditorLite.Views.Pages
                 if (dialog.ShowDialog() != true) return;
                 if (!dialog.Name.Contains('/') && !dialog.Name.Contains('\\'))
                 {
-                    // TODO: Create Scene
+                    var path = AssetManager.FromAssetPath(
+                        (_path == "" ? "" : $"{_path}/") + $"{dialog.SelectedName}.scene");
+                    var scene = new Scene();
+                    scene.Systems.Add(new Renderer());
+                    var cameraCollection = new Collection();
+                    cameraCollection.Systems.Add(new Camera());
+                    var camera = new Entity();
+                    camera.AddComponent(new Transform());
+                    camera.AddComponent(new CameraState
+                    {
+                        Viewport = new Viewport(CameraProjections.Orthographic, 
+                            new Vector2I(1280, 720), 1, -10, 10)
+                    });
+                    cameraCollection.Entities.Add(camera);
+                    scene.Collections.Add("camera", cameraCollection);
+                    var bundle = new AssetBundle();
+                    bundle.Serialize(scene);
+
+                    File.WriteAllBytes(path, new AssetBundleYamlSerializer().Serialize(bundle));
+                    AssetManager.AddAsset(path, scene.GUID);
                     
                     UpdateGrid();
                     FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
@@ -102,23 +132,35 @@ namespace IgdrasilEditorLite.Views.Pages
             FileGrid.ContextMenu = menu;
         }
 
-        private void UpdateSelector()
+        private void UpdateTabViewer()
         {
-            var items = new List<MenuItem>();
-            _controls.ForEach(control =>
+            TabViewer.ItemsSource = _controls.Select(control =>
             {
-                var path = AssetManager.ToAssetPath(control.Path);
-                var item = new MenuItem
+                var rel = AssetManager.ToAssetPath(control.Path);
+                var asset = AssetPacker.GetAsset(rel);
+                if (asset?.GetType() == typeof(AssetBundle))
                 {
-                    Name = path[int.Max(0, path.Length - 15)..]
+                    var guid = AssetManager.GetGuid(rel);
+                    if (guid.HasValue)
+                        try { asset = ((AssetBundle)asset).Deserialize(guid.Value); } catch { }
+                }
+                
+                return new DataComponent {
+                    Title = Path.GetFileName(control.Path),
+                    Image = new SymbolIcon
+                    {
+                        Symbol = asset switch
+                        {
+                            Scene => SymbolRegular.Collections24,
+                            LocalizationTable => SymbolRegular.Table24,
+                            AssetBundle => SymbolRegular.Archive24,
+                            ImageAsset => SymbolRegular.Image24,
+                            ShaderProgram or null => SymbolRegular.Code24,
+                            _ => SymbolRegular.Document24
+                        }
+                    }
                 };
-                item.Click += (o, e) =>
-                {
-                    Editor.Content = control;
-                };
-                items.Add(item);
-            });
-            Selector.ItemsSource = items;
+            }).ToList();
         }
 
         private IEnumerable<object> FillTree(string path)
@@ -159,7 +201,7 @@ namespace IgdrasilEditorLite.Views.Pages
                 };
                 item.Selected += (_, _) =>
                 {
-                    _asset = AssetManager.GetAssets()[file];
+                    _asset = AssetManager.GetAssets()[AssetManager.ToAssetPath(file)];
                     _filename = fileName;
                     _filepath = file;
                     UpdateAssetInspector();
@@ -173,7 +215,7 @@ namespace IgdrasilEditorLite.Views.Pages
         private void UpdateGrid()
         {
             var directories = Directory.GetDirectories(AssetManager.FromAssetPath(_path));
-            var list = directories.Select(dir => new FileCell
+            var list = directories.Select(dir => new DataComponent
             {
                 Title = dir[(dir.LastIndexOf('\\') + 1)..],
                 Image = new SymbolIcon
@@ -185,7 +227,7 @@ namespace IgdrasilEditorLite.Views.Pages
             
             var files = Directory.GetFiles(AssetManager.FromAssetPath(_path));
 
-            list.AddRange(files.Select(file => new FileCell
+            list.AddRange(files.Select(file => new DataComponent
             {
                 Title = Path.GetFileName(file),
                 Image = new SymbolIcon
@@ -225,19 +267,18 @@ namespace IgdrasilEditorLite.Views.Pages
             AssetInspector.Children.Add(title);
 
             var type = (_asset?.Properties["Type"] as YamlScalarNode)?.Value ?? "Text";
-            var typeField = new ComboBox
-            {
+            var typeField = new ComboBox {
                 SelectedValue = type,
-                ItemsSource = new[] { "Container", "Audio", "Shader", "Compiled Shader", "Image", "Text", "Binary" },
+                ItemsSource = new[] { "Container", "Audio", "Shader", "Compiled Shader", "Image", "Text", "Binary", "Code" },
                 IsReadOnly = true,
                 Margin = new Thickness(10)
             };
-            typeField.SelectionChanged += (_, _) =>
-            {
+            typeField.SelectionChanged += (_, _) => {
                 if (_asset == null) return;
                 _asset.Properties.Children["Type"] = (string)typeField.SelectedValue;
                 UpdateGrid();
                 UpdateAssetInspector();
+                UpdateTabViewer();
                 ProjectManager.Save();
             };
             CreateField("Type", typeField);
@@ -245,217 +286,254 @@ namespace IgdrasilEditorLite.Views.Pages
             switch (type)
             {
                 case "Container":
+                {
+                    container.Child = new SymbolIcon
                     {
-                        container.Child = new SymbolIcon
+                        Symbol = SymbolRegular.Archive24,
+                        Foreground = Brushes.White
+                    };
+                    if (!_asset.Properties.Children.ContainsKey("Serializer"))
+                        _asset.Properties.Add("Serializer", "YAML");
+
+                    var serializer = (_asset?.Properties["Serializer"] as YamlScalarNode)?.Value ?? "YAML";
+                    var serializers = new[] { "YAML", "JSON", "XML", "Binary", "Compressed", "Property" };
+                    foreach (var value in serializers)
+                        if (serializer.Equals(value, StringComparison.InvariantCultureIgnoreCase))
                         {
-                            Symbol = SymbolRegular.Archive24,
-                            Foreground = Brushes.White
-                        };
+                            serializer = value;
+                            break;
+                        }
+
+                    var serializerField = new ComboBox
+                    {
+                        SelectedValue = serializer,
+                        ItemsSource = serializers,
+                        IsReadOnly = true,
+                        Margin = new Thickness(10)
+                    };
+                    serializerField.SelectionChanged += (_, _) =>
+                    {
+                        if (_asset == null) return;
                         if (!_asset.Properties.Children.ContainsKey("Serializer"))
                             _asset.Properties.Add("Serializer", "YAML");
-                        var serializerField = new ComboBox
-                        {
-                            SelectedValue = (_asset?.Properties["Serializer"] as YamlScalarNode)?.Value ?? "YAML",
-                            ItemsSource = new[] { "YAML", "JSON", "XML", "Binary" },
-                            IsReadOnly = true,
-                            Margin = new Thickness(10)
-                        };
-                        serializerField.SelectionChanged += (_, _) =>
-                        {
-                            if (_asset == null) return;
-                            if (!_asset.Properties.Children.ContainsKey("Serializer"))
-                                _asset.Properties.Add("Serializer", "YAML");
-                            var old = _asset.Properties.Children["Serializer"];
-                            try
-                            {
-                                var bundle = AssetPacker.GetAssetBundleSerializer(_asset.Properties)
-                                    .Deserialize(File.ReadAllBytes(_filepath));
-
-                                _asset.Properties.Children["Serializer"] = (string)serializerField.SelectedValue;
-                                File.WriteAllBytes(_filepath,
-                                    AssetPacker.GetAssetBundleSerializer(_asset.Properties).Serialize(bundle));
-                                bundle.Clear();
-                                ProjectManager.Save();
-                            }
-                            catch
-                            {
-                                _asset.Properties.Children["Serializer"] = old;
-                            }
-                        };
-                        CreateField("Serializer", serializerField);
-                        break;
-                    }
-                case "Image":
-                    {
+                        var old = _asset.Properties.Children["Serializer"];
                         try
                         {
-                            var bitmap = new BitmapImage();
-                            using (var stream = new FileStream(_filepath, FileMode.Open))
-                            {
-                                bitmap.BeginInit();
-                                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                                bitmap.StreamSource = stream;
-                                bitmap.EndInit();
-                                bitmap.Freeze();
-                            }
+                            var bundle = AssetPacker.GetAssetBundleSerializer(_asset.Properties)
+                                .Deserialize(File.ReadAllBytes(_filepath));
 
-                            var image = new Image { Source = bitmap };
-                            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
-                            container.Child = image;
+                            _asset.Properties.Children["Serializer"] = (string)serializerField.SelectedValue;
+                            File.WriteAllBytes(_filepath,
+                                AssetPacker.GetAssetBundleSerializer(_asset.Properties).Serialize(bundle));
+                            bundle.Clear();
+                            ProjectManager.Save();
                         }
                         catch
                         {
-                            container.Child = new SymbolIcon
-                            {
-                                Symbol = SymbolRegular.Image24,
-                                Foreground = Brushes.White
-                            };
+                            _asset.Properties.Children["Serializer"] = old;
+                        }
+                    };
+                    CreateField("Serializer", serializerField);
+                    break;
+                }
+                case "Image":
+                {
+                    try
+                    {
+                        var bitmap = new BitmapImage();
+                        using (var stream = new FileStream(_filepath, FileMode.Open))
+                        {
+                            bitmap.BeginInit();
+                            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                            bitmap.StreamSource = stream;
+                            bitmap.EndInit();
+                            bitmap.Freeze();
                         }
 
-                        if (!_asset.Properties.Children.ContainsKey("Codec"))
-                            _asset.Properties.Add("Codec", ImageAsset.Codec.PNG.ToString());
-
-                        var codecField = new ComboBox
-                        {
-                            SelectedValue = (_asset?.Properties["Codec"] as YamlScalarNode)?.Value ?? ImageAsset.Codec.PNG.ToString(),
-                            ItemsSource = Enum.GetNames(typeof(ImageAsset.Codec)),
-                            IsReadOnly = true,
-                            Margin = new Thickness(10)
-                        };
-                        codecField.SelectionChanged += (_, _) =>
-                        {
-                            if (_asset == null) return;
-                            if (!_asset.Properties.Children.ContainsKey("Codec"))
-                                _asset.Properties.Add("Codec", "PNG");
-                            _asset.Properties.Children["Codec"] = (string)codecField.SelectedValue;
-                            ProjectManager.Save();
-                            UpdateAssetInspector();
-                        };
-                        CreateField("Codec", codecField);
-
-                        var codec = (_asset?.Properties["Codec"] as YamlScalarNode)?.Value;
-                        switch (codec)
-                        {
-                            case "NIC":
-                                {
-                                    if (!_asset.Properties.Children.ContainsKey(codec))
-                                        _asset.Properties.Add(codec, new YamlSequenceNode());
-                                    var data = _asset.Properties[codec] as YamlSequenceNode;
-                                    while (data.Children.Count < 4) data.Add("4");
-                                    var alphaBits = new NumberBox
-                                    {
-                                        Value = data.Children.Count != 0 ? int.Parse((data[0] as YamlScalarNode).Value) : 4,
-                                        Margin = new Thickness(10)
-                                    };
-                                    alphaBits.SelectionChanged += (_, _) =>
-                                    {
-                                        data.Children[0] = ((int)alphaBits.Value).ToString();
-                                        ProjectManager.Save();
-                                    };
-                                    CreateField("Alpha Bits", alphaBits);
-
-                                    var alphaMulBits = new NumberBox
-                                    {
-                                        Value = data.Children.Count != 0 ? int.Parse((data[1] as YamlScalarNode).Value) : 2,
-                                        Margin = new Thickness(10)
-                                    };
-                                    alphaMulBits.SelectionChanged += (_, _) =>
-                                    {
-                                        data.Children[1] = ((int)alphaMulBits.Value).ToString();
-                                        ProjectManager.Save();
-                                    };
-                                    CreateField("Alpha Multiplier", alphaMulBits);
-
-                                    var colorBits = new NumberBox
-                                    {
-                                        Value = data.Children.Count != 0 ? int.Parse((data[2] as YamlScalarNode).Value) : 4,
-                                        Margin = new Thickness(10)
-                                    };
-                                    colorBits.SelectionChanged += (_, _) =>
-                                    {
-                                        data.Children[2] = ((int)colorBits.Value).ToString();
-                                        ProjectManager.Save();
-                                    };
-                                    CreateField("Color Bits", colorBits);
-
-                                    var lumBits = new NumberBox
-                                    {
-                                        Value = data.Children.Count != 0 ? int.Parse((data[3] as YamlScalarNode).Value) : 6,
-                                        Margin = new Thickness(10)
-                                    };
-                                    lumBits.SelectionChanged += (_, _) =>
-                                    {
-                                        data.Children[3] = ((int)lumBits.Value).ToString();
-                                        ProjectManager.Save();
-                                    };
-                                    CreateField("Luminance Bits", lumBits);
-                                    break;
-                                }
-                            case "JPEG":
-                                {
-                                    if (!_asset.Properties.Children.ContainsKey(codec))
-                                        _asset.Properties.Add(codec, new YamlSequenceNode());
-                                    var data = _asset.Properties[codec] as YamlSequenceNode;
-                                    while (data.Children.Count < 1) data.Add("1");
-                                    var quality = new NumberBox
-                                    {
-                                        Value = data.Children.Count != 0 ? int.Parse((data[0] as YamlScalarNode).Value) : 1,
-                                        Margin = new Thickness(10)
-                                    };
-                                    quality.SelectionChanged += (_, _) =>
-                                    {
-                                        data.Children[0] = ((int)quality.Value).ToString();
-                                        ProjectManager.Save();
-                                    };
-                                    CreateField("Quality", quality);
-                                    break;
-                                }
-                        }
-
-                        break;
+                        var image = new Image { Source = bitmap };
+                        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.NearestNeighbor);
+                        container.Child = image;
                     }
-                case "Audio":
+                    catch
                     {
                         container.Child = new SymbolIcon
                         {
-                            Symbol = SymbolRegular.SoundWaveCircle24,
+                            Symbol = SymbolRegular.Image24,
                             Foreground = Brushes.White
                         };
-
-                        if (!_asset.Properties.Children.ContainsKey("Codec"))
-                            _asset.Properties.Add("Codec", AudioAsset.Codec.WAV.ToString());
-                        var codecField = new ComboBox
-                        {
-                            SelectedValue = (_asset?.Properties["Codec"] as YamlScalarNode)?.Value ?? AudioAsset.Codec.WAV.ToString(),
-                            ItemsSource = Enum.GetNames(typeof(AudioAsset.Codec)),
-                            IsReadOnly = true,
-                            Margin = new Thickness(10)
-                        };
-                        codecField.SelectionChanged += (_, _) =>
-                        {
-                            if (_asset == null) return;
-                            if (!_asset.Properties.Children.ContainsKey("Codec"))
-                                _asset.Properties.Add("Codec", "WAV");
-                            _asset.Properties.Children["Codec"] = (string)codecField.SelectedValue;
-                            ProjectManager.Save();
-                            switch (_asset.Properties.Children["Codec"])
-                            {
-
-                            }
-                        };
-                        CreateField("Codec", codecField);
-                        break;
                     }
+
+                    if (!_asset.Properties.Children.ContainsKey("Codec"))
+                        _asset.Properties.Add("Codec", ImageAsset.Codec.PNG.ToString());
+
+                    var cdc = (_asset?.Properties["Codec"] as YamlScalarNode)?.Value ?? ImageAsset.Codec.PNG.ToString();
+                    var codecs = Enum.GetNames(typeof(ImageAsset.Codec));
+                    foreach (var value in codecs)
+                        if (cdc.Equals(value, StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            cdc = value;
+                            break;
+                        }
+
+                    var codecField = new ComboBox
+                    {
+                        SelectedValue = cdc,
+                        ItemsSource = codecs,
+                        IsReadOnly = true,
+                        Margin = new Thickness(10)
+                    };
+                    codecField.SelectionChanged += (_, _) =>
+                    {
+                        if (_asset == null) return;
+                        if (!_asset.Properties.Children.ContainsKey("Codec"))
+                            _asset.Properties.Add("Codec", "PNG");
+                        _asset.Properties.Children["Codec"] = (string)codecField.SelectedValue;
+                        ProjectManager.Save();
+                        UpdateAssetInspector();
+                    };
+                    CreateField("Codec", codecField);
+
+                    var codec = (_asset?.Properties["Codec"] as YamlScalarNode)?.Value;
+                    switch (codec)
+                    {
+                        case "NIC":
+                        {
+                            if (!_asset.Properties.Children.ContainsKey(codec))
+                                _asset.Properties.Add(codec, new YamlSequenceNode());
+                            var data = _asset.Properties[codec] as YamlSequenceNode;
+                            while (data.Children.Count < 4) data.Add("4");
+                            var alphaBits = new NumberBox
+                            {
+                                Value = data.Children.Count != 0 ? int.Parse((data[0] as YamlScalarNode).Value) : 4,
+                                Margin = new Thickness(10)
+                            };
+                            alphaBits.SelectionChanged += (_, _) =>
+                            {
+                                data.Children[0] = ((int)alphaBits.Value).ToString();
+                                ProjectManager.Save();
+                            };
+                            CreateField("Alpha Bits", alphaBits);
+
+                            var alphaMulBits = new NumberBox
+                            {
+                                Value = data.Children.Count != 0 ? int.Parse((data[1] as YamlScalarNode).Value) : 2,
+                                Margin = new Thickness(10)
+                            };
+                            alphaMulBits.SelectionChanged += (_, _) =>
+                            {
+                                data.Children[1] = ((int)alphaMulBits.Value).ToString();
+                                ProjectManager.Save();
+                            };
+                            CreateField("Alpha Multiplier", alphaMulBits);
+
+                            var colorBits = new NumberBox
+                            {
+                                Value = data.Children.Count != 0 ? int.Parse((data[2] as YamlScalarNode).Value) : 4,
+                                Margin = new Thickness(10)
+                            };
+                            colorBits.SelectionChanged += (_, _) =>
+                            {
+                                data.Children[2] = ((int)colorBits.Value).ToString();
+                                ProjectManager.Save();
+                            };
+                            CreateField("Color Bits", colorBits);
+
+                            var lumBits = new NumberBox
+                            {
+                                Value = data.Children.Count != 0 ? int.Parse((data[3] as YamlScalarNode).Value) : 6,
+                                Margin = new Thickness(10)
+                            };
+                            lumBits.SelectionChanged += (_, _) =>
+                            {
+                                data.Children[3] = ((int)lumBits.Value).ToString();
+                                ProjectManager.Save();
+                            };
+                            CreateField("Luminance Bits", lumBits);
+                            break;
+                        }
+                        case "JPEG":
+                        {
+                            if (!_asset.Properties.Children.ContainsKey(codec))
+                                _asset.Properties.Add(codec, new YamlSequenceNode());
+                            var data = _asset.Properties[codec] as YamlSequenceNode;
+                            while (data.Children.Count < 1) data.Add("1");
+                            var quality = new NumberBox
+                            {
+                                Value = data.Children.Count != 0 ? int.Parse((data[0] as YamlScalarNode).Value) : 1,
+                                Margin = new Thickness(10)
+                            };
+                            quality.SelectionChanged += (_, _) =>
+                            {
+                                data.Children[0] = ((int)quality.Value).ToString();
+                                ProjectManager.Save();
+                            };
+                            CreateField("Quality", quality);
+                            break;
+                        }
+                    }
+
+                    break;
+                }
+                case "Audio":
+                {
+                    container.Child = new SymbolIcon
+                    {
+                        Symbol = SymbolRegular.SoundWaveCircle24,
+                        Foreground = Brushes.White
+                    };
+
+                    if (!_asset.Properties.Children.ContainsKey("Codec"))
+                        _asset.Properties.Add("Codec", AudioAsset.Codec.WAV.ToString());
+
+                    var cdc = (_asset?.Properties["Codec"] as YamlScalarNode)?.Value ?? AudioAsset.Codec.WAV.ToString();
+                    var codecs = Enum.GetNames(typeof(AudioAsset.Codec));
+                    foreach (var value in codecs)
+                        if (cdc.Equals(value, StringComparison.InvariantCultureIgnoreCase))
+                        {
+                            cdc = value;
+                            break;
+                        }
+
+                    var codecField = new ComboBox
+                    {
+                        SelectedValue = cdc,
+                        ItemsSource = codecs,
+                        IsReadOnly = true,
+                        Margin = new Thickness(10)
+                    };
+                    codecField.SelectionChanged += (_, _) =>
+                    {
+                        if (_asset == null) return;
+                        if (!_asset.Properties.Children.ContainsKey("Codec"))
+                            _asset.Properties.Add("Codec", "WAV");
+                        _asset.Properties.Children["Codec"] = (string)codecField.SelectedValue;
+                        ProjectManager.Save();
+                        switch (_asset.Properties.Children["Codec"])
+                        {
+
+                        }
+                    };
+                    CreateField("Codec", codecField);
+                    break;
+                }
                 case "Shader":
                 case "Compiled Shader":
+                case "Text":
+                case "Binary":
+                    container.Child = new SymbolIcon
                     {
-                        container.Child = new SymbolIcon
-                        {
-                            Symbol = SymbolRegular.Document24,
-                            Foreground = Brushes.White
-                        };
-                        break;
-                    }
+                        Symbol = SymbolRegular.Document24,
+                        Foreground = Brushes.White
+                    };
+                    break;
+                case "Code":
+                    container.Child = new SymbolIcon
+                    {
+                        Symbol = SymbolRegular.Code24,
+                        Foreground = Brushes.White
+                    };
+                    break;
+
             }
         }
 
@@ -477,35 +555,42 @@ namespace IgdrasilEditorLite.Views.Pages
             AssetInspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
         }
 
-        private void FileCell_OnMouseLeftDown(object sender, MouseButtonEventArgs e)
+        private void FileGrid_Select(object sender, MouseButtonEventArgs e)
         {
             var grid = sender as Grid;
             var index = FileGrid.Items.IndexOf(grid.Tag);
             if (index < 0) return;
             if (index >= FileGrid.Items.Count) return;
             
-            _filename = ((FileCell)FileGrid.Items[index]!).Title;
-            var rel = _path == "" ? $"{_filename}" : $"{_path}/{_filename}";
+            _filename = ((DataComponent)FileGrid.Items[index]!).Title;
+            var rel = Path.Join(_path, _filename);
             if (AssetManager.GetAssets().TryGetValue(rel, out _asset))
             {
                 _filepath = AssetManager.FromAssetPath(rel);
                 UpdateAssetInspector();
-                
+
                 if (e.ClickCount <= 1) return;
                 var asset = AssetPacker.GetAsset(rel);
-
-                FileControl control = asset switch
+                if (asset?.GetType() == typeof(AssetBundle))
                 {
-                    Scene => new SceneEditor(rel),
-                    LocalizationTable => new LocalizationTableEditor(rel),
-                    ImageAsset => new ImageEditor(rel),
-                    TextAsset => new TextEditor(rel),
-                    ShaderProgram or null => new CodeEditor(rel),
-                    _ => new HexEditor(rel)
+                    var guid = AssetManager.GetGuid(rel);
+                    if (guid.HasValue)
+                        try { asset = ((AssetBundle)asset).Deserialize(guid.Value); } catch { }
+                }
+                
+                TabControl control = asset switch
+                {
+                    Scene => new SceneEditor(_filepath, Editor),
+                    LocalizationTable => new LocalizationTableEditor(_filepath, Editor),
+                    AssetBundle => new AssetBundleEditor(_filepath, Editor),
+                    ImageAsset => new ImageEditor(_filepath, Editor),
+                    TextAsset => new TextEditor(_filepath, Editor),
+                    ShaderProgram or null => new CodeEditor(_filepath, Editor),
+                    _ => new HexEditor(_filepath, Editor)
                 };
                 Editor.Content = control;
                 _controls.Add(control);
-                UpdateSelector();
+                UpdateTabViewer();
             }
             else
             {
@@ -513,9 +598,33 @@ namespace IgdrasilEditorLite.Views.Pages
                 UpdateGrid();
             }
         }
+        
+        private void TabViewer_Select(object sender, MouseButtonEventArgs e)
+        { 
+            var grid = (Grid) sender;
+            var index = TabViewer.Items.IndexOf(grid.Tag);
+            if (index < 0) return;
+            if (index >= TabViewer.Items.Count) return;
+            Editor.Content = _controls[index];
+            _filepath = _controls[index].Path;
+            _filename = Path.GetFileName(_filepath);
+            _asset = AssetManager.GetAssets()[AssetManager.ToAssetPath(_filepath)];
+            UpdateAssetInspector();
+        }
 
+        private void TabViewer_Dismiss(object sender, MouseButtonEventArgs e)
+        {  
+            var grid = (Grid) ((SymbolIcon) sender).Parent;
+            var index = TabViewer.Items.IndexOf(grid.Tag);
+            if (index < 0) return;
+            if (index >= TabViewer.Items.Count) return;
+            if (ReferenceEquals(Editor.Content, _controls[index]))
+                Editor.Content = null;
+            _controls.RemoveAt(index);
+            UpdateTabViewer();
+        }
 
-        public class FileCell
+        public class DataComponent
         {
             public string Title { get; set; } = "";
             public object Image { get; set; }

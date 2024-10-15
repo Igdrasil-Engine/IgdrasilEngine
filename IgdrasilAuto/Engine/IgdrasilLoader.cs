@@ -100,6 +100,8 @@ public static class IgdrasilLoader
                 case Scene scene:
                     SceneManager.Add(item.Name, scene);
                     break;
+                case CodeAsset: 
+                    break;
                 default:
                     Resources.Add(item.Path, obj);
                     break;

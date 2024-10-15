@@ -20,13 +20,41 @@
         <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="3*"/>
+                <RowDefinition Height="3*" />
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <Menu x:Name="Selector"  HorizontalAlignment="Stretch"/>
+            <ItemsControl x:Name="TabViewer" Margin="10" 
+                          Background="Transparent"
+                          HorizontalAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Tag="{Binding}" Background="Transparent"
+                              ContextMenu="{Binding Menu}" 
+                              MouseLeftButtonDown="TabViewer_Select">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Content="{Binding Image}"
+                                            Foreground="White" Margin="5 0"/>
+                            <ui:TextBlock Grid.Column="1" Text="{Binding Title}" Foreground="White" />
+                            <ui:SymbolIcon Grid.Column="2" Symbol="Dismiss24" Foreground="White"
+                                           MouseLeftButtonDown="TabViewer_Dismiss"/>
+                           
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <ContentControl Grid.Row="1" x:Name="Editor" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-            <GridSplitter Grid.Row="2" Height="3" VerticalAlignment="Center" HorizontalAlignment="Stretch"  />
+            <GridSplitter Grid.Row="2" Height="3" ResizeBehavior="PreviousAndNext" 
+                          VerticalAlignment="Center" HorizontalAlignment="Stretch"  />
             <Grid Grid.Row="3" Background="Transparent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MinWidth="100"/>
@@ -47,7 +75,7 @@
                         <DataTemplate>
                             <Grid Tag="{Binding}" Background="Transparent"
                                   ContextMenu="{Binding Menu}" 
-                                  MouseLeftButtonDown="FileCell_OnMouseLeftDown" Margin="5">
+                                  MouseLeftButtonDown="FileGrid_Select" Margin="5">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
@@ -60,7 +88,8 @@
                 </ItemsControl>
             </Grid>
         </Grid>
-        <GridSplitter Grid.Column="1" Width="3" HorizontalAlignment="Center" VerticalAlignment="Stretch" />
+        <GridSplitter Grid.Column="1" Width="3" ResizeBehavior="PreviousAndNext" 
+                      HorizontalAlignment="Center" VerticalAlignment="Stretch" />
         <ScrollViewer Grid.Column="2" PanningMode="VerticalOnly" 
                       Height="{Binding ActualHeight, ElementName=Root}" 
                       VerticalAlignment="Stretch" Background="Transparent">

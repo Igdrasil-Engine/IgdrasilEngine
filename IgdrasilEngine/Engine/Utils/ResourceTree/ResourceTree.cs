@@ -64,7 +64,7 @@ public class ResourceTree<T> : IReadOnlyResourceTree<T> where T : class
             if (_branches.TryGetValue(path, out var branch))
             {
                 value = branch.Value;
-                return true;
+                return value != null;
             }
         }
         else

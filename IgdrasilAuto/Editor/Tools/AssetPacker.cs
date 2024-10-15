@@ -24,6 +24,7 @@ public class AssetPacker
     public static void RemoveRule(IPackingRule rule) => Rules.Remove(rule);
 
     public static bool CompileShaders = true;
+    public static bool PackCode = false;
     
     public static Guid? PackAssets(string directory, IAssetBundleSerializer serializer)
     {
@@ -168,6 +169,8 @@ public class AssetPacker
             }
             case "code":
             {
+                if (PackCode) 
+                    return new CodeAsset(File.ReadAllText(path));
                 return null;
             }
             case "binary":
@@ -196,8 +199,7 @@ public class AssetPacker
         {
             try
             {
-                var level = Enum.Parse<CompressionLevel>((properties["CompressionLevel"] as YamlScalarNode)?.Value!);
-                return new AssetBundleCompressedSerializer(level);
+                return new AssetBundleCompressedSerializer(CompressionLevel.Optimal);
             }
             catch
             {

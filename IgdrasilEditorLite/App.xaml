@@ -12,6 +12,7 @@
                 <ui:ThemesDictionary Theme="Light" />
                 <ui:ControlsDictionary />
                 <ResourceDictionary Source="pack://application:,,,/NodeGraph.NET6;component/ResourceDictionary.xaml"/>
+                <ResourceDictionary Source="/Resources.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

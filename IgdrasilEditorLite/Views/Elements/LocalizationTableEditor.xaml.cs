@@ -13,15 +13,16 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using IgdrasilEditorLite.Models;
+using TabControl = IgdrasilEditorLite.Models.TabControl;
 
 namespace IgdrasilEditorLite.Views.Elements
 {
     /// <summary>
     /// Логика взаимодействия для LocalizationEditor.xaml
     /// </summary>
-    public partial class LocalizationTableEditor : FileControl
+    public partial class LocalizationTableEditor : TabControl
     {
-        public LocalizationTableEditor(string path) : base(path)
+        public LocalizationTableEditor(string path, ContentControl root) : base(path, root)
         {
             InitializeComponent();
         }

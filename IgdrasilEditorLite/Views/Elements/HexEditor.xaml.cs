@@ -13,15 +13,16 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using TabControl = IgdrasilEditorLite.Models.TabControl;
 
 namespace IgdrasilEditorLite.Views.Elements
 {
     /// <summary>
     /// Логика взаимодействия для HexEditor.xaml
     /// </summary>
-    public partial class HexEditor : FileControl
+    public partial class HexEditor : TabControl
     {
-        public HexEditor(string path) : base(path)
+        public HexEditor(string path, ContentControl root) : base(path, root)
         {
             InitializeComponent();
         }

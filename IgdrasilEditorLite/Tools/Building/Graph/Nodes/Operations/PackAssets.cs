@@ -15,18 +15,23 @@ public class PackAssets : BuildNode
     public string Directory;
     [Port(PortType.Input), ShowInInspector]
     public bool CompileShaders;
+    [Port(PortType.Input), ShowInInspector]
+    public bool PackCode;
     
     [Port(PortType.Input)]
     public IAssetBundleSerializer Serializer;
     
     public override void Execute()
     {
-        var buff = AssetPacker.CompileShaders;
+        var compileShaders = AssetPacker.CompileShaders;
+        var packCode = AssetPacker.PackCode;
         
         AssetPacker.CompileShaders = CompileShaders;
+        AssetPacker.PackCode = PackCode;
         AssetPacker.PackAssets(Directory, Serializer);
         
-        AssetPacker.CompileShaders = buff;
+        AssetPacker.CompileShaders = compileShaders;
+        AssetPacker.PackCode = packCode;
     }
 
     public override byte[] Serialize()
@@ -35,6 +40,7 @@ public class PackAssets : BuildNode
         using var writer = new BinaryWriter(stream);
         writer.Write(Directory);
         writer.Write(CompileShaders);
+        writer.Write(PackCode);
         return stream.ToArray();
     }
 
@@ -44,5 +50,6 @@ public class PackAssets : BuildNode
         using var reader = new BinaryReader(stream);
         Directory = reader.ReadString();
         CompileShaders = reader.ReadBoolean();
+        PackCode = reader.ReadBoolean();
     }
 }
