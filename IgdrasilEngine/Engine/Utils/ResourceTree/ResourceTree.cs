@@ -121,6 +121,19 @@ public class ResourceTree<T> : IReadOnlyResourceTree<T> where T : class
         }
     }
 
+    private void Remove(Predicate<string> condition, string path)
+    {
+        if (condition.Invoke(path)) Value = null;
+        foreach (var (key, value) in _branches)
+            value.Remove(condition, path + "/" + key);
+    }
+    public void Remove(Predicate<string> condition)
+    {
+        if (condition.Invoke("")) Value = null;
+        foreach (var (key, value) in _branches)
+            value.Remove(condition, key);
+    }
+
     private IEnumerable<KeyValuePair<string, T>> GetEnumerator(string path)
     {
         var selectMany = _branches.SelectMany(pair => pair.Value.GetEnumerator(path + "/" + pair.Key));
@@ -138,5 +151,11 @@ public class ResourceTree<T> : IReadOnlyResourceTree<T> where T : class
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
+    }
+
+    public void Clear()
+    {
+        Value = null;
+        _branches.Clear();
     }
 }

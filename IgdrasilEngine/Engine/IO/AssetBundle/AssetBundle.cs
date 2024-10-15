@@ -162,6 +162,17 @@ public class AssetBundle
         dictionary.Clear();
         return value;
     }
+
+    public bool TryDeserialize(Guid guid, out object? obj)
+    {
+        if (_blocks.ContainsKey(guid))
+        {
+            obj = Deserialize(guid);
+            return true;
+        }
+        obj = null;
+        return false;
+    }
     public object Deserialize(Guid guid, IDictionary<Guid, object> objects)
     {
         if (objects.TryGetValue(guid, out var obj)) return obj;

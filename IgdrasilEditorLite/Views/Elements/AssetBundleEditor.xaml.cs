@@ -1,11 +1,11 @@
 ﻿using System.Windows.Controls;
-using TabControl = IgdrasilEditorLite.Models.TabControl;
+using IgdrasilEditorLite.Models;
 
 namespace IgdrasilEditorLite.Views.Elements;
 
-public partial class AssetBundleEditor : TabControl
+public partial class AssetBundleEditor : EditorControl
 {
-    public AssetBundleEditor(string path, ContentControl root) : base(path, root)
+    public AssetBundleEditor(ContentControl root, Grid inspector, string path) : base(root, inspector, path)
     {
         InitializeComponent();
     }

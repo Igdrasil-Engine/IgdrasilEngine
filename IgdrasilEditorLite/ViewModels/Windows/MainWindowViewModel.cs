@@ -43,7 +43,7 @@ namespace IgdrasilEditorLite.ViewModels.Windows
         {
             Content = "Editor",
             Icon = new SymbolIcon { Symbol = SymbolRegular.Edit24 },
-            TargetPageType = typeof(Views.Pages.SceneEditorPage),
+            TargetPageType = typeof(Views.Pages.EditorPage),
         };
 
         private NavigationViewItem _build = new()

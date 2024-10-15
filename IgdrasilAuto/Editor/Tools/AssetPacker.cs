@@ -89,10 +89,10 @@ public class AssetPacker
                 selected.Add(bundle[g]);
     }
 
-    public static object? GetAsset(string path)
+    public static object? GetAsset(string path, out string name)
     {
         var fsPath = AssetManager.FromAssetPath(path);
-        var name = Path.GetFileNameWithoutExtension(fsPath);
+        name = Path.GetFileNameWithoutExtension(fsPath);
         return GetAsset(fsPath, AssetManager.GetProperties(path), false, ref name);
     }
     protected internal static object? GetAsset(string path, YamlMappingNode properties, bool compileShaders, ref string name)

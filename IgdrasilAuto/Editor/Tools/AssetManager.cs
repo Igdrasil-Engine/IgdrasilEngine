@@ -46,8 +46,7 @@ public static class AssetManager
             }
         }
         
-        foreach (var key in Assets.Branches.Where(key => !Path.Exists(FromAssetPath(key))))
-            Assets.Remove(key);
+        Assets.Remove(path => !Path.Exists(FromAssetPath(path)));
     }
 
     public static string ToAssetPath(string path)

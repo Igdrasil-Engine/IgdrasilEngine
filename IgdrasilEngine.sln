@@ -29,6 +29,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NodeGraph.NET6", "NodeGraph
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UI.SyntaxBox", "UI.SyntaxBox\UI.SyntaxBox.csproj", "{092063A5-5BE7-42A8-B9CE-C8CAB526240D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WpfHexEditorCore", "WPFHexaEditor\WpfHexEditorCore.csproj", "{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -79,6 +81,10 @@ Global
 		{092063A5-5BE7-42A8-B9CE-C8CAB526240D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{092063A5-5BE7-42A8-B9CE-C8CAB526240D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{092063A5-5BE7-42A8-B9CE-C8CAB526240D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -95,6 +101,7 @@ Global
 		{1850A9EE-E2CC-4C7C-A18A-A7263BCA3101} = {4AD80593-BE33-40B8-AF72-814245D7A746}
 		{C3F7C5D3-1E2D-4C21-8904-38A49478D464} = {4AD80593-BE33-40B8-AF72-814245D7A746}
 		{092063A5-5BE7-42A8-B9CE-C8CAB526240D} = {4AD80593-BE33-40B8-AF72-814245D7A746}
+		{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0} = {4AD80593-BE33-40B8-AF72-814245D7A746}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {EE41A3D1-3C66-4501-A934-176F2B80DA18}

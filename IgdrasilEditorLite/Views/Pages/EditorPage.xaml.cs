@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Windows.Controls;
+using System.Windows.Forms.VisualStyles;
 using IgdrasilAuto.Editor.Assets;
 using IgdrasilAuto.Editor.Tools.Packing;
 using IgdrasilAuto.Editor.Tools;
@@ -26,25 +27,26 @@ using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
+using Button = Wpf.Ui.Controls.Button;
 using ComboBox = System.Windows.Controls.ComboBox;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using MessageBox = System.Windows.MessageBox;
 using MessageBoxButton = System.Windows.MessageBoxButton;
-using TabControl = IgdrasilEditorLite.Models.TabControl;
 using Transform = IgdrasilEngine.Engine.Physics.Components.Transform;
+using VerticalAlignment = System.Windows.VerticalAlignment;
 
 namespace IgdrasilEditorLite.Views.Pages
 {
-    public partial class SceneEditorPage : Page
+    public partial class EditorPage : Page
     {
         private string _path = "";
         private AssetManager.Asset? _asset = null;
         private string _filepath = "";
         private string _filename = "";
 
-        private readonly List<TabControl> _controls = new();
+        private readonly List<EditorControl> _controls = new();
 
-        public SceneEditorPage()
+        public EditorPage()
         {
             DataContext = this;
             InitializeComponent();
@@ -101,7 +103,7 @@ namespace IgdrasilEditorLite.Views.Pages
                     scene.Systems.Add(new Renderer());
                     var cameraCollection = new Collection();
                     cameraCollection.Systems.Add(new Camera());
-                    var camera = new Entity();
+                    var camera = new Entity{ Name = "Main Camera"};
                     camera.AddComponent(new Transform());
                     camera.AddComponent(new CameraState
                     {
@@ -137,7 +139,7 @@ namespace IgdrasilEditorLite.Views.Pages
             TabViewer.ItemsSource = _controls.Select(control =>
             {
                 var rel = AssetManager.ToAssetPath(control.Path);
-                var asset = AssetPacker.GetAsset(rel);
+                var asset = AssetPacker.GetAsset(rel, out var name);
                 if (asset?.GetType() == typeof(AssetBundle))
                 {
                     var guid = AssetManager.GetGuid(rel);
@@ -146,7 +148,7 @@ namespace IgdrasilEditorLite.Views.Pages
                 }
                 
                 return new DataComponent {
-                    Title = Path.GetFileName(control.Path),
+                    Title = name,
                     Image = new SymbolIcon
                     {
                         Symbol = asset switch
@@ -241,16 +243,16 @@ namespace IgdrasilEditorLite.Views.Pages
 
         private void UpdateAssetInspector()
         {
-            AssetInspector.Children.Clear();
+            Inspector.Children.Clear();
 
             var container = new Border
             {
                 Margin = new Thickness(10)
             };
-            Grid.SetRow(container, AssetInspector.RowDefinitions.Count);
+            Grid.SetRow(container, Inspector.RowDefinitions.Count);
             Grid.SetColumnSpan(container, 2);
-            AssetInspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
-            AssetInspector.Children.Add(container);
+            Inspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
+            Inspector.Children.Add(container);
 
 
             var title = new TextBlock
@@ -261,10 +263,10 @@ namespace IgdrasilEditorLite.Views.Pages
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(10)
             };
-            Grid.SetRow(title, AssetInspector.RowDefinitions.Count);
+            Grid.SetRow(title, Inspector.RowDefinitions.Count);
             Grid.SetColumnSpan(title, 2);
-            AssetInspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
-            AssetInspector.Children.Add(title);
+            Inspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
+            Inspector.Children.Add(title);
 
             var type = (_asset?.Properties["Type"] as YamlScalarNode)?.Value ?? "Text";
             var typeField = new ComboBox {
@@ -546,13 +548,13 @@ namespace IgdrasilEditorLite.Views.Pages
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(10)
             };
-            Grid.SetRow(label, AssetInspector.RowDefinitions.Count);
-            AssetInspector.Children.Add(label);
+            Grid.SetRow(label, Inspector.RowDefinitions.Count);
+            Inspector.Children.Add(label);
 
-            Grid.SetRow(content, AssetInspector.RowDefinitions.Count);
+            Grid.SetRow(content, Inspector.RowDefinitions.Count);
             Grid.SetColumn(content, 1);
-            AssetInspector.Children.Add(content);
-            AssetInspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
+            Inspector.Children.Add(content);
+            Inspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
         }
 
         private void FileGrid_Select(object sender, MouseButtonEventArgs e)
@@ -568,9 +570,15 @@ namespace IgdrasilEditorLite.Views.Pages
             {
                 _filepath = AssetManager.FromAssetPath(rel);
                 UpdateAssetInspector();
-
                 if (e.ClickCount <= 1) return;
-                var asset = AssetPacker.GetAsset(rel);
+                var control = _controls.FirstOrDefault(c => c.Path == _filepath, null);
+                if (control != null)
+                {
+                    TabViewer.SelectedIndex = _controls.IndexOf(control);
+                    return;
+                }
+                
+                var asset = AssetPacker.GetAsset(rel, out var name);
                 if (asset?.GetType() == typeof(AssetBundle))
                 {
                     var guid = AssetManager.GetGuid(rel);
@@ -578,19 +586,19 @@ namespace IgdrasilEditorLite.Views.Pages
                         try { asset = ((AssetBundle)asset).Deserialize(guid.Value); } catch { }
                 }
                 
-                TabControl control = asset switch
+                control = asset switch
                 {
-                    Scene => new SceneEditor(_filepath, Editor),
-                    LocalizationTable => new LocalizationTableEditor(_filepath, Editor),
-                    AssetBundle => new AssetBundleEditor(_filepath, Editor),
-                    ImageAsset => new ImageEditor(_filepath, Editor),
-                    TextAsset => new TextEditor(_filepath, Editor),
-                    ShaderProgram or null => new CodeEditor(_filepath, Editor),
-                    _ => new HexEditor(_filepath, Editor)
+                    Scene => new SceneEditor(Editor, Inspector, _filepath, name),
+                    LocalizationTable => new LocalizationTableEditor(Editor, Inspector, _filepath),
+                    AssetBundle => new AssetBundleEditor(Editor, Inspector, _filepath),
+                    ImageAsset => new ImageEditor(Editor, Inspector, _filepath),
+                    TextAsset => new TextEditor(Editor, Inspector, _filepath),
+                    ShaderProgram or null => new CodeEditor(Editor, Inspector, _filepath),
+                    _ => new HexEditor(Editor, Inspector, _filepath)
                 };
-                Editor.Content = control;
                 _controls.Add(control);
                 UpdateTabViewer();
+                TabViewer.SelectedIndex = _controls.Count - 1;
             }
             else
             {
@@ -599,27 +607,32 @@ namespace IgdrasilEditorLite.Views.Pages
             }
         }
         
-        private void TabViewer_Select(object sender, MouseButtonEventArgs e)
+        private void TabViewer_Select(object sender, SelectionChangedEventArgs args)
         { 
-            var grid = (Grid) sender;
-            var index = TabViewer.Items.IndexOf(grid.Tag);
+            var index = TabViewer.SelectedIndex;
             if (index < 0) return;
-            if (index >= TabViewer.Items.Count) return;
+            
+            (Editor.Content as EditorControl)?.OnHide();
             Editor.Content = _controls[index];
             _filepath = _controls[index].Path;
             _filename = Path.GetFileName(_filepath);
             _asset = AssetManager.GetAssets()[AssetManager.ToAssetPath(_filepath)];
             UpdateAssetInspector();
+            _controls[index].OnShow();
         }
 
-        private void TabViewer_Dismiss(object sender, MouseButtonEventArgs e)
+        private void TabViewer_Close(object sender, RoutedEventArgs routedEventArgs)
         {  
-            var grid = (Grid) ((SymbolIcon) sender).Parent;
-            var index = TabViewer.Items.IndexOf(grid.Tag);
+            var item = (System.Windows.Controls.Button) sender;
+            var index = TabViewer.Items.IndexOf(item.Tag);
             if (index < 0) return;
             if (index >= TabViewer.Items.Count) return;
             if (ReferenceEquals(Editor.Content, _controls[index]))
+            {
+                (Editor.Content as EditorControl)?.OnHide();
+                (Editor.Content as EditorControl)?.OnClose();
                 Editor.Content = null;
+            }
             _controls.RemoveAt(index);
             UpdateTabViewer();
         }

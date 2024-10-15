@@ -13,13 +13,12 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using IgdrasilEditorLite.Models;
-using TabControl = IgdrasilEditorLite.Models.TabControl;
 
 namespace IgdrasilEditorLite.Views.Elements
 {
-    public partial class ImageEditor : TabControl
+    public partial class ImageEditor : EditorControl
     {
-        public ImageEditor(string path, ContentControl root) : base(path, root)
+        public ImageEditor(ContentControl root, Grid inspector, string path) : base(root, inspector, path)
         {
             InitializeComponent();
         }

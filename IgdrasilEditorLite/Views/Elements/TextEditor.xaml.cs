@@ -13,18 +13,18 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using IgdrasilEditorLite.Models;
-using TabControl = IgdrasilEditorLite.Models.TabControl;
 
 namespace IgdrasilEditorLite.Views.Elements
 {
-    /// <summary>
-    /// Логика взаимодействия для TextEditor.xaml
-    /// </summary>
-    public partial class TextEditor : TabControl
+    public partial class TextEditor : EditorControl
     {
-        public TextEditor(string path, ContentControl root) : base(path, root)
+        public TextEditor(ContentControl root, Grid inspector, string path) : base(root, inspector, path)
         {
             InitializeComponent();
         }
+
+        public override void OnShow() { }
+
+        public override void OnHide() { }
     }
 }

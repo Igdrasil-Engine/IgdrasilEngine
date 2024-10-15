@@ -2,22 +2,28 @@
 using System.Text;
 using System.Windows.Controls;
 using System.Windows.Input;
+using IgdrasilEditorLite.Models;
 using UI.SyntaxBox;
-using TabControl = IgdrasilEditorLite.Models.TabControl;
 
 namespace IgdrasilEditorLite.Views.Elements
 {
-    public partial class CodeEditor : TabControl
+    public partial class CodeEditor : EditorControl
     {
         public static ICommand CommentCommand = new RoutedCommand();
         public static ICommand UncommentCommand = new RoutedCommand();
         const string LINE_COMMENT = "//";
         
-        public CodeEditor(string path, ContentControl root) : base(path, root)
+        public CodeEditor(ContentControl root, Grid inspector, string path) : base(root, inspector, path)
         {
             InitializeComponent();
-            CodeTextBox.Text = File.ReadAllText(path);
+            Code.TextChanged += (_, _) => OnHide();
         }
+
+        public override void OnShow() =>
+            Code.Text = File.ReadAllText(Path);
+        public override void OnHide() =>
+            File.WriteAllText(Path, Code.Text);
+        
 
         private static int FindLineStart(TextLine Line)
         {
@@ -35,16 +41,16 @@ namespace IgdrasilEditorLite.Views.Elements
         private void OnCommentCommand(object sender, ExecutedRoutedEventArgs e)
         {
              int 
-                 selStart = CodeTextBox.SelectionStart,
-                selLength = CodeTextBox.SelectionLength,
+                 selStart = Code.SelectionStart,
+                selLength = Code.SelectionLength,
                 selEnd = selStart + selLength,
-                firstLine = CodeTextBox.GetLineIndexFromCharacterIndex(selStart),
+                firstLine = Code.GetLineIndexFromCharacterIndex(selStart),
                 lastLine = selLength > 0
-                    ? CodeTextBox.GetLineIndexFromCharacterIndex(selStart + selLength - 1)
+                    ? Code.GetLineIndexFromCharacterIndex(selStart + selLength - 1)
                     : firstLine;
 
             // Gets the currently selected lines
-            var affectedLines = CodeTextBox.Text.GetLines(firstLine, lastLine, out int totalLines).ToList();
+            var affectedLines = Code.Text.GetLines(firstLine, lastLine, out int totalLines).ToList();
 
             // These are the offset of the selection start/end from the END
             // of the first/last affected lines. They are used to reset the
@@ -67,32 +73,32 @@ namespace IgdrasilEditorLite.Views.Elements
 
             // Update the text
             var sb = new StringBuilder();
-            sb.Append(CodeTextBox.Text.Substring(0, affectedLines[0].StartIndex));
+            sb.Append(Code.Text.Substring(0, affectedLines[0].StartIndex));
             sb.Append(indentedBlock);
-            sb.Append(CodeTextBox.Text.Substring(affectedLines[affectedLines.Count - 1].StartIndex + affectedLines[affectedLines.Count - 1].Text.Length));
-            CodeTextBox.Text = sb.ToString();
+            sb.Append(Code.Text.Substring(affectedLines[affectedLines.Count - 1].StartIndex + affectedLines[affectedLines.Count - 1].Text.Length));
+            Code.Text = sb.ToString();
 
             // Reset the selection and caret
-            var firstAffected = CodeTextBox.Text.GetLines(firstLine, firstLine, out totalLines).Single();
-            var lastAffected = CodeTextBox.Text.GetLines(lastLine, lastLine, out totalLines).Single();
+            var firstAffected = Code.Text.GetLines(firstLine, firstLine, out totalLines).Single();
+            var lastAffected = Code.Text.GetLines(lastLine, lastLine, out totalLines).Single();
             selStart = firstAffected.EndIndex - selStartOffset;
             selEnd = lastAffected.EndIndex - selEndOffset;
             selLength = selEnd - selStart;
-            CodeTextBox.Select(selStart, selLength);
+            Code.Select(selStart, selLength);
         }
 
         private void OnUncommentCommand(object sender, ExecutedRoutedEventArgs e)
         {
              int
-                selStart = CodeTextBox.SelectionStart,
-                selLength = CodeTextBox.SelectionLength,
+                selStart = Code.SelectionStart,
+                selLength = Code.SelectionLength,
                 selEnd = selStart + selLength,
-                firstLine = CodeTextBox.GetLineIndexFromCharacterIndex(selStart),
+                firstLine = Code.GetLineIndexFromCharacterIndex(selStart),
                 lastLine = selLength > 0
-                    ? CodeTextBox.GetLineIndexFromCharacterIndex(selStart + selLength - 1)
+                    ? Code.GetLineIndexFromCharacterIndex(selStart + selLength - 1)
                     : firstLine;
 
-            var affectedLines = CodeTextBox.Text.GetLines(firstLine, lastLine, out int totalLines).ToList();
+            var affectedLines = Code.Text.GetLines(firstLine, lastLine, out int totalLines).ToList();
 
             // These are the offset of the selection start/end from the END
             // of the first/last affected lines. They are used to reset the
@@ -116,20 +122,20 @@ namespace IgdrasilEditorLite.Views.Elements
 
             // Update the text
             var sb = new StringBuilder();
-            sb.Append(CodeTextBox.Text.Substring(0, affectedLines[0].StartIndex));
+            sb.Append(Code.Text.Substring(0, affectedLines[0].StartIndex));
             sb.Append(unindentedBlock);
-            sb.Append(CodeTextBox.Text.Substring(affectedLines[affectedLines.Count - 1].StartIndex + affectedLines[affectedLines.Count - 1].Text.Length));
-            CodeTextBox.Text = sb.ToString();
+            sb.Append(Code.Text.Substring(affectedLines[affectedLines.Count - 1].StartIndex + affectedLines[affectedLines.Count - 1].Text.Length));
+            Code.Text = sb.ToString();
 
             // Reset the selection and caret
-            var firstAffected = CodeTextBox.Text.GetLines(firstLine, firstLine, out totalLines).Single();
-            var lastAffected = CodeTextBox.Text.GetLines(lastLine, lastLine, out totalLines).Single();
+            var firstAffected = Code.Text.GetLines(firstLine, firstLine, out totalLines).Single();
+            var lastAffected = Code.Text.GetLines(lastLine, lastLine, out totalLines).Single();
             selStart = Math.Max(firstAffected.StartIndex, firstAffected.EndIndex - selStartOffset);
             selEnd = Math.Max(
                 lastAffected.StartIndex,
                 lastAffected.EndIndex - selEndOffset);
             selLength = selEnd - selStart;
-            CodeTextBox.Select(selStart, selLength);
+            Code.Select(selStart, selLength);
         }
     }
 }
