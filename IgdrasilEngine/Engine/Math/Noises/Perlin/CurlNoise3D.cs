@@ -7,8 +7,8 @@ namespace IgdrasilEngine.Engine.Math.Noises.Perlin;
 
 public class CurlNoise3D : INoise<Vector3, Vector3>
 {
-    [SerializableField] private readonly GradientNoise3D _noise1;
-    [SerializableField] private readonly GradientNoise3D _noise2;
+    [SerializableField, ShowInInspector] private readonly GradientNoise3D _noise1;
+    [SerializableField, ShowInInspector] private readonly GradientNoise3D _noise2;
 
     public CurlNoise3D(GradientNoise3D noise1, GradientNoise3D noise2)
     {

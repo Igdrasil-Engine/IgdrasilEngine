@@ -178,11 +178,7 @@ public class AssetBundle
         if (objects.TryGetValue(guid, out var obj)) return obj;
         var block = this[guid];
         
-        try {
-            obj = Activator.CreateInstance(block.Type, true) ?? throw new ArgumentNullException();
-        }catch (MissingMethodException) {
-            obj = RuntimeHelpers.GetUninitializedObject(block.Type);
-        }
+        obj = block.Type.CreateInstance(true);
         objects.Add(guid, obj);
         if (obj is GameObject gameObject) gameObject.GUID = guid;
 
@@ -254,6 +250,8 @@ public class AssetBundle
 
         return obj;
     }
+
+    
 
     public string ToString(IAssetBundleSerializer serializer)
     {

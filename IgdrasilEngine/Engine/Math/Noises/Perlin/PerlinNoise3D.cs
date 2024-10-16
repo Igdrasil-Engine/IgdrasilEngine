@@ -6,7 +6,7 @@ namespace IgdrasilEngine.Engine.Math.Noises.Perlin;
 
 public class PerlinNoise3D : INoise<Vector3, float>
 {
-    [SerializableField] private readonly ulong _seed;
+    [SerializableField, ShowInInspector] private readonly ulong _seed;
 
     public PerlinNoise3D(ulong seed)
     {

@@ -7,8 +7,8 @@ namespace IgdrasilEngine.Engine.Math.Box;
 [Serializable]
 public struct Box3
 {
-    [SerializableField] public Vector3 Min;
-    [SerializableField] public Vector3 Max;
+    [SerializableField, ShowInInspector] public Vector3 Min;
+    [SerializableField, ShowInInspector] public Vector3 Max;
 
     public Vector3 Center => (Min + Max) * 0.5f;
     public Vector3 Size => Max - Min;

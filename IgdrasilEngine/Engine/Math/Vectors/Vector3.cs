@@ -6,9 +6,9 @@ namespace IgdrasilEngine.Engine.Math.Vectors;
 [Serializable]
 public struct Vector3
 {
-    [SerializableField] public float X;
-    [SerializableField] public float Y;
-    [SerializableField] public float Z;
+    [SerializableField, ShowInInspector] public float X;
+    [SerializableField, ShowInInspector] public float Y;
+    [SerializableField, ShowInInspector] public float Z;
     public float LengthSquared => X * X + Y * Y + Z * Z;
     public float Length => MathF.Sqrt(LengthSquared);
     public Vector3 Normalized => X == 0 && Y == 0 && Z == 0 ? this : this / Length;

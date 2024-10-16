@@ -6,10 +6,10 @@ namespace IgdrasilEngine.Engine.Math.Vectors;
 [Serializable]
 public struct Vector4
 {
-    [SerializableField] public float X;
-    [SerializableField] public float Y;
-    [SerializableField] public float Z;
-    [SerializableField] public float W;
+    [SerializableField, ShowInInspector] public float X;
+    [SerializableField, ShowInInspector] public float Y;
+    [SerializableField, ShowInInspector] public float Z;
+    [SerializableField, ShowInInspector] public float W;
     public float LengthSquared => X * X + Y * Y + Z * Z + W * W;
     public float Length => MathF.Sqrt(LengthSquared);
     

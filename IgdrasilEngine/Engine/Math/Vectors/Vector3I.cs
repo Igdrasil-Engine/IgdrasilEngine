@@ -5,9 +5,9 @@ namespace IgdrasilEngine.Engine.Math.Vectors;
 [Serializable]
 public struct Vector3I
 {
-    [SerializableField] public int X;
-    [SerializableField] public int Y;
-    [SerializableField] public int Z;
+    [SerializableField, ShowInInspector] public int X;
+    [SerializableField, ShowInInspector] public int Y;
+    [SerializableField, ShowInInspector] public int Z;
     
     public Vector3I(int x, int y, int z)
     {

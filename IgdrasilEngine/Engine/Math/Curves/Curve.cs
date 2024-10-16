@@ -4,7 +4,7 @@ namespace IgdrasilEngine.Engine.Math.Curves;
 
 public abstract class Curve<TOut, TPoint>
 {
-    [SerializableField] protected readonly List<TPoint> Points;
+    [SerializableField, ShowInInspector] protected readonly List<TPoint> Points;
 
     protected Curve()
     {
