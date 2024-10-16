@@ -4,15 +4,11 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>wpfui-icon.ico</ApplicationIcon>
+    <ApplicationIcon>IgdrasilLogo.ico</ApplicationIcon>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Content Include="wpfui-icon.ico" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="LivetCask" Version="4.0.2" />
@@ -44,11 +40,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\wpfui-icon-256.png" />
-    <Resource Include="Assets\wpfui-icon-1024.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.Build" Version="17.11.4" ExcludeAssets="runtime" />
     <PackageReference Include="Microsoft.Build.Locator" Version="1.7.8" />
   </ItemGroup>
@@ -63,6 +54,13 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\IgdrasilLogo.png" />
+    <Resource Include="Assets\IgdrasilLogo.png" />
+    <None Remove="Assets\IgdrasilLogo.svg" />
+    <Resource Include="Assets\IgdrasilLogo.svg" />
   </ItemGroup>
 
 </Project>
