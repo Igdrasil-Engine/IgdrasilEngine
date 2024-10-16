@@ -1,4 +1,4 @@
-![Igdrasil Engine Logo](./Content/Images/IgdrasilLogo.svg "Igdrasil Engine Logo" =250x)
+![Igdrasil Engine Logo](./Content/Images/IgdrasilLogo.svg "Igdrasil Engine Logo")
 #  Igdrasil Engine
 
 
