@@ -1,4 +1,8 @@
-﻿using IgdrasilEngine.Engine.Utils;
+﻿using System.IO.Compression;
+using IgdrasilAuto.Editor.Assets;
+using IgdrasilEngine.Engine.IO.AssetBundle;
+using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
+using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
 using YamlDotNet.RepresentationModel;
 
@@ -37,12 +41,12 @@ public static class AssetManager
                     Assets[rel] = new Asset(Assets[key].Guid, hash, Assets[key].Properties);
                     Assets.Remove(key);
                 }
-                else Assets.Add(rel, new Asset(Guid.NewGuid(), hash, new YamlMappingNode()));
+                else 
+                    Assets.Add(rel, new Asset(Guid.NewGuid(), hash, GenerateProperties(file)));
             }
         }
         
-        foreach (var key in Assets.Branches.Where(key => !Path.Exists(FromAssetPath(key))))
-            Assets.Remove(key);
+        Assets.Remove(path => !Path.Exists(FromAssetPath(path)));
     }
 
     public static string ToAssetPath(string path)
@@ -57,6 +61,11 @@ public static class AssetManager
     public static YamlMappingNode? GetProperties(string path)
     {
         return Assets[path]?.Properties;
+    }
+
+    public static Guid? GetGuid(string path)
+    {
+        return Assets[path]?.Guid;
     }
     public static void ChangeGuid(string path, Guid guid)
     {
@@ -74,6 +83,14 @@ public static class AssetManager
         Assets.Remove(file);
         File.Delete(file);
     }
+    public static void AddAsset(string path, Guid guid)
+    {
+        string hash;
+        using(var stream = File.OpenRead(path))
+            hash = Hash.GenerateSha256(stream);
+        Assets.Add(ToAssetPath(path), new Asset(guid, hash, GenerateProperties(path)));
+    }
+        
 
     public static void SaveAssetRegistry(string path)
     {
@@ -116,6 +133,116 @@ public static class AssetManager
     }
     
     public static IReadOnlyResourceTree<Asset> GetAssets() => Assets;
+    
+    private static YamlMappingNode GenerateProperties(string path)
+    {
+        var properties = new YamlMappingNode();
+        var extension = Path.GetExtension(path);
+        switch (extension)
+        {
+            // Containers
+            case ".scene": {
+                properties.Add("Content", "Scene"); 
+                SetContainerProperties(path, properties);
+                break;
+            }
+            case ".lang": {
+                properties.Add("Content", "Localization"); 
+                SetContainerProperties(path, properties);
+                break;
+            }
+            case ".asset": {
+                SetContainerProperties(path, properties);
+                break;
+            }
+            
+            // Shaders
+            case ".shader":
+                properties.Add("Type", "Shader");
+                break;
+            case ".csh":
+                properties.Add("Type", "Compiled Shader");
+                break;
+            
+            // Image
+            case ".nic":
+            case ".png":
+            case ".jpg":
+            case ".jpeg":
+            case ".bmp":
+            case ".tga":
+            case ".hdr": {
+                properties.Add("Type", "Image");
+                properties.Add("Codec", extension.Equals(".jpg", 
+                    StringComparison.InvariantCultureIgnoreCase) 
+                    ? "JPEG" : extension[1..].ToUpper());
+                break;
+            }
+            
+            // Code
+            case ".cs":
+                properties.Add("Type", "Code");
+                break;
+            
+            // Text
+            case ".txt":
+                properties.Add("Type", "Text");
+                break;
+            
+            // Container Or Text
+            case ".json":
+            case ".yaml":
+            case ".xml":
+                try {
+                    SetContainerProperties(path, properties);
+                } catch {
+                    properties.Add("Type", "Text");
+                }
+                break;
+            
+            // Container Or Binary
+            default:
+                try {
+                    SetContainerProperties(path, properties);
+                } catch {
+                    properties.Add("Type", "Binary");
+                }
+                break;
+        }
+        return properties;
+    }
+
+    private static void SetContainerProperties(string path, YamlMappingNode properties)
+    {
+        var serializer = ComputeSerializerType(path);
+        properties.Add("Type", "Container");
+        if (serializer is "Compressed")
+        {
+            properties.Add("CompressionLevel", CompressionLevel.Optimal.ToString());
+            serializer = "Binary";
+        }
+        properties.Add("Serializer", serializer);
+    }
+
+    private static Dictionary<IAssetBundleSerializer, string> Serializers { get; } = new(){
+        {new AssetBundleBinarySerializer(), "Binary"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal), "Compressed"},
+        {new AssetBundleJsonSerializer(), "Json"},
+        {new AssetBundlePropertySerializer(), "Property"},
+        {new AssetBundleXmlSerializer(), "Xml"},
+        {new AssetBundleYamlSerializer(), "Yaml"}
+    };
+    private static string ComputeSerializerType(string path)
+    {
+        var data = File.ReadAllBytes(path);
+        foreach (var (serializer, type) in Serializers)
+            try {
+                serializer.Deserialize(data);
+                return type;
+            } catch { }
+        
+        throw new NotSupportedException("Could not find serializer type for " + path);
+    }
 
     public class Asset
     {
@@ -154,5 +281,5 @@ public static class AssetManager
         {
             return HashCode.Combine(Guid, Hash, Properties);
         }
-    } 
+    }
 }

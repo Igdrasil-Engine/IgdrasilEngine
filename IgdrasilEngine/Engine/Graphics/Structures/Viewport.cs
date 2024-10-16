@@ -16,8 +16,7 @@ public class Viewport
     private Box3 _view;
     private ICameraProjection? _projection;
 
-    [ShowInInspector]
-    [SerializableField]
+    [ShowInInspector, SerializableField]
     public Vector2I ViewRect
     {
         get => _viewRect;
@@ -31,8 +30,9 @@ public class Viewport
             View = new Box3(center - size, center + size);
         }
     }
-
-    [ShowInInspector] [SerializableField] public Box3 View 
+    
+    [SerializableField] 
+    public Box3 View 
     { 
         get => _view;
         set
@@ -42,7 +42,8 @@ public class Viewport
         }
     }
     public Transform? Transform { get; set; }
-    [ShowInInspector] [SerializableField] public CameraProjections Projection
+    [ShowInInspector, SerializableField] 
+    public CameraProjections Projection
     {
         get
         {
@@ -67,8 +68,8 @@ public class Viewport
         }
     }
 
-    [ShowInInspector] [SerializableField] public bool AutoResize { get; set; } = true;
-    [ShowInInspector] [SerializableField] public bool RecomputeView { get; set; } = true;
+    [ShowInInspector, SerializableField] public bool AutoResize { get; set; } = true;
+    [ShowInInspector, SerializableField] public bool RecomputeView { get; set; } = true;
     
     private Viewport() { }
 

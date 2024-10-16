@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using IgdrasilAuto.Editor.Tools;
 using IgdrasilEditorLite.Tools.Building.Graph;
+using IgdrasilEditorLite.Tools.Building.Graph.Nodes.Operations;
 using IgdrasilEditorLite.ViewModels;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
@@ -48,6 +49,7 @@ public static class ProjectManager
         
         _project = new Project(ProjectCollection.GlobalProjectCollection);
         Graph = new BuildGraph();
+        Graph.Add(new BuildProject());
         
         _project.SetProperty("OutputType", "Exe");
         _project.SetProperty("Nullable", "enable");

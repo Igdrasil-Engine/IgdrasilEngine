@@ -19,9 +19,9 @@ namespace IgdrasilEditorLite.Views.Elements
     /// <summary>
     /// Логика взаимодействия для LocalizationEditor.xaml
     /// </summary>
-    public partial class LocalizationTableEditor : FileControl
+    public partial class LocalizationTableEditor : EditorControl
     {
-        public LocalizationTableEditor(string path) : base(path)
+        public LocalizationTableEditor(ContentControl root, Grid inspector, string path) : base(root, inspector, path)
         {
             InitializeComponent();
         }

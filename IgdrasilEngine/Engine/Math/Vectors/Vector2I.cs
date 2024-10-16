@@ -5,8 +5,8 @@ namespace IgdrasilEngine.Engine.Math.Vectors;
 [Serializable]
 public struct Vector2I : IEquatable<Vector2I>
 {
-    [SerializableField] public int X;
-    [SerializableField] public int Y;
+    [SerializableField, ShowInInspector] public int X;
+    [SerializableField, ShowInInspector] public int Y;
 
     public Vector2I(int x, int y)
     {

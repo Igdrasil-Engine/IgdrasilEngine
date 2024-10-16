@@ -5,12 +5,17 @@ namespace IgdrasilEngine.Engine.Math.Distributions;
 
 public class NormalDistribution : IDistribution
 {
-    [SerializableField] public float Mean { get; }
-    [SerializableField] public float StandardDeviation { get; }
-    [SerializableField] private readonly float _dispersion2;
-    [SerializableField] private readonly float _const;
+    [SerializableField, ShowInInspector] public float Mean { get; }
+    [SerializableField, ShowInInspector] public float StandardDeviation { get; }
+    private readonly float _dispersion2;
+    private readonly float _const;
     private const float ApproxConst = 1.1785113f;
 
+    private NormalDistribution()
+    {
+        _dispersion2 = 2 * StandardDeviation * StandardDeviation;
+        _const = 1f / MathF.Sqrt(MathF.PI * _dispersion2);
+    }
     public NormalDistribution(float mean, float standardDeviation)
     {
         Mean = mean;

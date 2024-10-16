@@ -14,7 +14,7 @@ public class EncodeJson : BuildNode
     [Port(PortType.Input)]
     private JsonNode Node;
     
-    [ShowInInspector]
+    [Port(PortType.Input), ShowInInspector]
     private bool PrettyPrint;
     
     [Port(PortType.Output)]

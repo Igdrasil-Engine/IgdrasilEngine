@@ -45,6 +45,7 @@ public static class IgdrasilLoader
             var name = Path.GetFileNameWithoutExtension(path);
             
             var asset = AssetPacker.GetAsset(path, properties, false, ref name);
+            if (asset == null) continue;
             if (asset is not AssetBundle bundle)
                 Bundle.Serialize(guid, asset);
             else
@@ -74,7 +75,7 @@ public static class IgdrasilLoader
 
         foreach (var item in registry.Items)
         {
-            var obj = Bundle.Deserialize(item.Guid);
+            if (!Bundle.TryDeserialize(item.Guid, out var obj)) continue;
             switch (obj)
             {
                 case AudioAsset image:
@@ -99,6 +100,8 @@ public static class IgdrasilLoader
                     break;
                 case Scene scene:
                     SceneManager.Add(item.Name, scene);
+                    break;
+                case CodeAsset: 
                     break;
                 default:
                     Resources.Add(item.Path, obj);

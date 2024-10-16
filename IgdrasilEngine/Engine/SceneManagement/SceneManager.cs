@@ -5,7 +5,7 @@ namespace IgdrasilEngine.Engine.SceneManagement;
 
 public static class SceneManager
 {
-    internal static Scene? Current { get; private set; }
+    public static Scene? Current { get; private set; }
     private static Dictionary<string, Scene> _scenes = new();
     private static readonly AssetBundle CopyBuffer = new();
     
@@ -17,6 +17,11 @@ public static class SceneManager
     public static void Add(string name, Scene scene)
     {
         _scenes.Add(name, scene);
+    }
+    public static void Replace(string name, Scene scene)
+    {
+        if (!_scenes.ContainsKey(name)) return;
+        _scenes[name] = scene;
     }
     
     public static bool Load(int id)
@@ -85,11 +90,17 @@ public static class SceneManager
         Physics.Physics.Load(Current);
         Current.Start();
     }
-    private static void Unload()
+    public static void Unload()
     {
         if (Current == null) return;
         Current.End();
         Physics.Physics.Unload();
         Current = null;
+    }
+
+    public static void Clear()
+    {
+        Unload();
+        _scenes.Clear();
     }
 }

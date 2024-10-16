@@ -15,6 +15,7 @@ using IgdrasilEditorLite.Tools.Building;
 using IgdrasilEditorLite.Tools.Building.Graph;
 using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
 using IgdrasilEditorLite.Tools.Building.Graph.Nodes.Input;
+using IgdrasilEditorLite.Tools.Utils;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
@@ -118,7 +119,7 @@ namespace IgdrasilEditorLite.ViewModels.Pages
             {
                 var attribute = type.GetCustomAttribute<NodeAttribute>();
                 if (attribute == null) continue;
-                tree[Path.Join(attribute.Path, attribute.Name ?? type.Name)] = type;
+                tree[Path.Join(attribute.Path, attribute.Name ?? type.Name.SplitCamelCase())] = type;
             }
             AddNodeMenu = BuildTree(tree);
             Reload();

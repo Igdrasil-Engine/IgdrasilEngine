@@ -36,6 +36,11 @@
     <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
     <ProjectReference Include="..\IgdrasilSteamworks\IgdrasilSteamworks.csproj" />
     <ProjectReference Include="..\NodeGraph.NET6\NodeGraph.NET6.csproj" />
+    <ProjectReference Include="..\UI.SyntaxBox\UI.SyntaxBox.csproj">
+      <Project>{092063a5-5be7-42a8-b9ce-c8cab526240d}</Project>
+      <Name>UI.SyntaxBox</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\WPFHexaEditor\WpfHexEditorCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -49,7 +54,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Tools\Building\Graph\Nodes\Math\" />
+    <Folder Include="Tools\Building\Graph\Nodes\Stream\Writer\" />
+    <Folder Include="ViewModels\Elements\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Update="Resources.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
 
 </Project>

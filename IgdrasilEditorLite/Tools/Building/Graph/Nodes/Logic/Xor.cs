@@ -1,14 +1,15 @@
 ﻿using System.IO;
 using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
+using IgdrasilEngine.Editor.Attributes;
 
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Logic;
 
 [Node("Logic")]
 public class Xor : BuildNode
 {
-    [Port(PortType.Input)]
+    [Port(PortType.Input), ShowInInspector]
     private bool A;
-    [Port(PortType.Input)]
+    [Port(PortType.Input), ShowInInspector]
     private bool B;
     
     [Port(PortType.Output)]

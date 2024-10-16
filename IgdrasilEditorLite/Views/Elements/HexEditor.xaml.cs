@@ -1,29 +1,18 @@
-﻿using IgdrasilEditorLite.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+﻿using System.Windows.Controls;
+using IgdrasilEditorLite.Models;
 
 namespace IgdrasilEditorLite.Views.Elements
 {
-    /// <summary>
-    /// Логика взаимодействия для HexEditor.xaml
-    /// </summary>
-    public partial class HexEditor : FileControl
+    public partial class HexEditor : EditorControl
     {
-        public HexEditor(string path) : base(path)
+        public HexEditor(ContentControl root, Grid inspector, string path) : base(root, inspector, path)
         {
             InitializeComponent();
+            
         }
+        public override void OnShow() =>
+            Hex.FileName = Path;
+        public override void OnHide() =>
+            Hex.FileName = null;
     }
 }

@@ -16,14 +16,15 @@ using IgdrasilEditorLite.Models;
 
 namespace IgdrasilEditorLite.Views.Elements
 {
-    /// <summary>
-    /// Логика взаимодействия для TextEditor.xaml
-    /// </summary>
-    public partial class TextEditor : FileControl
+    public partial class TextEditor : EditorControl
     {
-        public TextEditor(string path) : base(path)
+        public TextEditor(ContentControl root, Grid inspector, string path) : base(root, inspector, path)
         {
             InitializeComponent();
         }
+
+        public override void OnShow() { }
+
+        public override void OnHide() { }
     }
 }

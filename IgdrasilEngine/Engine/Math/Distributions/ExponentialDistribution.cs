@@ -5,7 +5,7 @@ namespace IgdrasilEngine.Engine.Math.Distributions;
 
 public class ExponentialDistribution : IDistribution
 {
-    [SerializableField] private float Alpha { get; }
+    [SerializableField, ShowInInspector] private float Alpha { get; }
     public ExponentialDistribution(float alpha)
     {
         Alpha = alpha;

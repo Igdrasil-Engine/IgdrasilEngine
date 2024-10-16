@@ -7,11 +7,13 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Input;
 using IgdrasilEditorLite.Tools.Building.Graph;
 using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
+using IgdrasilEditorLite.Tools.Utils;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Wpf.Ui.Controls;
@@ -183,7 +185,7 @@ namespace IgdrasilEditorLite.ViewModels
             var type = node.GetType();
             var nodeAttribute = type.GetCustomAttribute<NodeAttribute>();
             if (nodeAttribute != null)
-                Name = nodeAttribute.Name ?? type.Name;
+                Name = nodeAttribute.Name ?? type.Name.SplitCamelCase();
 
             var grid = new Grid();
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -220,17 +222,19 @@ namespace IgdrasilEditorLite.ViewModels
             switch (attribute.Type)
             {
                 case PortType.Input:
-                    _Inputs.Add(new NodeInputViewModel(type(),attribute.Name ?? info.Name,
+                    _Inputs.Add(new NodeInputViewModel(type(), 
+                        attribute.Name ?? info.Name.SplitCamelCase(),
                         allowToConnectMultiple.Invoke()));
                     break;
                 case PortType.Output:
-                    _Outputs.Add(new NodeOutputViewModel(type(), attribute.Name ?? info.Name));
+                    _Outputs.Add(new NodeOutputViewModel(type(), 
+                        attribute.Name ?? info.Name.SplitCamelCase()));
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
         }
-
+        
         private void AddFieldInInspector(Grid grid, ShowInInspectorAttribute attribute, MemberInfo info,
             Func<object?> getValue, Action<object?> setValue, Type dataType)
         {
@@ -238,7 +242,7 @@ namespace IgdrasilEditorLite.ViewModels
             
             var label = new Label
             {
-                Content = info.Name,
+                Content = info.Name.SplitCamelCase(),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalContentAlignment = VerticalAlignment.Center,
                 HorizontalContentAlignment = HorizontalAlignment.Center

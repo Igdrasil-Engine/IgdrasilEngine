@@ -6,7 +6,7 @@ using IgdrasilEngine.Editor.Attributes;
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Filesystem;
 
 
-[Node("Filesystem", "Delete File")]
+[Node("Filesystem")]
 public class DeleteFile : BuildNode
 {
     [Port(PortType.Input), ShowInInspector]

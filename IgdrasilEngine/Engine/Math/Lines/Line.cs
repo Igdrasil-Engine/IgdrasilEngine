@@ -5,8 +5,8 @@ namespace IgdrasilEngine.Engine.Math.Lines;
 
 public struct Line
 {
-    [SerializableField] public Vector2 Start;
-    [SerializableField] public Vector2 End;
+    [SerializableField, ShowInInspector] public Vector2 Start;
+    [SerializableField, ShowInInspector] public Vector2 End;
 
     public Line(Vector2 start, Vector2 end)
     {

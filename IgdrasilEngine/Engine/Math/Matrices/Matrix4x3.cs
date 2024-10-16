@@ -6,18 +6,18 @@ namespace IgdrasilEngine.Engine.Math.Matrices;
 [Serializable]
 public struct Matrix4x3
 {
-	[SerializableField] public readonly float M11;
-	[SerializableField] public readonly float M12;
-	[SerializableField] public readonly float M13;
-	[SerializableField] public readonly float M14;
-	[SerializableField] public readonly float M21;
-	[SerializableField] public readonly float M22;
-	[SerializableField] public readonly float M23;
-	[SerializableField] public readonly float M24;
-	[SerializableField] public readonly float M31;
-	[SerializableField] public readonly float M32;
-	[SerializableField] public readonly float M33;
-	[SerializableField] public readonly float M34;
+	[SerializableField, ShowInInspector] public readonly float M11;
+	[SerializableField, ShowInInspector] public readonly float M12;
+	[SerializableField, ShowInInspector] public readonly float M13;
+	[SerializableField, ShowInInspector] public readonly float M14;
+	[SerializableField, ShowInInspector] public readonly float M21;
+	[SerializableField, ShowInInspector] public readonly float M22;
+	[SerializableField, ShowInInspector] public readonly float M23;
+	[SerializableField, ShowInInspector] public readonly float M24;
+	[SerializableField, ShowInInspector] public readonly float M31;
+	[SerializableField, ShowInInspector] public readonly float M32;
+	[SerializableField, ShowInInspector] public readonly float M33;
+	[SerializableField, ShowInInspector] public readonly float M34;
 
 	public Matrix4x3(
 		float m11, float m12, float m13, float m14, 

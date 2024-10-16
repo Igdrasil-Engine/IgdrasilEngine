@@ -6,12 +6,12 @@ namespace IgdrasilEngine.Engine.Math.Matrices;
 [Serializable]
 public struct Matrix3x2
 {
-	[SerializableField] public readonly float M11;
-	[SerializableField] public readonly float M12;
-	[SerializableField] public readonly float M13;
-	[SerializableField] public readonly float M21;
-	[SerializableField] public readonly float M22;
-	[SerializableField] public readonly float M23;
+	[SerializableField, ShowInInspector] public readonly float M11;
+	[SerializableField, ShowInInspector] public readonly float M12;
+	[SerializableField, ShowInInspector] public readonly float M13;
+	[SerializableField, ShowInInspector] public readonly float M21;
+	[SerializableField, ShowInInspector] public readonly float M22;
+	[SerializableField, ShowInInspector] public readonly float M23;
 
 	public Matrix3x2(
 		float m11, float m12, float m13, 

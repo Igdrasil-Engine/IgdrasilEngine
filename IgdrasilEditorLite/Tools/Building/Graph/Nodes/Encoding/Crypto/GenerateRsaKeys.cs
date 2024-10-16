@@ -1,0 +1,25 @@
+﻿using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
+using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Utils;
+
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Encoding.Crypto;
+
+[Node("Encoding/Encryption")]
+public class GenerateRsaKeys : BuildNode
+{
+    [Port(PortType.Input), ShowInInspector]
+    public int KeySize = 512;
+    
+    [Port(PortType.Output)]
+    public byte[] PrivateKey;
+    [Port(PortType.Output)]
+    public byte[] PublicKey;
+    
+    public override void Execute() =>
+        Encryption.RsaGenerateKeys(out PrivateKey, out PublicKey, KeySize);
+
+
+    public override byte[] Serialize() => BitConverter.GetBytes(KeySize);
+
+    public override void Deserialize(byte[] data) => KeySize = BitConverter.ToInt32(data, 0);
+}

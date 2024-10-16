@@ -1,0 +1,23 @@
+﻿using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
+
+namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Logic;
+
+[Node("Math", "Bitwise Or")]
+public class BitwiseOr : BuildNode
+{ 
+    [Port(PortType.Input)]
+    private dynamic A;
+    [Port(PortType.Input)]
+    private dynamic B;
+    
+    [Port(PortType.Output)]
+    private dynamic Result;
+    public override void Execute()
+    {
+        Result = A | B;
+    }
+
+    public override byte[] Serialize() => [];
+
+    public override void Deserialize(byte[] data) {}
+}

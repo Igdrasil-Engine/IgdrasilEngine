@@ -11,7 +11,9 @@ public class BuildProject : BuildNode
     
     public override void Execute()
     {
-        ProjectManager.Project?.Build(Loggers);
+        if (ProjectManager.Project == null) return;
+        ProjectManager.Project.IsBuildEnabled = true;
+        ProjectManager.Project.Build(Loggers);
     }
 
     public override byte[] Serialize() => [];

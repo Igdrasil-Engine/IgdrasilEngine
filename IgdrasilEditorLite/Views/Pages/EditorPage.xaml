@@ -1,0 +1,134 @@
+﻿<Page
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      x:Class="IgdrasilEditorLite.Views.Pages.EditorPage"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:glob="clr-namespace:System.Globalization;assembly=System.Runtime"
+      xmlns:helpers="clr-namespace:IgdrasilEditorLite.Helpers"
+      mc:Ignorable="d"
+      Title="Scene Editor"
+      ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
+      ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+
+
+    <Page.Resources>
+        <helpers:MathConverter x:Key="MathConverter" />
+    </Page.Resources>
+    <Grid x:Name="Root">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="2*" />
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <TabControl x:Name="TabViewer" Margin="10" 
+                          Background="Transparent"
+                          HorizontalAlignment="Stretch"
+                          SelectionChanged="TabViewer_Select"
+                          HorizontalContentAlignment="Stretch">
+                <TabControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </TabControl.ItemsPanel>
+                <TabControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel LastChildFill="True" 
+                                   MinWidth="200" Height="20" 
+                                   HorizontalAlignment="Stretch">
+                            <ContentControl Content="{Binding Image}"
+                                            Foreground="White" Margin="5 0"/>
+                            <Button 
+                                Tag="{Binding}"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                VerticalAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Focusable="False"
+                                DockPanel.Dock="Right"
+                                Click="TabViewer_Close">
+                                <Button.Content>
+                                    <ui:SymbolIcon Symbol="Dismiss24" Foreground="White"/>
+                                </Button.Content>
+                            </Button>
+                            
+                            <ui:TextBlock Text="{Binding Title}" Foreground="White"
+                                          DockPanel.Dock="Left" 
+                                          VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </DataTemplate>
+                </TabControl.ItemTemplate>
+                <TabControl.ContentTemplate>
+                    <DataTemplate>
+                        <ui:TextBlock Text="{Binding Title}" 
+                                      Foreground="White" VerticalAlignment="Center"/>
+                    </DataTemplate>
+                </TabControl.ContentTemplate>
+            </TabControl>
+            <ContentControl Grid.Row="1" x:Name="Editor" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            MaxHeight="{Binding 
+                            Path=ActualHeight, 
+                            ElementName=Root, 
+                            Converter={StaticResource MathConverter},
+                            ConverterCulture={x:Static glob:CultureInfo.InvariantCulture},
+                            ConverterParameter=(@VALUE*2/3)}"/>
+            <GridSplitter Grid.Row="2" Height="3" ResizeBehavior="PreviousAndNext" 
+                          VerticalAlignment="Center" HorizontalAlignment="Stretch"  />
+            <Grid Grid.Row="3" Background="Transparent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="100"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="4*" MinWidth="100"/>
+                </Grid.ColumnDefinitions>
+                <TreeView x:Name="FileTree" Margin="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                <GridSplitter Grid.Column="1" ResizeBehavior="PreviousAndNext" Width="3" HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
+                <ItemsControl Grid.Column="2" x:Name="FileGrid" Margin="10" Background="Transparent"
+                              HorizontalAlignment="Stretch" 
+                              VerticalAlignment="Stretch">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Tag="{Binding}" Background="Transparent"
+                                  ContextMenu="{Binding Menu}" 
+                                  MouseLeftButtonDown="FileGrid_Select" Margin="5">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <ContentControl Content="{Binding Image}" Foreground="White"/>
+                                <ui:TextBlock Grid.Row="1" Text="{Binding Title}" Foreground="White" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </Grid>
+        <GridSplitter Grid.Column="1" Width="3" ResizeBehavior="PreviousAndNext" 
+                      HorizontalAlignment="Center" VerticalAlignment="Stretch" />
+        <ScrollViewer Grid.Column="2" PanningMode="VerticalOnly" 
+                      Height="{Binding ActualHeight, ElementName=Root}" 
+                      VerticalAlignment="Stretch" Background="Transparent">
+            <Grid x:Name="Inspector"  Background="Transparent"
+                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                  ScrollViewer.CanContentScroll="True" 
+                  ScrollViewer.PanningMode="VerticalOnly">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Page>

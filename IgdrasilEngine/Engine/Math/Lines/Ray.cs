@@ -5,9 +5,9 @@ namespace IgdrasilEngine.Engine.Math.Lines;
 
 public struct Ray
 {
-    [SerializableField] public Vector2 Origin;
-    [SerializableField] public Vector2 Direction;
-    [SerializableField] public float Length;
+    [SerializableField, ShowInInspector] public Vector2 Origin;
+    [SerializableField, ShowInInspector] public Vector2 Direction;
+    [SerializableField, ShowInInspector] public float Length;
 
     public Ray(Vector2 origin, Vector2 direction, float length = float.PositiveInfinity)
     {

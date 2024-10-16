@@ -42,7 +42,12 @@ public static class IgdrasilEngine
             InputSystem.UpdateSystem();
             TaskManager.Wait();
         };
-        Window.Closing += TaskManager.Stop;
+        Window.Closing += () =>
+        {
+            TaskManager.Stop();
+            SceneManager.Clear();
+            Resources.Clear();
+        };
         Window.Run();
     }
 

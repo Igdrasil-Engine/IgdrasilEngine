@@ -14,7 +14,7 @@ public class EncodeYaml : BuildNode
     [Port(PortType.Input)]
     private YamlStream Encoder;
     
-    [ShowInInspector]
+    [Port(PortType.Input), ShowInInspector]
     private bool AssignAnchors;
     
     [Port(PortType.Output)]

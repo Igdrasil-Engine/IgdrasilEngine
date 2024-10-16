@@ -16,9 +16,9 @@ using IgdrasilEditorLite.Models;
 
 namespace IgdrasilEditorLite.Views.Elements
 {
-    public partial class ImageEditor : FileControl
+    public partial class ImageEditor : EditorControl
     {
-        public ImageEditor(string path) : base(path)
+        public ImageEditor(ContentControl root, Grid inspector, string path) : base(root, inspector, path)
         {
             InitializeComponent();
         }

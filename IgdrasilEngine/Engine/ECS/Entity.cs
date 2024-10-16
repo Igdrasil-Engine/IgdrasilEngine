@@ -10,6 +10,7 @@ namespace IgdrasilEngine.Engine.ECS;
 
 public sealed class Entity : GameObject, IAssetSerializable
 {
+    [SerializableField] public string Name = "";
     [SerializableField] public bool IsActive = true;
     private readonly Dictionary<Type, List<Component>> _components = new();
     [SerializableField("TaggedComponents")] private readonly Dictionary<string, Component> _taggedComponents = new();
@@ -103,9 +104,9 @@ public sealed class Entity : GameObject, IAssetSerializable
     {
         return _taggedComponents.Keys;
     }
-    public IEnumerable<List<Component>> GetComponents()
+    public IEnumerable<Component> GetComponents()
     {
-        return _components.Values;
+        return _components.Values.SelectMany(list => list).Distinct();
     }
 
     public void Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)

@@ -4,7 +4,7 @@ using IgdrasilEngine.Editor.Attributes;
 
 namespace IgdrasilEditorLite.Tools.Building.Graph.Nodes.Filesystem;
 
-[Node("Filesystem", "Join Path")]
+[Node("Filesystem")]
 public class JoinPath : BuildNode
 {
     [Port(PortType.Input, "Path 1"), ShowInInspector]
