@@ -1,4 +1,7 @@
-![Igdrasil Engine Logo](./Content/Images/IgdrasilLogo.svg "Igdrasil Engine Logo")
+<center>
+    <img src="./Content/Images/IgdrasilLogo.svg" width=500 alt="Igdrasil Engine Logo">
+</center>
+
 #  Igdrasil Engine
 
 
