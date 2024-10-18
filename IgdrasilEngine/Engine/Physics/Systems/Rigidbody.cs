@@ -21,8 +21,7 @@ public class Rigidbody : ECS.System
         if (rigidbody == null || rigidbody.IsStatic) return;
         var colliders = entity.GetComponents<AbstractBoxCollider>();
         if (colliders == null) return;
-
-        foreach (var collider in colliders.OfType<AbstractBoxCollider>())
+        foreach (var collider in colliders)
             collider.TestCollision();
         
         rigidbody.Velocity += rigidbody.Acceleration * deltaTime;

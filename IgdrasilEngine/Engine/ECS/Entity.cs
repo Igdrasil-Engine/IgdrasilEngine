@@ -10,8 +10,8 @@ namespace IgdrasilEngine.Engine.ECS;
 
 public sealed class Entity : GameObject, IAssetSerializable
 {
-    [SerializableField] public string Name = "";
-    [SerializableField] public bool IsActive = true;
+    [SerializableField, ShowInInspector] public string Name = "";
+    [SerializableField, ShowInInspector] public bool IsActive = true;
     private readonly Dictionary<Type, List<Component>> _components = new();
     [SerializableField("TaggedComponents")] private readonly Dictionary<string, Component> _taggedComponents = new();
 
@@ -95,9 +95,9 @@ public sealed class Entity : GameObject, IAssetSerializable
         return _components.TryGetValue(typeof(T), out var components) && components.Count > 0;
     }
     
-    public IEnumerable<Component>? GetComponents<T>() where T : Component
+    public IEnumerable<T>? GetComponents<T>() where T : Component
     {
-        return _components.TryGetValue(typeof(T), out var components) ? components : null;
+        return _components.TryGetValue(typeof(T), out var components) ? components.Cast<T>() : null;
     }
 
     public IEnumerable<string> GetTags()

@@ -38,5 +38,10 @@ namespace IgdrasilEditorLite.Views.Pages
         {
             (DataContext as BuildGraphViewModel)?.Reload();
         }
+
+        private void OnMenuOpen(object sender, ContextMenuEventArgs e)
+        {
+            
+        }
     }
 }

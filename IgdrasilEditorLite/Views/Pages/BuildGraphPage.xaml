@@ -20,7 +20,7 @@
     </Page.DataContext>
 
     <Page.Resources>
-        <ContextMenu x:Key="NodeGraphContextMenu">
+        <ContextMenu x:Key="NodeGraphContextMenu" ContextMenuOpening="OnMenuOpen">
             <ui:MenuItem Header="AddNode" ItemsSource="{Binding AddNodeMenu}"/>
             <ui:MenuItem Header="RemoveNodes" Command="{Binding RemoveNodesCommand}"/>
         </ContextMenu>

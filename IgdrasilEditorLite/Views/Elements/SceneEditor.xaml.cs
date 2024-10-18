@@ -1,30 +1,48 @@
-﻿using System.Globalization;
-using System.Reflection;
+﻿using System.Reflection;
 using System.Windows.Controls;
 using System.Windows.Media;
 using IgdrasilEditorLite.Models;
 using IgdrasilEditorLite.Tools.Utils;
 using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Utils;
 using Wpf.Ui.Controls;
 using Button = Wpf.Ui.Controls.Button;
+using Component = IgdrasilEngine.Engine.ECS.Component;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
 using TextBox = Wpf.Ui.Controls.TextBox;
 using TreeViewItem = Wpf.Ui.Controls.TreeViewItem;
+using Transform = IgdrasilEngine.Engine.Physics.Components.Transform;
 
 namespace IgdrasilEditorLite.Views.Elements
 {
     public partial class SceneEditor : EditorControl
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
-
+        
         public SceneEditor(ContentControl root, Grid inspector, string path, string sceneName) : base(root, inspector, path)
         {
             InitializeComponent();
             Host.SceneName = sceneName;
+            SceneTree.AllowDrop = true;
+            SceneTree.Drop += (_, e) =>
+            {
+                switch (ModeSelector.SelectedIndex)
+                {
+                    case 0:
+                        DropToCollection(e, SceneManager.Current);
+                        break;
+                    case 1:
+                        if (e.Data.GetData(typeof(GameObjectDragContent)) is not GameObjectDragContent content) return;
+                        if (content.Data is not Transform t) return;
+                        t.Parent = null;
+                        content.Data = null;
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException();
+                }
+            };
         }
 
         public override void OnShow() => SceneManager.LoadCopy(Host.SceneName);
@@ -37,11 +55,13 @@ namespace IgdrasilEditorLite.Views.Elements
         
         public override void OnClose() => Host.Close();
 
-        private void ChangeMode(object sender, RoutedEventArgs e)
+        private void ChangeMode(object sender, RoutedEventArgs e) => UpdateTree();
+        
+
+        private void UpdateTree()
         {
-            if (sender is not TabControl control) return;
             if (SceneManager.Current == null || !Host.IsLoaded) return;
-            SceneTree.ItemsSource = control.SelectedIndex switch
+            SceneTree.ItemsSource = ModeSelector.SelectedIndex switch
             {
                 0 => BuildCollectionTree(SceneManager.Current),
                 1 => BuildTransformTree(SceneManager.Current),
@@ -49,29 +69,117 @@ namespace IgdrasilEditorLite.Views.Elements
             };
         }
 
-        private IEnumerable<TreeViewItem> BuildTransformTree(Collection collection)
+        private List<TreeViewItem> BuildTransformTree(Scene scene)
+        {
+            HashSet<Transform> transforms = [];
+            foreach (var transform in GetTransforms(scene))
+            {
+                var t = transform;
+                while (t.Parent != null) t = t.Parent;
+                transforms.Add(t);
+            }
+            return transforms.Select(GenerateTransformNode).ToList();
+        }
+
+        private List<TreeViewItem> BuildTransformTree(Transform transform)
         {
             List<TreeViewItem> items = [];
 
+            for (var i = 0; i < transform.GetChildCount(); i++)
+                items.Add(GenerateTransformNode(transform.GetChild(i)));
+            
             return items;
         }
+        private TreeViewItem GenerateTransformNode(Transform transform)
+        {
+            var item = new TreeViewItem
+            {
+                Icon = new SymbolIcon { Symbol = SymbolRegular.Diamond24 },
+                ItemsSource = BuildTransformTree(transform),
+                AllowDrop = true,
+                IsExpanded = true,
+                    
+                Header = transform.Entity?.Name ?? "Unnamed"
+            };
+            item.Selected += (_, _) =>
+            {
+                if (item.IsSelectedRecursively()) return;
+                UpdateInspector(transform.GetType().Name, transform, () => item.Header = transform.Entity?.Name ?? "Unnamed");
+            };
+            item.MouseDown += (_, _) =>
+            {
+                Console.WriteLine("Transform drag started!");
+                DragDrop.DoDragDrop(item, new GameObjectDragContent(transform), DragDropEffects.Link);
+                UpdateTree();
+            };
+            item.Drop += (_, e) =>
+            {
+                if (e.Data.GetData(typeof(GameObjectDragContent)) is not GameObjectDragContent content) return;
+                if (content.Data is not Transform t) return;
+                if (t.GUID == transform.GUID) return;
+                var check = transform;
+                while (check != null)
+                {
+                    if (check.Parent?.GUID == t.GUID)
+                    {
+                        check.Parent = null;
+                        break;
+                    }
+                    check = check.Parent;
+                }
+                t.Parent = transform;
+                content.Data = null;
+            };
+            return item;
+        }
 
-        private IEnumerable<TreeViewItem> BuildCollectionTree(Collection collection)
+        private static List<Transform> GetTransforms(Collection collection)
+        {
+            List<Transform> transforms = [];
+            
+            foreach (var child in collection.Collections.Values)
+                transforms.AddRange(GetTransforms(child));
+
+            foreach (var components in collection.Entities
+                         .Select(entity => entity.GetComponents<Transform>())
+                         .OfType<IEnumerable<Transform>>())
+                transforms.AddRange(components);
+            
+
+            return transforms;
+        }
+
+        
+        private List<TreeViewItem> BuildCollectionTree(Collection collection)
         {
             List<TreeViewItem> items = [];
             
-            foreach (var (key, value) in collection.Collections)
+            foreach (var pair in collection.Collections)
             {
                 var item = new TreeViewItem
                 {
-                    Header = key,
                     Icon = new SymbolIcon { Symbol = SymbolRegular.Collections24 },
-                    ItemsSource = BuildCollectionTree(value)
+                    ItemsSource = BuildCollectionTree(pair.Value),
+                    AllowDrop = true,
+                    IsExpanded = true,
+                    
+                    Header = pair.Key
                 };
                 item.Selected += (_, _) =>
                 {
                     if (item.IsSelectedRecursively()) return;
-                    UpdateInspector(key, value);
+                    UpdateInspector(pair.Key, pair.Value, () => item.Header = pair.Key);
+                };
+                item.Drop += (_, e) => DropToCollection(e, pair.Value);
+                item.MouseDown += (_, _) =>
+                {
+                    Console.WriteLine("Collection drag started!");
+                    var content = new GameObjectDragContent(pair);
+                    DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
+
+                    if (content.Data != null) return;
+                    collection.Collections.Remove(pair.Key);
+                    UpdateTree();
                 };
                 items.Add(item);
             }
@@ -79,14 +187,39 @@ namespace IgdrasilEditorLite.Views.Elements
             {
                 var item = new TreeViewItem
                 {
-                    Header = entity.Name,
                     Icon = new SymbolIcon { Symbol = SymbolRegular.Circle24 },
-                    ItemsSource = BuildEntityTree(entity)
+                    ItemsSource = BuildEntityTree(entity),
+                    AllowDrop = true,
+                    IsExpanded = true,
+                    
+                    Header = entity.Name,
+                    Opacity = entity.IsActive ? 1 : 0.5
                 };
                 item.Selected += (_, _) =>
                 {
                     if (item.IsSelectedRecursively()) return;
-                    UpdateInspector(entity.Name, entity);
+                    UpdateInspector(entity.Name, entity, () =>
+                    {
+                        item.Header = entity.Name;
+                        item.Opacity = entity.IsActive ? 1 : 0.5;
+                    });
+                };
+                item.Drop += (_, e) =>
+                {
+                    if (e.Data.GetData(typeof(GameObjectDragContent)) is not GameObjectDragContent content) return;
+                    if (content.Data is not Component component) return;
+                    entity.AddComponent(component);
+                    content.Data = null;
+                };
+                item.MouseDown += (_, _) =>
+                {
+                    Console.WriteLine("Entity drag started!");
+                    var content = new GameObjectDragContent(entity);
+                    DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
+
+                    if (content.Data != null) return;
+                    collection.Entities.Remove(entity);
+                    UpdateTree();
                 };
                 items.Add(item);
             }
@@ -94,16 +227,33 @@ namespace IgdrasilEditorLite.Views.Elements
             {
                 var item = new TreeViewItem
                 {
+                    Icon = new SymbolIcon { Symbol = SymbolRegular.System24 },
+                    
                     Header = system.GetType().Name,
-                    Icon = new SymbolIcon { Symbol = SymbolRegular.System24 }
+                    Opacity = system.IsActive ? 1 : 0.5
                 };
-                item.Selected += (_, _) => UpdateInspector(system.GetType().Name, system);
+                item.Selected += (_, _) => UpdateInspector(system.GetType().Name, system,
+                    () =>
+                    {
+                        item.Header = system.GetType().Name;
+                        item.Opacity = system.IsActive ? 1 : 0.5;
+                    });
+                item.MouseDown += (_, _) =>
+                {
+                    Console.WriteLine("System drag started!");
+                    var content = new GameObjectDragContent(system);
+                    DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
+
+                    if (content.Data != null) return;
+                    collection.Systems.Remove(system);
+                    UpdateTree();
+                };
                 items.Add(item);
             }
 
             return items;
         }
-        private IEnumerable<TreeViewItem> BuildEntityTree(Entity entity)
+        private List<TreeViewItem> BuildEntityTree(Entity entity)
         {
             List<TreeViewItem> items = [];
 
@@ -114,13 +264,46 @@ namespace IgdrasilEditorLite.Views.Elements
                     Header = component.GetType().Name,
                     Icon = new SymbolIcon { Symbol = SymbolRegular.Diamond24 }
                 };
-                item.Selected += (_, _) => UpdateInspector(component.GetType().Name, component);
+                item.Selected += (_, _) => UpdateInspector(component.GetType().Name, component, 
+                    () => item.Header = component.GetType().Name);
+                item.MouseDown += (_, _) =>
+                {
+                    Console.WriteLine("Component drag started!");
+                    var content = new GameObjectDragContent(component);
+                    DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
+                    
+                    if (content.Data != null) return;
+                    entity.RemoveComponent(component);
+                    UpdateTree();
+                };
                 items.Add(item);
             }
             return items;
         }
+        private static void DropToCollection(DragEventArgs e, Collection collection)
+        {
+            Console.WriteLine("Drop to collection!");
+            if (e.Data.GetData(typeof(GameObjectDragContent)) is not GameObjectDragContent content) return;
+            switch (content.Data)
+            {
+                case KeyValuePair<string, Collection> pair:
+                    if (pair.Value.GUID == collection.GUID) return;
+                    if (collection.Collections.TryAdd(pair.Key, pair.Value))
+                        content.Data = null;
+                    break;
+                case Entity entity:
+                    collection.Entities.Add(entity);
+                    content.Data = null;
+                    break;
+                case IgdrasilEngine.Engine.ECS.System system:
+                    collection.Systems.Add(system);
+                    content.Data = null;
+                    break;
+            }
+        }
 
-        public void UpdateInspector(string title, object obj)
+
+        private void UpdateInspector(string title, object obj, Action? update)
         {
             Inspector.Children.Clear();
             var titleBox = new TextBlock
@@ -136,27 +319,34 @@ namespace IgdrasilEditorLite.Views.Elements
             Inspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
             Inspector.Children.Add(titleBox);
             
-            UpdateGroup(Inspector, obj);
+            UpdateGroup(Inspector, obj, update);
         }
-        private void UpdateGroup(Grid grid, object obj)
+        private void UpdateGroup(Grid grid, object obj, Action? update)
         {
             var type = obj.GetType();
             foreach (var info in type.GetFields(Flags))
             {
                 var inspectorAttribute = info.GetCustomAttribute<ShowInInspectorAttribute>();
                 if (inspectorAttribute != null) AddFieldInInspector(grid, inspectorAttribute, info, 
-                    () => info.GetValue(obj), value => info.SetValue(obj, value), info.FieldType);
+                    () => info.GetValue(obj), value =>
+                    {
+                        info.SetValue(obj, value);
+                        update?.Invoke();
+                    }, info.FieldType, update);
             }
             foreach (var info in type.GetProperties(Flags))
             {
                 var inspectorAttribute = info.GetCustomAttribute<ShowInInspectorAttribute>();
                 if (inspectorAttribute != null) AddFieldInInspector(grid, inspectorAttribute, info, 
-                    () => info.GetValue(obj), value => info.SetValue(obj, value), info.PropertyType);
+                    () => info.GetValue(obj), value =>
+                    {
+                        info.SetValue(obj, value);
+                        update?.Invoke();
+                    }, info.PropertyType, update);
             }
         }
-
         private void AddFieldInInspector(Grid grid, ShowInInspectorAttribute attribute, MemberInfo info,
-            Func<object?> getValue, Action<object?> setValue, Type dataType)
+            Func<object?> getValue, Action<object?> setValue, Type dataType, Action? update)
         {
             var name = info.Name.SplitCamelCase();
             if (typeof(Enum).IsAssignableFrom(dataType))
@@ -183,24 +373,6 @@ namespace IgdrasilEditorLite.Views.Elements
                 box.Unchecked += (_, _) => setValue(false);
                 CreateField(grid, name, box);
             }
-            else if (typeof(IConvertible).IsAssignableFrom(dataType))
-            {
-                var box = new TextBox
-                {
-                    Text = Convert.ToString(getValue()) ?? "",
-                };
-                box.SelectionChanged += (_, _) =>
-                {
-                    try
-                    {
-                        setValue(Convert.ChangeType(box.Text, dataType));
-                    }
-                    catch
-                    {
-                    }
-                };
-                CreateField(grid, name, box);
-            }
             else if (dataType == typeof(sbyte)
                      || dataType == typeof(ushort)
                      || dataType == typeof(uint)
@@ -223,34 +395,52 @@ namespace IgdrasilEditorLite.Views.Elements
                 box.ValueChanged += (_, _) => setValue(Convert.ChangeType(box.Value, dataType));
                 CreateField(grid, name, box);
             }
+            else if (typeof(IConvertible).IsAssignableFrom(dataType))
+            {
+                var box = new TextBox
+                {
+                    Text = Convert.ToString(getValue()) ?? "",
+                };
+                box.SelectionChanged += (_, _) =>
+                {
+                    try
+                    {
+                        setValue(Convert.ChangeType(box.Text, dataType));
+                    }
+                    catch
+                    {
+                    }
+                };
+                CreateField(grid, name, box);
+            }
             else
             {
                 var value = getValue();
                 var group = CreateGroup(grid, attribute, name, group =>
                 {
                     if (value != null) return;
-                    var button = new Button
+                    var create = new Button
                     {
                         Content = "Create",
                         HorizontalAlignment = HorizontalAlignment.Stretch,
                         VerticalContentAlignment = VerticalAlignment.Center,
                         HorizontalContentAlignment = HorizontalAlignment.Center
                     };
-                    Grid.SetColumnSpan(button, 2);
-                    button.Click += (_, _) =>
+                    Grid.SetColumnSpan(create, 2);
+                    create.Click += (_, _) =>
                     {
                         group.Children.Clear();
                         value = dataType.CreateInstance(true);
                         setValue(value);
-                        UpdateGroup(group, value);
+                        UpdateGroup(group, value, update);
+                        UpdateTree();
                     };
-                    group.Children.Add(button);
+                    group.Children.Add(create);
                 });
-                if (value != null) UpdateGroup(group, value);
+                if (value != null) UpdateGroup(group, value, update);
             }
         }
-
-        private void CreateField(Grid root, string name, UIElement content)
+        private static void CreateField(Grid root, string name, UIElement content)
         {
             var label = new TextBlock
             {
@@ -267,8 +457,7 @@ namespace IgdrasilEditorLite.Views.Elements
             root.Children.Add(content);
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
         }
-
-        private Grid CreateGroup(Grid root, ShowInInspectorAttribute attribute, string name, Action<Grid>? expanded = null, Action<Grid>? collapsed = null)
+        private static Grid CreateGroup(Grid root, ShowInInspectorAttribute attribute, string name, Action<Grid>? expanded = null, Action<Grid>? collapsed = null)
         {
             var content = new Grid();
             content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -305,5 +494,10 @@ namespace IgdrasilEditorLite.Views.Elements
     {
         public string Title { get; set; }
         public SymbolRegular Symbol { get; set; }
+    }
+
+    public class GameObjectDragContent(object? data)
+    {
+        public object? Data = data;
     }
 }

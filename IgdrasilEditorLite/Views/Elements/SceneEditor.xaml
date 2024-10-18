@@ -19,7 +19,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <TabControl 
+            <TabControl x:Name="ModeSelector"
                 Background="Transparent"
                 HorizontalAlignment="Stretch"
                 SelectionChanged="ChangeMode">

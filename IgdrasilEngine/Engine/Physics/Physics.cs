@@ -18,9 +18,8 @@ public static class Physics
     internal static void Load(Collection collection)
     {
         foreach (var collider in collection.Entities.SelectMany(entity => 
-                     entity.GetComponents<AbstractBoxCollider>() ?? Array.Empty<Component>()))
-            if (collider is AbstractBoxCollider boxCollider)
-                Colliders.OptimizedAdd(boxCollider);
+                     entity.GetComponents<AbstractBoxCollider>() ?? Array.Empty<AbstractBoxCollider>()))
+                Colliders.OptimizedAdd(collider);
         
         foreach (var value in collection.Collections.Values)
             Load(value);
