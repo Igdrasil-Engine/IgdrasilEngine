@@ -6,10 +6,10 @@ namespace IgdrasilEngine.Engine.SceneManagement;
 
 public interface ITransformable
 {
-    [SerializableField] public Vector2 Scale { get; set; }
-    [SerializableField] public Vector2 Position { get; set; }
-    [SerializableField] public float Rotation { get; set; }
-    [SerializableField] public Vector2 Center { get; set; }
+    [SerializableField, ShowInInspector] public Vector2 Scale { get; set; }
+    [SerializableField, ShowInInspector] public Vector2 Position { get; set; }
+    [SerializableField, ShowInInspector] public float Rotation { get; set; }
+    [SerializableField, ShowInInspector] public Vector2 Center { get; set; }
 
     public static void Apply(ITransformable transformable, ref Matrix3x3 mtx)
     {

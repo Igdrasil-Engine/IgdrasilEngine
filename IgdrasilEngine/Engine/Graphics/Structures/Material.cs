@@ -8,8 +8,8 @@ namespace IgdrasilEngine.Engine.Graphics.Structures;
 [Serializable]
 public class Material
 {
-    [SerializableField] public string ShaderName { get; private set; }
-    [SerializableField] public List<Property> Properties { get; private set; }
+    [SerializableField, ShowInInspector] public string ShaderName { get; private set; }
+    [SerializableField, ShowInInspector] public List<Property> Properties { get; private set; }
     
     private Material() {}
 
@@ -197,10 +197,11 @@ public class Material
     [Serializable]
     public class Property
     {
-        [SerializableField] public string Name { get; }
-        [SerializableField] public object Value { get; }
-        [SerializableField] public bool Transpose { get; }
+        [SerializableField, ShowInInspector] public string Name { get; private set; }
+        [SerializableField, ShowInInspector] public object Value { get; private set; }
+        [SerializableField, ShowInInspector] public bool Transpose { get; private set; }
 
+        private Property() : this("", null) { }
         public Property(string name, object value, bool transpose = false)
         {
             Name = name;

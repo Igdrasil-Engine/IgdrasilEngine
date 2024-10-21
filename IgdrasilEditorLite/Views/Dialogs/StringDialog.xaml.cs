@@ -15,16 +15,16 @@ using Wpf.Ui.Controls;
 
 namespace IgdrasilEditorLite.Views.Dialogs
 {
-    public partial class NamingDialog : FluentWindow
+    public partial class StringDialog : FluentWindow
     {
-
-        public NamingDialog(string title)
+        public StringDialog(string title)
         {
             InitializeComponent();
             Title = title;
+            TitleBar.Title = title;
         }
 
-        public string SelectedName { get; set; }
+        public string SelectedValue { get; private set; } = "";
 
         private void OnCancel(object sender, RoutedEventArgs e)
         {
@@ -34,7 +34,7 @@ namespace IgdrasilEditorLite.Views.Dialogs
 
         private void OnAccept(object sender, RoutedEventArgs e)
         {
-            SelectedName = Result.Text;
+            SelectedValue = Result.Text;
             DialogResult = true;
             Close();
         }

@@ -5,10 +5,10 @@ namespace IgdrasilEditorLite.Helpers;
 
 public class MathConverter : IValueConverter
 {
-    private static readonly char[] _allOperators = new[] { '+', '-', '*', '/', '%', '(', ')' };
+    private static readonly char[] _allOperators = ['+', '-', '*', '/', '%', '(', ')'];
 
-    private static readonly List<string> _grouping = new List<string> { "(", ")" };
-    private static readonly List<string> _operators = new List<string> { "+", "-", "*", "/", "%" };
+    private static readonly List<string> _grouping = ["(", ")"];
+    private static readonly List<string> _operators = ["+", "-", "*", "/", "%"];
 
     #region IValueConverter Members
 

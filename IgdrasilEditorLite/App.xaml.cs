@@ -44,7 +44,8 @@ namespace IgdrasilEditorLite
                 // Main window with navigation
                 services.AddSingleton<INavigationWindow, MainWindow>();
                 services.AddSingleton<MainWindowViewModel>();
-
+                
+                services.AddSingleton<AuthPage>();
                 services.AddSingleton<HomePage>();
                 // services.AddSingleton<HomeViewModel>();
                 services.AddSingleton<EditorPage>();

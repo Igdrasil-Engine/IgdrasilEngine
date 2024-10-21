@@ -1,4 +1,5 @@
 ﻿using IgdrasilEditorLite.ViewModels.Windows;
+using IgdrasilEditorLite.Views.Pages;
 using Wpf.Ui;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
@@ -24,6 +25,8 @@ namespace IgdrasilEditorLite.Views.Windows
             SetPageService(pageService);
 
             navigationService.SetNavigationControl(RootNavigation);
+            Loaded += (_, _) => 
+                navigationService.Navigate(typeof(AuthPage));
         }
 
         #region INavigationWindow methods

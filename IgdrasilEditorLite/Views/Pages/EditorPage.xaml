@@ -8,6 +8,7 @@
       xmlns:glob="clr-namespace:System.Globalization;assembly=System.Runtime"
       xmlns:helpers="clr-namespace:IgdrasilEditorLite.Helpers"
       mc:Ignorable="d"
+      d:DesignHeight="450" d:DesignWidth="800"
       Title="Scene Editor"
       ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
       ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
@@ -60,7 +61,7 @@
                                 </Button.Content>
                             </Button>
                             
-                            <ui:TextBlock Text="{Binding Title}" Foreground="White"
+                            <ui:TextBlock Text="{Binding Name}" Foreground="White"
                                           DockPanel.Dock="Left" 
                                           VerticalAlignment="Center"/>
                         </DockPanel>
@@ -68,7 +69,7 @@
                 </TabControl.ItemTemplate>
                 <TabControl.ContentTemplate>
                     <DataTemplate>
-                        <ui:TextBlock Text="{Binding Title}" 
+                        <ui:TextBlock Text="{Binding Name}" 
                                       Foreground="White" VerticalAlignment="Center"/>
                     </DataTemplate>
                 </TabControl.ContentTemplate>
@@ -108,7 +109,7 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <ContentControl Content="{Binding Image}" Foreground="White"/>
-                                <ui:TextBlock Grid.Row="1" Text="{Binding Title}" Foreground="White" />
+                                <ui:TextBlock Grid.Row="1" Text="{Binding Name}" Foreground="White" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

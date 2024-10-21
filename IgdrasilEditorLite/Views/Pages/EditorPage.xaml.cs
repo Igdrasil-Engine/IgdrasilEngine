@@ -66,12 +66,12 @@ namespace IgdrasilEditorLite.Views.Pages
                 Icon = new SymbolIcon { Symbol = SymbolRegular.FolderAdd24 }
             };
             addFolder.Click += (_, _) => {
-                var dialog = new NamingDialog("Set Folder Name");
+                var dialog = new StringDialog("Set Folder Name");
                 if (dialog.ShowDialog() != true) return;
                 if (!dialog.Name.Contains('/') && !dialog.Name.Contains('\\'))
                 {
                     var path = AssetManager.FromAssetPath(
-                        _path == "" ? dialog.SelectedName : $"{_path}/{dialog.SelectedName}");
+                        _path == "" ? dialog.SelectedValue : $"{_path}/{dialog.SelectedValue}");
                     Directory.CreateDirectory(path);
                     
                     UpdateGrid();
@@ -93,12 +93,12 @@ namespace IgdrasilEditorLite.Views.Pages
                 Icon = new SymbolIcon { Symbol = SymbolRegular.CollectionsAdd24 }
             };
             addScene.Click += (_, _) => {
-                var dialog = new NamingDialog("Set Scene Name");
+                var dialog = new StringDialog("Set Scene Name");
                 if (dialog.ShowDialog() != true) return;
                 if (!dialog.Name.Contains('/') && !dialog.Name.Contains('\\'))
                 {
                     var path = AssetManager.FromAssetPath(
-                        (_path == "" ? "" : $"{_path}/") + $"{dialog.SelectedName}.scene");
+                        (_path == "" ? "" : $"{_path}/") + $"{dialog.SelectedValue}.scene");
                     var scene = new Scene();
                     scene.Systems.Add(new Renderer());
                     var cameraCollection = new Collection();

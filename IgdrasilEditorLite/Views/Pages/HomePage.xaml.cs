@@ -1,9 +1,13 @@
-﻿using System.Diagnostics;
-using System.IO;
+﻿using System.IO;
 using System.Windows.Controls;
+using System.Windows.Data;
 using IgdrasilAuto.Engine;
-using IgdrasilEditorLite.Tools.Building;
+using IgdrasilEditorLite.Helpers;
+using IgdrasilEditorLite.Tools.Engine;
+using IgdrasilEditorLite.Views.Dialogs;
 using IgdrasilEditorLite.Views.Windows;
+using ProjectManager = IgdrasilEditorLite.Tools.Building.ProjectManager;
+using TextBlock = Wpf.Ui.Controls.TextBlock;
 
 namespace IgdrasilEditorLite.Views.Pages
 {
@@ -11,9 +15,8 @@ namespace IgdrasilEditorLite.Views.Pages
     {
         public HomePage()
         {
-            InitializeComponent();
             ProjectManager.Init();
-            ThreadCount.Text = "8";
+            InitializeComponent();
         }
 
         private void DebugMode_Checked(object sender, RoutedEventArgs e)
@@ -41,12 +44,43 @@ namespace IgdrasilEditorLite.Views.Pages
             {
                 Multiselect = false
             };
-            var result = dialog.ShowDialog();
+            if (dialog.ShowDialog() is not true) return;
 
-            if (result == true)
+            var template = TemplateGenerator.CreateDataTemplate(() =>
             {
-                ProjectManager.Create(dialog.FolderName, dialog.FolderName[(dialog.FolderName.LastIndexOf('\\') + 1)..], "0.5.0");
+                var block = new TextBlock();
+                block.SetBinding(TextBlock.TextProperty, new MultiBinding
+                {
+                    Bindings =
+                    {
+                        new Binding("Name"),
+                        new Binding("Version"),
+                    },
+                    Converter = new JoinConverter(),
+                    ConverterParameter = " - ",
+                });
+                return block;
+            });
+            var comboDialog = new ComboDialog("Engine version selection...", VersionManager.EngineVersions, template);
+            if (comboDialog.ShowDialog() is not true) return;
+            try
+            {
+                ProjectManager.Create(
+                    dialog.FolderName,
+                    dialog.FolderName[(dialog.FolderName.LastIndexOf('\\') + 1)..],
+                    () => comboDialog.SelectedValue as EngineVersionData);
+                
                 (Window.GetWindow(this) as MainWindow)?.ViewModel.UpdateMenu();
+                ReloadPackages();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.TargetSite?.Name + "\n" + ex.Message,
+                    "Project creation failed!",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
             }
         }
 
@@ -61,12 +95,26 @@ namespace IgdrasilEditorLite.Views.Pages
 
             var result = dialog.ShowDialog();
 
-            if (result == true)
+            if (result is not true) return;
+            var path = dialog.FileName.Replace(Path.GetFileName(dialog.FileName), "");
+                
+            try
             {
-                var path = dialog.FileName.Replace(Path.GetFileName(dialog.FileName), "");
                 ProjectManager.Load(path);
                 (Window.GetWindow(this) as MainWindow)?.ViewModel.UpdateMenu();
+                ReloadPackages();
             }
+            catch (Exception ex)
+            {
+                ProjectManager.Unload();
+                MessageBox.Show(
+                    ex.TargetSite?.Name + "\n" + ex.Message, 
+                    "Project loading failed!", 
+                    MessageBoxButton.OK, 
+                    MessageBoxImage.Error
+                );
+            }
+
         }
 
         private void Compile_Click(object sender, RoutedEventArgs e)
@@ -100,5 +148,31 @@ namespace IgdrasilEditorLite.Views.Pages
                 return 0;
             });
         }
+
+        private void Add_Package_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new PackageDialog("Packages");
+            dialog.ShowDialog();
+            ReloadPackages();
+        }
+
+        private void Revert_Click(object sender, RoutedEventArgs e)
+        {
+            var path = ProjectManager.ProjectPath;
+            if (path == null) return;
+            ProjectManager.UnloadWithoutSave();
+            ProjectManager.Load(path);
+            ReloadPackages();
+        }
+
+
+        private void Remove_Package_Click(object sender, RoutedEventArgs e)
+        {
+            var item = sender as MenuItem;
+            ProjectManager.RemovePackage(item?.Tag as ProjectManager.PackageInfo);
+            ReloadPackages();
+        }
+
+        private void ReloadPackages() => Packages.ItemsSource = ProjectManager.Packages;
     }
 }

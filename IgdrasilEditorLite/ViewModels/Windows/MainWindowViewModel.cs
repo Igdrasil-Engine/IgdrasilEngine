@@ -10,15 +10,7 @@ namespace IgdrasilEditorLite.ViewModels.Windows
         private string _applicationTitle = "IgdrasilEditorLite";
 
         [ObservableProperty]
-        private ObservableCollection<object> _menuItems = new()
-        {
-            new NavigationViewItem
-            {
-                Content = "Home",
-                Icon = new SymbolIcon { Symbol = SymbolRegular.Home24 },
-                TargetPageType = typeof(Views.Pages.HomePage)
-            }
-        };
+        private ObservableCollection<object> _menuItems = new();
 
         [ObservableProperty]
         private ObservableCollection<object> _footerMenuItems = new()
@@ -53,17 +45,35 @@ namespace IgdrasilEditorLite.ViewModels.Windows
             TargetPageType = typeof(Views.Pages.BuildGraphPage),
         };
 
+        private NavigationViewItem _home = new()
+        {
+            Content = "Home",
+            Icon = new SymbolIcon { Symbol = SymbolRegular.Home24 },
+            TargetPageType = typeof(Views.Pages.HomePage)
+        };
+
+        public void ShowHome()
+        {
+            if (!_menuItems.Contains(_home)) 
+                _menuItems.Add(_home);
+        }
+        public void HideHome()
+        {
+            
+            if (_menuItems.Contains(_home)) 
+                _menuItems.Remove(_home);
+        }
         public void UpdateMenu()
         {
             if (ProjectManager.IsProjectLoaded)
             {
-                _menuItems.Add(_editor);
-                _menuItems.Add(_build);
+                if (!_menuItems.Contains(_editor)) _menuItems.Add(_editor);
+                if (!_menuItems.Contains(_build)) _menuItems.Add(_build);
             }
             else
             {
-                _menuItems.Remove(_editor);
-                _menuItems.Add(_build);
+                if (_menuItems.Contains(_editor)) _menuItems.Remove(_editor);
+                if (_menuItems.Contains(_editor)) _menuItems.Remove(_build);
             }
         }
     }

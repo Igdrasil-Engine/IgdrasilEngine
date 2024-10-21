@@ -1,15 +1,20 @@
-﻿namespace IgdrasilEditorLite.Tools.Engine;
+﻿using Newtonsoft.Json;
 
-public class EngineVersionData
+namespace IgdrasilEditorLite.Tools.Engine;
+
+public class EngineVersionData(string name, string version, IReadOnlyList<EngineVersionData.EnginePackageInfo> packages)
 {
-    public string Name { get; }
-    public string Version { get; }
-    public IReadOnlyList<string> Packages { get; }
+    [JsonProperty(Required = Required.Always)]
+    public string Name { get; private set; } = name;
+    [JsonProperty(Required = Required.Always)]
+    public string Version { get; private set; } = version;
+    [JsonProperty(Required = Required.Always)]
+    public IReadOnlyList<EnginePackageInfo> Packages { get; private set; } = packages;
 
-    public EngineVersionData(string name, string version, IEnumerable<string> packages)
+    public class EnginePackageInfo(string name, string description, string path)
     {
-        Name = name;
-        Version = version;
-        Packages = packages.ToList();
+        public string Name { get; } = name;
+        public string Description { get; } = description;
+        public string Path { get; } = path;
     }
 }

@@ -15,14 +15,14 @@ namespace IgdrasilEngine.Engine.Graphics.Drawables;
 public class Sprite : IDrawable, ITransformable
 {
     private Box2 _uv = new(0, 0, 1, 1);
-    [SerializableField] public Vector2 Scale { get; set; } = Vector2.One;
-    [SerializableField] public Vector2 Position { get; set; }
-    [SerializableField] public float Rotation { get; set; }
-    [SerializableField] public Vector2 Center { get; set; }
+    public Vector2 Scale { get; set; } = Vector2.One;
+    public Vector2 Position { get; set; }
+    public float Rotation { get; set; }
+    public Vector2 Center { get; set; }
 
 
-    [SerializableField] public string? TextureName;
-    [SerializableField] public Box2 UV
+    [SerializableField, ShowInInspector] public string? TextureName;
+    [SerializableField, ShowInInspector] public Box2 UV
     {
         get => _uv;
         set
@@ -35,10 +35,10 @@ public class Sprite : IDrawable, ITransformable
         }
     }
 
-    [SerializableField] public Vector4 Color = Vector4.One;
+    [SerializableField, ShowInInspector] public Vector4 Color = Vector4.One;
     
-    [SerializableField] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
-    [SerializableField] public BlendingFactor DestinationBlend = BlendingFactor.OneMinusSrcAlpha;
+    [SerializableField, ShowInInspector] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
+    [SerializableField, ShowInInspector] public BlendingFactor DestinationBlend = BlendingFactor.OneMinusSrcAlpha;
 
     private SpriteLoadingTask _task;
     public void Create()

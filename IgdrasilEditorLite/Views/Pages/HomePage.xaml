@@ -3,19 +3,66 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:IgdrasilEditorLite.Views.Pages"
-      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" x:Class="IgdrasilEditorLite.Views.Pages.HomePage"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:building="clr-namespace:IgdrasilEditorLite.Tools.Building"
+      xmlns:helpers="clr-namespace:IgdrasilEditorLite.Helpers"
+      x:Class="IgdrasilEditorLite.Views.Pages.HomePage"
       mc:Ignorable="d"
-      Title="Home">
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="Home"
+      ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
+      ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
 
+    <Page.Resources>
+        <helpers:ReplacementConverter x:Key="ReplacementConverter" />
+    </Page.Resources>
     <Grid>
         <ui:TextBox HorizontalAlignment="Left" Name="SceneName" Margin="10,131,0,0" VerticalAlignment="Top" MaxLines="1" Text="Sample Scene" ToolTip="Scene Name" TextWrapping="WrapWithOverflow" FontStretch="Normal" Width="200" TextChanged="SceneName_TextChanged"/>
-        <ui:Button x:Name="NewProject" Content="New Project" Margin="10,10,0,0" VerticalAlignment="Top" Click="NewProject_Click"/>
-        <ui:Button x:Name="Compile" Content="Compile" Margin="0,0,10,10" VerticalAlignment="Bottom" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Compile_Click"/>
-        <ui:Button x:Name="OpenProject" Content="Open Project" Margin="114,10,0,0" VerticalAlignment="Top" Click="OpenProject_Click"/>
-        <ui:NumberBox x:Name="ThreadCount" HorizontalAlignment="Left" Margin="10,171,0,0" TextWrapping="Wrap" Text="8" VerticalAlignment="Top" ToolTip="Thread Count" Maximum="1022" Minimum="0" TextChanged="ThreadCount_TextChanged"/>
+        <ui:Button Content="New Project" Margin="10,10,0,0" VerticalAlignment="Top" Click="NewProject_Click"/>
+        <ui:Button Content="Compile" Margin="0,0,10,10" VerticalAlignment="Bottom" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Compile_Click"/>
+        <ui:Button Content="Open Project" Margin="114,10,0,0" VerticalAlignment="Top" Click="OpenProject_Click"/>
+        <ui:NumberBox x:Name="ThreadCount" HorizontalAlignment="Left" Margin="10,171,0,0" TextWrapping="Wrap" Value="8" VerticalAlignment="Top" ToolTip="Thread Count" Maximum="1024" Minimum="0" TextChanged="ThreadCount_TextChanged"/>
         <ui:ToggleSwitch x:Name="DebugMode" Content="Debug Mode" Margin="10,0,0,0" ToolTip="Debug Mode" Checked="DebugMode_Checked" IsChecked="True"/>
-        <ui:Button x:Name="Save" Content="Save" Margin="0,0,90,10" VerticalAlignment="Bottom" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Save_Click"/>
-        <ui:Button x:Name="Update" Content="Update" Margin="0,0,148,10" VerticalAlignment="Bottom" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Update_Click"/>
+        <ui:Button Content="Save" Margin="0,0,90,10" VerticalAlignment="Bottom" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Save_Click"/>
+        <ui:Button Content="Update" Margin="0,0,148,10" VerticalAlignment="Bottom" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Update_Click"/>
+        <ui:Button Content="Revert" Margin="0,0,222,10" VerticalAlignment="Bottom" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Revert_Click"/>
+        <ui:ListView x:Name="Packages" 
+                     VerticalAlignment="Top" 
+                     HorizontalAlignment="Right"
+                     Width="300" Height="300" 
+                     Margin="0,47,10,0">
+            <ui:ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Remove" Tag="{Binding}" Click="Remove_Package_Click">
+                                    <MenuItem.Icon>
+                                        <ui:SymbolIcon Symbol="Delete24"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </Grid.ContextMenu>
+                        
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0">
+                            <ui:SymbolIcon.Symbol>
+                                <Binding Path="Type" 
+                                         Converter="{StaticResource ReplacementConverter}">
+                                    <Binding.ConverterParameter>
+                                        {"Reference": "Document24", "ProjectReference": "Wrench24", "PackageReference": "Box24"}
+                                    </Binding.ConverterParameter>
+                                </Binding>
+                            </ui:SymbolIcon.Symbol>
+                        </ui:SymbolIcon>
+                        <TextBlock Grid.Column="1" Text="{Binding Path=Name}"/>
+                    </Grid>
+                </DataTemplate>
+            </ui:ListView.ItemTemplate>
+        </ui:ListView>
+        <ui:Button Content="Add Package" Margin="0,10,10,0" VerticalAlignment="Top" RenderTransformOrigin="0.171,0.23" HorizontalAlignment="Right" Click="Add_Package_Click"/>
     </Grid>
 </Page>

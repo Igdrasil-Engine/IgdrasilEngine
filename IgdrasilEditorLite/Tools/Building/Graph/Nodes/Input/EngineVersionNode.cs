@@ -8,7 +8,7 @@ public class EngineVersionNode : BuildNode
 {
     
     [Port(PortType.Output), ShowInInspector(false)]
-    private string? Version => ProjectManager.EngineVersion;
+    private string? Version => ProjectManager.EngineVersion?.Version;
 
     public override void Execute() {}
     public override byte[] Serialize() => [];

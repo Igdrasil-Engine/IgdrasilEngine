@@ -1,8 +1,15 @@
-﻿using System.Reflection;
+﻿using System.Collections;
+using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
+using IgdrasilEditorLite.Helpers;
 using IgdrasilEditorLite.Models;
+using IgdrasilEditorLite.Services;
+using IgdrasilEditorLite.Tools.Building;
 using IgdrasilEditorLite.Tools.Utils;
+using IgdrasilEditorLite.Views.Dialogs;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.SceneManagement;
@@ -10,6 +17,7 @@ using IgdrasilEngine.Engine.Utils;
 using Wpf.Ui.Controls;
 using Button = Wpf.Ui.Controls.Button;
 using Component = IgdrasilEngine.Engine.ECS.Component;
+using MenuItem = Wpf.Ui.Controls.MenuItem;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
 using TextBox = Wpf.Ui.Controls.TextBox;
 using TreeViewItem = Wpf.Ui.Controls.TreeViewItem;
@@ -61,12 +69,18 @@ namespace IgdrasilEditorLite.Views.Elements
         private void UpdateTree()
         {
             if (SceneManager.Current == null || !Host.IsLoaded) return;
-            SceneTree.ItemsSource = ModeSelector.SelectedIndex switch
+            switch (ModeSelector.SelectedIndex)
             {
-                0 => BuildCollectionTree(SceneManager.Current),
-                1 => BuildTransformTree(SceneManager.Current),
-                _ => throw new ArgumentOutOfRangeException()
-            };
+                case 0:
+                    SceneTree.ItemsSource = BuildCollectionTree(SceneManager.Current);
+                    SceneTree.ContextMenu = ContextMenuFactory.GetSceneEditorContextMenu(SceneManager.Current, null, null, UpdateTree);
+                    break;
+                case 1:
+                    SceneTree.ItemsSource = BuildTransformTree(SceneManager.Current);
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
         }
 
         private List<TreeViewItem> BuildTransformTree(Scene scene)
@@ -162,6 +176,13 @@ namespace IgdrasilEditorLite.Views.Elements
                     ItemsSource = BuildCollectionTree(pair.Value),
                     AllowDrop = true,
                     IsExpanded = true,
+                    ContextMenu = ContextMenuFactory.GetSceneEditorContextMenu(pair.Value,
+                        () => collection.Collections.Remove(pair.Key), name =>
+                        {
+                            if (!collection.Collections.TryAdd(name, pair.Value)) return;
+                            collection.Collections.Remove(pair.Key);
+                            UpdateTree();
+                        }, UpdateTree),
                     
                     Header = pair.Key
                 };
@@ -171,7 +192,7 @@ namespace IgdrasilEditorLite.Views.Elements
                     UpdateInspector(pair.Key, pair.Value, () => item.Header = pair.Key);
                 };
                 item.Drop += (_, e) => DropToCollection(e, pair.Value);
-                item.MouseDown += (_, _) =>
+                item.MouseDoubleClick += (_, _) =>
                 {
                     Console.WriteLine("Collection drag started!");
                     var content = new GameObjectDragContent(pair);
@@ -193,26 +214,24 @@ namespace IgdrasilEditorLite.Views.Elements
                     IsExpanded = true,
                     
                     Header = entity.Name,
-                    Opacity = entity.IsActive ? 1 : 0.5
+                    Opacity = entity.IsActive ? 1 : 0.5,
+                    ContextMenu = ContextMenuFactory.GetSceneEditorContextMenu(entity,
+                        () => collection.Entities.Remove(entity), name => entity.Name = name, UpdateTree)
                 };
-                item.Selected += (_, _) =>
-                {
+                item.Selected += (_, _) => {
                     if (item.IsSelectedRecursively()) return;
-                    UpdateInspector(entity.Name, entity, () =>
-                    {
+                    UpdateInspector(entity.Name, entity, () => {
                         item.Header = entity.Name;
                         item.Opacity = entity.IsActive ? 1 : 0.5;
                     });
                 };
-                item.Drop += (_, e) =>
-                {
+                item.Drop += (_, e) => {
                     if (e.Data.GetData(typeof(GameObjectDragContent)) is not GameObjectDragContent content) return;
                     if (content.Data is not Component component) return;
                     entity.AddComponent(component);
                     content.Data = null;
                 };
-                item.MouseDown += (_, _) =>
-                {
+                item.MouseDoubleClick += (_, _) => {
                     Console.WriteLine("Entity drag started!");
                     var content = new GameObjectDragContent(entity);
                     DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
@@ -230,16 +249,15 @@ namespace IgdrasilEditorLite.Views.Elements
                     Icon = new SymbolIcon { Symbol = SymbolRegular.System24 },
                     
                     Header = system.GetType().Name,
-                    Opacity = system.IsActive ? 1 : 0.5
+                    Opacity = system.IsActive ? 1 : 0.5,
+                    ContextMenu = ContextMenuFactory.GetSceneEditorContextMenu(system,
+                        () => collection.Systems.Remove(system), null, UpdateTree)
                 };
-                item.Selected += (_, _) => UpdateInspector(system.GetType().Name, system,
-                    () =>
-                    {
+                item.Selected += (_, _) => UpdateInspector(system.GetType().Name, system, () => {
                         item.Header = system.GetType().Name;
                         item.Opacity = system.IsActive ? 1 : 0.5;
                     });
-                item.MouseDown += (_, _) =>
-                {
+                item.MouseDoubleClick += (_, _) => {
                     Console.WriteLine("System drag started!");
                     var content = new GameObjectDragContent(system);
                     DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
@@ -264,10 +282,10 @@ namespace IgdrasilEditorLite.Views.Elements
                     Header = component.GetType().Name,
                     Icon = new SymbolIcon { Symbol = SymbolRegular.Diamond24 }
                 };
-                item.Selected += (_, _) => UpdateInspector(component.GetType().Name, component, 
-                    () => item.Header = component.GetType().Name);
-                item.MouseDown += (_, _) =>
-                {
+                item.ContextMenu = ContextMenuFactory.GetSceneEditorContextMenu(entity,
+                    () => entity.RemoveComponent(component), null, UpdateTree);
+                item.Selected += (_, _) => UpdateInspector(component.GetType().Name, component, () => item.Header = component.GetType().Name);
+                item.MouseDoubleClick += (_, _) => {
                     Console.WriteLine("Component drag started!");
                     var content = new GameObjectDragContent(component);
                     DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
@@ -303,7 +321,7 @@ namespace IgdrasilEditorLite.Views.Elements
         }
 
 
-        private void UpdateInspector(string title, object obj, Action? update)
+        private void UpdateInspector(string title, object obj, Action? updateObject)
         {
             Inspector.Children.Clear();
             var titleBox = new TextBlock
@@ -319,36 +337,174 @@ namespace IgdrasilEditorLite.Views.Elements
             Inspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
             Inspector.Children.Add(titleBox);
             
-            UpdateGroup(Inspector, obj, update);
+            UpdateGroup(Inspector, true, obj, updateObject);
         }
-        private void UpdateGroup(Grid grid, object obj, Action? update)
+        private void UpdateGroup(Grid group, bool editable, object obj, Action? updateObject)
         {
+            group.Children.Clear();
             var type = obj.GetType();
             foreach (var info in type.GetFields(Flags))
             {
                 var inspectorAttribute = info.GetCustomAttribute<ShowInInspectorAttribute>();
-                if (inspectorAttribute != null) AddFieldInInspector(grid, inspectorAttribute, info, 
+                if (inspectorAttribute == null) continue;
+                var name = info.Name.SplitCamelCase();
+                AddFieldInInspector(group, editable & inspectorAttribute.Editable,
+                    content => CreateField(group, name, content), name, info.FieldType,
                     () => info.GetValue(obj), value =>
                     {
                         info.SetValue(obj, value);
-                        update?.Invoke();
-                    }, info.FieldType, update);
+                        updateObject?.Invoke();
+                    }, updateObject);
             }
+
             foreach (var info in type.GetProperties(Flags))
             {
                 var inspectorAttribute = info.GetCustomAttribute<ShowInInspectorAttribute>();
-                if (inspectorAttribute != null) AddFieldInInspector(grid, inspectorAttribute, info, 
+                if (inspectorAttribute == null) continue;
+                var name = info.Name.SplitCamelCase();
+                AddFieldInInspector(group, editable & inspectorAttribute.Editable, 
+                    content => CreateField(group, name, content), name, info.PropertyType, 
                     () => info.GetValue(obj), value =>
                     {
                         info.SetValue(obj, value);
-                        update?.Invoke();
-                    }, info.PropertyType, update);
+                        updateObject?.Invoke();
+                    }, updateObject);
             }
         }
-        private void AddFieldInInspector(Grid grid, ShowInInspectorAttribute attribute, MemberInfo info,
-            Func<object?> getValue, Action<object?> setValue, Type dataType, Action? update)
+        private void UpdateListGroup(Grid grid, bool editable, IEnumerable enumerable, Action? updateObject, Action<IEnumerable?> setValue)
         {
-            var name = info.Name.SplitCamelCase();
+            grid.Children.Clear();
+            if (enumerable.GetType().IsArray)
+            {
+                var array = (Array)enumerable;
+                AddButton(() =>
+                {
+                    var type = enumerable.GetType();
+                    var elemType = type.GetElementType();
+                    var resizeMethod = typeof(Array).GetMethod("Resize", BindingFlags.Static | BindingFlags.Public);
+                    var properResizeMethod = resizeMethod.MakeGenericMethod(elemType);
+                    var parameters = new object[] { enumerable, array.Length + 1 };
+                    properResizeMethod.Invoke(null, parameters);
+                    enumerable = parameters[0] as IEnumerable;
+                    setValue(enumerable);
+                    array = (Array)enumerable;
+                    array.SetValue(default, array.Length - 1);
+                    UpdateListGroup(grid, editable, enumerable, updateObject, setValue);
+                });
+                
+                var elementType = enumerable.GetType().GetElementType()!;
+                var index = 0;
+                foreach (var obj in enumerable)
+                {
+                    var index1 = index;
+                    AddFieldInInspector(grid, false,
+                        content => CreateField(grid, $"{index1}", content),
+                        $"{index1}", elementType ?? obj.GetType(), () => obj, 
+                        val => array.SetValue(val, index1), updateObject);
+                    index++;
+                }
+                return;
+            }
+
+            switch (enumerable)
+            {
+                case IList list:
+                {
+                    var arguments = enumerable.GetType().GenericTypeArguments;
+                    
+                    AddButton(() =>
+                    {
+                        list.Add(default);
+                        UpdateListGroup(grid, editable, enumerable, updateObject, setValue);
+                    });
+                
+                    var elementType = arguments.Length == 1 ? arguments[0] : enumerable.GetType().GetElementType();
+                    var index = 0;
+                    foreach (var obj in enumerable)
+                    {
+                        var index1 = index;
+                        AddFieldInInspector(grid, false,
+                            content => CreateField(grid, $"{index1}", content),
+                            $"{index1}", elementType ?? obj.GetType(), () => obj, val => list[index1] = val, updateObject);
+                        index++;
+                    }
+                    return;
+                }
+                case IDictionary dictionary:
+                {
+                    var arguments = enumerable.GetType().GenericTypeArguments;
+                    if (arguments[0] == typeof(string))
+                    {
+                        AddButton(() => { dictionary.Add("key", default); });
+
+                        foreach (DictionaryEntry entry in dictionary)
+                        {
+                            AddFieldInInspector(grid, editable,
+                                content =>
+                                {
+                                    var key = new TextBox
+                                    {
+                                        Text = (string)entry.Key,
+                                        Foreground = Brushes.White,
+                                        VerticalAlignment = VerticalAlignment.Center,
+                                        Margin = new Thickness(10)
+                                    };
+                                    key.TextChanged += (_, _) =>
+                                    {
+                                        dictionary.Remove(entry.Key);
+                                        dictionary.Add(key.Text, entry.Value);
+                                    };
+                                    Grid.SetRow(key, grid.RowDefinitions.Count);
+                                    grid.Children.Add(key);
+
+                                    Grid.SetRow(content, grid.RowDefinitions.Count);
+                                    Grid.SetColumn(content, 1);
+                                    grid.Children.Add(content);
+                                    grid.RowDefinitions.Add(new RowDefinition
+                                        { Height = new GridLength(1, GridUnitType.Auto) });
+                                },
+                                arguments[1].Name,
+                                arguments[1], () => entry.Value, val => dictionary[entry.Key] = val, updateObject);
+                        }
+
+                        return;
+                    }
+
+                    break;
+                }
+                default:
+                {
+                    var index = 0;
+                    foreach (var obj in enumerable)
+                    {
+                        var index1 = index;
+                        AddFieldInInspector(grid, false,
+                            content => CreateField(grid, $"{index1}", content),
+                            $"{index1}", obj.GetType(), () => obj, _ => { }, updateObject);
+                        index++;
+                    }
+                    return;
+                }
+            }
+            return;
+            void AddButton(Action click)
+            {
+                var add = new Button
+                {
+                    Content = "Add",
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    HorizontalContentAlignment = HorizontalAlignment.Center
+                };
+                Grid.SetColumnSpan(add, 2);
+                add.Click += (_, _) => click.Invoke();
+                grid.Children.Add(add);
+                grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
+            }
+        }
+        private void AddFieldInInspector(Grid grid, bool editable, Action<UIElement> createContent, string name, Type dataType, 
+            Func<object?> getValue, Action<object?> setValue, Action? updateObject)
+        {
             if (typeof(Enum).IsAssignableFrom(dataType))
             {
                 var box = new ComboBox
@@ -357,21 +513,21 @@ namespace IgdrasilEditorLite.Views.Elements
                     ItemsSource = Enum.GetValues(dataType),
                     IsReadOnly = true,
                     Margin = new Thickness(10),
-                    IsEnabled = attribute.Editable
+                    IsEnabled = editable
                 };
                 box.SelectionChanged += (_, _) => setValue(box.SelectedValue);
-                CreateField(grid, name, box);
+                createContent(box);
             }
             else if (dataType == typeof(bool))
             {
                 var box = new CheckBox
                 {
                     IsChecked = getValue() is true,
-                    IsEnabled = attribute.Editable
+                    IsEnabled = editable
                 };
                 box.Checked += (_, _) => setValue(true);
                 box.Unchecked += (_, _) => setValue(false);
-                CreateField(grid, name, box);
+                createContent(box);
             }
             else if (dataType == typeof(sbyte)
                      || dataType == typeof(ushort)
@@ -390,10 +546,10 @@ namespace IgdrasilEditorLite.Views.Elements
                 {
                     Value = Convert.ToDouble(getValue()),
                     Margin = new Thickness(10),
-                    IsEnabled = attribute.Editable
+                    IsEnabled = editable
                 };
                 box.ValueChanged += (_, _) => setValue(Convert.ChangeType(box.Value, dataType));
-                CreateField(grid, name, box);
+                createContent(box);
             }
             else if (typeof(IConvertible).IsAssignableFrom(dataType))
             {
@@ -411,12 +567,38 @@ namespace IgdrasilEditorLite.Views.Elements
                     {
                     }
                 };
-                CreateField(grid, name, box);
+                createContent(box);
+            }
+            else if (typeof(IEnumerable).IsAssignableFrom(dataType))
+            {
+                var value = getValue() as IEnumerable;
+                var group = CreateGroup(grid, name, group =>
+                {
+                    if (value != null) return;
+                    
+                    var create = new Button
+                    {
+                        Content = "Create",
+                        HorizontalAlignment = HorizontalAlignment.Stretch,
+                        VerticalContentAlignment = VerticalAlignment.Center,
+                        HorizontalContentAlignment = HorizontalAlignment.Center
+                    };
+                    Grid.SetColumnSpan(create, 2);
+                    create.Click += (_, _) =>
+                    {
+                        value = (IEnumerable) dataType.CreateInstance(true);
+                        setValue(value);
+                        UpdateListGroup(group, editable, value, updateObject, setValue);
+                        UpdateTree();
+                    };
+                    group.Children.Add(create);
+                });
+                if (value != null) UpdateListGroup(group, editable, value, updateObject, setValue);
             }
             else
             {
                 var value = getValue();
-                var group = CreateGroup(grid, attribute, name, group =>
+                var group = CreateGroup(grid, name, group =>
                 {
                     if (value != null) return;
                     var create = new Button
@@ -429,15 +611,29 @@ namespace IgdrasilEditorLite.Views.Elements
                     Grid.SetColumnSpan(create, 2);
                     create.Click += (_, _) =>
                     {
-                        group.Children.Clear();
+                        if (dataType == typeof(object) || dataType.IsAbstract || dataType.IsInterface || dataType.IsGenericType)
+                        {
+                            var type1 = dataType;
+                            var types = ProjectManager.Assemblies.SelectMany(assembly => assembly.GetTypes())
+                                .Where(type => type1.IsAssignableFrom(type) && type is { IsAbstract: false, IsInterface: false, IsGenericType: false });
+                            var template = TemplateGenerator.CreateDataTemplate(() =>
+                            {
+                                var block = new TextBlock();
+                                block.SetBinding(TextBlock.TextProperty, new Binding("Name"));
+                                return block;
+                            });
+                            var typeDialog = new ComboDialog("Value type selection!", types, template);
+                            if (typeDialog.ShowDialog() is not true) return;
+                            dataType = (Type) typeDialog.SelectedValue;
+                        }
                         value = dataType.CreateInstance(true);
                         setValue(value);
-                        UpdateGroup(group, value, update);
+                        UpdateGroup(group, editable, value, updateObject);
                         UpdateTree();
                     };
                     group.Children.Add(create);
                 });
-                if (value != null) UpdateGroup(group, value, update);
+                if (value != null) UpdateGroup(group, editable, value, updateObject);
             }
         }
         private static void CreateField(Grid root, string name, UIElement content)
@@ -457,7 +653,7 @@ namespace IgdrasilEditorLite.Views.Elements
             root.Children.Add(content);
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
         }
-        private static Grid CreateGroup(Grid root, ShowInInspectorAttribute attribute, string name, Action<Grid>? expanded = null, Action<Grid>? collapsed = null)
+        private static Grid CreateGroup(Grid root, string name, Action<Grid>? expanded = null, Action<Grid>? collapsed = null)
         {
             var content = new Grid();
             content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -466,9 +662,7 @@ namespace IgdrasilEditorLite.Views.Elements
             var expander = new Expander
             {
                 Header = name,
-                Content = content,
-                IsExpanded = !attribute.Editable,
-                IsEnabled = attribute.Editable
+                Content = content
             };
             expander.Expanded += (_, _) => expanded?.Invoke(content);
             expander.Collapsed += (_, _) => collapsed?.Invoke(content);
