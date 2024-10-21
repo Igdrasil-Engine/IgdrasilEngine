@@ -5,3 +5,4 @@ obj/
 .vs
 riderModule.iml
 *token*.json
+*tkn*.json
