@@ -4,4 +4,4 @@ obj/
 .idea
 .vs
 riderModule.iml
-igdrasilengine-token.json
+*.json
