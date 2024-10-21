@@ -4,4 +4,4 @@ obj/
 .idea
 .vs
 riderModule.iml
-*.json
+*token.json
