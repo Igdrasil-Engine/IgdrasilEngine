@@ -19,7 +19,7 @@ public static class FirebaseUtils
 
     static FirebaseUtils()
     {
-        var info = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/igdrasilengine-76f8691ebba6.json"));
+        var info = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/igdrasilengine-token.json"));
         var credential = GoogleCredential.FromStream(info?.Stream);
         var client = new FirestoreClientBuilder {
             GoogleCredential = credential

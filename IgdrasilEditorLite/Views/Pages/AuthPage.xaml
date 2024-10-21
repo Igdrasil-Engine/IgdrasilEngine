@@ -7,7 +7,7 @@
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       mc:Ignorable="d"
       Title="AuthPage" Height="450" Width="800">
-    <Grid x:Name="Root">
+    <Grid x:Name="Root" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
         <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Width="300">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>

@@ -10,6 +10,7 @@ using IgdrasilEditorLite.Tools;
 using IgdrasilEditorLite.Tools.Utils;
 using IgdrasilEditorLite.Views.Windows;
 using Microsoft.Web.WebView2.Wpf;
+using WebSocketSharp;
 
 namespace IgdrasilEditorLite.Views.Pages;
 
@@ -75,7 +76,9 @@ public partial class AuthPage : Page
         var browser = new WebView2
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            VerticalAlignment = VerticalAlignment.Stretch
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Width = Root.ActualWidth,
+            Height = Root.ActualHeight
         };
         browser.Source = new Uri(link);
         Root.Children.Add(browser);
@@ -99,26 +102,54 @@ public partial class AuthPage : Page
     {
         var licenses = FirebaseUtils.Database.Collection($"users/{FirebaseUtils.User.Uid}/licenses");
         var documents = licenses.ListDocumentsAsync();
-        
-        var hasLicense = false;
-        await documents.ForEachAsync(reference => {
-            reference.GetSnapshotAsync().ContinueWith(t => {
-                var license = t.Result.ConvertTo<License>();
-                var time = license.Activated.ToDateTime().Add(TimeSpan.FromDays(31 * license.ExpiresAfter));
-                if (DateTime.Now < time) hasLicense = true;
-            });
+
+        var max = double.MinValue;
+        var type = "";
+        await documents.ForEachAsync(reference =>
+        {
+            var task = reference.GetSnapshotAsync();
+            task.Wait();
+            if (task.IsFaulted) throw task.Exception;
+            if (task.IsCanceled) return;
+            var license = task.Result.ConvertTo<License>();
+            var time = license.Activated.ToDateTime().Add(TimeSpan.FromDays(license.ExpiresAfter));
+            var delta = time.Subtract(DateTime.Now).TotalDays;
+            if (delta <= max) return;
+            max = delta;
+            type = license.Type;
         });
-        return hasLicense;
+
+        switch (max)
+        {
+            case <= 0:
+                MessageBox.Show(
+                    type.IsNullOrEmpty() ? "License not found!" : $"Your {type} license is expired!",
+                    "Licensing service", MessageBoxButton.OK, MessageBoxImage.Error);
+                return false;
+            case <= 7:
+                MessageBox.Show($"Your {type} license will expire soon...", "Licensing service", MessageBoxButton.OK, MessageBoxImage.Error);
+                break;
+        }
+        return true;
     }
     
     [FirestoreData]
-    public class License(string type, Timestamp activated, ulong expiresAfter)
+    private class License
     {
+        public License() { }
+
+        public License(string type, Timestamp activated, double expiresAfter)
+        {
+            Type = type;
+            Activated = activated;
+            ExpiresAfter = expiresAfter;
+        }
+
         [FirestoreProperty]
-        public string Type { get; private set; } = type;
+        public string Type { get; private set; }
         [FirestoreProperty]
-        public Timestamp Activated { get; private set; } = activated;
+        public Timestamp Activated { get; private set; }
         [FirestoreProperty]
-        public ulong ExpiresAfter { get; private set; } = expiresAfter;
+        public double ExpiresAfter { get; private set; }
     }
 }
