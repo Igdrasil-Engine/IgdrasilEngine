@@ -2,5 +2,4 @@ bin/
 obj/
 /packages/
 riderModule.iml
-/_ReSharper.Caches/!/IgdrasilEditorLite/Assets/igdrasilengine-76f8691ebba6.json
-*token.json
+!/IgdrasilEditorLite/Assets/igdrasilengine-token.json
