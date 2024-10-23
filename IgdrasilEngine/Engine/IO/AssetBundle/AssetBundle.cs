@@ -127,6 +127,8 @@ public class AssetBundle
             float value => new RealNumberReference(value),
             double value => new RealNumberReference(value),
             Enum @enum => new StringReference(@enum.ToString()),
+            Type type => new StringReference(Convert.ToBase64String(UTF8.GetBytes(
+                type.AssemblyQualifiedName ?? type.FullName ?? type.Name))),
             Guid guid => new LinkReference(guid),
             byte[] value => new StringReference(Convert.ToBase64String(
                 Compression.Compress(value, CompressionLevel.Optimal))),

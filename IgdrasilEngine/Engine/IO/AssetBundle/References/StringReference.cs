@@ -1,5 +1,7 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Utils;
+using static System.Text.Encoding;
+using Convert = System.Convert;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
@@ -11,14 +13,15 @@ public class StringReference : IReference
     {
         Value = value;
     }
-
-
-    public object Get(Type type, Func<Guid, object> deserialize)
+    
+    public object? Get(Type type, Func<Guid, object> deserialize)
     {
         if (typeof(byte[]).IsAssignableFrom(type)) 
             return Compression.Decompress(Convert.FromBase64String(Value));
         if (typeof(Enum).IsAssignableFrom(type)) 
             return Enum.Parse(type, Value);
+        if (typeof(Type) == type) 
+            return Type.GetType(UTF8.GetString(Convert.FromBase64String(Value)));
         return Value;
     }
 
