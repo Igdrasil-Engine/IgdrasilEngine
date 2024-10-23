@@ -90,7 +90,7 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
                     SerializeReference($"{path}.value.{i}", reference.References[i], writer);
                 break;
             default:
-                throw new NotImplementedException("Reference not implemented!");
+                throw new IndexOutOfRangeException("Reference type is not supported!");
         }
     }
 
@@ -144,7 +144,7 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
             "UnsignedNumber" => new UnsignedNumberReference(ulong.Parse(
                 referenceTree["value"].Value!, CultureInfo.InvariantCulture)),
             "Array" => DeserializeArrayReference(referenceTree),
-            _ =>  throw new NotImplementedException("Reference not implemented!")
+            _ => throw new IndexOutOfRangeException("Reference type is not supported!")
         };
     }
 

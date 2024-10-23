@@ -141,7 +141,7 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
                 ?? throw new XmlException("Reference without value!"),
                 CultureInfo.InvariantCulture)),
             "Array" => DeserializeArrayReference(referenceXml),
-            _ => throw new NotImplementedException("Reference not implemented!")
+            _ => throw new IndexOutOfRangeException("Reference type is not supported!")
         };
     }
 

@@ -17,13 +17,7 @@ public class EncodeProperty : BuildNode
         Result = PropertiesUtils.Serialize(PropertyTree);
     }
 
-    public override byte[] Serialize()
-    {
-        throw new NotImplementedException();
-    }
+    public override byte[] Serialize() => [];
 
-    public override void Deserialize(byte[] data)
-    {
-        throw new NotImplementedException();
-    }
+    public override void Deserialize(byte[] data) { }
 }
