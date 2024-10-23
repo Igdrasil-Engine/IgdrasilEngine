@@ -20,7 +20,7 @@ namespace IgdrasilEngineDevTools;
 
 public static class IgdrasilEngineDevTools
 {
-    [Verb("users", HelpText = "Lists all users")]
+    [Verb("user_list", HelpText = "Lists all users")]
     private class UsersOptions {
         [Option('c', "credential", Required = true, HelpText = "File with credentials")]
         public string CredentialFile { get; set; }
@@ -67,8 +67,10 @@ public static class IgdrasilEngineDevTools
         public string? NamePattern { get; set; }
         [Option('v', "version", Required = false, HelpText = "Version tag pattern of version to delete")]
         public string? VersionPattern { get; set; }
+        [Option('t', "tag", Required = false, HelpText = "Tag pattern of version to delete")]
+        public string? TagPattern { get; set; }
     }
-    [Verb("version_list", HelpText = "List all versions in server")]
+    [Verb("version_list", HelpText = "Lists all versions")]
     private class ListVersionOptions {
         [Option('c', "credential", Required = true, HelpText = "File with credentials")]
         public string CredentialFile { get; set; }
@@ -104,7 +106,7 @@ public static class IgdrasilEngineDevTools
             PageToken = opts.Token,
         }).ReadPageAsync(opts.Count);
 
-        Console.WriteLine($"Users {opts.Token ?? ""}:");
+        Console.WriteLine("Users:");
         
         foreach (var record in page)
             Console.WriteLine(opts.Format.Format(new Dictionary<string, string> {
@@ -192,13 +194,18 @@ public static class IgdrasilEngineDevTools
         await LogInWithServiceCredentials(opts.CredentialFile);
         var versions = await FirebaseUtils.Database.Child("versions")
             .OnceAsync<EngineVersionData>();
+        
         var nameRegex = new Regex(opts.NamePattern ?? Guid.NewGuid().ToString());
         var versionRegex = new Regex(opts.VersionPattern ?? Guid.NewGuid().ToString());
+        var tagRegex = new Regex(opts.TagPattern ?? Guid.NewGuid().ToString());
         
         foreach (var obj in versions)
         {
             var data = obj.Object;
-            if (!nameRegex.IsMatch(data.Name) && !versionRegex.IsMatch(data.Version)) continue;
+            if (!nameRegex.IsMatch(data.Name) 
+                && !versionRegex.IsMatch(data.Version) 
+                && !tagRegex.IsMatch(data.Tag)) continue;
+            
             foreach (var info in data.Packages)
                 await FirebaseUtils.Storage.Child($"versions/{obj.Key}/{info.Path.Replace(".dll", ServerPackageFormat)}")
                     .DeleteAsync();

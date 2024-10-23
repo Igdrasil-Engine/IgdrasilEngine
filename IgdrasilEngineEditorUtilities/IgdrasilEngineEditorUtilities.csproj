@@ -28,5 +28,9 @@
       <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
       <ProjectReference Include="..\IgdrasilSteamworks\IgdrasilSteamworks.csproj" />
     </ItemGroup>
+    
+    <ItemGroup>
+      <Folder Include="Tools\Migration\" />
+    </ItemGroup>
 
 </Project>

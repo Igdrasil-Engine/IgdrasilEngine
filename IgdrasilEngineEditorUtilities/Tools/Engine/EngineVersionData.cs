@@ -1,17 +1,22 @@
-﻿using System.Text;
+﻿using System.IO.Compression;
+using System.Text;
 using IgdrasilEngine.Engine.Utils;
 using Newtonsoft.Json;
 
 namespace IgdrasilEngineEditorUtilities.Tools.Engine;
 
-public class EngineVersionData(string name, string version, IReadOnlyList<EngineVersionData.EnginePackageInfo> packages = null)
+public class EngineVersionData(string name, string version, string tag = "Release", IReadOnlyList<EngineVersionData.EnginePackageInfo> packages = null)
 {
+    public EngineVersionData() : this("", "") { }
+    
     [JsonProperty(Required = Required.Always)]
     public string Name { get; private set; } = name;
     [JsonProperty(Required = Required.Always)]
     public string Version { get; private set; } = version;
     [JsonProperty(Required = Required.Always)]
     public IReadOnlyList<EnginePackageInfo> Packages { get; private set; } = packages;
+    [JsonProperty]
+    public string Tag { get; private set; } = tag;
 
     public class EnginePackageInfo(string name, string description, string path)
     {
@@ -38,7 +43,7 @@ public class EngineVersionData(string name, string version, IReadOnlyList<Engine
             await stream.WriteAsync(Encoding.UTF8.GetBytes(info.Path));
             await stream.WriteAsync(await File.ReadAllBytesAsync(Path.Join(path, info.Path)));
         }
-        return Hash.GenerateSha256(stream);
+        return Hash.GenerateSha256(Compression.Compress(stream.ToArray(), CompressionLevel.Optimal));
     }
 
     protected bool Equals(EngineVersionData other) => Name == other.Name && Version == other.Version;
