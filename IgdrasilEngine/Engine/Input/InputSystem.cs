@@ -20,10 +20,24 @@ public class InputSystem
     protected internal static IReadOnlyList<IMouse> Mice => MiceList;
     protected internal static IReadOnlyList<IInputDevice> OtherDevices => OtherDevicesList;
     protected internal static event Action? Update;
+    private static InputSystem? _activeInputSystem = null;
     
     public static event Action<IInputDevice>? DeviceConnected;
     public static event Action<IInputDevice>? DeviceDisconnected;
     public static string? CurrentMapping { get; set; } = null;
+
+    public static InputSystem? ActiveInputSystem
+    {
+        get => _activeInputSystem;
+        set
+        {
+            InputSystemChangingStarted?.Invoke(_activeInputSystem);
+            _activeInputSystem = value;
+            InputSystemChangingCompleted?.Invoke(_activeInputSystem);
+        }
+    }
+    public static event Action<InputSystem?>? InputSystemChangingStarted;
+    public static event Action<InputSystem?>? InputSystemChangingCompleted;
 
     public static void Initialize(GameWindow window)
     {
