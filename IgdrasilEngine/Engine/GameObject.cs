@@ -40,4 +40,12 @@ public class GameObject
     {
         return GUID.GetHashCode();
     }
+
+    public override string ToString()
+    {
+        return $"{{{GetType().Name} {GUID}}}";
+    }
+    
+    public static bool operator ==(GameObject left, GameObject right) => Equals(left, right);
+    public static bool operator !=(GameObject left, GameObject right) => !(left == right);
 }

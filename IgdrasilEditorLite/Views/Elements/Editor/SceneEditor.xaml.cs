@@ -1,29 +1,26 @@
 ﻿using System.Collections;
 using System.Reflection;
-using System.Text.RegularExpressions;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using IgdrasilEditorLite.Helpers;
-using IgdrasilEditorLite.Models;
 using IgdrasilEditorLite.Services;
-using IgdrasilEditorLite.Tools.Building;
-using IgdrasilEditorLite.Tools.Utils;
 using IgdrasilEditorLite.Views.Dialogs;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngineEditorUtilities.Tools.Building;
+using IgdrasilEngineEditorUtilities.Tools.Utils;
 using Wpf.Ui.Controls;
 using Button = Wpf.Ui.Controls.Button;
 using Component = IgdrasilEngine.Engine.ECS.Component;
-using MenuItem = Wpf.Ui.Controls.MenuItem;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
 using TextBox = Wpf.Ui.Controls.TextBox;
 using TreeViewItem = Wpf.Ui.Controls.TreeViewItem;
 using Transform = IgdrasilEngine.Engine.Physics.Components.Transform;
 
-namespace IgdrasilEditorLite.Views.Elements
+namespace IgdrasilEditorLite.Views.Elements.Editor
 {
     public partial class SceneEditor : EditorControl
     {

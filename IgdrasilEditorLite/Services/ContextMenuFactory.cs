@@ -1,13 +1,12 @@
-﻿using System.Reflection;
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 using System.Windows.Data;
 using IgdrasilEditorLite.Helpers;
-using IgdrasilEditorLite.Tools.Building;
 using IgdrasilEditorLite.Views.Dialogs;
 using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngineEditorUtilities.Tools.Building;
 using Wpf.Ui.Controls;
 using MenuItem = System.Windows.Controls.MenuItem;
 using MessageBox = System.Windows.MessageBox;

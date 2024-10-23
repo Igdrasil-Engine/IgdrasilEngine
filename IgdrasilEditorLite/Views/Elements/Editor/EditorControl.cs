@@ -2,7 +2,7 @@
 
 using System.Windows.Controls;
 
-namespace IgdrasilEditorLite.Models
+namespace IgdrasilEditorLite.Views.Elements.Editor
 {
     public abstract class EditorControl(ContentControl root, Grid inspector, string path) : UserControl
     {

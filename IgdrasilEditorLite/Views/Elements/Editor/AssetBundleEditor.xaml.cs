@@ -1,7 +1,6 @@
 ﻿using System.Windows.Controls;
-using IgdrasilEditorLite.Models;
 
-namespace IgdrasilEditorLite.Views.Elements;
+namespace IgdrasilEditorLite.Views.Elements.Editor;
 
 public partial class AssetBundleEditor : EditorControl
 {

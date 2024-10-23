@@ -5,6 +5,7 @@
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:elements="clr-namespace:IgdrasilEditorLite.Views.Elements"
+                 xmlns:editor="clr-namespace:IgdrasilEditorLite.Views.Elements.Editor"
                  mc:Ignorable="d"
                  d:DesignHeight="450"
                  d:DesignWidth="800"
@@ -40,20 +41,20 @@
                     Background="Transparent"
                     HorizontalAlignment="Stretch"
                     SelectionChanged="ChangeMode">
-            <elements:Mode Title="Local Libraries" Symbol="Library24"/>
-            <elements:Mode Title="Local Projects" Symbol="Wrench24"/>
-            <elements:Mode Title="Igdrasil Engine" Symbol="Engine24"/>
+            <editor:Mode Title="Local Libraries" Symbol="Library24"/>
+            <editor:Mode Title="Local Projects" Symbol="Wrench24"/>
+            <editor:Mode Title="Igdrasil Engine" Symbol="Engine24"/>
             <!-- <elements:Mode Title="Igdrasil NuGet" Symbol="Archive24"/> -->
-            <elements:Mode Title="NuGet" Symbol="Box24"/>
+            <editor:Mode Title="NuGet" Symbol="Box24"/>
                 
             <TabControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type elements:Mode}">
+                <DataTemplate DataType="{x:Type editor:Mode}">
                     <ui:SymbolIcon Symbol="{Binding Symbol}" 
                                    Foreground="White"  HorizontalAlignment="Center"/>
                 </DataTemplate> 
             </TabControl.ItemTemplate>
             <TabControl.ContentTemplate>
-                <DataTemplate DataType="{x:Type elements:Mode}">
+                <DataTemplate DataType="{x:Type editor:Mode}">
                     <ui:TextBlock Text="{Binding Title}" 
                                   Foreground="White"  TextAlignment="Center"/>
                 </DataTemplate> 

@@ -1,14 +1,11 @@
-﻿using System.Diagnostics;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using IgdrasilAuto.Engine;
-using IgdrasilEngine.Engine.SceneManagement;
 using Silk.NET.Core.Contexts;
 using Silk.NET.Windowing;
-using UI.SyntaxBox;
 using WindowState = Silk.NET.Windowing.WindowState;
 
-namespace IgdrasilEditorLite.Views.Elements
+namespace IgdrasilEditorLite.Views.Elements.Editor
 {
     public class IgdrasilEngineWindowHost : HwndHost
     {

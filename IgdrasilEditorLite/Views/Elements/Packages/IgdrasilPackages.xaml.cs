@@ -1,9 +1,9 @@
 ﻿using System.Windows.Controls;
 using System.Windows.Data;
 using IgdrasilEditorLite.Helpers;
-using IgdrasilEditorLite.Tools.Building;
-using IgdrasilEditorLite.Tools.Engine;
 using IgdrasilEditorLite.Views.Dialogs;
+using IgdrasilEngineEditorUtilities.Tools.Building;
+using IgdrasilEngineEditorUtilities.Tools.Engine;
 
 namespace IgdrasilEditorLite.Views.Elements.Packages;
 

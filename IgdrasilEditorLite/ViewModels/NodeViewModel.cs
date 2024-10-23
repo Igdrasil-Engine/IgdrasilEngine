@@ -1,21 +1,15 @@
 ﻿using IgdrasilEditorLite.Helpers;
 using Livet;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Input;
-using IgdrasilEditorLite.Tools.Building.Graph;
-using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
-using IgdrasilEditorLite.Tools.Utils;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngineEditorUtilities.Tools.Building.Graph;
+using IgdrasilEngineEditorUtilities.Tools.Building.Graph.Attributes;
+using IgdrasilEngineEditorUtilities.Tools.Utils;
 using Wpf.Ui.Controls;
 using TextBox = Wpf.Ui.Controls.TextBox;
 

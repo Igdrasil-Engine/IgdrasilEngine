@@ -13,7 +13,7 @@ using NuGet.Packaging.Core;
 using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using ListView = Wpf.Ui.Controls.ListView;
-using ProjectManager = IgdrasilEditorLite.Tools.Building.ProjectManager;
+using ProjectManager = IgdrasilEngineEditorUtilities.Tools.Building.ProjectManager;
 
 namespace IgdrasilEditorLite.Views.Elements.Packages;
 

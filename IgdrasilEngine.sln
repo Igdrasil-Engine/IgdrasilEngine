@@ -3,8 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.10.35027.167
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IgdrasilEngineEditor", "IgdrasilEngineEditor\IgdrasilEngineEditor.csproj", "{1AC7BD64-44A4-4FB9-856F-D960FBF266C3}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Engine", "Engine", "{C9497355-B76F-4B70-95AF-A24CE94AF6DC}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IgdrasilEngine", "IgdrasilEngine\IgdrasilEngine.csproj", "{15502560-DB05-4682-AB6A-B0BE4F5ED4B5}"
@@ -31,16 +29,16 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UI.SyntaxBox", "UI.SyntaxBo
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WpfHexEditorCore", "WPFHexaEditor\WpfHexEditorCore.csproj", "{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IgdrasilEngineDevTools", "IgdrasilEngineDevTools\IgdrasilEngineDevTools.csproj", "{DBBED32F-9F54-4CEF-A232-193B9A023438}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IgdrasilEngineEditorUtilities", "IgdrasilEngineEditorUtilities\IgdrasilEngineEditorUtilities.csproj", "{99D5702C-7B95-41C7-85D5-6549F3EB80A7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{1AC7BD64-44A4-4FB9-856F-D960FBF266C3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{1AC7BD64-44A4-4FB9-856F-D960FBF266C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{1AC7BD64-44A4-4FB9-856F-D960FBF266C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{1AC7BD64-44A4-4FB9-856F-D960FBF266C3}.Release|Any CPU.Build.0 = Release|Any CPU
 		{15502560-DB05-4682-AB6A-B0BE4F5ED4B5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{15502560-DB05-4682-AB6A-B0BE4F5ED4B5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{15502560-DB05-4682-AB6A-B0BE4F5ED4B5}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -85,12 +83,19 @@ Global
 		{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DBBED32F-9F54-4CEF-A232-193B9A023438}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DBBED32F-9F54-4CEF-A232-193B9A023438}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DBBED32F-9F54-4CEF-A232-193B9A023438}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DBBED32F-9F54-4CEF-A232-193B9A023438}.Release|Any CPU.Build.0 = Release|Any CPU
+		{99D5702C-7B95-41C7-85D5-6549F3EB80A7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{99D5702C-7B95-41C7-85D5-6549F3EB80A7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{99D5702C-7B95-41C7-85D5-6549F3EB80A7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{99D5702C-7B95-41C7-85D5-6549F3EB80A7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
-		{1AC7BD64-44A4-4FB9-856F-D960FBF266C3} = {4AD80593-BE33-40B8-AF72-814245D7A746}
 		{15502560-DB05-4682-AB6A-B0BE4F5ED4B5} = {C9497355-B76F-4B70-95AF-A24CE94AF6DC}
 		{29348283-6115-4780-B92D-D210517614B2} = {C9497355-B76F-4B70-95AF-A24CE94AF6DC}
 		{3877CE97-347A-45BD-86DA-13C52924C329} = {C9497355-B76F-4B70-95AF-A24CE94AF6DC}
@@ -102,6 +107,8 @@ Global
 		{C3F7C5D3-1E2D-4C21-8904-38A49478D464} = {4AD80593-BE33-40B8-AF72-814245D7A746}
 		{092063A5-5BE7-42A8-B9CE-C8CAB526240D} = {4AD80593-BE33-40B8-AF72-814245D7A746}
 		{FA5D2C9D-0502-4061-BD21-1FF0ECB7F4A0} = {4AD80593-BE33-40B8-AF72-814245D7A746}
+		{DBBED32F-9F54-4CEF-A232-193B9A023438} = {4AD80593-BE33-40B8-AF72-814245D7A746}
+		{99D5702C-7B95-41C7-85D5-6549F3EB80A7} = {4AD80593-BE33-40B8-AF72-814245D7A746}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {EE41A3D1-3C66-4501-A934-176F2B80DA18}

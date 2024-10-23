@@ -1,31 +1,42 @@
-﻿using System.Diagnostics;
-using System.Net;
-using System.Security.Authentication;
-using System.Text.RegularExpressions;
+﻿using System.Security.Authentication;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Firebase.Auth;
+using Firebase.Auth.Providers;
+using Firebase.Database.Query;
 using Google.Cloud.Firestore;
-using IgdrasilEditorLite.Tools;
-using IgdrasilEditorLite.Tools.Utils;
 using IgdrasilEditorLite.Views.Windows;
+using IgdrasilEngine.Engine.IO;
+using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngineEditorUtilities.Tools.Firebase;
+using IgdrasilEngineEditorUtilities.Tools.Utils;
 using Microsoft.Web.WebView2.Wpf;
+using Newtonsoft.Json;
 using WebSocketSharp;
 
 namespace IgdrasilEditorLite.Views.Pages;
 
 public partial class AuthPage : Page
 {
+    private const string ApiKey = "AIzaSyBfZ3x3jURzEvfixidFr1bIPhxPNh6sgR8";
+    private const string AuthDomain = "igdrasilengine.firebaseapp.com";
+    private const string BucketDomain = "igdrasilengine.appspot.com";
+    private const string DatabaseDomain = "https://igdrasilengine-default-rtdb.firebaseio.com";
     public AuthPage()
     {
         InitializeComponent();
+        Console.WriteLine($@"Startup Time: {DateTime.UtcNow.ToBinary()}");
+        FirebaseUtils.Initialize([
+            new EmailProvider(),
+            new GithubProvider()
+        ], ApiKey, AuthDomain, DatabaseDomain, BucketDomain);
     }
 
     private async void Auth(object sender, RoutedEventArgs e)
     {
         try
         {
-            await FirebaseUtils.LogInByEmail(Email.Text, Password.Password);
+            await FirebaseUtils.LogInWithEmailAndPassword(Email.Text, Password.Password);
             if (!await CheckUserLicense())
             {
                 FirebaseUtils.SignOut();
@@ -48,7 +59,7 @@ public partial class AuthPage : Page
     {
         try
         {
-            await FirebaseUtils.LogInByGithub(RedirectDelegate);
+            await FirebaseUtils.LogInWithRedirect(FirebaseProviderType.Github, RedirectDelegate);
             if (!await CheckUserLicense())
             {
                 FirebaseUtils.SignOut();
@@ -100,24 +111,24 @@ public partial class AuthPage : Page
 
     private async Task<bool> CheckUserLicense()
     {
-        var licenses = FirebaseUtils.Database.Collection($"users/{FirebaseUtils.User.Uid}/licenses");
-        var documents = licenses.ListDocumentsAsync();
-
+        var licenses = await FirebaseUtils.Database
+            .Child($"users/{FirebaseUtils.User.Uid}/licenses").OnceAsync<License>();
+        
         var max = double.MinValue;
         var type = "";
-        await documents.ForEachAsync(reference =>
+        foreach (var license in licenses)
         {
-            var task = reference.GetSnapshotAsync();
-            task.Wait();
-            if (task.IsFaulted) throw task.Exception;
-            if (task.IsCanceled) return;
-            var license = task.Result.ConvertTo<License>();
-            var time = license.Activated.ToDateTime().Add(TimeSpan.FromDays(license.ExpiresAfter));
-            var delta = time.Subtract(DateTime.Now).TotalDays;
-            if (delta <= max) return;
+            Console.WriteLine($@"License: {license.Object.Id} Hash: {Hash.GenerateSha256(JsonUtils.Serialize(license.Object))}");
+            if (license.Key != license.Object.Verifier())
+            {
+                Console.WriteLine($@"License {license.Object.Id} verification error!");
+                continue;
+            }
+            var delta = license.Object.ExpirationDate.Subtract(DateTime.UtcNow).TotalDays;
+            if (delta <= max) continue;
             max = delta;
-            type = license.Type;
-        });
+            type = license.Object.Type;
+        }
 
         switch (max)
         {
@@ -127,29 +138,10 @@ public partial class AuthPage : Page
                     "Licensing service", MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             case <= 7:
-                MessageBox.Show($"Your {type} license will expire soon...", "Licensing service", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Your {type} license will expire soon...", 
+                    "Licensing service", MessageBoxButton.OK, MessageBoxImage.Error);
                 break;
         }
         return true;
-    }
-    
-    [FirestoreData]
-    private class License
-    {
-        public License() { }
-
-        public License(string type, Timestamp activated, double expiresAfter)
-        {
-            Type = type;
-            Activated = activated;
-            ExpiresAfter = expiresAfter;
-        }
-
-        [FirestoreProperty]
-        public string Type { get; private set; }
-        [FirestoreProperty]
-        public Timestamp Activated { get; private set; }
-        [FirestoreProperty]
-        public double ExpiresAfter { get; private set; }
     }
 }

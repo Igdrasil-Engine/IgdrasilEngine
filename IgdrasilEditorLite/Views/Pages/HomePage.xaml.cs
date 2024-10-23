@@ -3,10 +3,10 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using IgdrasilAuto.Engine;
 using IgdrasilEditorLite.Helpers;
-using IgdrasilEditorLite.Tools.Engine;
 using IgdrasilEditorLite.Views.Dialogs;
 using IgdrasilEditorLite.Views.Windows;
-using ProjectManager = IgdrasilEditorLite.Tools.Building.ProjectManager;
+using IgdrasilEngineEditorUtilities.Tools.Engine;
+using ProjectManager = IgdrasilEngineEditorUtilities.Tools.Building.ProjectManager;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
 
 namespace IgdrasilEditorLite.Views.Pages

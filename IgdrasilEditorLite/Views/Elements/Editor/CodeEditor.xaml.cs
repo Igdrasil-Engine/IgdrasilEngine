@@ -2,10 +2,9 @@
 using System.Text;
 using System.Windows.Controls;
 using System.Windows.Input;
-using IgdrasilEditorLite.Models;
 using UI.SyntaxBox;
 
-namespace IgdrasilEditorLite.Views.Elements
+namespace IgdrasilEditorLite.Views.Elements.Editor
 {
     public partial class CodeEditor : EditorControl
     {

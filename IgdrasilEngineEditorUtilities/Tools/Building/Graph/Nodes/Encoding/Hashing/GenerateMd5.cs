@@ -1,0 +1,23 @@
+﻿using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngineEditorUtilities.Tools.Building.Graph.Attributes;
+
+namespace IgdrasilEngineEditorUtilities.Tools.Building.Graph.Nodes.Encoding.Hashing;
+
+[Node("Encoding/Hash", "MD5")]
+public class GenerateMd5 : BuildNode
+{
+    [Port(PortType.Input)]
+    public dynamic Data;
+    
+    [Port(PortType.Output, "Hash")]
+    public string Value;
+    
+    
+    public override void Execute() =>
+        Value = Hash.GenerateMd5(Data);
+
+
+    public override byte[] Serialize() => [];
+
+    public override void Deserialize(byte[] data) {}
+}
