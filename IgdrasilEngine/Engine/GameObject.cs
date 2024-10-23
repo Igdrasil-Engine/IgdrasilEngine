@@ -46,6 +46,6 @@ public class GameObject
         return $"{{{GetType().Name} {GUID}}}";
     }
     
-    public static bool operator ==(GameObject left, GameObject right) => Equals(left, right);
-    public static bool operator !=(GameObject left, GameObject right) => !(left == right);
+    public static bool operator ==(GameObject? left, GameObject? right) => Equals(left, right);
+    public static bool operator !=(GameObject? left, GameObject? right) => !(left == right);
 }

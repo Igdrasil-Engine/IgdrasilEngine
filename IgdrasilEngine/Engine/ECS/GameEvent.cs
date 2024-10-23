@@ -12,9 +12,29 @@ public class AbstractGameEvent : GameObject
     protected void Invoke(params object?[]? values) => _events.ForEach(action => action.Invoke(values));
     protected void Add(GameObject host, MethodInfo info) => 
         _events.Add(new EventAction(host, info.Name, GetMethodArgumentsTypes(info)));
+
+    protected void Add(object? host, MethodInfo info)
+    {
+        if (host is not GameObject obj)
+        {
+            Debug.LogError("Action target is not a game object!");
+            return;
+        }
+        Add(obj, info);
+    }
     protected void Remove(GameObject host, MethodInfo info) => 
         _events.RemoveAll(action => action.Equals(host, info.Name, GetMethodArgumentsTypes(info)));
 
+    protected void Remove(object? host, MethodInfo info)
+    {
+        if (host is not GameObject obj)
+        {
+            Debug.LogError("Action target is not a game object!");
+            return;
+        }
+        Remove(obj, info);
+    }
+    
     private static Type[] GetMethodArgumentsTypes(MethodInfo info) => 
         info.GetParameters().Select(parameterInfo => parameterInfo.ParameterType).ToArray();
     
@@ -86,31 +106,19 @@ public class AbstractGameEvent : GameObject
     }
 }
 
-
-
 public class GameEvent : AbstractGameEvent
 {
     public void Invoke() => base.Invoke();
     
     public GameEvent Add(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     
     public GameEvent Remove(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
 
@@ -124,43 +132,23 @@ public class GameEvent<T0> : AbstractGameEvent
     
     public GameEvent<T0> Add(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0> Add(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     
     public GameEvent<T0> Remove(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0> Remove(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
 
@@ -176,63 +164,33 @@ public class GameEvent<T0, T1> : AbstractGameEvent
     
     public GameEvent<T0, T1> Add(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1> Add(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1> Add(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     
     public GameEvent<T0, T1> Remove(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1> Remove(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1> Remove(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
 
@@ -250,83 +208,43 @@ public class GameEvent<T0, T1, T2> : AbstractGameEvent
     
     public GameEvent<T0, T1, T2> Add(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2> Add(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2> Add(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2> Add(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     
     public GameEvent<T0, T1, T2> Remove(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2> Remove(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2> Remove(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2> Remove(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
 
@@ -346,103 +264,53 @@ public class GameEvent<T0, T1, T2, T3> : AbstractGameEvent
     
     public GameEvent<T0, T1, T2, T3> Add(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3> Add(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3> Add(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3> Add(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3> Add(Action<T0, T1, T2, T3> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     
     public GameEvent<T0, T1, T2, T3> Remove(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3> Remove(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3> Remove(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3> Remove(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3> Remove(Action<T0, T1, T2, T3> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
 
@@ -464,123 +332,63 @@ public class GameEvent<T0, T1, T2, T3, T4> : AbstractGameEvent
     
     public GameEvent<T0, T1, T2, T3, T4> Add(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4> Add(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4> Add(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4> Add(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4> Add(Action<T0, T1, T2, T3> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4> Add(Action<T0, T1, T2, T3, T4> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     
     public GameEvent<T0, T1, T2, T3, T4> Remove(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4> Remove(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4> Remove(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4> Remove(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4> Remove(Action<T0, T1, T2, T3> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4> Remove(Action<T0, T1, T2, T3, T4> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
 
@@ -604,143 +412,73 @@ public class GameEvent<T0, T1, T2, T3, T4, T5> : AbstractGameEvent
     
     public GameEvent<T0, T1, T2, T3, T4, T5> Add(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Add(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Add(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Add(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Add(Action<T0, T1, T2, T3> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Add(Action<T0, T1, T2, T3, T4> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Add(Action<T0, T1, T2, T3, T4, T5> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     
     public GameEvent<T0, T1, T2, T3, T4, T5> Remove(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Remove(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Remove(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Remove(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Remove(Action<T0, T1, T2, T3> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Remove(Action<T0, T1, T2, T3, T4> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5> Remove(Action<T0, T1, T2, T3, T4, T5> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
 
@@ -766,163 +504,83 @@ public class GameEvent<T0, T1, T2, T3, T4, T5, T6> : AbstractGameEvent
     
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Add(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Add(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Add(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Add(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Add(Action<T0, T1, T2, T3> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Add(Action<T0, T1, T2, T3, T4> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Add(Action<T0, T1, T2, T3, T4, T5> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Add(Action<T0, T1, T2, T3, T4, T5, T6> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Remove(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Remove(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Remove(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Remove(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Remove(Action<T0, T1, T2, T3> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Remove(Action<T0, T1, T2, T3, T4> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Remove(Action<T0, T1, T2, T3, T4, T5> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6> Remove(Action<T0, T1, T2, T3, T4, T5, T6> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
 
@@ -950,183 +608,93 @@ public class GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> : AbstractGameEvent
     
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Add(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Add(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Add(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Add(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Add(Action<T0, T1, T2, T3> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Add(Action<T0, T1, T2, T3, T4> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Add(Action<T0, T1, T2, T3, T4, T5> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Add(Action<T0, T1, T2, T3, T4, T5, T6> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Add(Action<T0, T1, T2, T3, T4, T5, T6, T7> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Add(obj, action.Method);
+       Add(action.Target, action.Method);
         return this;
     }
     
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Remove(Action action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Remove(Action<T0> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Remove(Action<T0, T1> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Remove(Action<T0, T1, T2> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Remove(Action<T0, T1, T2, T3> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Remove(Action<T0, T1, T2, T3, T4> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Remove(Action<T0, T1, T2, T3, T4, T5> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Remove(Action<T0, T1, T2, T3, T4, T5, T6> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
     public GameEvent<T0, T1, T2, T3, T4, T5, T6, T7> Remove(Action<T0, T1, T2, T3, T4, T5, T6, T7> action)
     {
-        if (action.Target is not GameObject obj)
-        {
-            Debug.LogError("Action target is not a game object!");
-            return this;
-        }
-        Remove(obj, action.Method);
+       Remove(action.Target, action.Method);
         return this;
     }
 

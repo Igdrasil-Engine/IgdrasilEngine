@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.UI.Components;
@@ -6,16 +7,8 @@ namespace IgdrasilEngine.Engine.UI.Components;
 public class Button : Component
 {
     public override Entity? Entity { get; internal set; }
-    public Event<Vector2I> Invoker;
-    public event Action? OnClick;
+    [SerializableField, ShowInInspector] public GameEvent<Vector2I> Invoker { get; private set; } = new();
+    [SerializableField, ShowInInspector] public GameEvent OnClick { get; private set; } = new();
 
-    public Button(Event<Vector2I> invoker)
-    {
-        Invoker = invoker;
-    }
-
-    public void Click()
-    {
-        OnClick?.Invoke();
-    }
+    public void Click() => OnClick.Invoke();
 }
