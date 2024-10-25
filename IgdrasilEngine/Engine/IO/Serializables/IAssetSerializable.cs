@@ -1,9 +1,9 @@
 ﻿using IgdrasilEngine.Engine.IO.AssetBundle;
 
-namespace IgdrasilEngine.Editor.IO.Serializables;
+namespace IgdrasilEngine.Engine.IO.Serializables;
 
 public interface IAssetSerializable
 {
-    public void Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks);
-    public void Deserialize(BundleDataBlock block, AssetBundle bundle, IDictionary<Guid, object> objects);
+    public void Serialize(BundleDataBlock block, AssetBundle.AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks);
+    public void Deserialize(BundleDataBlock block, AssetBundle.AssetBundle bundle, IDictionary<Guid, object> objects);
 }

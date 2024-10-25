@@ -1,9 +1,9 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Editor.IO.Serializables;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Serializables;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.Components;

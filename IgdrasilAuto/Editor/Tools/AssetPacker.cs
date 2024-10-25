@@ -11,7 +11,7 @@ using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilAuto.Editor.Tools.Packing;
+namespace IgdrasilAuto.Editor.Tools;
 
 public class AssetPacker
 {
@@ -199,7 +199,9 @@ public class AssetPacker
         {
             try
             {
-                return new AssetBundleCompressedSerializer(CompressionLevel.Optimal);
+                return new AssetBundleCompressedSerializer(
+                    Enum.Parse<CompressionLevel>((properties["CompressionLevel"] as YamlScalarNode)?.Value), 
+                    Enum.Parse<Compression.CompressionMethod>((properties["CompressionMethod"] as YamlScalarNode)?.Value));
             }
             catch
             {

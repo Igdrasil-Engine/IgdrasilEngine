@@ -2,7 +2,6 @@
 using System.Windows.Controls;
 using System.Windows.Forms.VisualStyles;
 using IgdrasilAuto.Editor.Assets;
-using IgdrasilAuto.Editor.Tools.Packing;
 using IgdrasilAuto.Editor.Tools;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -319,6 +318,11 @@ namespace IgdrasilEditorLite.Views.Pages
                         if (_asset == null) return;
                         if (!_asset.Properties.Children.ContainsKey("Serializer"))
                             _asset.Properties.Add("Serializer", "YAML");
+                        if ((_asset.Properties["Serializer"] as YamlScalarNode).Value == "Compressed")
+                        { 
+                            // TODO: Data
+                            
+                        }
                         var old = _asset.Properties.Children["Serializer"];
                         try
                         {

@@ -13,7 +13,7 @@ public class Decompress : BuildNode
     public byte[] Data;
     
     public override void Execute() =>
-        Data = Compression.Decompress(CompressedData);
+        Data = Compression.DeflateDecompress(CompressedData);
 
     public override byte[] Serialize() => [];
 

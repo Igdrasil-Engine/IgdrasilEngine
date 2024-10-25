@@ -1,13 +1,9 @@
-﻿using System.Collections;
-using IgdrasilEngine.Engine.Graphics.Core;
+﻿using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Lines;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Physics;
-using IgdrasilEngine.Engine.Physics.Components;
-using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
-namespace IgdrasilEngine.Engine.Utils;
+namespace IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 public class RectBVH2D<T> where T : RectBVH2DTransform<T>
 {

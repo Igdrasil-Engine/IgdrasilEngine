@@ -75,7 +75,7 @@ public static class IgdrasilEngineDevTools
         [Option('c', "credential", Required = true, HelpText = "File with credentials")]
         public string CredentialFile { get; set; }
         
-        [Option('f', "format", Required = false, HelpText = "Display format", Default = "{Version} - {Name}")]
+        [Option('f', "format", Required = false, HelpText = "Display format", Default = "{Version} - {Name} ({Tag})")]
         public string Format { get; set; }
     }
 
@@ -181,11 +181,16 @@ public static class IgdrasilEngineDevTools
         await LogInWithServiceCredentials(opts.CredentialFile);
         await FirebaseUtils.Database.Child($"versions/{hash}").PutAsync(data);
         foreach (var info in data.Packages)
-        {
-            await using var stream = File.Open(Path.Join(opts.Directory, info.Path), FileMode.Open);
-            await FirebaseUtils.Storage.Child($"versions/{hash}/{info.Path.Replace(".dll", ServerPackageFormat)}")
-                .PutAsync(stream, CancellationToken.None, "application/octet-stream");
-        }
+            foreach (var file in info.Files)
+            {
+                await using var stream = new MemoryStream();
+                await stream.WriteAsync(await EngineVersionData.PackedFile.ReadAsync(
+                    Path.Join(opts.Directory, file.Filepath), file.Type));
+                stream.Position = 0;
+                
+                await FirebaseUtils.Storage.Child($"versions/{hash}/{file.Filepath.Replace(".dll", ServerPackageFormat)}")
+                    .PutAsync(stream, CancellationToken.None, "application/octet-stream");
+            }
         Console.WriteLine($"Version {data.Name} added!");
         return 0;
     }
@@ -207,7 +212,8 @@ public static class IgdrasilEngineDevTools
                 && !tagRegex.IsMatch(data.Tag)) continue;
             
             foreach (var info in data.Packages)
-                await FirebaseUtils.Storage.Child($"versions/{obj.Key}/{info.Path.Replace(".dll", ServerPackageFormat)}")
+            foreach (var file in info.Files)
+                await FirebaseUtils.Storage.Child($"versions/{obj.Key}/{file.Filepath.Replace(".dll", ServerPackageFormat)}")
                     .DeleteAsync();
             
             await FirebaseUtils.Database.Child($"versions/{obj.Key}").DeleteAsync();
@@ -224,7 +230,8 @@ public static class IgdrasilEngineDevTools
             Console.WriteLine(opts.Format.Format(new Dictionary<string, string> {
                 {"Version", obj.Object.Version},
                 {"Name", obj.Object.Name},
-                {"Hash", obj.Key}
+                {"Hash", obj.Key},
+                {"Tag", obj.Object.Tag}
             }, StringComparison.InvariantCultureIgnoreCase));
         return 0;
     }

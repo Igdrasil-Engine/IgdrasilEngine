@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Runtime.Tasks;
+﻿namespace IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
 public class DelayedTask : ITask
 {

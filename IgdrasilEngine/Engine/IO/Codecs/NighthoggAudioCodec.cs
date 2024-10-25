@@ -1,15 +1,18 @@
-﻿using IgdrasilEngine.Engine.Audio;
+﻿using System.IO.Compression;
+using IgdrasilEngine.Engine.Audio;
+using IgdrasilEngine.Engine.Utils;
 using Silk.NET.OpenAL;
 using static System.Text.Encoding;
 
-namespace IgdrasilEngine.Engine.IO.Encoding;
+namespace IgdrasilEngine.Engine.IO.Codecs;
 
 public class NighthoggAudioCodec
 {
     public const string FormatName = "nha";
     private static readonly byte[] Verifier = UTF8.GetBytes(FormatName).ToArray();
-
-    public Stream Encode(AudioFile audio)
+    
+    public Compression.CompressionMethod Method { get; set; } = Compression.CompressionMethod.Deflate;
+    public byte[] Encode(AudioFile audio)
     {
         var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
@@ -21,12 +24,13 @@ public class NighthoggAudioCodec
         
         // TODO: Encoding
 
-        stream.Position = 0;
-        return stream;
+        
+        return Compression.Compress(stream.ToArray(), CompressionLevel.Optimal, Method);
     }
 
-    public AudioFile Decode(Stream stream)
-    {
+    public AudioFile Decode(byte[] audioData)
+    { 
+        using var stream = new MemoryStream(Compression.Decompress(audioData, Method));
         using var reader = new BinaryReader(stream);
         if (Verifier.Any(v => reader.ReadByte() != v))
             throw new FormatException("Codec signature mismatch!");

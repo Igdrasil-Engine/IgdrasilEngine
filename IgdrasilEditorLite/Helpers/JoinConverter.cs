@@ -5,11 +5,9 @@ namespace IgdrasilEditorLite.Helpers;
 
 public class JoinConverter : IMultiValueConverter
 {
-    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
-    {
-        return System.Convert.ChangeType(string.Join(parameter as string, 
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
+        System.Convert.ChangeType(string.Join(parameter as string, 
             values.Select(obj => System.Convert.ToString(obj, culture))), targetType, culture);
-    }
 
     public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
     {

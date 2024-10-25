@@ -216,9 +216,10 @@ public static class AssetManager
     {
         var serializer = ComputeSerializerType(path);
         properties.Add("Type", "Container");
-        if (serializer is "Compressed")
+        if (serializer.StartsWith("Compressed"))
         {
             properties.Add("CompressionLevel", CompressionLevel.Optimal.ToString());
+            properties.Add("CompressionMethod", serializer.Replace("Compressed ", ""));
             serializer = "Binary";
         }
         properties.Add("Serializer", serializer);
@@ -226,7 +227,10 @@ public static class AssetManager
 
     private static Dictionary<IAssetBundleSerializer, string> Serializers { get; } = new(){
         {new AssetBundleBinarySerializer(), "Binary"},
-        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal), "Compressed"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal), "Compressed Deflate"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, Compression.CompressionMethod.GZip), "Compressed GZip"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, Compression.CompressionMethod.Brotli), "Compressed Brotli"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, Compression.CompressionMethod.ZLib), "Compressed ZLib"},
         {new AssetBundleJsonSerializer(), "Json"},
         {new AssetBundlePropertySerializer(), "Property"},
         {new AssetBundleXmlSerializer(), "Xml"},

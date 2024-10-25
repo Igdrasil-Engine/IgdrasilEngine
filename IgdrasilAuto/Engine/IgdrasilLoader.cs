@@ -1,7 +1,6 @@
 ﻿using IgdrasilAuto.Editor;
 using IgdrasilAuto.Editor.Assets;
 using IgdrasilAuto.Editor.Tools;
-using IgdrasilAuto.Editor.Tools.Packing;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;

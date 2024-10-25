@@ -4,8 +4,8 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Editor.IO.Serializables;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Serializables;
 using IgdrasilEngine.Engine.Utils;
 using static System.Text.Encoding;
 using Convert = System.Convert;
@@ -131,7 +131,7 @@ public class AssetBundle
                 type.AssemblyQualifiedName ?? type.FullName ?? type.Name))),
             Guid guid => new LinkReference(guid),
             byte[] value => new StringReference(Convert.ToBase64String(
-                Compression.Compress(value, CompressionLevel.Optimal))),
+                Compression.DeflateCompress(value, CompressionLevel.Optimal))),
             IConvertible value => new StringReference(value.ToString(CultureInfo.InvariantCulture)),
             IEnumerable value => GenerateArrayReference(value, blocks),
             GameObject value => GenerateLinkReference(value, blocks, value.GUID),

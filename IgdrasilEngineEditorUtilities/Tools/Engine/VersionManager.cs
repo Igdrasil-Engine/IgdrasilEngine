@@ -43,15 +43,17 @@ public static class VersionManager
                 var client = new HttpClient();
                 var path = Path.Join(EngineVersionsPath, obj.Key);
                 foreach (var info in obj.Object.Packages)
-                {
-                    var url = await FirebaseUtils.Storage.Child($"versions/{obj.Key}/{info.Path.Replace(".dll", ".pkg")}")
-                        .GetDownloadUrlAsync();
-                    var fileData = await client.GetByteArrayAsync(url);
+                    foreach (var file in info.Files)
+                    {
+                        var url = await FirebaseUtils.Storage.Child($"versions/{obj.Key}/{file.Filepath.Replace(".dll", ".pkg")}")
+                            .GetDownloadUrlAsync();
+                        var fileData = await client.GetByteArrayAsync(url);
 
-                    var filepath = Path.Join(path, info.Path);
-                    Directory.CreateDirectory(Path.GetDirectoryName(filepath) ?? path);
-                    await File.WriteAllBytesAsync(filepath, fileData);
-                }
+                        var filepath = Path.Join(path, file.Filepath);
+                        Directory.CreateDirectory(Path.GetDirectoryName(filepath) ?? path);
+                        await EngineVersionData.PackedFile.WriteAsync(filepath, file.Type, fileData);
+                    }
+                
                 if (obj.Key == await obj.Object.VerifierAsync(path))
                 {
                     Versions.Add(obj.Object, path); 
@@ -70,6 +72,9 @@ public static class VersionManager
     private static async Task<IEnumerable<FirebaseObject<EngineVersionData>>> GetRemoteVersionObjects() => 
         await FirebaseUtils.Database.Child("versions").OnceAsync<EngineVersionData>();
     
-    public static string GetPackagePath(EngineVersionData version, string packageName) =>
-        Path.Join(Versions[version], version.Packages.First(info => info.Name == packageName).Path);
+    public static string GetPackagePath(EngineVersionData version, string packageName)
+    {
+        var packageInfo = version.Packages.First(info => info.Name == packageName);
+        return Path.Join(Versions[version], packageInfo.Files[packageInfo.MainFileIndex].Filepath);
+    }
 }

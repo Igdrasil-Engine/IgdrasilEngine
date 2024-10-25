@@ -7,6 +7,7 @@ using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap.Collision;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.Physics;
 

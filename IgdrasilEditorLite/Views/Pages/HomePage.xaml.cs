@@ -53,11 +53,12 @@ namespace IgdrasilEditorLite.Views.Pages
                 {
                     Bindings =
                     {
-                        new Binding("Name"),
                         new Binding("Version"),
+                        new Binding("Name"),
+                        new Binding("Tag"),
                     },
-                    Converter = new JoinConverter(),
-                    ConverterParameter = " - ",
+                    Converter = new FormatConverter(),
+                    ConverterParameter = "{0} - {1} ({2})",
                 });
                 return block;
             });

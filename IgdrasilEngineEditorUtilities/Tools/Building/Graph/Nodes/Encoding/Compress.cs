@@ -20,7 +20,7 @@ public class Compress : BuildNode
     
     
     public override void Execute() =>
-        CompressedData = Compression.Compress(Data, CompressionLevel);
+        CompressedData = Compression.DeflateCompress(Data, CompressionLevel);
 
     public override byte[] Serialize() => [(byte)CompressionLevel];
 

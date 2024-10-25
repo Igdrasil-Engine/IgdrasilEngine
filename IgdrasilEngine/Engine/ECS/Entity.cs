@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Editor.IO.Serializables;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Serializables;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Utils;

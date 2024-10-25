@@ -1,7 +1,9 @@
-﻿using IgdrasilEngine.Engine.Graphics.Structures;
+﻿using System.IO.Compression;
+using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Utils;
 using static System.Text.Encoding;
 
-namespace IgdrasilEngine.Engine.IO.Encoding;
+namespace IgdrasilEngine.Engine.IO.Codecs;
 
 public class NighthoggImageCodec
 {
@@ -37,8 +39,9 @@ public class NighthoggImageCodec
     
     public int ColorBits { get; set; } = 6;
     public int LuminanceBits { get; set; } = 8;
+    public Compression.CompressionMethod Method { get; set; } = Compression.CompressionMethod.Deflate;
     
-    public Stream Encode(RawImage image)
+    public byte[] Encode(RawImage image)
     {
         var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
@@ -123,12 +126,12 @@ public class NighthoggImageCodec
             }
         }
         if (buff != 0) stream.WriteByte((byte)(buff & 0b1111_1111));
-        stream.Position = 0;
-        return stream;
+        return Compression.Compress(stream.ToArray(), CompressionLevel.Optimal, Method);
     }
 
-    public RawImage Decode(Stream stream)
+    public RawImage Decode(byte[] imageData)
     {
+        using var stream = new MemoryStream(Compression.Decompress(imageData, Method));
         using var reader = new BinaryReader(stream);
         if (Verifier.Any(v => reader.ReadByte() != v))
             throw new FormatException("Codec signature mismatch!");

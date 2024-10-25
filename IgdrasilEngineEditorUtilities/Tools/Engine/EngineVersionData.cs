@@ -1,11 +1,14 @@
 ﻿using System.IO.Compression;
+using System.Reflection.Emit;
 using System.Text;
 using IgdrasilEngine.Engine.Utils;
 using Newtonsoft.Json;
 
 namespace IgdrasilEngineEditorUtilities.Tools.Engine;
 
-public class EngineVersionData(string name, string version, string tag = "Release", IReadOnlyList<EngineVersionData.EnginePackageInfo> packages = null)
+public class EngineVersionData(string name, string version, string tag = "Release", 
+    IReadOnlyList<EngineVersionData.EnginePackageInfo> packages = null, 
+    IReadOnlyList<EngineVersionData.PackedFile> editorFiles = null)
 {
     public EngineVersionData() : this("", "") { }
     
@@ -17,12 +20,99 @@ public class EngineVersionData(string name, string version, string tag = "Releas
     public IReadOnlyList<EnginePackageInfo> Packages { get; private set; } = packages;
     [JsonProperty]
     public string Tag { get; private set; } = tag;
+    [JsonProperty]
+    public IReadOnlyList<PackedFile> EditorFiles { get; private set; } = editorFiles;
 
-    public class EnginePackageInfo(string name, string description, string path)
+    public class EnginePackageInfo(string name, string description, PackedFile[] files, int mainFileIndex = 0)
     {
         public string Name { get; } = name;
         public string Description { get; } = description;
-        public string Path { get; } = path;
+        public PackedFile[] Files { get; } = files;
+        public int MainFileIndex { get; } = mainFileIndex;
+    }
+    public class PackedFile(string filepath, PackingType type)
+    {
+        public string Filepath { get; } = filepath;
+        public PackingType Type { get; } = type;
+
+        public static byte[] Read(string path, PackingType type)
+        {
+            return type switch
+            {
+                PackingType.Raw => File.ReadAllBytes(path),
+                PackingType.Deflate => Compression.DeflateCompress(File.ReadAllBytes(path), CompressionLevel.Optimal),
+                PackingType.GZip => Compression.GZipCompress(File.ReadAllBytes(path), CompressionLevel.Optimal),
+                PackingType.Brotli => Compression.BrotliCompress(File.ReadAllBytes(path), CompressionLevel.Optimal),
+                PackingType.ZLib => Compression.ZLibCompress(File.ReadAllBytes(path), CompressionLevel.Optimal),
+                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+            };
+        }
+        public static async Task<byte[]> ReadAsync(string path, PackingType type)
+        {
+            return type switch
+            {
+                PackingType.Raw => await File.ReadAllBytesAsync(path),
+                PackingType.Deflate => await Compression.DeflateCompressAsync(await File.ReadAllBytesAsync(path), CompressionLevel.Optimal),
+                PackingType.GZip => await Compression.GZipCompressAsync(await File.ReadAllBytesAsync(path), CompressionLevel.Optimal),
+                PackingType.Brotli => await Compression.BrotliCompressAsync(await File.ReadAllBytesAsync(path), CompressionLevel.Optimal),
+                PackingType.ZLib => await Compression.ZLibCompressAsync(await File.ReadAllBytesAsync(path), CompressionLevel.Optimal),
+                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+            };
+        }
+        public static void Write(string path, PackingType type, byte[] data)
+        {
+            switch (type)
+            {
+                case PackingType.Raw:
+                    File.WriteAllBytes(path, data);
+                    break;
+                case PackingType.Deflate:
+                    File.WriteAllBytes(path, Compression.DeflateDecompress(data));
+                    break;
+                case PackingType.GZip:
+                    File.WriteAllBytes(path, Compression.GZipDecompress(data));
+                    break;
+                case PackingType.Brotli:
+                    File.WriteAllBytes(path, Compression.BrotliDecompress(data));
+                    break;
+                case PackingType.ZLib:
+                    File.WriteAllBytes(path, Compression.ZLibDecompress(data));
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(type), type, null);
+            }
+        }
+        public static async Task WriteAsync(string path, PackingType type, byte[] data)
+        {
+            switch (type)
+            {
+                case PackingType.Raw:
+                    await File.WriteAllBytesAsync(path, data);
+                    break;
+                case PackingType.Deflate:
+                    await File.WriteAllBytesAsync(path, await Compression.DeflateDecompressAsync(data));
+                    break;
+                case PackingType.GZip:
+                    await File.WriteAllBytesAsync(path, await Compression.GZipDecompressAsync(data));
+                    break;
+                case PackingType.Brotli:
+                    await File.WriteAllBytesAsync(path, await Compression.BrotliDecompressAsync(data));
+                    break;
+                case PackingType.ZLib:
+                    await File.WriteAllBytesAsync(path, await Compression.ZLibDecompressAsync(data));
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(type), type, null);
+            }
+        }
+    }
+    public enum PackingType
+    {
+        Raw,
+        Deflate,
+        GZip,
+        Brotli,
+        ZLib
     }
 
     public string Verifier(string path)
@@ -30,20 +120,25 @@ public class EngineVersionData(string name, string version, string tag = "Releas
         var stream = new MemoryStream();
         foreach (var info in Packages)
         {
-            stream.Write(Encoding.UTF8.GetBytes(info.Path));
-            stream.Write(File.ReadAllBytes(Path.Join(path, info.Path)));
+            foreach (var file in info.Files)
+            {
+                stream.Write(Encoding.UTF8.GetBytes(file.Filepath));
+                stream.Write(File.ReadAllBytes(Path.Join(path, file.Filepath)));
+            }
         }
-        return Hash.GenerateSha256(stream);
+        return Hash.GenerateSha256(Compression.DeflateCompress(stream.ToArray(), CompressionLevel.Optimal));
     }
     public async Task<string> VerifierAsync(string path)
     {
         var stream = new MemoryStream();
         foreach (var info in Packages)
-        {
-            await stream.WriteAsync(Encoding.UTF8.GetBytes(info.Path));
-            await stream.WriteAsync(await File.ReadAllBytesAsync(Path.Join(path, info.Path)));
-        }
-        return Hash.GenerateSha256(Compression.Compress(stream.ToArray(), CompressionLevel.Optimal));
+            foreach (var file in info.Files)
+            {
+                await stream.WriteAsync(Encoding.UTF8.GetBytes(file.Filepath));
+                await stream.WriteAsync(await File.ReadAllBytesAsync(Path.Join(path, file.Filepath)));
+            }
+        
+        return Hash.GenerateSha256(Compression.DeflateCompress(stream.ToArray(), CompressionLevel.Optimal));
     }
 
     protected bool Equals(EngineVersionData other) => Name == other.Name && Version == other.Version;
