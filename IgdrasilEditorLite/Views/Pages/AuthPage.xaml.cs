@@ -3,15 +3,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Firebase.Auth;
 using Firebase.Auth.Providers;
-using Firebase.Database.Query;
-using Google.Cloud.Firestore;
 using IgdrasilEditorLite.Views.Windows;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngineEditorUtilities.Tools.Firebase;
-using IgdrasilEngineEditorUtilities.Tools.Utils;
 using Microsoft.Web.WebView2.Wpf;
-using Newtonsoft.Json;
 using WebSocketSharp;
 
 namespace IgdrasilEditorLite.Views.Pages;

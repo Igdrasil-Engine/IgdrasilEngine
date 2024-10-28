@@ -1,6 +1,6 @@
 ﻿namespace IgdrasilEngine.Engine.Utils;
 
-public static class Comparison
+public static class ComparisonUtils
 {
     public static bool CompareDictionaries<TKey, TValue>(
         Dictionary<TKey, TValue> dict1,

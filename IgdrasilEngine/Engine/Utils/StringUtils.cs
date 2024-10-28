@@ -1,10 +1,30 @@
-﻿namespace IgdrasilEngine.Engine.Utils;
+﻿using System.Text.RegularExpressions;
 
-public static class StringUtils
+namespace IgdrasilEngine.Engine.Utils;
+
+public static partial class StringUtils
 {
     public static string Format(this string format, IDictionary<string, string> values, StringComparison comparisonType = StringComparison.Ordinal)
     {
         return values.Aggregate(format, (current, p) => 
             current.Replace("{" + p.Key + "}", p.Value, comparisonType));
     }
+    
+    public static string SplitCamelCase(this string value, string separator = " ")
+    {
+        var words = CamelCaseRegex().Matches(value).OfType<Match>()
+            .Select(m =>
+            {
+                var value = m.Value;
+                if (value.StartsWith('_')) value = value[1..];
+                else if (value.StartsWith("m_")) value = value[2..];
+                if (char.IsUpper(value[0])) return char.ToUpper(m.Value[0]) + m.Value[1..];
+                return value;
+            })
+            .ToArray();
+        return string.Join(separator, words);
+    }
+    
+    [GeneratedRegex("([A-Z]+(?![a-z])|[A-Z][a-z]+|[0-9]+|[a-z]+)")]
+    private static partial Regex CamelCaseRegex();
 }

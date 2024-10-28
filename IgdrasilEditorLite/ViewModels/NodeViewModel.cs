@@ -7,9 +7,9 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngineEditorUtilities.Tools.Building.Graph;
 using IgdrasilEngineEditorUtilities.Tools.Building.Graph.Attributes;
-using IgdrasilEngineEditorUtilities.Tools.Utils;
 using Wpf.Ui.Controls;
 using TextBox = Wpf.Ui.Controls.TextBox;
 

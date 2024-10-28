@@ -9,7 +9,6 @@ using IgdrasilEngine.Engine.Utils.ResourceTree;
 using IgdrasilEngineEditorUtilities.Tools.Building;
 using IgdrasilEngineEditorUtilities.Tools.Building.Graph;
 using IgdrasilEngineEditorUtilities.Tools.Building.Graph.Attributes;
-using IgdrasilEngineEditorUtilities.Tools.Utils;
 using Livet;
 using Livet.Commands;
 using NodeGraph.NET6.Controls;

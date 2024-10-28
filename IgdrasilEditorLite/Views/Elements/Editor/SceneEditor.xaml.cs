@@ -11,7 +11,6 @@ using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngineEditorUtilities.Tools.Building;
-using IgdrasilEngineEditorUtilities.Tools.Utils;
 using Wpf.Ui.Controls;
 using Button = Wpf.Ui.Controls.Button;
 using Component = IgdrasilEngine.Engine.ECS.Component;

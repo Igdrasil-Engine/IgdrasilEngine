@@ -31,6 +31,7 @@
     
     <ItemGroup>
       <Folder Include="Tools\Migration\" />
+      <Folder Include="Tools\Utils\" />
     </ItemGroup>
 
 </Project>
