@@ -213,21 +213,9 @@
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\vortice.mathematics\1.4.25\lib\net7.0\Vortice.Mathematics.dll" /&gt;&#xD;
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\silk.net.opencl\2.21.0\lib\net5.0\Silk.NET.OpenCL.dll" /&gt;&#xD;
 &lt;/AssemblyExplorer&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=2aa71098_002Dbbcb_002D4b8b_002D9c9d_002D2c1e7c659e8e/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="TestStyleApply #2" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net7.0::EngineUnitTests.UITests.TestStyleApply&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
-&lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=5c29d7c3_002Da18e_002D4818_002D947d_002D0a4834d86433/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="UITests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net7.0::EngineUnitTests.UITests&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
-&lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=5ea1c64e_002Dab5d_002D4bab_002D9a25_002D104ec7d02e98/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="TestStyleApply" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net7.0::EngineUnitTests.UITests.TestStyleApply&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
-&lt;/SessionState&gt;</s:String>
+	
+	
+	
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=de4fe062_002Dbc29_002D4fc7_002D8fb5_002Dd2422469ed9a/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="TestStyleApply #3" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
     &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net7.0::EngineUnitTests.UITests.TestStyleApply&lt;/TestId&gt;&#xD;

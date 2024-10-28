@@ -81,16 +81,17 @@ public class UITests
     {
         const string css =
             """
-            @var add 3;
+            @var sh 13;
             document {
-                margin: (5 + $add) 7 3 8;
+                margin: (5 + $sh) (14 - $sh) 3 8;
+                background: rgba(173 - $sh, 43 + $sh, 117, 195);
             }
             """;
         var sheet = StyleSheet.Deserialize(css);
         var document = new UIDocument();
-        Console.WriteLine(document.Margin);
         
+        Console.WriteLine(document.Margin + " " + document.Background);
         sheet.Apply(document);
-        Console.WriteLine(document.Margin);
+        Console.WriteLine(document.Margin + " " + document.Background);
     }
 }
