@@ -36,6 +36,7 @@ public static class ProjectManager
 
     public static void Init()
     {
+        if (MSBuildLocator.IsRegistered) return;
         var instance = MSBuildLocator.QueryVisualStudioInstances().MaxBy(x => x.Version);
         MSBuildLocator.RegisterInstance(instance);
         VersionManager.Initialize();
@@ -54,6 +55,7 @@ public static class ProjectManager
         Graph = new BuildGraph();
         Graph.Add(new BuildProject());
 
+        _project.SetProperty("LangVersion", "latest");
         _project.SetProperty("TargetFramework", "net7.0");
         _project.SetProperty("OutputType", "Exe");
         _project.SetProperty("Nullable", "enable");
@@ -197,10 +199,14 @@ public static class ProjectManager
     {
         if (_project == null) return;
         _assemblies.Clear();
-        foreach (var item in _project.GetItems("Reference"))
-            Console.WriteLine(item.EvaluatedInclude);
-        // _assemblies.Add();
-        _assemblies.AddRange(RuntimeCompiler.Assemblies);
+        
+        foreach (var package in Packages)
+        {
+            
+        }
+        
+        if (RuntimeCompiler.Recompile()) 
+            _assemblies.Add(RuntimeCompiler.Assembly!);
     }
 
     public static void Build()

@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Threading;
 using IgdrasilEditorLite.Helpers;
+using IgdrasilEditorLite.Helpers.Converters;
 using IgdrasilEditorLite.Views.Dialogs;
 using NuGet.Common;
 using NuGet.Configuration;

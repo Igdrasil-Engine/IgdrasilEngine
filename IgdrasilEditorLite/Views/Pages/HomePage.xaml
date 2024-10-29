@@ -5,6 +5,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:helpers="clr-namespace:IgdrasilEditorLite.Helpers"
+      xmlns:converters="clr-namespace:IgdrasilEditorLite.Helpers.Converters"
       x:Class="IgdrasilEditorLite.Views.Pages.HomePage"
       mc:Ignorable="d"
       d:DesignHeight="450" d:DesignWidth="800"
@@ -13,7 +14,7 @@
       ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
 
     <Page.Resources>
-        <helpers:ReplacementConverter x:Key="ReplacementConverter" />
+        <converters:ReplacementConverter x:Key="ReplacementConverter" />
     </Page.Resources>
     <Grid>
         <ui:TextBox HorizontalAlignment="Left" Name="SceneName" Margin="10,131,0,0" VerticalAlignment="Top" MaxLines="1" Text="Sample Scene" ToolTip="Scene Name" TextWrapping="WrapWithOverflow" FontStretch="Normal" Width="200" TextChanged="SceneName_TextChanged"/>

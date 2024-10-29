@@ -35,14 +35,14 @@ public partial class StyleDescription
     public void Apply(UIElement element, IDictionary<string, string> variables)
     {
         var type = element.GetType();
-        foreach (var info in type.GetFields(MemberType.InstanceAll))
+        foreach (var info in type.GetFields(MemberType.AllInstance))
         {
             var attribute = info.GetCustomAttribute<StylePropertyAttribute>();
             if (attribute != null && _properties.TryGetValue(attribute.Name ?? info.Name.SplitCamelCase("-"), out var value))
                 info.SetValue(element, Convert.ChangeType(TextProcessor.Execute(value, variables), info.FieldType));
         }
 
-        foreach (var info in type.GetProperties(MemberType.InstanceAll))
+        foreach (var info in type.GetProperties(MemberType.AllInstance))
         {
             var attribute = info.GetCustomAttribute<StylePropertyAttribute>();
             if (attribute != null && _properties.TryGetValue(attribute.Name ?? info.Name.SplitCamelCase("-"), out var value))

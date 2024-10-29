@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using IgdrasilEditorLite.Helpers;
-using IgdrasilEditorLite.Services;
+using IgdrasilEditorLite.Helpers.ContextMenus;
 using IgdrasilEditorLite.Views.Dialogs;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
@@ -23,7 +23,6 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
 {
     public partial class SceneEditor : EditorControl
     {
-        private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
         
         public SceneEditor(ContentControl root, Grid inspector, string path, string sceneName) : base(root, inspector, path)
         {
@@ -69,7 +68,12 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
             {
                 case 0:
                     SceneTree.ItemsSource = BuildCollectionTree(SceneManager.Current);
-                    SceneTree.ContextMenu = ContextMenuFactory.GetSceneEditorContextMenu(SceneManager.Current, null, null, UpdateTree);
+                    SceneTree.ContextMenu = ContextMenuFactory.Create(SceneManager.Current,
+                        (mode, _) =>
+                        {
+                            if (mode is "update") UpdateTree();
+                        },
+                        mode => mode is "update");
                     break;
                 case 1:
                     SceneTree.ItemsSource = BuildTransformTree(SceneManager.Current);
@@ -172,13 +176,26 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                     ItemsSource = BuildCollectionTree(pair.Value),
                     AllowDrop = true,
                     IsExpanded = true,
-                    ContextMenu = ContextMenuFactory.GetSceneEditorContextMenu(pair.Value,
-                        () => collection.Collections.Remove(pair.Key), name =>
+                    ContextMenu = ContextMenuFactory.Create(pair.Value,
+                        (mode, value) =>
                         {
-                            if (!collection.Collections.TryAdd(name, pair.Value)) return;
-                            collection.Collections.Remove(pair.Key);
-                            UpdateTree();
-                        }, UpdateTree),
+                            switch (mode)
+                            {
+                                case "update":
+                                    UpdateTree();
+                                    break;
+                                case "remove":
+                                    collection.Collections.Remove(pair.Key);
+                                    UpdateTree();
+                                    break;
+                                case "rename":
+                                    if (!collection.Collections.TryAdd((string) value, pair.Value)) return;
+                                    collection.Collections.Remove(pair.Key);
+                                    UpdateTree();
+                                    break;
+                            }
+                        },
+                        mode => mode is "update" or "remove" or "rename"),
                     
                     Header = pair.Key
                 };
@@ -211,8 +228,25 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                     
                     Header = entity.Name,
                     Opacity = entity.IsActive ? 1 : 0.5,
-                    ContextMenu = ContextMenuFactory.GetSceneEditorContextMenu(entity,
-                        () => collection.Entities.Remove(entity), name => entity.Name = name, UpdateTree)
+                    ContextMenu = ContextMenuFactory.Create(entity,
+                        (mode, value) =>
+                        {
+                            switch (mode)
+                            {
+                                case "update":
+                                    UpdateTree();
+                                    break;
+                                case "remove":
+                                    collection.Entities.Remove(entity);
+                                    UpdateTree();
+                                    break;
+                                case "rename":
+                                    entity.Name = (string) value;
+                                    UpdateTree();
+                                    break;
+                            }
+                        },
+                        mode => mode is "update" or "remove" or "rename")
                 };
                 item.Selected += (_, _) => {
                     if (item.IsSelectedRecursively()) return;
@@ -246,8 +280,21 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                     
                     Header = system.GetType().Name,
                     Opacity = system.IsActive ? 1 : 0.5,
-                    ContextMenu = ContextMenuFactory.GetSceneEditorContextMenu(system,
-                        () => collection.Systems.Remove(system), null, UpdateTree)
+                    ContextMenu = ContextMenuFactory.Create(system,
+                        (mode, value) =>
+                        {
+                            switch (mode)
+                            {
+                                case "update":
+                                    UpdateTree();
+                                    break;
+                                case "remove":
+                                    collection.Systems.Remove(system);
+                                    UpdateTree();
+                                    break;
+                            }
+                        },
+                        mode => mode is "update" or "remove")
                 };
                 item.Selected += (_, _) => UpdateInspector(system.GetType().Name, system, () => {
                         item.Header = system.GetType().Name;
@@ -276,10 +323,23 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                 var item = new TreeViewItem
                 {
                     Header = component.GetType().Name,
-                    Icon = new SymbolIcon { Symbol = SymbolRegular.Diamond24 }
+                    Icon = new SymbolIcon { Symbol = SymbolRegular.Diamond24 },
+                    ContextMenu = ContextMenuFactory.Create(component,
+                        (mode, _) =>
+                        {
+                            switch (mode)
+                            {
+                                case "update":
+                                    UpdateTree();
+                                    break;
+                                case "remove":
+                                    entity.RemoveComponent(component);
+                                    UpdateTree();
+                                    break;
+                            }
+                        },
+                        mode => mode is "update" or "remove")
                 };
-                item.ContextMenu = ContextMenuFactory.GetSceneEditorContextMenu(entity,
-                    () => entity.RemoveComponent(component), null, UpdateTree);
                 item.Selected += (_, _) => UpdateInspector(component.GetType().Name, component, () => item.Header = component.GetType().Name);
                 item.MouseDoubleClick += (_, _) => {
                     Console.WriteLine("Component drag started!");
@@ -339,7 +399,7 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
         {
             group.Children.Clear();
             var type = obj.GetType();
-            foreach (var info in type.GetFields(Flags))
+            foreach (var info in type.GetFields(MemberType.AllInstance))
             {
                 var inspectorAttribute = info.GetCustomAttribute<ShowInInspectorAttribute>();
                 if (inspectorAttribute == null) continue;
@@ -353,7 +413,7 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                     }, updateObject);
             }
 
-            foreach (var info in type.GetProperties(Flags))
+            foreach (var info in type.GetProperties(MemberType.AllInstance))
             {
                 var inspectorAttribute = info.GetCustomAttribute<ShowInInspectorAttribute>();
                 if (inspectorAttribute == null) continue;
@@ -377,7 +437,7 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                 {
                     var type = enumerable.GetType();
                     var elemType = type.GetElementType();
-                    var resizeMethod = typeof(Array).GetMethod("Resize", BindingFlags.Static | BindingFlags.Public);
+                    var resizeMethod = typeof(Array).GetMethod("Resize", MemberType.PublicStatic);
                     var properResizeMethod = resizeMethod.MakeGenericMethod(elemType);
                     var parameters = new object[] { enumerable, array.Length + 1 };
                     properResizeMethod.Invoke(null, parameters);
@@ -668,14 +728,6 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
             root.Children.Add(expander);
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
             return content;
-        }
-    }
-    public static class Utils
-    {
-        public static bool IsSelectedRecursively(this TreeViewItem item)
-        {
-            return item.ItemsSource != null && item.ItemsSource.OfType<TreeViewItem>()
-                .Any(i => i.IsSelected || i.IsSelectedRecursively());
         }
     }
 

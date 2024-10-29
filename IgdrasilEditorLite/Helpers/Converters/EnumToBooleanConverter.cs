@@ -2,7 +2,7 @@
 using System.Windows.Data;
 using Wpf.Ui.Appearance;
 
-namespace IgdrasilEditorLite.Helpers
+namespace IgdrasilEditorLite.Helpers.Converters
 {
     internal class EnumToBooleanConverter : IValueConverter
     {

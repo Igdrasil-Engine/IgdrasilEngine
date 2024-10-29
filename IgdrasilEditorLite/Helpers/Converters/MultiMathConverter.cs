@@ -1,9 +1,8 @@
 ﻿using System.Globalization;
 using System.Windows.Data;
 
-namespace IgdrasilEditorLite.Helpers;
-
-public class MathConverter : IValueConverter
+namespace IgdrasilEditorLite.Helpers.Converters;
+public class MultiMathConverter : IMultiValueConverter
 {
     private static readonly char[] _allOperators = ['+', '-', '*', '/', '%', '(', ')'];
 
@@ -12,12 +11,14 @@ public class MathConverter : IValueConverter
 
     #region IValueConverter Members
 
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    public object Convert(object[] value, Type targetType, object parameter, CultureInfo culture)
     {
         // Parse value into equation and remove spaces
         var mathEquation = parameter as string;
         mathEquation = mathEquation.Replace(" ", "");
-        mathEquation = mathEquation.Replace("@VALUE", value.ToString());
+        for (var index = 0; index < value.Length; index++)
+            mathEquation = mathEquation.Replace($"@{index}", value[index].ToString());
+        
 
         // Validate values and get list of numbers in equation
         var numbers = new List<double>();
@@ -46,7 +47,7 @@ public class MathConverter : IValueConverter
         return numbers[0];
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
     {
         throw new NotImplementedException();
     }

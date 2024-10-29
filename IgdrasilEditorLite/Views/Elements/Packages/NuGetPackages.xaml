@@ -7,10 +7,11 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:types="clr-namespace:NuGet.Protocol.Core.Types;assembly=NuGet.Protocol"
              xmlns:helpers="clr-namespace:IgdrasilEditorLite.Helpers"
+             xmlns:converters="clr-namespace:IgdrasilEditorLite.Helpers.Converters"
              mc:Ignorable="d"
              d:DesignHeight="300" d:DesignWidth="300">
     <local:PackageViewControl.Resources>
-        <helpers:ReplacementConverter x:Key="ReplacementConverter" />
+        <converters:ReplacementConverter x:Key="ReplacementConverter" />
     </local:PackageViewControl.Resources>
     
     <Grid>

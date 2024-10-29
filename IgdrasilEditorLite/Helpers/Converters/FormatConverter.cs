@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Windows.Data;
 
-namespace IgdrasilEditorLite.Helpers;
+namespace IgdrasilEditorLite.Helpers.Converters;
 
 public class FormatConverter : IMultiValueConverter
 {

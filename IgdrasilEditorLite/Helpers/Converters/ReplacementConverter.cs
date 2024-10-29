@@ -2,9 +2,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows.Data;
-using Wpf.Ui.Controls;
 
-namespace IgdrasilEditorLite.Helpers;
+namespace IgdrasilEditorLite.Helpers.Converters;
 
 public class ReplacementConverter : IValueConverter
 {

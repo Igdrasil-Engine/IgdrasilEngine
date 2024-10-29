@@ -11,7 +11,7 @@
         <PackageReference Include="FirebaseAuthentication.net" Version="4.1.0" />
         <PackageReference Include="FirebaseDatabase.net" Version="4.2.0" />
         <PackageReference Include="FirebaseStorage.net" Version="1.0.3" />
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0-2.final" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
         <PackageReference Include="OSVersionExt" Version="3.0.0" />
     </ItemGroup>
 
