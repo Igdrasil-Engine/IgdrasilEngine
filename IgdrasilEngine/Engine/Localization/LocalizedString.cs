@@ -4,7 +4,7 @@ using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.Localization;
 
-public class LocalizedString
+public class LocalizedString : GameObject
 {
     [SerializableField] private readonly Dictionary<string, string> _localizedStrings = new();
 

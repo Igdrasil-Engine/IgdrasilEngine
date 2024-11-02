@@ -209,4 +209,16 @@ public class AssetPacker
             }
         }
     }
+    public static IAssetBundleSerializer GetAssetBundleSerializer(string serializer)
+    {
+        return serializer.ToLower() switch 
+        {
+            "binary" => new AssetBundleBinarySerializer(),
+            "json" => new AssetBundleJsonSerializer(),
+            "property" => new AssetBundlePropertySerializer(),
+            "xml" => new AssetBundleXmlSerializer(),
+            "yaml" => new AssetBundleYamlSerializer(),
+            _ => throw new NotSupportedException($"Unknown serializer type: {serializer}")
+        };
+    }
 }

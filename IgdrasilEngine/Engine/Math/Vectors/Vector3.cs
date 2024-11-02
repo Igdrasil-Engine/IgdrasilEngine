@@ -218,9 +218,9 @@ public struct Vector3
     public static Vector3 Lerp(Vector3 a, Vector3 b, float t)
     {
         return new Vector3(
-            Math.Lerp(a.X, b.X, t),
-            Math.Lerp(a.Y, b.Y, t),
-            Math.Lerp(a.Z, b.Z, t)
+            MathUtils.Lerp(a.X, b.X, t),
+            MathUtils.Lerp(a.Y, b.Y, t),
+            MathUtils.Lerp(a.Z, b.Z, t)
         );
     }
     public static Vector3 Abs(Vector3 vec)

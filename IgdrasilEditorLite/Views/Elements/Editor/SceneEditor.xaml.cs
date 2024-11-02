@@ -5,6 +5,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using IgdrasilEditorLite.Helpers;
 using IgdrasilEditorLite.Helpers.ContextMenus;
+using IgdrasilEditorLite.Helpers.DragDropTools;
 using IgdrasilEditorLite.Views.Dialogs;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.ECS;
@@ -29,23 +30,36 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
             InitializeComponent();
             Host.SceneName = sceneName;
             SceneTree.AllowDrop = true;
-            SceneTree.Drop += (_, e) =>
+            
+            DragDropHelper.Drop<CollectionData>(SceneTree, data =>
             {
-                switch (ModeSelector.SelectedIndex)
-                {
-                    case 0:
-                        DropToCollection(e, SceneManager.Current);
-                        break;
-                    case 1:
-                        if (e.Data.GetData(typeof(GameObjectDragContent)) is not GameObjectDragContent content) return;
-                        if (content.Data is not Transform t) return;
-                        t.Parent = null;
-                        content.Data = null;
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
-            };
+                if (ModeSelector.SelectedIndex != 0) return data;
+                if (data == null) return null;
+                if (SceneManager.Current == null) return data;
+                if (data.Collection.GUID == SceneManager.Current.GUID) return data;
+                return SceneManager.Current.Collections.TryAdd(data.Name, data.Collection) ? null : data;
+            });
+            DragDropHelper.Drop<Entity>(SceneTree, entity =>
+            {
+                if (ModeSelector.SelectedIndex != 0) return entity;
+                if (SceneManager.Current == null) return entity;
+                if (entity != null) SceneManager.Current.Entities.Add(entity);
+                return null;
+
+            });
+            DragDropHelper.Drop<IgdrasilEngine.Engine.ECS.System>(SceneTree, system =>
+            {
+                if (ModeSelector.SelectedIndex != 0) return system;
+                if (SceneManager.Current == null) return system;
+                if (system != null) SceneManager.Current.Systems.Add(system);
+                return null;
+            });
+            DragDropHelper.Drop<Transform>(SceneTree, transform =>
+            {
+                if (ModeSelector.SelectedIndex != 1) return transform;
+                if (transform != null) transform.Parent = null;
+                return null;
+            });
         }
 
         public override void OnShow() => SceneManager.LoadCopy(Host.SceneName);
@@ -123,14 +137,16 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
             item.MouseDown += (_, _) =>
             {
                 Console.WriteLine("Transform drag started!");
-                DragDrop.DoDragDrop(item, new GameObjectDragContent(transform), DragDropEffects.Link);
-                UpdateTree();
+                DragDropHelper.Invoke(item, transform, DragDropEffects.Move, t =>
+                {
+                    if (t != null) return;
+                    UpdateTree();
+                });
             };
-            item.Drop += (_, e) =>
+            DragDropHelper.Drop<Transform>(item, t =>
             {
-                if (e.Data.GetData(typeof(GameObjectDragContent)) is not GameObjectDragContent content) return;
-                if (content.Data is not Transform t) return;
-                if (t.GUID == transform.GUID) return;
+                if (t == null) return null;
+                if (t.GUID == transform.GUID) return t;
                 var check = transform;
                 while (check != null)
                 {
@@ -142,8 +158,8 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                     check = check.Parent;
                 }
                 t.Parent = transform;
-                content.Data = null;
-            };
+                return null;
+            });
             return item;
         }
 
@@ -204,16 +220,34 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                     if (item.IsSelectedRecursively()) return;
                     UpdateInspector(pair.Key, pair.Value, () => item.Header = pair.Key);
                 };
-                item.Drop += (_, e) => DropToCollection(e, pair.Value);
+                
+                DragDropHelper.Drop<CollectionData>(item, data =>
+                {
+                    if (data == null) return null;
+                    if (data.Collection.GUID == collection.GUID) return data;
+                    return collection.Collections.TryAdd(data.Name, data.Collection) ? null : data;
+                });
+                DragDropHelper.Drop<Entity>(item, entity =>
+                {
+                    if (entity != null) collection.Entities.Add(entity);
+                    return null;
+
+                });
+                DragDropHelper.Drop<IgdrasilEngine.Engine.ECS.System>(item, system =>
+                {
+                    if (system != null) collection.Systems.Add(system);
+                    return null;
+                });
+                
                 item.MouseDoubleClick += (_, _) =>
                 {
                     Console.WriteLine("Collection drag started!");
-                    var content = new GameObjectDragContent(pair);
-                    DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
-
-                    if (content.Data != null) return;
-                    collection.Collections.Remove(pair.Key);
-                    UpdateTree();
+                    DragDropHelper.Invoke(item, new CollectionData(pair.Key, pair.Value), DragDropEffects.Move, data =>
+                    {
+                        if (data != null) return;
+                        collection.Collections.Remove(pair.Key);
+                        UpdateTree();
+                    });
                 };
                 items.Add(item);
             }
@@ -255,20 +289,21 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                         item.Opacity = entity.IsActive ? 1 : 0.5;
                     });
                 };
-                item.Drop += (_, e) => {
-                    if (e.Data.GetData(typeof(GameObjectDragContent)) is not GameObjectDragContent content) return;
-                    if (content.Data is not Component component) return;
+                
+                DragDropHelper.Drop<Component>(item, component =>
+                {
+                    if (component == null) return null;
                     entity.AddComponent(component);
-                    content.Data = null;
-                };
+                    return null;
+                });
                 item.MouseDoubleClick += (_, _) => {
                     Console.WriteLine("Entity drag started!");
-                    var content = new GameObjectDragContent(entity);
-                    DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
-
-                    if (content.Data != null) return;
-                    collection.Entities.Remove(entity);
-                    UpdateTree();
+                    DragDropHelper.Invoke(item, entity, DragDropEffects.Move, data =>
+                    {  
+                        if (data != null) return;
+                        collection.Entities.Remove(entity);
+                        UpdateTree();
+                    });
                 };
                 items.Add(item);
             }
@@ -302,12 +337,12 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                     });
                 item.MouseDoubleClick += (_, _) => {
                     Console.WriteLine("System drag started!");
-                    var content = new GameObjectDragContent(system);
-                    DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
-
-                    if (content.Data != null) return;
-                    collection.Systems.Remove(system);
-                    UpdateTree();
+                    DragDropHelper.Invoke(item, system, DragDropEffects.Move, data =>
+                    {  
+                        if (data != null) return;
+                        collection.Systems.Remove(system);
+                        UpdateTree();
+                    });
                 };
                 items.Add(item);
             }
@@ -343,40 +378,18 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                 item.Selected += (_, _) => UpdateInspector(component.GetType().Name, component, () => item.Header = component.GetType().Name);
                 item.MouseDoubleClick += (_, _) => {
                     Console.WriteLine("Component drag started!");
-                    var content = new GameObjectDragContent(component);
-                    DragDrop.DoDragDrop(item, content, DragDropEffects.Link);
                     
-                    if (content.Data != null) return;
-                    entity.RemoveComponent(component);
-                    UpdateTree();
+                    DragDropHelper.Invoke(item, component, DragDropEffects.Move, data =>
+                    {  
+                        if (data != null) return;
+                        entity.RemoveComponent(component);
+                        UpdateTree();
+                    });
                 };
                 items.Add(item);
             }
             return items;
         }
-        private static void DropToCollection(DragEventArgs e, Collection collection)
-        {
-            Console.WriteLine("Drop to collection!");
-            if (e.Data.GetData(typeof(GameObjectDragContent)) is not GameObjectDragContent content) return;
-            switch (content.Data)
-            {
-                case KeyValuePair<string, Collection> pair:
-                    if (pair.Value.GUID == collection.GUID) return;
-                    if (collection.Collections.TryAdd(pair.Key, pair.Value))
-                        content.Data = null;
-                    break;
-                case Entity entity:
-                    collection.Entities.Add(entity);
-                    content.Data = null;
-                    break;
-                case IgdrasilEngine.Engine.ECS.System system:
-                    collection.Systems.Add(system);
-                    content.Data = null;
-                    break;
-            }
-        }
-
-
         private void UpdateInspector(string title, object obj, Action? updateObject)
         {
             Inspector.Children.Clear();
@@ -729,6 +742,12 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
             return content;
         }
+
+        private class CollectionData(string name, Collection collection)
+        {
+            public string Name { get; } = name;
+            public Collection Collection { get; } = collection;
+        }
     }
 
 
@@ -736,10 +755,5 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
     {
         public string Title { get; set; }
         public SymbolRegular Symbol { get; set; }
-    }
-
-    public class GameObjectDragContent(object? data)
-    {
-        public object? Data = data;
     }
 }

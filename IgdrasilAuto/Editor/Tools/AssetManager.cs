@@ -247,6 +247,15 @@ public static class AssetManager
         
         throw new NotSupportedException("Could not find serializer type for " + path);
     }
+    public static (AssetBundle? bundle, string type) Deserialize(string path)
+    {
+        var data = File.ReadAllBytes(path);
+        foreach (var (serializer, type) in Serializers)
+            try {
+                return (serializer.Deserialize(data), type);
+            } catch { }
+        throw new NotSupportedException("Could not find serializer type for " + path);
+    }
 
     public class Asset
     {

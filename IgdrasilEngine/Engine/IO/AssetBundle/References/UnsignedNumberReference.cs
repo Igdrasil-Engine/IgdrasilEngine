@@ -4,7 +4,7 @@ namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class UnsignedNumberReference : IReference
 {
-    [SerializableField] public ulong Value { get; }
+    [SerializableField] public ulong Value { get; set; }
     public uint ToInt => (uint) Value;
     public ushort ToShort => (ushort) Value;
     public byte ToByte => (byte) Value;

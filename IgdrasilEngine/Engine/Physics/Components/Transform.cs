@@ -21,7 +21,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
     
     private readonly List<Transform> _children = new();
     
-    [SerializableField] [ShowInInspector] public Transform? Parent
+    [SerializableField, ShowInInspector] public Transform? Parent
     {
         get => _parent;
         set
@@ -43,7 +43,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
     }
     [SerializableField, ShowInInspector] public override Entity? Entity { get; internal set; }
 
-    [ShowInInspector] public Vector2 Position
+    [SerializableField, ShowInInspector] public Vector2 Position
     {
         get => _position;
         set
@@ -52,7 +52,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             OnChange();
         }
     }
-    [ShowInInspector] public Vector2 Scale
+    [SerializableField, ShowInInspector] public Vector2 Scale
     {
         get => _scale;
         set
@@ -61,7 +61,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             OnChange();
         }
     }
-    [SerializableField] [ShowInInspector] public float Rotation
+    [SerializableField, ShowInInspector] public float Rotation
     {
         get => _rotation;
         set
@@ -71,7 +71,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             OnChange();
         }
     }
-    [SerializableField] [ShowInInspector] public Vector2 Center
+    [SerializableField, ShowInInspector] public Vector2 Center
     {
         get => _center;
         set
@@ -82,7 +82,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
     }
 
     private Box2 _boundaryBox = new(-0.5f, -0.5f, 0.5f, 0.5f);
-    [ShowInInspector] public Box2 BoundaryBox
+    [SerializableField, ShowInInspector] public Box2 BoundaryBox
     {
         get => _boundaryBox;
         set

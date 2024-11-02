@@ -10,24 +10,10 @@ namespace IgdrasilEditorLite.ViewModels.Windows
         private string _applicationTitle = "IgdrasilEditorLite";
 
         [ObservableProperty]
-        private ObservableCollection<object> _menuItems = new();
+        private ObservableCollection<object> _menuItems = [];
 
         [ObservableProperty]
-        private ObservableCollection<object> _footerMenuItems = new()
-        {
-            // new NavigationViewItem()
-            // {
-            //     Content = "Settings",
-            //     Icon = new SymbolIcon { Symbol = SymbolRegular.Settings24 },
-            //     TargetPageType = typeof(Views.Pages.SettingsPage)
-            // }
-        };
-
-        [ObservableProperty]
-        private ObservableCollection<MenuItem> _trayMenuItems = new()
-        {
-            new MenuItem { Header = "HomePage", Tag = "tray_home" }
-        };
+        private ObservableCollection<object> _footerMenuItems = [];
 
 
 
@@ -52,28 +38,41 @@ namespace IgdrasilEditorLite.ViewModels.Windows
             TargetPageType = typeof(Views.Pages.HomePage)
         };
 
+        private NavigationViewItem _settings = new()
+        {
+            Content = "Settings",
+            Icon = new SymbolIcon { Symbol = SymbolRegular.Settings24 },
+            TargetPageType = typeof(Views.Pages.SettingsPage)
+        };
+
         public void ShowHome()
         {
-            if (!_menuItems.Contains(_home)) 
-                _menuItems.Add(_home);
+            if (!MenuItems.Contains(_home))
+                MenuItems.Add(_home);
+            
+            if (!FooterMenuItems.Contains(_settings))
+                FooterMenuItems.Add(_settings);
         }
         public void HideHome()
         {
             
-            if (_menuItems.Contains(_home)) 
-                _menuItems.Remove(_home);
+            if (MenuItems.Contains(_home)) 
+                MenuItems.Remove(_home);
+            
+            if (!FooterMenuItems.Contains(_settings)) 
+                FooterMenuItems.Remove(_settings);
         }
         public void UpdateMenu()
         {
             if (ProjectManager.IsProjectLoaded)
             {
-                if (!_menuItems.Contains(_editor)) _menuItems.Add(_editor);
-                if (!_menuItems.Contains(_build)) _menuItems.Add(_build);
+                if (!MenuItems.Contains(_editor)) MenuItems.Add(_editor);
+                if (!MenuItems.Contains(_build)) MenuItems.Add(_build);
             }
             else
             {
-                if (_menuItems.Contains(_editor)) _menuItems.Remove(_editor);
-                if (_menuItems.Contains(_editor)) _menuItems.Remove(_build);
+                if (MenuItems.Contains(_editor)) MenuItems.Remove(_editor);
+                if (MenuItems.Contains(_editor)) MenuItems.Remove(_build);
             }
         }
     }

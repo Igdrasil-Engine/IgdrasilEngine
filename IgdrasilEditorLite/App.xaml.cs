@@ -7,6 +7,7 @@ using Microsoft.Extensions.Hosting;
 using System.IO;
 using System.Reflection;
 using System.Windows.Threading;
+using IgdrasilEditorLite.ViewModels.Pages;
 using IgdrasilEditorLite.Views.Pages;
 using Wpf.Ui;
 
@@ -47,10 +48,10 @@ namespace IgdrasilEditorLite
                 
                 services.AddSingleton<AuthPage>();
                 services.AddSingleton<HomePage>();
-                // services.AddSingleton<HomeViewModel>();
                 services.AddSingleton<EditorPage>();
-                // services.AddSingleton<SceneEditorViewModel>();
                 services.AddSingleton<BuildGraphPage>();
+                services.AddSingleton<SettingsPage>();
+                services.AddSingleton<SettingsViewModel>();
             }).Build();
 
         /// <summary>

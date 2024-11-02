@@ -4,7 +4,7 @@ using Silk.NET.SDL;
 
 namespace IgdrasilEngine.Engine.Localization;
 
-public class LocalizationTable
+public class LocalizationTable : GameObject
 {
     [SerializableField] private readonly Dictionary<string, LocalizedString> _localizationTable = new();
     public LocalizationTable() { }

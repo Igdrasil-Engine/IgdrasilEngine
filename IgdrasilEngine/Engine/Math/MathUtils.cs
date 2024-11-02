@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Math;
 
-public static class Math
+public static class MathUtils
 {
     public static float Lerp(float a, float b, float t)
     {
@@ -14,14 +14,19 @@ public static class Math
         if (dst == 0) return 0;
         return (x - a) / dst;
     }
-    public static float Clamp(float value, float min, float max)
+    public static float Clamp(this float value, float min, float max)
     {
         return MathF.Min(max, MathF.Max(min, value));
     }
 
-    public static Vector2 Reflect(Vector2 vector, Vector2 normal)
+    public static Vector2 Reflect(this Vector2 vector, Vector2 normal)
     {
         var normalLength = 2 * Vector2.Dot(normal, vector) / normal.LengthSquared;
+        return vector - normal * normalLength;
+    }
+    public static Vector3 Reflect(this Vector3 vector, Vector3 normal)
+    {
+        var normalLength = 2 * Vector3.Dot(normal, vector) / normal.LengthSquared;
         return vector - normal * normalLength;
     }
 }

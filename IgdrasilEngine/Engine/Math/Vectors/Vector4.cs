@@ -207,10 +207,10 @@ public struct Vector4
     public static Vector4 Lerp(Vector4 a, Vector4 b, float t)
     {
         return new Vector4(
-            Math.Lerp(a.X, b.X, t),
-            Math.Lerp(a.Y, b.Y, t),
-            Math.Lerp(a.Z, b.Z, t),
-            Math.Lerp(a.W, b.W, t)
+            MathUtils.Lerp(a.X, b.X, t),
+            MathUtils.Lerp(a.Y, b.Y, t),
+            MathUtils.Lerp(a.Z, b.Z, t),
+            MathUtils.Lerp(a.W, b.W, t)
         );
     }
     public static Vector4 Abs(Vector4 vec)

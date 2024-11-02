@@ -7,7 +7,7 @@ namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class StringReference : IReference
 {
-    [SerializableField] public string Value { get; }
+    [SerializableField] public string Value { get; set; }
 
     public StringReference(string value)
     {

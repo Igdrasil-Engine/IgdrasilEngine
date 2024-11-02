@@ -4,7 +4,7 @@ namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class RealNumberReference : IReference
 {
-    [SerializableField] public double Value { get; }
+    [SerializableField] public double Value { get; set; }
     public float ToFloat => (float) Value;
 
     public RealNumberReference(double value)
