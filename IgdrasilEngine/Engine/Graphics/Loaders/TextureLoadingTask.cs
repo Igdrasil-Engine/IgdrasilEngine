@@ -15,13 +15,13 @@ public class TextureLoadingTask : GraphicsLoadingTask
 
     protected override void OnLoad()
     {
-        var shader = IgdrasilEngine.Context.CreateTexture(_image);
-        IgdrasilEngine.Context.GetTextureBuffer()[_name] = shader;
+        var shader = Igdrasil.Context.CreateTexture(_image);
+        Igdrasil.Context.GetTextureBuffer()[_name] = shader;
     }
 
     protected override void OnUnload()
     {
-        var buffer = IgdrasilEngine.Context.GetTextureBuffer();
+        var buffer = Igdrasil.Context.GetTextureBuffer();
         buffer[_name].Dispose();
         buffer.Remove(_name);
     }

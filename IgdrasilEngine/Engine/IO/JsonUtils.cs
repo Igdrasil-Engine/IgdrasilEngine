@@ -1,51 +1,33 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text;
+using Newtonsoft.Json;
 
 namespace IgdrasilEngine.Engine.IO;
 
 public static class JsonUtils
 {
-    public static bool PrettyPrint = true;
-    public static string Serialize(object value)
-    {
-        var serializer = JsonSerializer.Create(new JsonSerializerSettings
+    public static string Serialize(object? value, bool prettyPrint = false) =>
+        JsonConvert.SerializeObject(value, Formatting.None, new JsonSerializerSettings
         {
-            Formatting = PrettyPrint ? Formatting.Indented : Formatting.None,
+            Formatting = prettyPrint ? Formatting.Indented : Formatting.None,
             NullValueHandling = NullValueHandling.Ignore
         });
-        using var stream = new MemoryStream();
-        using (var writer = new StreamWriter(stream, leaveOpen: true))
-            using(var jsonWriter = new JsonTextWriter(writer))
-                serializer.Serialize(jsonWriter, value);
-        
-        stream.Position = 0;
-
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
-    }
-    public static object? Deserialize(string value, Type type)
-    {
-        var serializer = JsonSerializer.Create(new JsonSerializerSettings
+    public static byte[] SerializeToBytes(object? value, bool prettyPrint = false) => 
+        Encoding.UTF8.GetBytes(Serialize(value, prettyPrint));
+    public static object? Deserialize(string value, Type type) =>
+        JsonConvert.DeserializeObject(value, type, new JsonSerializerSettings
         {
             ConstructorHandling = ConstructorHandling.AllowNonPublicDefaultConstructor,
+            NullValueHandling = NullValueHandling.Ignore
         });
-        using var stream = new MemoryStream();
-        using(var writer = new StreamWriter(stream, leaveOpen: true))
-            writer.Write(value);
-        stream.Position = 0;
-        
-        using var reader = new StreamReader(stream);
-        return serializer.Deserialize(reader, type);
-    }
-    public static T? Deserialize<T>(string value)
-    {
-        var serializer = JsonSerializer.Create();
-        using var stream = new MemoryStream();
-        using(var writer = new StreamWriter(stream, leaveOpen: true))
-            writer.Write(value);
-        stream.Position = 0;
-        
-        using var reader = new StreamReader(stream);
-        using var jsonReader = new JsonTextReader(reader);
-        return serializer.Deserialize<T>(jsonReader);
-    }
+    public static object? DeserializeFromBytes(byte[] value, Type type) => 
+        Deserialize(Encoding.UTF8.GetString(value), type);
+
+    public static T? Deserialize<T>(string value) =>
+        JsonConvert.DeserializeObject<T>(value, new JsonSerializerSettings
+        {
+            ConstructorHandling = ConstructorHandling.AllowNonPublicDefaultConstructor,
+            NullValueHandling = NullValueHandling.Ignore
+        });
+    public static T? DeserializeFromBytes<T>(byte[] value) => 
+        Deserialize<T>(Encoding.UTF8.GetString(value));
 }

@@ -146,22 +146,22 @@ public class Viewport
 
     public virtual void Start()
     {
-        IgdrasilEngine.Window!.Window.Resize += Resize;
+        Igdrasil.Window!.Window.Resize += Resize;
     }
 
     public virtual void Stop()
     {
-        IgdrasilEngine.Window!.Window.Resize -= Resize;
+        Igdrasil.Window!.Window.Resize -= Resize;
     }
 
     public virtual void StartRender()
     {
-        if (IgdrasilEngine.Context == null) return;
-        IgdrasilEngine.Context.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+        if (Igdrasil.Context == null) return;
+        Igdrasil.Context.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
     }
     public virtual void Draw(IDrawable drawable, RenderState state)
     {
-        if (IgdrasilEngine.Context == null) return;
+        if (Igdrasil.Context == null) return;
         drawable.Draw(this, state);
     }
 

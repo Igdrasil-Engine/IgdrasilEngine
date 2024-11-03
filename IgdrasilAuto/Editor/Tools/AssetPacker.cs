@@ -1,5 +1,5 @@
 ﻿using System.IO.Compression;
-using IgdrasilAuto.Editor.Assets;
+using IgdrasilEngine.Editor.Assets;
 using IgdrasilEngine.Engine.Audio;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
@@ -11,7 +11,7 @@ using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilAuto.Editor.Tools;
+namespace IgdrasilEngine.Editor.Tools;
 
 public class AssetPacker
 {

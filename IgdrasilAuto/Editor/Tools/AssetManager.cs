@@ -1,12 +1,11 @@
 ﻿using System.IO.Compression;
-using IgdrasilAuto.Editor.Assets;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
 using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilAuto.Editor.Tools;
+namespace IgdrasilEngine.Editor.Tools;
 
 public static class AssetManager
 {

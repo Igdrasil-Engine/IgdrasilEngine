@@ -4,7 +4,8 @@
         <TargetFramework>net7.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <RootNamespace>IgdrasilEngine.AstraBaker</RootNamespace>
+        <RootNamespace>IgdrasilEngine.Engine.AstraBaker</RootNamespace>
+        <Version>0.0.0</Version>
     </PropertyGroup>
 
     <ItemGroup>

@@ -1,6 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 using System.Windows.Interop;
-using IgdrasilAuto.Engine;
+using IgdrasilEngine.Engine;
 using Silk.NET.Core.Contexts;
 using Silk.NET.Windowing;
 using WindowState = Silk.NET.Windowing.WindowState;
@@ -74,7 +74,7 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
             
             INativeWindow? native;
             do {
-                native = IgdrasilEngine.Engine.IgdrasilEngine.Window?.Window.Native;
+                native = Igdrasil.Window?.Window.Native;
             } while (native == null);
             
             if ((native.Kind & NativeWindowFlags.Win32) == NativeWindowFlags.Win32)
@@ -89,12 +89,12 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
         }
         protected override void DestroyWindowCore(HandleRef hwnd)
         {
-            IgdrasilEngine.Engine.IgdrasilEngine.Exit();
+            Igdrasil.Exit();
         }
 
         public void Close()
         {
-            IgdrasilEngine.Engine.IgdrasilEngine.Exit();
+            Igdrasil.Exit();
         }
     }
 }

@@ -1,7 +1,5 @@
 ﻿using System.IO;
 using System.Windows.Controls;
-using IgdrasilAuto.Editor.Assets;
-using IgdrasilAuto.Editor.Tools;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -13,6 +11,8 @@ using Image = Wpf.Ui.Controls.Image;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
 using TreeViewItem = Wpf.Ui.Controls.TreeViewItem;
 using IgdrasilEditorLite.Views.Elements.Editor;
+using IgdrasilEngine.Editor.Assets;
+using IgdrasilEngine.Editor.Tools;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.Localization;
 using IgdrasilEngine.Engine.SceneManagement;

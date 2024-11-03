@@ -15,7 +15,7 @@ public class FromBase64 : BuildNode
     
     
     public override void Execute() =>
-        Data = System.Convert.FromBase64String(Base64);
+        Data = Convert.FromBase64String(Base64);
 
 
     public override byte[] Serialize() => [];

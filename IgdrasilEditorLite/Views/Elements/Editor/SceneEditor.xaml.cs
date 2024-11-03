@@ -688,7 +688,7 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
                             var template = TemplateGenerator.CreateDataTemplate(() =>
                             {
                                 var block = new TextBlock();
-                                block.SetBinding(TextBlock.TextProperty, new Binding("Name"));
+                                block.SetBinding(System.Windows.Controls.TextBlock.TextProperty, new Binding("Name"));
                                 return block;
                             });
                             var typeDialog = new ComboDialog("Value type selection!", types, template);

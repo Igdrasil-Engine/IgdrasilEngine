@@ -12,7 +12,7 @@ using Silk.NET.Windowing;
 
 namespace IgdrasilEngine.Engine;
 
-public static class IgdrasilEngine
+public static class Igdrasil
 {
     public static ResourceTree<object> Resources { get; } = new(null);
     public static GameWindow? Window { get; private set; }

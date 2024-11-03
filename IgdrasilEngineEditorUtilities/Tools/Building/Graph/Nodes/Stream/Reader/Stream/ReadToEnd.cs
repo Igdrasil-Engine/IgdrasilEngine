@@ -7,7 +7,7 @@ public class ReadToEnd : BuildNode
 {
     
     [Port(PortType.Input)]
-    private System.IO.StreamReader Reader;
+    private StreamReader Reader;
     
     [Port(PortType.Output)]
     private string? Text;

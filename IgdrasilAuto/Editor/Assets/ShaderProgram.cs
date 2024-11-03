@@ -4,7 +4,7 @@ using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using Silk.NET.OpenGL;
 
-namespace IgdrasilAuto.Editor.Assets;
+namespace IgdrasilEngine.Editor.Assets;
 
 public struct ShaderProgram : IEquatable<ShaderProgram>
 {

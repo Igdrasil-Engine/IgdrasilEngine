@@ -26,16 +26,16 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
     public void Create()
     {
         _task = new TilemapLoadingTask();
-        Engine.IgdrasilEngine.AddLoadingTask(_task);
+        Igdrasil.AddLoadingTask(_task);
     }
 
     public void Draw(Viewport viewport, RenderState state)
     {
         if (_task is not { Loaded: true }) return;
-        if (IgdrasilEngine.Context == null)
+        if (Igdrasil.Context == null)
             throw new RenderContextException("Render context not exists!");
         if (state.Material == null || !state.Material.IsShaderExists()) return;
-        var textureBuffer = IgdrasilEngine.Context.GetTextureBuffer();
+        var textureBuffer = Igdrasil.Context.GetTextureBuffer();
         
         var posAttr = state.Material.GetAttributeLocation("Position");
         if (!posAttr.HasValue) return;
@@ -56,7 +56,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             _generator[id].Enqueue(position);
         }
 
-        IgdrasilEngine.Context.SetActiveTexture(TextureUnit.Texture0);
+        Igdrasil.Context.SetActiveTexture(TextureUnit.Texture0);
         foreach (var id in _generator.Keys)
         {
             var tile = _tilemap.GetTile(id);
@@ -110,7 +110,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                 count += 6;
             }
 
-            Engine.IgdrasilEngine.Context.SetBlend(_tilemap.SourceBlend, _tilemap.DestinationBlend);
+            Igdrasil.Context.SetBlend(_tilemap.SourceBlend, _tilemap.DestinationBlend);
             state.Material.SetSystemProperties(Vector4.One, state.ZIndex,  
                 viewport.WorldToView(Matrix3x3.Expand(state.Transform)).Transpose);
             state.Material.Apply();
@@ -118,7 +118,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
 
             _task.Attributes.Bind();
             
-            Engine.IgdrasilEngine.Context.DrawElements(PrimitiveType.Triangles, 0, count, DrawElementsType.UnsignedInt);
+            Igdrasil.Context.DrawElements(PrimitiveType.Triangles, 0, count, DrawElementsType.UnsignedInt);
         }
         
         _task.Attributes.DisableAttribute(posAttr.Value);
@@ -145,7 +145,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
     public void Dispose()
     {
         _task.Unload();
-        Engine.IgdrasilEngine.RemoveLoadingTask(_task);
+        Igdrasil.RemoveLoadingTask(_task);
     }
 
     public Box2 GetBounds()
@@ -160,11 +160,11 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         public IVertexAttributes Attributes;
         protected override void OnLoad()
         {
-            Attributes = Engine.IgdrasilEngine.Context.CreateVertexAttributes();
-            Vertices = Engine.IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
+            Attributes = Igdrasil.Context.CreateVertexAttributes();
+            Vertices = Igdrasil.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
             Vertices.Load(new float[256 * 16], BufferUsageARB.StaticDraw);
         
-            Triangles = Engine.IgdrasilEngine.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
+            Triangles = Igdrasil.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
             Triangles.Load(new uint[256 * 6], BufferUsageARB.StaticDraw);
         }
 

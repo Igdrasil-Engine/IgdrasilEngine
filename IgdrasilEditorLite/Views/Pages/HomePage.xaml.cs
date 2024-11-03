@@ -1,11 +1,11 @@
 ﻿using System.IO;
 using System.Windows.Controls;
 using System.Windows.Data;
-using IgdrasilAuto.Engine;
 using IgdrasilEditorLite.Helpers;
 using IgdrasilEditorLite.Helpers.Converters;
 using IgdrasilEditorLite.Views.Dialogs;
 using IgdrasilEditorLite.Views.Windows;
+using IgdrasilEngine.Engine;
 using IgdrasilEngineEditorUtilities.Tools.Engine;
 using ProjectManager = IgdrasilEngineEditorUtilities.Tools.Building.ProjectManager;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
@@ -50,7 +50,7 @@ namespace IgdrasilEditorLite.Views.Pages
             var template = TemplateGenerator.CreateDataTemplate(() =>
             {
                 var block = new TextBlock();
-                block.SetBinding(TextBlock.TextProperty, new MultiBinding
+                block.SetBinding(System.Windows.Controls.TextBlock.TextProperty, new MultiBinding
                 {
                     Bindings =
                     {

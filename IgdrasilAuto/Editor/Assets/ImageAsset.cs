@@ -2,7 +2,7 @@
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.Codecs;
 
-namespace IgdrasilAuto.Editor.Assets;
+namespace IgdrasilEngine.Editor.Assets;
 
 public struct ImageAsset
 {

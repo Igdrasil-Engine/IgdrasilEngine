@@ -71,8 +71,8 @@ namespace UI.SyntaxBox
             string DisplayString)
             : this(DisplayString)
         {
-            this._modifiers = Modifiers;
-            this._keys = Keys;
+            _modifiers = Modifiers;
+            _keys = Keys;
         }
         // ...................................................................
         #endregion
@@ -101,22 +101,22 @@ namespace UI.SyntaxBox
                 return (false);
             }
             // Wrong input => fail and reset.
-            if (Keyboard.Modifiers != this._modifiers || keyArgs.Key != this._keys[this._pointer])
+            if (Keyboard.Modifiers != _modifiers || keyArgs.Key != _keys[_pointer])
             {
-                this._pointer = 0;
+                _pointer = 0;
                 return (false);
             }
             // Matches current element in sequence => set to handled and advance
             else
             {
                 keyArgs.Handled = true;
-                this._pointer++;
+                _pointer++;
             }
 
             // If we now passed the tail of the sequence, return true
-            if (this._pointer >= this._keys.Count)
+            if (_pointer >= _keys.Count)
             {
-                this._pointer = 0;
+                _pointer = 0;
                 return (true);
             }
             return (false);

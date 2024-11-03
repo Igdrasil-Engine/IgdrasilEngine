@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 
-namespace IgdrasilAuto.Editor;
+namespace IgdrasilEngine.Editor;
 
 public class AssetRegistry
 {

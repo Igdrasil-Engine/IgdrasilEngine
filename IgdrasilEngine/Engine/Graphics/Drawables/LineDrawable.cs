@@ -47,12 +47,12 @@ public class LineDrawable : IDrawable, ITransformable
         _task = new CurveLoadingTask();
         if (_line != null)
             _task.Quality = _line.Length;
-        Engine.IgdrasilEngine.AddLoadingTask(_task);
+        Igdrasil.AddLoadingTask(_task);
     }
 
     public void Draw(Viewport viewport, RenderState state)
     {
-        if (Engine.IgdrasilEngine.Context == null)
+        if (Igdrasil.Context == null)
             throw new RenderContextException("Render context not exists!");
         if (state.Material == null || !state.Material.IsShaderExists()) return;
         if (Line == null) return;
@@ -112,7 +112,7 @@ public class LineDrawable : IDrawable, ITransformable
         state.Material.Apply();
         
         _task.Attributes.Bind();
-        Engine.IgdrasilEngine.Context.DrawElements(PrimitiveType.Triangles, 0, count, DrawElementsType.UnsignedInt);
+        Igdrasil.Context.DrawElements(PrimitiveType.Triangles, 0, count, DrawElementsType.UnsignedInt);
         
         _task.Attributes.DisableAttribute(posAttr.Value);
     }
@@ -120,7 +120,7 @@ public class LineDrawable : IDrawable, ITransformable
     public void Dispose()
     {
         _task.Unload();
-        Engine.IgdrasilEngine.RemoveLoadingTask(_task);
+        Igdrasil.RemoveLoadingTask(_task);
     }
 
     public Box2 GetBounds()
@@ -138,11 +138,11 @@ public class LineDrawable : IDrawable, ITransformable
 
         protected override void OnLoad()
         {
-            Attributes = Engine.IgdrasilEngine.Context.CreateVertexAttributes();
-            Vertices = Engine.IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
+            Attributes = Igdrasil.Context.CreateVertexAttributes();
+            Vertices = Igdrasil.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
             Vertices.Load(new float[Quality * 4], BufferUsageARB.StaticDraw);
         
-            Triangles = Engine.IgdrasilEngine.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
+            Triangles = Igdrasil.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
             Triangles.Load(new uint[Quality * 6], BufferUsageARB.StaticDraw);
         }
 

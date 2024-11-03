@@ -25,13 +25,13 @@ public class BoxColliderDrawable : IDrawable
     public void Create()
     {
         _task = new BoxColliderLoadingTask();
-        Engine.IgdrasilEngine.AddLoadingTask(_task);
+        Igdrasil.AddLoadingTask(_task);
     }
 
     public void Draw(Viewport viewport, RenderState state)
     {
         if (_task is not { Loaded: true }) return;
-        if (Engine.IgdrasilEngine.Context == null)
+        if (Igdrasil.Context == null)
             throw new RenderContextException("Render context not exists!");
         if (state.Material == null || !state.Material.IsShaderExists()) return;
         
@@ -46,7 +46,7 @@ public class BoxColliderDrawable : IDrawable
         _task.Attributes.EnableAttribute(posAttr.Value);
         _task.Attributes.EnableAttribute(uvAttr.Value);
         
-        Engine.IgdrasilEngine.Context.SetBlend(SourceBlend, DestinationBlend);
+        Igdrasil.Context.SetBlend(SourceBlend, DestinationBlend);
         var transform = new Matrix3x3(state.Transform);
         ITransformable.Apply(Collider, ref transform);
         state.Material.SetSystemProperties(Color, state.ZIndex,  
@@ -54,7 +54,7 @@ public class BoxColliderDrawable : IDrawable
         state.Material.Apply();
         
         _task.Attributes.Bind();
-        Engine.IgdrasilEngine.Context.DrawElements(PrimitiveType.Triangles, 0,6, DrawElementsType.UnsignedInt);
+        Igdrasil.Context.DrawElements(PrimitiveType.Triangles, 0,6, DrawElementsType.UnsignedInt);
         
         _task.Attributes.DisableAttribute(posAttr.Value);
         _task.Attributes.DisableAttribute(uvAttr.Value);
@@ -63,7 +63,7 @@ public class BoxColliderDrawable : IDrawable
     public void Dispose()
     {
         _task.Unload();
-        Engine.IgdrasilEngine.RemoveLoadingTask(_task);
+        Igdrasil.RemoveLoadingTask(_task);
     }
 
     public Box2 GetBounds()
@@ -80,8 +80,8 @@ public class BoxColliderDrawable : IDrawable
 
         protected override void OnLoad()
         {
-            Attributes = Engine.IgdrasilEngine.Context.CreateVertexAttributes();
-            Vertices = Engine.IgdrasilEngine.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
+            Attributes = Igdrasil.Context.CreateVertexAttributes();
+            Vertices = Igdrasil.Context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
             Vertices.Load(new[]
             {
                 0.5f,  0.5f, 0.0f, 0.0f,  // top right
@@ -90,7 +90,7 @@ public class BoxColliderDrawable : IDrawable
                 -0.5f,  0.5f, 1.0f, 0.0f  // top left
             }, BufferUsageARB.StaticDraw);
         
-            Triangles = Engine.IgdrasilEngine.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
+            Triangles = Igdrasil.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
             Triangles.Load(new uint[]
             {
                 0, 1, 3,   // first triangle

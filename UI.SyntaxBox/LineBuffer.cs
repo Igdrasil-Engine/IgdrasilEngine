@@ -21,7 +21,7 @@ namespace UI.SyntaxBox
         public LineBuffer(string InitialText)
             : this()
         {
-            this.AddText(InitialText, 0, 0);
+            AddText(InitialText, 0, 0);
         }
         // ...................................................................
         /// <summary>
@@ -30,7 +30,7 @@ namespace UI.SyntaxBox
         public LineBuffer()
             : base(1024)
         {
-            this.Add(new FormattedLine { Text = String.Empty });
+            Add(new FormattedLine { Text = String.Empty });
         }
         // ...................................................................
         #endregion
@@ -46,16 +46,16 @@ namespace UI.SyntaxBox
         {
             
             int startLine, startLineOffset;
-            this.IdentifyChangeStart(Change, out startLine, out startLineOffset);
+            IdentifyChangeStart(Change, out startLine, out startLineOffset);
 
             if (Change.RemovedLength > 0)
             {
-                this.RemoveText(Change, startLine, startLineOffset);
+                RemoveText(Change, startLine, startLineOffset);
             }
 
             if (Change.AddedLength > 0)
             {
-                this.AddText(AddedText, startLine, startLineOffset);
+                AddText(AddedText, startLine, startLineOffset);
             }
         }
         // ...................................................................
@@ -76,9 +76,9 @@ namespace UI.SyntaxBox
         private void IdentifyChangeStart(TextChange Change, out int StartLine, out int StartLineOffset)
         {
             int lineStart = 0, charCount = 0;
-            for (StartLine = 0; StartLine < this.Count; StartLine++)
+            for (StartLine = 0; StartLine < Count; StartLine++)
             {
-                if (StartLine == this.Count - 1 || (charCount + this[StartLine].Text.Length) > Change.Offset)
+                if (StartLine == Count - 1 || (charCount + this[StartLine].Text.Length) > Change.Offset)
                     break;
                 lineStart += this[StartLine].Text.Length;
                 charCount += this[StartLine].Text.Length;
@@ -114,7 +114,7 @@ namespace UI.SyntaxBox
                 removedChars += toRemove;
 
                 // Merge with next line
-                if (currentLine < this.Count - 1
+                if (currentLine < Count - 1
                     && !this[currentLine].Text.EndsWith(Environment.NewLine.Last().ToString()))
                 {
                     prevLine = this[currentLine].Text.Length;
@@ -126,9 +126,9 @@ namespace UI.SyntaxBox
                     prevLine = 0;
                 }
 
-                if (this[currentLine].Text.Length == 0 && currentLine < this.Count - 1)
+                if (this[currentLine].Text.Length == 0 && currentLine < Count - 1)
                 {
-                    this.RemoveAt(currentLine);
+                    RemoveAt(currentLine);
                 }
                 else
                 {
@@ -151,8 +151,8 @@ namespace UI.SyntaxBox
             var lastLine = addedLines[addedLines.Count - 1];
             firstLine.Text = prefix + firstLine.Text;
             lastLine.Text = lastLine.Text + postfix;
-            this.RemoveAt(StartLine);
-            this.InsertRange(StartLine, addedLines);
+            RemoveAt(StartLine);
+            InsertRange(StartLine, addedLines);
         }
         // ...................................................................
         #endregion

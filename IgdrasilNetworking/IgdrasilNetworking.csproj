@@ -5,6 +5,8 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>IgdrasilEngine</RootNamespace>
+        <Version>0.1.0</Version>
+        <LangVersion>latest</LangVersion>
     </PropertyGroup>
 
     <ItemGroup>
@@ -13,6 +15,10 @@
 
     <ItemGroup>
       <PackageReference Include="WebSocketSharp" Version="1.0.3-rc11" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Engine\Networking\" />
     </ItemGroup>
 
 </Project>

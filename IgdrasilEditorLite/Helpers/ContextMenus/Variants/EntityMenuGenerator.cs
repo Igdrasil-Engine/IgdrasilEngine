@@ -31,7 +31,7 @@ public class EntityMenuGenerator : IContextMenuGenerator
             var template = TemplateGenerator.CreateDataTemplate(() =>
             {
                 var block = new TextBlock();
-                block.SetBinding(TextBlock.TextProperty, new Binding("Name"));
+                block.SetBinding(System.Windows.Controls.TextBlock.TextProperty, new Binding("Name"));
                 return block;
             });
             var dialog = new ComboDialog("Add component...", types, template);

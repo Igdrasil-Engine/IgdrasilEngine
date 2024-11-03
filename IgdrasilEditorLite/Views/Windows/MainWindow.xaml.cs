@@ -50,7 +50,7 @@ namespace IgdrasilEditorLite.Views.Windows
         {
             base.OnClosed(e);
 
-            IgdrasilEngine.Engine.IgdrasilEngine.Exit();
+            IgdrasilEngine.Engine.Igdrasil.Exit();
             Application.Current.Shutdown();
         }
 

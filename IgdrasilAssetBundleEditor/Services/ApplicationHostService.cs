@@ -50,7 +50,7 @@ namespace IgdrasilAssetBundleEditor.Services
                 )!;
                 _navigationWindow!.ShowWindow();
 
-                _navigationWindow.Navigate(typeof(Views.Pages.EditorPage));
+                _navigationWindow.Navigate(typeof(EditorPage));
             }
 
             await Task.CompletedTask;

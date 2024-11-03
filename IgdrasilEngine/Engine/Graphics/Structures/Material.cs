@@ -21,13 +21,13 @@ public class Material
 
     public bool IsShaderExists()
     {
-        var buffer = IgdrasilEngine.Context?.GetShaderBuffer();
+        var buffer = Igdrasil.Context?.GetShaderBuffer();
         return buffer != null && buffer.Contains(ShaderName);
     }
 
     public bool Apply()
     {
-        var buffer = IgdrasilEngine.Context?.GetShaderBuffer();
+        var buffer = Igdrasil.Context?.GetShaderBuffer();
         if (buffer == null || !buffer.Contains(ShaderName)) return false;
         var shader = buffer[ShaderName];
         shader.Apply();
@@ -112,7 +112,7 @@ public class Material
 
     public uint? GetAttributeLocation(string name)
     {
-        var buffer = IgdrasilEngine.Context?.GetShaderBuffer();
+        var buffer = Igdrasil.Context?.GetShaderBuffer();
         if (buffer == null || !buffer.Contains(ShaderName)) return null;
         return buffer[ShaderName].GetAttributeLocation(name);
     }

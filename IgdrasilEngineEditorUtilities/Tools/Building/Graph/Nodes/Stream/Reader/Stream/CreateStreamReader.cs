@@ -9,12 +9,12 @@ public class CreateStreamReader : BuildNode
     private System.IO.Stream Stream;
     
     [Port(PortType.Output)]
-    private System.IO.StreamReader Reader;
+    private StreamReader Reader;
     
     
     public override void Execute()
     {
-        Reader = new System.IO.StreamReader(Stream);
+        Reader = new StreamReader(Stream);
     }
 
     public override byte[] Serialize() => [];
