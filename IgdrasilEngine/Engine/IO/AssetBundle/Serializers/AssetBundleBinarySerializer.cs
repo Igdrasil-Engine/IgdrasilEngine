@@ -61,10 +61,9 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
                 writer.Write(reference.References.Count);
                 foreach (var subReference in reference.References)
                     SerializeReference(subReference, writer);
-
                 break;
             default:
-                throw new NotImplementedException("Reference not implemented!");
+                throw new IndexOutOfRangeException("Reference type is not supported!");
         }
     }
 
@@ -102,7 +101,7 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
             5 => new StringReference(reader.ReadString()),
             6 => new UnsignedNumberReference(reader.ReadUInt64()),
             7 => DeserializeArrayReference(reader),
-            _ => throw new NotImplementedException("Reference not implemented!")
+            _ => throw new IndexOutOfRangeException("Reference type is not supported!")
         };
     }
 

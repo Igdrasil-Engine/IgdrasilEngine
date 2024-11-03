@@ -16,7 +16,7 @@ namespace UI.SyntaxBox
         // ...................................................................
         internal AggregateSyntaxDriver(SyntaxDriverCollection Drivers)
         {
-            this._drivers = Drivers ?? throw new ArgumentNullException(nameof(Drivers));
+            _drivers = Drivers ?? throw new ArgumentNullException(nameof(Drivers));
         }
         // ...................................................................
 
@@ -26,7 +26,7 @@ namespace UI.SyntaxBox
         {
             get
             {
-                var abilities = this._drivers
+                var abilities = _drivers
                     .Select((x) => x.Abilities)
                     .Aggregate(DriverOperation.None, (a, b) => a | b);
 
@@ -36,7 +36,7 @@ namespace UI.SyntaxBox
         // ...................................................................
         public IEnumerable<FormatInstruction> Match(DriverOperation Operation, string Text)
         {
-            var result = this._drivers
+            var result = _drivers
                 .Where((driver) => driver.Abilities.HasFlag(Operation))
                 .SelectMany((driver) => driver.Match(Operation, Text))
                 .ToList();

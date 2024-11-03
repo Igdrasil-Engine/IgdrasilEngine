@@ -4,7 +4,7 @@ namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class SignedNumberReference : IReference
 {
-    [SerializableField] public long Value { get; }
+    [SerializableField] public long Value { get; set; }
     public int ToInt => (int) Value;
     public short ToShort => (short) Value;
     public sbyte ToByte => (sbyte) Value;

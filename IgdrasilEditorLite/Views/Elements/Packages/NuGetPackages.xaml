@@ -1,0 +1,71 @@
+﻿<local:PackageViewControl x:Class="IgdrasilEditorLite.Views.Elements.Packages.NuGetPackages"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:IgdrasilEditorLite.Views.Elements.Packages"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:types="clr-namespace:NuGet.Protocol.Core.Types;assembly=NuGet.Protocol"
+             xmlns:helpers="clr-namespace:IgdrasilEditorLite.Helpers"
+             xmlns:converters="clr-namespace:IgdrasilEditorLite.Helpers.Converters"
+             mc:Ignorable="d"
+             d:DesignHeight="300" d:DesignWidth="300">
+    <local:PackageViewControl.Resources>
+        <converters:ReplacementConverter x:Key="ReplacementConverter" />
+    </local:PackageViewControl.Resources>
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <ui:TextBox Grid.Row="0" TextChanged="SearchQueryChanged"/>
+        <ui:ListView Grid.Row="1" x:Name="PackageView" x:FieldModifier="private"
+                     SelectionChanged="PackageView_OnSelectionChanged">
+            <ui:ListView.ItemTemplate>
+                <DataTemplate DataType="{x:Type local:PackageState}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox Grid.Column="0"
+                                  Checked="EnablePackage"
+                                  Unchecked="DisablePackage"
+                                  x:Name="Add" Tag="{Binding Mode=OneWay}"
+                                  IsChecked="{Binding State, Mode=OneWay}"/>
+                        <ui:TextBlock Grid.Column="1" Text="{Binding Metadata.Title, Mode=OneWay}"/>
+                        <ComboBox Grid.Column="2" 
+                                  ItemsSource="{Binding Versions, Mode=OneWay}" 
+                                  SelectedIndex="0"
+                                  SelectionChanged="SelectVersion" Tag="{Binding}">
+                            <ComboBox.IsEnabled>
+                                <Binding ElementName="Add" Path="IsChecked" Converter="{StaticResource ReplacementConverter}">
+                                    <Binding.ConverterParameter>
+                                        { "True":"False", "False":"True" }
+                                    </Binding.ConverterParameter>
+                                </Binding>
+                            </ComboBox.IsEnabled>
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type local:VersionState}">
+                                    <ui:TextBlock Text="{Binding Info.Version, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}">
+                                        <ui:TextBlock.Opacity>
+                                            <Binding Path="Loaded" Mode="OneWay" 
+                                                     UpdateSourceTrigger="PropertyChanged"
+                                                     Converter="{StaticResource ReplacementConverter}">
+                                                <Binding.ConverterParameter>
+                                                    { "True":1, "False":0.5 }
+                                                </Binding.ConverterParameter>
+                                            </Binding>
+                                        </ui:TextBlock.Opacity>
+                                    </ui:TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                </DataTemplate>
+            </ui:ListView.ItemTemplate>
+        </ui:ListView>
+    </Grid>
+</local:PackageViewControl>

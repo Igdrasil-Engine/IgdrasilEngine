@@ -101,7 +101,7 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
                 }
             },
             ArrayReference value => SerializeArrayReference(value),
-            _ => throw new NotImplementedException("Reference not implemented!")
+            _ => throw new IndexOutOfRangeException("Reference type is not supported!")
         };
     }
 
@@ -179,7 +179,7 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
         {
             case YamlMappingNode node:
                 if (node["Type"] is not YamlScalarNode typeYaml)
-                    throw new NotImplementedException("Type is not scalar!");
+                    throw new YamlException("Type is not scalar!");
                 return typeYaml.Value switch
                 {
                     "Link" => new LinkReference(Guid.Parse((node["Value"] 
@@ -195,11 +195,11 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
                         as YamlScalarNode)?.Value ?? throw new FormatException()),
                     "Array" => DeserializeArrayReference(node["Value"] as YamlSequenceNode 
                                                          ?? throw new FormatException()),
-                    null => throw new NotImplementedException("Type is null!"),
-                    _ => throw new NotImplementedException("Reference not implemented!")
+                    null => throw new IndexOutOfRangeException("Type is null!"),
+                    _ => throw new IndexOutOfRangeException("Reference type is not supported!")
                 };
             default:
-                throw new NotImplementedException("Reference not implemented!");
+                throw new IndexOutOfRangeException("Reference type is not supported!");
         }
     }
 

@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Editor.IO.Serializables;
+﻿namespace IgdrasilEngine.Engine.IO.Serializables;
 
 public interface IBinarySerializable
 {

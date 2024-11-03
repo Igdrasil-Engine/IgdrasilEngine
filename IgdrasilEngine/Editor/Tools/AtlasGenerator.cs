@@ -1,8 +1,8 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
 using YamlDotNet.Core;
-using Math = IgdrasilEngine.Engine.Math.Math;
 
 namespace IgdrasilEngine.Editor.Tools;
 
@@ -147,8 +147,8 @@ public static class AtlasGenerator
         public Vector2 Remap(Vector2 uv)
         {
             return new Vector2(
-                Math.Lerp(_globalSpace.Min.X, _globalSpace.Max.X, uv.X),
-                Math.Lerp(_globalSpace.Min.Y, _globalSpace.Max.Y, uv.Y)
+                MathUtils.Lerp(_globalSpace.Min.X, _globalSpace.Max.X, uv.X),
+                MathUtils.Lerp(_globalSpace.Min.Y, _globalSpace.Max.Y, uv.Y)
             );
         }
     }

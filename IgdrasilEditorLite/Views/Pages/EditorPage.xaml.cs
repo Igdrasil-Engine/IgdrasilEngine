@@ -1,38 +1,24 @@
 ﻿using System.IO;
 using System.Windows.Controls;
-using System.Windows.Forms.VisualStyles;
-using IgdrasilAuto.Editor.Assets;
-using IgdrasilAuto.Editor.Tools.Packing;
-using IgdrasilAuto.Editor.Tools;
-using IgdrasilEditorLite.Tools.Building;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using IgdrasilEditorLite.Models;
-using IgdrasilEditorLite.Views.Dialogs;
+using IgdrasilEditorLite.Helpers;
+using IgdrasilEditorLite.Helpers.ContextMenus;
 using Wpf.Ui.Controls;
 using YamlDotNet.RepresentationModel;
 using Image = Wpf.Ui.Controls.Image;
-using MenuItem = Wpf.Ui.Controls.MenuItem;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
 using TreeViewItem = Wpf.Ui.Controls.TreeViewItem;
-using IgdrasilEditorLite.Views.Elements;
-using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics.Projections;
-using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEditorLite.Views.Elements.Editor;
+using IgdrasilEngine.Editor.Assets;
+using IgdrasilEngine.Editor.Tools;
 using IgdrasilEngine.Engine.IO.AssetBundle;
-using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.Localization;
-using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Render.Components;
-using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
-using Button = Wpf.Ui.Controls.Button;
+using IgdrasilEngineEditorUtilities.Tools.Building;
 using ComboBox = System.Windows.Controls.ComboBox;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
-using MessageBox = System.Windows.MessageBox;
-using MessageBoxButton = System.Windows.MessageBoxButton;
-using Transform = IgdrasilEngine.Engine.Physics.Components.Transform;
 using VerticalAlignment = System.Windows.VerticalAlignment;
 
 namespace IgdrasilEditorLite.Views.Pages
@@ -50,88 +36,68 @@ namespace IgdrasilEditorLite.Views.Pages
         {
             DataContext = this;
             InitializeComponent();
-            SetupGridMenu();
+            SetupMenu();
 
             UpdateGrid();
             FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
         }
 
-        private void SetupGridMenu()
+        private void SetupMenu()
         {
-            var menu = new ContextMenu();
-
-            var addFolder = new MenuItem
-            {
-                Header = "Add Folder",
-                Icon = new SymbolIcon { Symbol = SymbolRegular.FolderAdd24 }
-            };
-            addFolder.Click += (_, _) => {
-                var dialog = new NamingDialog("Set Folder Name");
-                if (dialog.ShowDialog() != true) return;
-                if (!dialog.Name.Contains('/') && !dialog.Name.Contains('\\'))
+            FileGrid.ContextMenu = ContextMenuFactory.Create("file_grid", (tag, content) => {
+                switch (tag)
                 {
-                    var path = AssetManager.FromAssetPath(
-                        _path == "" ? dialog.SelectedName : $"{_path}/{dialog.SelectedName}");
-                    Directory.CreateDirectory(path);
-                    
-                    UpdateGrid();
-                    FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
-                }
-                else
-                    MessageBox.Show(
-                        "Folder naming error!", 
-                        "Error", 
-                        MessageBoxButton.OK, 
-                        MessageBoxImage.Error
-                    );
-            };
-            menu.Items.Add(addFolder);
-            
-            var addScene = new MenuItem
-            {
-                Header = "Add Scene",
-                Icon = new SymbolIcon { Symbol = SymbolRegular.CollectionsAdd24 }
-            };
-            addScene.Click += (_, _) => {
-                var dialog = new NamingDialog("Set Scene Name");
-                if (dialog.ShowDialog() != true) return;
-                if (!dialog.Name.Contains('/') && !dialog.Name.Contains('\\'))
-                {
-                    var path = AssetManager.FromAssetPath(
-                        (_path == "" ? "" : $"{_path}/") + $"{dialog.SelectedName}.scene");
-                    var scene = new Scene();
-                    scene.Systems.Add(new Renderer());
-                    var cameraCollection = new Collection();
-                    cameraCollection.Systems.Add(new Camera());
-                    var camera = new Entity{ Name = "Main Camera"};
-                    camera.AddComponent(new Transform());
-                    camera.AddComponent(new CameraState
+                    case "add_folder":
                     {
-                        Viewport = new Viewport(CameraProjections.Orthographic, 
-                            new Vector2I(1280, 720), 1, -10, 10)
-                    });
-                    cameraCollection.Entities.Add(camera);
-                    scene.Collections.Add("camera", cameraCollection);
-                    var bundle = new AssetBundle();
-                    bundle.Serialize(scene);
+                        var path = AssetManager.FromAssetPath(
+                            _path == "" ? $"{content}" : $"{_path}/{content}");
+                        Directory.CreateDirectory(path);
 
-                    File.WriteAllBytes(path, new AssetBundleYamlSerializer().Serialize(bundle));
-                    AssetManager.AddAsset(path, scene.GUID);
-                    
-                    UpdateGrid();
-                    FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                        UpdateGrid();
+                        FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                        break;
+                    }
+                    case "add_file":
+                    {
+                        using var stream = new MemoryStream((byte[]) content);
+                        using var reader = new BinaryReader(stream);
+                        var path = AssetManager.FromAssetPath(
+                            (_path == "" ? "" : $"{_path}/") + $"{reader.ReadString()}");
+                        File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
+                        AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                        
+                        UpdateGrid();
+                        FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                        break;
+                    }
                 }
-                else
-                    MessageBox.Show(
-                        "Scene naming error!", 
-                        "Error", 
-                        MessageBoxButton.OK, 
-                        MessageBoxImage.Error
-                    );
-            };
-            menu.Items.Add(addScene);
-            
-            FileGrid.ContextMenu = menu;
+            }, tag => tag is "add_folder" or "add_file");
+            FileTree.ContextMenu = ContextMenuFactory.Create("file_tree", (tag, content) =>
+            {
+                switch (tag)
+                {
+                    case "add_folder":
+                    {
+                        Directory.CreateDirectory($"{AssetManager.AssetDir}/{content}");
+
+                        UpdateGrid();
+                        FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                        break;
+                    }
+                    case "add_file":
+                    {
+                        using var stream = new MemoryStream((byte[]) content);
+                        using var reader = new BinaryReader(stream);
+                        var path = $"{AssetManager.AssetDir}/{reader.ReadString()}";
+                        File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
+                        AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                        
+                        UpdateGrid();
+                        FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                        break;
+                    }
+                }
+            }, tag => tag is "add_folder" or "add_file");
         }
 
         private void UpdateTabViewer()
@@ -154,7 +120,7 @@ namespace IgdrasilEditorLite.Views.Pages
                         Symbol = asset switch
                         {
                             Scene => SymbolRegular.Collections24,
-                            LocalizationTable => SymbolRegular.Table24,
+                            ILocalizationTable => SymbolRegular.Table24,
                             AssetBundle => SymbolRegular.Archive24,
                             ImageAsset => SymbolRegular.Image24,
                             ShaderProgram or null => SymbolRegular.Code24,
@@ -165,7 +131,7 @@ namespace IgdrasilEditorLite.Views.Pages
             }).ToList();
         }
 
-        private IEnumerable<object> FillTree(string path)
+        private List<TreeViewItem> FillTree(string path)
         {
             var items = new List<TreeViewItem>();
             var directories = Directory.GetDirectories(path);
@@ -179,10 +145,45 @@ namespace IgdrasilEditorLite.Views.Pages
                         Symbol = SymbolRegular.Folder24
                     },
                     ItemsSource = FillTree(dir),
-                    // ContextMenu = _treeMenu
+                    IsSelected = _path == AssetManager.ToAssetPath(dir),
+                    ContextMenu = ContextMenuFactory.Create(dir, (tag, content) => {
+                    
+                        switch (tag)
+                        {
+                            case "add_folder":
+                            {
+                                Directory.CreateDirectory($"{dir}/{content}");
+
+                                UpdateGrid();
+                                FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                                break;
+                            }
+                            case "add_file":
+                            {
+                                using var stream = new MemoryStream((byte[]) content);
+                                using var reader = new BinaryReader(stream);
+                                var path = $"{dir}/{reader.ReadString()}";
+                                File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
+                                AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                        
+                                UpdateGrid();
+                                FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                                break;
+                            }
+                            case "remove":
+                            {
+                                Directory.Delete(dir, true);
+
+                                UpdateGrid();
+                                FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                                break;
+                            }
+                        }
+                    }, tag => tag is "add_folder" or "add_file" or "remove")
                 };
                 item.Selected += (_, _) =>
                 {
+                    if (item.IsSelectedRecursively()) return;
                     _path = AssetManager.ToAssetPath(dir);
                     UpdateGrid();
                 };
@@ -199,7 +200,42 @@ namespace IgdrasilEditorLite.Views.Pages
                     Icon = new SymbolIcon
                     {
                         Symbol = SymbolRegular.Folder24
-                    }
+                    },
+                    IsSelected = _path == AssetManager.ToAssetPath(file),
+                    ContextMenu = ContextMenuFactory.Create(fileName, (tag, content) => {
+                    
+                        switch (tag)
+                        {
+                            case "add_folder":
+                            {
+                                Directory.CreateDirectory($"{Path.GetDirectoryName(file)}/{content}");
+
+                                UpdateGrid();
+                                FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                                break;
+                            }
+                            case "add_file":
+                            {
+                                using var stream = new MemoryStream((byte[]) content);
+                                using var reader = new BinaryReader(stream);
+                                var path = $"{Path.GetDirectoryName(file)}/{reader.ReadString()}";
+                                File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
+                                AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                        
+                                UpdateGrid();
+                                FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                                break;
+                            }
+                            case "remove":
+                            {
+                                File.Delete(file);
+
+                                UpdateGrid();
+                                FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                                break;
+                            }
+                        }
+                    }, tag => tag is "add_folder" or "add_file" or "remove")
                 };
                 item.Selected += (_, _) =>
                 {
@@ -210,33 +246,118 @@ namespace IgdrasilEditorLite.Views.Pages
                 };
                 items.Add(item);
             }
-            
+
             return items;
         }
 
         private void UpdateGrid()
         {
-            var directories = Directory.GetDirectories(AssetManager.FromAssetPath(_path));
-            var list = directories.Select(dir => new DataComponent
+            var fsPath = AssetManager.FromAssetPath(_path);
+            while (!Directory.Exists(fsPath))
             {
-                Title = dir[(dir.LastIndexOf('\\') + 1)..],
-                Image = new SymbolIcon
+                var index = _path.LastIndexOf('\\');
+                _path = _path[..(index == -1 ? 0 : index)];
+                fsPath = AssetManager.FromAssetPath(_path);
+            }
+            var directories = Directory.GetDirectories(fsPath);
+            var list = directories.Select(dir => {
+                var component = new DataComponent
                 {
-                    Symbol = SymbolRegular.Folder24
-                },
-                // Menu = _gridCellMenu
+                    Title = dir[(dir.LastIndexOf('\\') + 1)..],
+                    Image = new SymbolIcon
+                    {
+                        Symbol = SymbolRegular.Folder24
+                    }
+                };
+                component.Menu = ContextMenuFactory.Create(component, (tag, content) =>
+                {
+                    switch (tag)
+                    {
+                        case "add_folder":
+                        {
+                            var path = AssetManager.FromAssetPath(
+                                _path == "" ? $"{content}" : $"{_path}/{content}");
+                            Directory.CreateDirectory(path);
+
+                            UpdateGrid();
+                            FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                            break;
+                        }
+                        case "add_file":
+                        {
+                            using var stream = new MemoryStream((byte[]) content);
+                            using var reader = new BinaryReader(stream);
+                            var path = AssetManager.FromAssetPath(
+                                (_path == "" ? "" : $"{_path}/") + $"{reader.ReadString()}");
+                            File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
+                            AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                        
+                            UpdateGrid();
+                            FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                            break;
+                        }
+                        case "remove":
+                        {
+                            Directory.Delete(dir, true);
+
+                            UpdateGrid();
+                            FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                            break;
+                        }
+                    }
+                }, tag => tag is "add_folder" or "add_file" or "remove");
+                return component;
             }).ToList();
             
-            var files = Directory.GetFiles(AssetManager.FromAssetPath(_path));
-
-            list.AddRange(files.Select(file => new DataComponent
+            var files = Directory.GetFiles(fsPath);
+            list.AddRange(files.Select(file =>
             {
-                Title = Path.GetFileName(file),
-                Image = new SymbolIcon
+                var component = new DataComponent
                 {
-                    Symbol = SymbolRegular.Document24
-                },
-                // Menu = _gridCellMenu
+                    Title = Path.GetFileName(file),
+                    Image = new SymbolIcon
+                    {
+                        Symbol = SymbolRegular.Document24
+                    }
+                };
+                component.Menu = ContextMenuFactory.Create(component, (tag, content) => {
+                    
+                    switch (tag)
+                    {
+                        case "add_folder":
+                        {
+                            var path = AssetManager.FromAssetPath(
+                                _path == "" ? $"{content}" : $"{_path}/{content}");
+                            Directory.CreateDirectory(path);
+
+                            UpdateGrid();
+                            FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                            break;
+                        }
+                        case "add_file":
+                        {
+                            using var stream = new MemoryStream((byte[]) content);
+                            using var reader = new BinaryReader(stream);
+                            var path = AssetManager.FromAssetPath(
+                                (_path == "" ? "" : $"{_path}/") + $"{reader.ReadString()}");
+                            File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
+                            AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                        
+                            UpdateGrid();
+                            FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                            break;
+                        }
+                        case "remove":
+                        {
+                            File.Delete(file);
+
+                            UpdateGrid();
+                            FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
+                            break;
+                        }
+                    }
+                }, tag => tag is "add_folder" or "add_file" or "remove");
+                return component;
             }));
             FileGrid.ItemsSource = list;
         }
@@ -318,6 +439,11 @@ namespace IgdrasilEditorLite.Views.Pages
                         if (_asset == null) return;
                         if (!_asset.Properties.Children.ContainsKey("Serializer"))
                             _asset.Properties.Add("Serializer", "YAML");
+                        if ((_asset.Properties["Serializer"] as YamlScalarNode).Value == "Compressed")
+                        { 
+                            // TODO: Data
+                            
+                        }
                         var old = _asset.Properties.Children["Serializer"];
                         try
                         {
@@ -589,7 +715,7 @@ namespace IgdrasilEditorLite.Views.Pages
                 control = asset switch
                 {
                     Scene => new SceneEditor(Editor, Inspector, _filepath, name),
-                    LocalizationTable => new LocalizationTableEditor(Editor, Inspector, _filepath),
+                    ILocalizationTable => new LocalizationTableEditor(Editor, Inspector, _filepath),
                     AssetBundle => new AssetBundleEditor(Editor, Inspector, _filepath),
                     ImageAsset => new ImageEditor(Editor, Inspector, _filepath),
                     TextAsset => new TextEditor(Editor, Inspector, _filepath),
@@ -641,7 +767,7 @@ namespace IgdrasilEditorLite.Views.Pages
         {
             public string Title { get; set; } = "";
             public object Image { get; set; }
-            public ContextMenu Menu { get; set; }
+            public ContextMenu? Menu { get; set; }
         }
     }
 }

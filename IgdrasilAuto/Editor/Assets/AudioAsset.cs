@@ -1,11 +1,11 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Audio;
-using IgdrasilEngine.Engine.IO.Encoding;
+using IgdrasilEngine.Engine.IO.Codecs;
 using NAudio.Lame;
 using NAudio.Wave;
 using Silk.NET.OpenAL;
 
-namespace IgdrasilAuto.Editor.Assets;
+namespace IgdrasilEngine.Editor.Assets;
 
 public struct AudioAsset
 {
@@ -23,10 +23,7 @@ public struct AudioAsset
             case Codec.NAC:
             {
                 var nac = new NighthoggAudioCodec();
-                var stream = nac.Encode(file);
-                var buffer = new byte[stream.Length];
-                stream.Write(buffer);
-                Data = buffer;
+                Data = nac.Encode(file);
                 break;
             }
             case Codec.RAW:
@@ -96,8 +93,7 @@ public struct AudioAsset
             case Codec.NAC:
             {
                 var nic = new NighthoggAudioCodec();
-                using var stream = new MemoryStream(Data);
-                return nic.Decode(stream);
+                return nic.Decode(Data);
             }
             case Codec.RAW:
             {

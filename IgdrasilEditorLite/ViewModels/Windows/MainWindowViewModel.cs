@@ -1,5 +1,5 @@
 ﻿using System.Collections.ObjectModel;
-using IgdrasilEditorLite.Tools.Building;
+using IgdrasilEngineEditorUtilities.Tools.Building;
 using Wpf.Ui.Controls;
 
 namespace IgdrasilEditorLite.ViewModels.Windows
@@ -10,32 +10,10 @@ namespace IgdrasilEditorLite.ViewModels.Windows
         private string _applicationTitle = "IgdrasilEditorLite";
 
         [ObservableProperty]
-        private ObservableCollection<object> _menuItems = new()
-        {
-            new NavigationViewItem
-            {
-                Content = "Home",
-                Icon = new SymbolIcon { Symbol = SymbolRegular.Home24 },
-                TargetPageType = typeof(Views.Pages.HomePage)
-            }
-        };
+        private ObservableCollection<object> _menuItems = [];
 
         [ObservableProperty]
-        private ObservableCollection<object> _footerMenuItems = new()
-        {
-            // new NavigationViewItem()
-            // {
-            //     Content = "Settings",
-            //     Icon = new SymbolIcon { Symbol = SymbolRegular.Settings24 },
-            //     TargetPageType = typeof(Views.Pages.SettingsPage)
-            // }
-        };
-
-        [ObservableProperty]
-        private ObservableCollection<MenuItem> _trayMenuItems = new()
-        {
-            new MenuItem { Header = "HomePage", Tag = "tray_home" }
-        };
+        private ObservableCollection<object> _footerMenuItems = [];
 
 
 
@@ -53,17 +31,48 @@ namespace IgdrasilEditorLite.ViewModels.Windows
             TargetPageType = typeof(Views.Pages.BuildGraphPage),
         };
 
+        private NavigationViewItem _home = new()
+        {
+            Content = "Home",
+            Icon = new SymbolIcon { Symbol = SymbolRegular.Home24 },
+            TargetPageType = typeof(Views.Pages.HomePage)
+        };
+
+        private NavigationViewItem _settings = new()
+        {
+            Content = "Settings",
+            Icon = new SymbolIcon { Symbol = SymbolRegular.Settings24 },
+            TargetPageType = typeof(Views.Pages.SettingsPage)
+        };
+
+        public void ShowHome()
+        {
+            if (!MenuItems.Contains(_home))
+                MenuItems.Add(_home);
+            
+            if (!FooterMenuItems.Contains(_settings))
+                FooterMenuItems.Add(_settings);
+        }
+        public void HideHome()
+        {
+            
+            if (MenuItems.Contains(_home)) 
+                MenuItems.Remove(_home);
+            
+            if (!FooterMenuItems.Contains(_settings)) 
+                FooterMenuItems.Remove(_settings);
+        }
         public void UpdateMenu()
         {
             if (ProjectManager.IsProjectLoaded)
             {
-                _menuItems.Add(_editor);
-                _menuItems.Add(_build);
+                if (!MenuItems.Contains(_editor)) MenuItems.Add(_editor);
+                if (!MenuItems.Contains(_build)) MenuItems.Add(_build);
             }
             else
             {
-                _menuItems.Remove(_editor);
-                _menuItems.Add(_build);
+                if (MenuItems.Contains(_editor)) MenuItems.Remove(_editor);
+                if (MenuItems.Contains(_editor)) MenuItems.Remove(_build);
             }
         }
     }

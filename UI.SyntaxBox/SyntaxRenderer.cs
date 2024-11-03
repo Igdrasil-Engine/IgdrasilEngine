@@ -52,8 +52,8 @@ namespace UI.SyntaxBox
         // ...................................................................
         public TextBox Target
         {
-            get => ((TextBox)this.GetValue(TargetProperty));
-            set => this.SetValue(TargetProperty, value);
+            get => ((TextBox)GetValue(TargetProperty));
+            set => SetValue(TargetProperty, value);
         }
         // ...................................................................
         public static readonly DependencyProperty DefaultBackgroundProperty = DependencyProperty.Register(
@@ -65,8 +65,8 @@ namespace UI.SyntaxBox
 
         public Brush DefaultBackground
         {
-            get => ((Brush)this.GetValue(DefaultBackgroundProperty) ?? Brushes.Red);
-            set => this.SetValue(DefaultBackgroundProperty, value);
+            get => ((Brush)GetValue(DefaultBackgroundProperty) ?? Brushes.Red);
+            set => SetValue(DefaultBackgroundProperty, value);
         }
         // ...................................................................
         public static readonly DependencyProperty DefaultForegroundProperty = DependencyProperty.Register(
@@ -77,8 +77,8 @@ namespace UI.SyntaxBox
         );
         public Brush DefaultForeground
         {
-            get => ((Brush)this.GetValue(DefaultForegroundProperty) ?? Brushes.Red);
-            set => this.SetValue(DefaultForegroundProperty, value);
+            get => ((Brush)GetValue(DefaultForegroundProperty) ?? Brushes.Red);
+            set => SetValue(DefaultForegroundProperty, value);
         }
         // ...................................................................
         public static readonly DependencyProperty LineNumbersForegroundProperty = DependencyProperty.Register(
@@ -89,8 +89,8 @@ namespace UI.SyntaxBox
         );
         public Brush LineNumbersForeground
         {
-            get => ((Brush)this.GetValue(LineNumbersForegroundProperty) ?? Brushes.Red);
-            set => this.SetValue(LineNumbersForegroundProperty, value);
+            get => ((Brush)GetValue(LineNumbersForegroundProperty) ?? Brushes.Red);
+            set => SetValue(LineNumbersForegroundProperty, value);
         }
         // ...................................................................
         #endregion
@@ -108,39 +108,39 @@ namespace UI.SyntaxBox
             System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
             sw.Start();
 #endif
-            Canvas lineNumbers = this.GetLineNumbersCanvas();
-            Size scrollBarSize = this.GetScrollBarSizes();
+            Canvas lineNumbers = GetLineNumbersCanvas();
+            Size scrollBarSize = GetScrollBarSizes();
 
-            Brush synForeground = this._defaultFg ?? Brushes.Red;
-            Brush synBackground = this._defaultBg ?? Brushes.Red;
-            Brush lnForeground = this._lineNumbersFg ?? Brushes.Brown;
+            Brush synForeground = _defaultFg ?? Brushes.Red;
+            Brush synBackground = _defaultBg ?? Brushes.Red;
+            Brush lnForeground = _lineNumbersFg ?? Brushes.Brown;
             
             Typeface typeface = new Typeface(
-                this.Target.FontFamily,
-                this.Target.FontStyle,
-                this.Target.FontWeight,
-                this.Target.FontStretch);
+                Target.FontFamily,
+                Target.FontStyle,
+                Target.FontWeight,
+                Target.FontStretch);
 
             // Measure the currently visible area.
-            double lineHeight = this.GetLineHeight();
+            double lineHeight = GetLineHeight();
             // Check that the underlying textbox still draws transparent text,
             // otherwise save the current value as original foreground and reset 
             // it to transparent.
-            if (this.Target.Foreground != Brushes.Transparent)
+            if (Target.Foreground != Brushes.Transparent)
             {
-                this.Target.SetValue(SyntaxBox.OriginalForegroundProperty, this.Target.Foreground);
-                this.Target.Foreground = Brushes.Transparent;
+                Target.SetValue(SyntaxBox.OriginalForegroundProperty, Target.Foreground);
+                Target.Foreground = Brushes.Transparent;
             }
-            if (this.Target.Background != Brushes.Transparent)
+            if (Target.Background != Brushes.Transparent)
             {
-                this.Target.SetValue(SyntaxBox.OriginalBackgroundProperty, this.Target.Background);
-                this.Target.Background = Brushes.Transparent;
+                Target.SetValue(SyntaxBox.OriginalBackgroundProperty, Target.Background);
+                Target.Background = Brushes.Transparent;
             }
 
             // Index of the FIRST visible line, relative to the entire text.
-            int firstVisible = (int)(this.Target.VerticalOffset / lineHeight);
+            int firstVisible = (int)(Target.VerticalOffset / lineHeight);
             // Index of the LAST visible line, relative to the entire text.
-            int lastVisible = (int)((this.Target.VerticalOffset + this.ActualHeight) / lineHeight);
+            int lastVisible = (int)((Target.VerticalOffset + ActualHeight) / lineHeight);
 
             // Number of prefix lines in the block. (Used for block highligting operations).
             int prefix = Math.Min(firstVisible, BLOCK_EXTEND);
@@ -149,11 +149,11 @@ namespace UI.SyntaxBox
             int maxPostfix = BLOCK_EXTEND;
 
             // Extract the block (visible +100) text lines.
-            List<TextLine> lines = this.Target.Text.GetLines(
+            List<TextLine> lines = Target.Text.GetLines(
                 firstVisible - prefix,
                 lastVisible + maxPostfix,
                 out int totalLines);
-            List<FormattedLine> formattedLines = this._lineBuffer.GetLines(
+            List<FormattedLine> formattedLines = _lineBuffer.GetLines(
                 firstVisible - prefix,
                 lastVisible + maxPostfix);
 
@@ -170,7 +170,7 @@ namespace UI.SyntaxBox
                 .Where((x) => x.LineNumber >= firstVisible && x.LineNumber <= lastVisible)
                 .ToList();
 
-            List<FormattedLine> visibleFormats = this._lineBuffer.GetLines(firstVisible, lastVisible);
+            List<FormattedLine> visibleFormats = _lineBuffer.GetLines(firstVisible, lastVisible);
 // #if DEBUG
 //
 //             // Dummy for testing!
@@ -212,7 +212,7 @@ namespace UI.SyntaxBox
                 // Set a drawing clip to match the line numbers part.
                 Rect numbersRect = new Rect(
                     new Point(-requiredWidth, 0),
-                    new Size(requiredWidth, this.ActualHeight - this.Target.Padding.Bottom - scrollBarSize.Height)
+                    new Size(requiredWidth, ActualHeight - Target.Padding.Bottom - scrollBarSize.Height)
                 );
                 drawingContext.PushClip(new RectangleGeometry(numbersRect));
 
@@ -223,7 +223,7 @@ namespace UI.SyntaxBox
                     System.Globalization.CultureInfo.CurrentCulture,
                     FlowDirection.LeftToRight,
                     typeface,
-                    this.Target.FontSize,
+                    Target.FontSize,
                     lnForeground)
                 {
                     LineHeight = lineHeight,
@@ -236,7 +236,7 @@ namespace UI.SyntaxBox
                     numbersText,
                     new Point(
                         -LN_MARGIN,
-                        (firstVisible) * lineHeight - this.Target.VerticalOffset)
+                        (firstVisible) * lineHeight - Target.VerticalOffset)
                 );
                 
                 drawingContext.Pop();
@@ -245,8 +245,8 @@ namespace UI.SyntaxBox
             // Draw the syntax text.
             // Set a drawing clip matching the renderer size, sans the scrollbars.
             Rect clipRect = new Rect(
-                new Size(this.ActualWidth - this.Target.Padding.Right - scrollBarSize.Width,
-                this.ActualHeight - this.Target.Padding.Bottom - scrollBarSize.Height)
+                new Size(ActualWidth - Target.Padding.Right - scrollBarSize.Width,
+                ActualHeight - Target.Padding.Bottom - scrollBarSize.Height)
             );
             drawingContext.PushClip(new RectangleGeometry(clipRect));
             drawingContext.DrawRectangle(synBackground, default, clipRect);
@@ -257,13 +257,13 @@ namespace UI.SyntaxBox
                 System.Globalization.CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight,
                 typeface,
-                this.Target.FontSize,
+                Target.FontSize,
                 synForeground)
             {
                 LineHeight = lineHeight
             };
 
-            ISyntaxDriver syntaxDriver = this.GetSyntaxDriver();
+            ISyntaxDriver syntaxDriver = GetSyntaxDriver();
             if (syntaxDriver != null)
             {
                 // Transform the BLOCK instructions to LINE instructions
@@ -320,7 +320,7 @@ namespace UI.SyntaxBox
                     {
                         int lineno = lines[i].LineNumber;
                         convertedBlockInstructions.TryGetValue(lineno, out List<FormatInstruction> converted);
-                        formattedLines[i].BlockFormatInstructions = converted ?? this._noBlockInstr.ToList();
+                        formattedLines[i].BlockFormatInstructions = converted ?? _noBlockInstr.ToList();
                     }
                 }
                 
@@ -339,7 +339,7 @@ namespace UI.SyntaxBox
                     // Concatenate the line formats with the block formats.
                     // Since block formats re last, they will have precedence.
                     var lineInstructions = format.LineFormatInstructions.Concat(format.BlockFormatInstructions 
-                        ?? (IEnumerable<FormatInstruction>)this._noBlockInstr).ToList();
+                        ?? (IEnumerable<FormatInstruction>)_noBlockInstr).ToList();
 
                     // Sort the rules so they are applied in the order they were declared.
                     lineInstructions.Sort((a, b) => a.RuleId.CompareTo(b.RuleId));
@@ -360,12 +360,12 @@ namespace UI.SyntaxBox
                                 instruction.FromChar,
                                 instruction.Length,
                                 typeface,
-                                this.Target.FontSize,
+                                Target.FontSize,
                                 FlowDirection.LeftToRight);
 
                             highlight.Offset(
-                                2d - this.Target.HorizontalOffset,
-                                (line.LineNumber) * lineHeight - this.Target.VerticalOffset);
+                                2d - Target.HorizontalOffset,
+                                (line.LineNumber) * lineHeight - Target.VerticalOffset);
                             drawingContext.DrawRectangle(instruction.Background, instruction.Outline, highlight);
                         }
                     }
@@ -376,8 +376,8 @@ namespace UI.SyntaxBox
             drawingContext.DrawText(
                 syntaxText,
                 new Point(
-                    2 - this.Target.HorizontalOffset,
-                    (firstVisible) * lineHeight - this.Target.VerticalOffset)
+                    2 - Target.HorizontalOffset,
+                    (firstVisible) * lineHeight - Target.VerticalOffset)
             );
             drawingContext.Pop();
 #if DEBUG
@@ -398,7 +398,7 @@ namespace UI.SyntaxBox
         /// <returns>A syntax driver or null</returns>
         private ISyntaxDriver GetSyntaxDriver()
         {
-            SyntaxDriverCollection driverCollection = SyntaxBox.GetSyntaxDrivers(this.Target);
+            SyntaxDriverCollection driverCollection = SyntaxBox.GetSyntaxDrivers(Target);
             if (driverCollection == null)
                 return (null);
 
@@ -453,25 +453,25 @@ namespace UI.SyntaxBox
         /// <returns></returns>
         private double CalculateRequiredLineNumberWidth(int LineCount, Typeface Typeface)
         {
-            bool showLineNumbers = SyntaxBox.GetShowLineNumbers(this.Target);
+            bool showLineNumbers = SyntaxBox.GetShowLineNumbers(Target);
             if (!showLineNumbers)
                 return (0d);
 
             int digits = (int)Math.Floor(Math.Log10(Math.Max(LineCount, 1)) + 1);
-            if (digits != this._numDigits)
+            if (digits != _numDigits)
             {
-                this._numDigits = digits;
+                _numDigits = digits;
                 string requiredChars = String.Empty.PadLeft(digits, '0');
                 FormattedText requiredText = new FormattedText(requiredChars,
                     System.Globalization.CultureInfo.CurrentCulture,
                     FlowDirection.LeftToRight,
                     Typeface,
-                    this.Target.FontSize,
+                    Target.FontSize,
                     Brushes.Black);
-                this._numWidth = requiredText.Width + LN_MARGIN * 2;
+                _numWidth = requiredText.Width + LN_MARGIN * 2;
             }
             
-            return (this._numWidth);
+            return (_numWidth);
         }
         // ...................................................................
         /// <summary>
@@ -480,8 +480,8 @@ namespace UI.SyntaxBox
         /// <returns></returns>
         private ScrollViewer GetScrollViewer()
         {
-            this.AttachScrollViewer();
-            return (this._scrollViewer);
+            AttachScrollViewer();
+            return (_scrollViewer);
         }
         // ...................................................................
         /// <summary>
@@ -493,12 +493,12 @@ namespace UI.SyntaxBox
         /// </summary>
         private void AttachScrollViewer()
         {
-            if (this._scrollViewer == null)
+            if (_scrollViewer == null)
             {
-                this._scrollViewer = (ScrollViewer)this.Target?.Template?.FindName("PART_ContentHost", this.Target);
-                if (this._scrollViewer != null)
+                _scrollViewer = (ScrollViewer)Target?.Template?.FindName("PART_ContentHost", Target);
+                if (_scrollViewer != null)
                 {
-                    this._scrollViewer.ScrollChanged += this.SyntaxScrollChanged;
+                    _scrollViewer.ScrollChanged += SyntaxScrollChanged;
                 }
             }
         }
@@ -514,10 +514,10 @@ namespace UI.SyntaxBox
         private Size GetScrollBarSizes()
         {
             return (new Size(
-                (this.GetScrollViewer()?.ComputedVerticalScrollBarVisibility ?? Visibility.Collapsed) == Visibility.Collapsed
+                (GetScrollViewer()?.ComputedVerticalScrollBarVisibility ?? Visibility.Collapsed) == Visibility.Collapsed
                     ? 0d
                     : SystemParameters.VerticalScrollBarWidth,
-                (this.GetScrollViewer()?.ComputedHorizontalScrollBarVisibility ?? Visibility.Collapsed) == Visibility.Collapsed
+                (GetScrollViewer()?.ComputedHorizontalScrollBarVisibility ?? Visibility.Collapsed) == Visibility.Collapsed
                     ? 0d
                     : SystemParameters.HorizontalScrollBarHeight
                 ));
@@ -525,11 +525,11 @@ namespace UI.SyntaxBox
         // ...................................................................
         private Canvas GetLineNumbersCanvas()
         {
-            if (this._lineNumbers == null)
+            if (_lineNumbers == null)
             {
-                this._lineNumbers = (Canvas)this.Target?.Template?.FindName("PART_LineNumbers", this.Target);
+                _lineNumbers = (Canvas)Target?.Template?.FindName("PART_LineNumbers", Target);
             }
-            return (this._lineNumbers);
+            return (_lineNumbers);
         }
         // ...................................................................
         /// <summary>
@@ -541,7 +541,7 @@ namespace UI.SyntaxBox
             // The built-in TextBox method takes scaling into account
             // and should be more correct.
             // Using this, the synchronization doesn't seem to be needed.
-            return ((double)_getLineHeight.Invoke(this.Target, null));
+            return ((double)_getLineHeight.Invoke(Target, null));
         }
         // ...................................................................
         /// <summary>
@@ -550,15 +550,15 @@ namespace UI.SyntaxBox
         private void DecreaseBlockIndent()
         {
             int 
-                selStart = this.Target.SelectionStart, 
-                selLength = this.Target.SelectionLength, 
+                selStart = Target.SelectionStart, 
+                selLength = Target.SelectionLength, 
                 selEnd = selStart + selLength, 
-                firstLine = this.Target.GetLineIndexFromCharacterIndex(selStart), 
-                lastLine = this.Target.GetLineIndexFromCharacterIndex(selStart + selLength - 1),
-                indentCount = SyntaxBox.GetIndentCount(this.Target);
+                firstLine = Target.GetLineIndexFromCharacterIndex(selStart), 
+                lastLine = Target.GetLineIndexFromCharacterIndex(selStart + selLength - 1),
+                indentCount = SyntaxBox.GetIndentCount(Target);
 
             // More perfroamnt than using built-in TextBox functions.
-            var affectedLines = this.Target.Text.GetLines(firstLine, lastLine, out int totalLines).ToList();
+            var affectedLines = Target.Text.GetLines(firstLine, lastLine, out int totalLines).ToList();
 
             // These are the offset of the selection start/end from the END
             // of the first/last affected lines. They are used to reset the
@@ -583,20 +583,20 @@ namespace UI.SyntaxBox
 
             // Update the text
             StringBuilder sb = new StringBuilder();
-            sb.Append(this.Target.Text.Substring(0, affectedLines[0].StartIndex));
+            sb.Append(Target.Text.Substring(0, affectedLines[0].StartIndex));
             sb.Append(unindentedBlock);
-            sb.Append(this.Target.Text.Substring(affectedLines[affectedLines.Count - 1].StartIndex + affectedLines[affectedLines.Count - 1].Text.Length));
-            this.Target.Text = sb.ToString();
+            sb.Append(Target.Text.Substring(affectedLines[affectedLines.Count - 1].StartIndex + affectedLines[affectedLines.Count - 1].Text.Length));
+            Target.Text = sb.ToString();
 
             // Reset the selection and caret
-            var firstAffected = this.Target.Text.GetLines(firstLine, firstLine, out totalLines).Single();
-            var lastAffected = this.Target.Text.GetLines(lastLine, lastLine, out totalLines).Single();
+            var firstAffected = Target.Text.GetLines(firstLine, firstLine, out totalLines).Single();
+            var lastAffected = Target.Text.GetLines(lastLine, lastLine, out totalLines).Single();
             selStart = Math.Max(firstAffected.StartIndex, firstAffected.EndIndex - selStartOffset);
             selEnd = Math.Max(
                 lastAffected.StartIndex,
                 lastAffected.EndIndex - selEndOffset);
             selLength = selEnd - selStart;
-            this.Target.Select(selStart, selLength);
+            Target.Select(selStart, selLength);
         }
         // ...................................................................
         /// <summary>
@@ -605,15 +605,15 @@ namespace UI.SyntaxBox
         private void IncreaseBlockIndent()
         {
             int
-                selStart = this.Target.SelectionStart,
-                selLength = this.Target.SelectionLength,
+                selStart = Target.SelectionStart,
+                selLength = Target.SelectionLength,
                 selEnd = selStart + selLength,
-                firstLine = this.Target.GetLineIndexFromCharacterIndex(selStart),
-                lastLine = this.Target.GetLineIndexFromCharacterIndex(selStart + selLength - 1),
-                indentCount = SyntaxBox.GetIndentCount(this.Target);
+                firstLine = Target.GetLineIndexFromCharacterIndex(selStart),
+                lastLine = Target.GetLineIndexFromCharacterIndex(selStart + selLength - 1),
+                indentCount = SyntaxBox.GetIndentCount(Target);
 
             // More perforamnt than using built-in TextBox functions.
-            var affectedLines = this.Target.Text.GetLines(firstLine, lastLine, out int totalLines).ToList();
+            var affectedLines = Target.Text.GetLines(firstLine, lastLine, out int totalLines).ToList();
 
             // These are the offset of the selection start/end from the END
             // of the first/last affected lines. They are used to reset the
@@ -638,18 +638,18 @@ namespace UI.SyntaxBox
 
             // Update the text
             StringBuilder sb = new StringBuilder();
-            sb.Append(this.Target.Text.Substring(0, affectedLines[0].StartIndex));
+            sb.Append(Target.Text.Substring(0, affectedLines[0].StartIndex));
             sb.Append(indentedBlock);
-            sb.Append(this.Target.Text.Substring(affectedLines[affectedLines.Count - 1].StartIndex + affectedLines[affectedLines.Count - 1].Text.Length));
-            this.Target.Text = sb.ToString();
+            sb.Append(Target.Text.Substring(affectedLines[affectedLines.Count - 1].StartIndex + affectedLines[affectedLines.Count - 1].Text.Length));
+            Target.Text = sb.ToString();
 
             // Reset the selection and caret
-            var firstAffected = this.Target.Text.GetLines(firstLine, firstLine, out totalLines).Single();
-            var lastAffected = this.Target.Text.GetLines(lastLine, lastLine, out totalLines).Single();
+            var firstAffected = Target.Text.GetLines(firstLine, firstLine, out totalLines).Single();
+            var lastAffected = Target.Text.GetLines(lastLine, lastLine, out totalLines).Single();
             selStart = firstAffected.EndIndex - selStartOffset;
             selEnd = lastAffected.EndIndex - selEndOffset;
             selLength = selEnd - selStart;
-            this.Target.Select(selStart, selLength);
+            Target.Select(selStart, selLength);
         }
         // ...................................................................
         /// <summary>
@@ -657,16 +657,16 @@ namespace UI.SyntaxBox
         /// </summary>
         private void DecreaseCaretIndent()
         {
-            int indentCount = SyntaxBox.GetIndentCount(this.Target);
-            int caretIndex = this.Target.CaretIndex;
+            int indentCount = SyntaxBox.GetIndentCount(Target);
+            int caretIndex = Target.CaretIndex;
             // Decrease indent
-            TextLine line = this.Target.Text.GetLineAtPosition(caretIndex);
+            TextLine line = Target.Text.GetLineAtPosition(caretIndex);
             if (line != null)
             {
                 int currentIndent;
                 for (currentIndent = 0; (caretIndex - currentIndent) > line.StartIndex; currentIndent++)
                 {
-                    if (this.Target.Text[caretIndex - currentIndent - 1] != INDENT_CHAR)
+                    if (Target.Text[caretIndex - currentIndent - 1] != INDENT_CHAR)
                         break;
                 }
 
@@ -678,9 +678,9 @@ namespace UI.SyntaxBox
                     {
                         removeChars = indentCount;
                     }
-                    this.Target.Text = this.Target.Text.Substring(0, caretIndex - removeChars)
-                            + this.Target.Text.Substring(caretIndex);
-                    this.Target.CaretIndex = caretIndex - removeChars;
+                    Target.Text = Target.Text.Substring(0, caretIndex - removeChars)
+                            + Target.Text.Substring(caretIndex);
+                    Target.CaretIndex = caretIndex - removeChars;
                 }
             }
         }
@@ -690,15 +690,15 @@ namespace UI.SyntaxBox
         /// </summary>
         private void IncreaseCaretIndent()
         {
-            int indentCount = SyntaxBox.GetIndentCount(this.Target);
-            int caretIndex = this.Target.CaretIndex;
-            TextLine line = this.Target.Text.GetLineAtPosition(caretIndex);
+            int indentCount = SyntaxBox.GetIndentCount(Target);
+            int caretIndex = Target.CaretIndex;
+            TextLine line = Target.Text.GetLineAtPosition(caretIndex);
             if (line != null)
             {
                 int currentIndent;
                 for (currentIndent = 0; (caretIndex - currentIndent) > line.StartIndex; currentIndent++)
                 {
-                    if (this.Target.Text[caretIndex - currentIndent - 1] != INDENT_CHAR)
+                    if (Target.Text[caretIndex - currentIndent - 1] != INDENT_CHAR)
                         break;
                 }
 
@@ -710,7 +710,7 @@ namespace UI.SyntaxBox
                 TextCompositionManager.StartComposition(
                     new TextComposition(
                         InputManager.Current,
-                        this.Target,
+                        Target,
                         String.Empty.PadLeft(nextIndent, INDENT_CHAR))
                 );
             }
@@ -775,7 +775,7 @@ namespace UI.SyntaxBox
         // ...................................................................
         private void SyntaxScrollChanged(object sender, ScrollChangedEventArgs e)
         {
-            this.InvalidateVisual();
+            InvalidateVisual();
         }
         // ...................................................................
         /// <summary>
@@ -788,10 +788,10 @@ namespace UI.SyntaxBox
         {
             foreach (var change in e.Changes)
             {
-                string addedText = this.Target.Text.Substring(change.Offset, change.AddedLength);
-                this._lineBuffer.ApplyChange(change, addedText);
+                string addedText = Target.Text.Substring(change.Offset, change.AddedLength);
+                _lineBuffer.ApplyChange(change, addedText);
             }
-            this.InvalidateVisual();
+            InvalidateVisual();
         }
         // ...................................................................
         /// <summary>
@@ -801,23 +801,23 @@ namespace UI.SyntaxBox
         /// <param name="e"></param>
         private void TargetPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (this.Target != (TextBox)sender)
+            if (Target != (TextBox)sender)
                 return;
 
-            if (e.Key == System.Windows.Input.Key.Tab)
+            if (e.Key == Key.Tab)
             {
-                if (SyntaxBox.GetExpandTabs(this.Target))
+                if (SyntaxBox.GetExpandTabs(Target))
                 {
                     // Handles single-point indent/unindent from current caret position
-                    if (this.Target.SelectionLength == 0)
+                    if (Target.SelectionLength == 0)
                     {
                         if (e.KeyboardDevice.IsKeyDown(Key.LeftShift) || e.KeyboardDevice.IsKeyDown(Key.RightShift))
                         {
-                            this.DecreaseCaretIndent();
+                            DecreaseCaretIndent();
                         }
                         else
                         {
-                            this.IncreaseCaretIndent();
+                            IncreaseCaretIndent();
                         }
                     }
 
@@ -827,22 +827,22 @@ namespace UI.SyntaxBox
                         if (e.KeyboardDevice.IsKeyDown(Key.LeftShift) || e.KeyboardDevice.IsKeyDown(Key.RightShift))
                         {
                             // Decrease indent
-                            this.DecreaseBlockIndent();
+                            DecreaseBlockIndent();
                         }
                         else
                         {
                             // Increase indent
-                            this.IncreaseBlockIndent();
+                            IncreaseBlockIndent();
                         }
                     }
                     e.Handled = true;
                 }
             }
-            else if (e.Key == System.Windows.Input.Key.Enter)
+            else if (e.Key == Key.Enter)
             {
-                if (SyntaxBox.GetAutoIndent(this.Target))
+                if (SyntaxBox.GetAutoIndent(Target))
                 {
-                    TextLine line = this.Target.Text.GetLineAtPosition(this.Target.CaretIndex);
+                    TextLine line = Target.Text.GetLineAtPosition(Target.CaretIndex);
                     if (line != null)
                     {
                         int len;
@@ -853,11 +853,11 @@ namespace UI.SyntaxBox
                                 break;
                         }
                         string prefix = line.Text.Substring(0, len);
-                        System.Windows.Documents.EditingCommands.EnterLineBreak.Execute(null, this.Target);
+                        System.Windows.Documents.EditingCommands.EnterLineBreak.Execute(null, Target);
                         TextCompositionManager.StartComposition(
                                 new TextComposition(
                                     InputManager.Current,
-                                    this.Target,
+                                    Target,
                                     prefix));
                         e.Handled = true;
                     }

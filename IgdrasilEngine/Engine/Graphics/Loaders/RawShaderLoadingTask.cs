@@ -15,13 +15,13 @@ public class RawShaderLoadingTask : GraphicsLoadingTask
 
     protected override void OnLoad()
     {
-        var shader = IgdrasilEngine.Context.CreateShader(_shaders);
-        IgdrasilEngine.Context.GetShaderBuffer()[_name] = shader;
+        var shader = Igdrasil.Context.CreateShader(_shaders);
+        Igdrasil.Context.GetShaderBuffer()[_name] = shader;
     }
 
     protected override void OnUnload()
     {
-        var buffer = IgdrasilEngine.Context.GetShaderBuffer();
+        var buffer = Igdrasil.Context.GetShaderBuffer();
         buffer[_name].Dispose();
         buffer.Remove(_name);
     }

@@ -4,19 +4,22 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>wpfui-icon.ico</ApplicationIcon>
+    <ApplicationIcon>IgdrasilLogo.ico</ApplicationIcon>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="wpfui-icon.ico" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <PackageReference Include="FirebaseAuthentication.net" Version="4.1.0" />
+    <PackageReference Include="FirebaseDatabase.net" Version="4.2.0" />
+    <PackageReference Include="FirebaseStorage.net" Version="1.0.3" />
+    <PackageReference Include="Google.Cloud.Firestore" Version="3.9.0" />
     <PackageReference Include="LivetCask" Version="4.0.2" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0-2.final" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.1462.37" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+    <PackageReference Include="NuGet.Protocol" Version="6.11.1" />
     <PackageReference Include="OSVersionExt" Version="3.0.0" />
     <PackageReference Include="WPF-UI" Version="3.0.5" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
@@ -32,6 +35,7 @@
     <ProjectReference Include="..\AstraBaker\AstraBaker.csproj" />
     <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
     <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
+    <ProjectReference Include="..\IgdrasilEngineEditorUtilities\IgdrasilEngineEditorUtilities.csproj" />
     <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
     <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
     <ProjectReference Include="..\IgdrasilSteamworks\IgdrasilSteamworks.csproj" />
@@ -44,17 +48,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\wpfui-icon-256.png" />
-    <Resource Include="Assets\wpfui-icon-1024.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.Build" Version="17.11.4" ExcludeAssets="runtime" />
     <PackageReference Include="Microsoft.Build.Locator" Version="1.7.8" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Tools\Building\Graph\Nodes\Stream\Writer\" />
     <Folder Include="ViewModels\Elements\" />
   </ItemGroup>
 
@@ -63,6 +61,84 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Update="Views\Dialogs\ComboDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Dialogs\PackageDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\Editor\AssetBundleEditor.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\Editor\CodeEditor.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\Editor\HexEditor.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\Editor\ImageEditor.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\Editor\LocalizationTableEditor.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\Editor\SceneEditor.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\Editor\TextEditor.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\Packages\FilePackages.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Elements\Packages\IgdrasilPackages.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Pages\SettingsPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <XamlRuntime>Wpf</XamlRuntime>
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\IgdrasilLogo.png" />
+    <Resource Include="Assets\IgdrasilLogo.png" />
+    <None Remove="Assets\IgdrasilLogo.svg" />
+    <Resource Include="Assets\IgdrasilLogo.svg" />
+    <None Remove="Assets\github-mark.png" />
+    <Resource Include="Assets\github-mark.png" />
+    <None Remove="Assets\github-mark.svg" />
+    <Resource Include="Assets\github-mark.svg" />
+    <None Remove="Assets\github-mark-white.png" />
+    <Resource Include="Assets\github-mark-white.png" />
+    <None Remove="Assets\github-mark-white.svg" />
+    <Resource Include="Assets\github-mark-white.svg" />
+    <None Remove="Assets\igdrasilengine-a9461bf7f782.json" />
+    <None Remove="Assets\igdrasilengine-76f8691ebba6.json" />
+    <None Remove="Assets\igdrasilengine-token.json" />
   </ItemGroup>
 
 </Project>

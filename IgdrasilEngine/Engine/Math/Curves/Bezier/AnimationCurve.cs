@@ -27,8 +27,8 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
                 MathF.Cos(point.Angle),
                 MathF.Sin(point.Angle)
             ) * point.WeightBack;
-            var factor = Math.InverseLerp(prev.X, point.Position.X, t);
-            return Math.Lerp(prev.Y, point.Position.Y, factor);
+            var factor = MathUtils.InverseLerp(prev.X, point.Position.X, t);
+            return MathUtils.Lerp(prev.Y, point.Position.Y, factor);
         }
 
         point = this[Count - 1];
@@ -38,8 +38,8 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
                 MathF.Cos(point.Angle),
                 MathF.Sin(point.Angle)
             ) * point.WeightForward;
-            var factor = Math.InverseLerp(point.Position.X, next.X, t);
-            return Math.Lerp(point.Position.Y, next.Y, factor);
+            var factor = MathUtils.InverseLerp(point.Position.X, next.X, t);
+            return MathUtils.Lerp(point.Position.Y, next.Y, factor);
         }
 
         var minT = 0f;

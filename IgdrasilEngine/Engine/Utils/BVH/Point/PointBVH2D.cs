@@ -25,9 +25,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
             _root.Add(value);
-            Monitor.Exit(_root);
         }
     }
 
@@ -35,11 +33,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-            
             _root.OptimizedAdd(value);
-            
-            Monitor.Exit(_root);
         }
     }
 
@@ -47,11 +41,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-            
             _root.Remove(value);
-            
-            Monitor.Exit(_root);
         }
     }
 
@@ -59,11 +49,7 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-            
             _root.FindNearestFwd(position, radius, result);
-            
-            Monitor.Exit(_root);
         }
     }
 
@@ -78,24 +64,16 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-            
             _root.Render(vertices, triangles);
-            
-            Monitor.Exit(_root);
         }
     }
     public void Clear()
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-                
             _root.Left = null;
             _root.Right = null;
             _root.AABB = new Box2(Vector2.Zero, Vector2.Zero);
-                
-            Monitor.Exit(_root);
         }
     }
 
@@ -133,14 +111,12 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         {
             lock (Root)
             {
-                Monitor.Enter(Root);
                 if (Parent == null) return;
                 if (Parent.Left == this)
                     Parent.Right?.FindNearestFwd(position, radius, result);
                 else
                     Parent.Left?.FindNearestFwd(position, radius, result);
                 Parent.FindNearestBwd(position, radius, result);
-                Monitor.Exit(Root);
             }
         }
 
@@ -472,7 +448,6 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
         {
             lock (Root)
             {
-                Monitor.Enter(Root);
                 // if (Parent == null)
                 // {
                 //     OptimizedAdd(_value);
@@ -488,7 +463,6 @@ public class PointBVH2D<T> where T : PointBVH2DTransform<T>
                 //     return;
                 // }
                 // Parent.Relocate(_value);
-                Monitor.Exit(Root);
             }
         }
 

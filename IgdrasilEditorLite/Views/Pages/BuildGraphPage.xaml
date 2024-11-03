@@ -13,14 +13,16 @@
       x:Class="IgdrasilEditorLite.Views.Pages.BuildGraphPage"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="BuildGraphPage">
+      Title="BuildGraphPage"
+      ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
+      ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
 
     <Page.DataContext>
         <pages:BuildGraphViewModel/>
     </Page.DataContext>
 
     <Page.Resources>
-        <ContextMenu x:Key="NodeGraphContextMenu">
+        <ContextMenu x:Key="NodeGraphContextMenu" ContextMenuOpening="OnMenuOpen">
             <ui:MenuItem Header="AddNode" ItemsSource="{Binding AddNodeMenu}"/>
             <ui:MenuItem Header="RemoveNodes" Command="{Binding RemoveNodesCommand}"/>
         </ContextMenu>

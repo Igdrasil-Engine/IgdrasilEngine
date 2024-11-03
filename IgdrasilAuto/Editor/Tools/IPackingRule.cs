@@ -1,4 +1,4 @@
-﻿namespace IgdrasilAuto.Editor.Tools.Packing;
+﻿namespace IgdrasilEngine.Editor.Tools;
 
 public interface IPackingRule
 {

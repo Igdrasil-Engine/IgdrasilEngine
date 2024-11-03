@@ -1,5 +1,5 @@
 ﻿using System.IO.Compression;
-using IgdrasilAuto.Editor.Assets;
+using IgdrasilEngine.Editor.Assets;
 using IgdrasilEngine.Engine.Audio;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
@@ -11,7 +11,7 @@ using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilAuto.Editor.Tools.Packing;
+namespace IgdrasilEngine.Editor.Tools;
 
 public class AssetPacker
 {
@@ -199,12 +199,26 @@ public class AssetPacker
         {
             try
             {
-                return new AssetBundleCompressedSerializer(CompressionLevel.Optimal);
+                return new AssetBundleCompressedSerializer(
+                    Enum.Parse<CompressionLevel>((properties["CompressionLevel"] as YamlScalarNode)?.Value), 
+                    Enum.Parse<Compression.CompressionMethod>((properties["CompressionMethod"] as YamlScalarNode)?.Value));
             }
             catch
             {
                 return new AssetBundleBinarySerializer();
             }
         }
+    }
+    public static IAssetBundleSerializer GetAssetBundleSerializer(string serializer)
+    {
+        return serializer.ToLower() switch 
+        {
+            "binary" => new AssetBundleBinarySerializer(),
+            "json" => new AssetBundleJsonSerializer(),
+            "property" => new AssetBundlePropertySerializer(),
+            "xml" => new AssetBundleXmlSerializer(),
+            "yaml" => new AssetBundleYamlSerializer(),
+            _ => throw new NotSupportedException($"Unknown serializer type: {serializer}")
+        };
     }
 }

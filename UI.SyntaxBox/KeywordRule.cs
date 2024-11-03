@@ -28,7 +28,7 @@ namespace UI.SyntaxBox
         /// <returns></returns>
         public IEnumerable<FormatInstruction> Match(string Text)
         {
-            var engine = this.GetEngine();
+            var engine = GetEngine();
             var matched = engine.FindAll(Text).ToList();
             var instructions = matched
                 .Select((x) => new FormatInstruction
@@ -36,10 +36,10 @@ namespace UI.SyntaxBox
                     FromChar = x.Position,
                     Length = x.Length,
 
-                    RuleId = this.RuleId,
-                    Foreground = this.Foreground,
-                    Background = this.Background,
-                    Outline = this.Outline
+                    RuleId = RuleId,
+                    Foreground = Foreground,
+                    Background = Background,
+                    Outline = Outline
                 }).ToList();
             return (instructions);
                 
@@ -74,17 +74,17 @@ namespace UI.SyntaxBox
         // ...................................................................
         private AhoCorasickSearch GetEngine()
         {
-            if (this._engine == null)
+            if (_engine == null)
             {
-                var keywordList = (this.Keywords ?? String.Empty)
+                var keywordList = (Keywords ?? String.Empty)
                     .Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
                     .Select((x) => x.Trim())
                     .ToList();
-                this._engine = new AhoCorasickSearch(
+                _engine = new AhoCorasickSearch(
                     keywordList,
-                    this.WholeWordsOnly);
+                    WholeWordsOnly);
             }
-            return (this._engine);
+            return (_engine);
         }
         // ...................................................................
         #endregion

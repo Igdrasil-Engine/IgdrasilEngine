@@ -1,21 +1,16 @@
-﻿using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.ECS;
 
 namespace IgdrasilEngine.Engine.UI.Components;
 
 public class Button : Component
 {
     public override Entity? Entity { get; internal set; }
-    public Event<Vector2I> Invoker;
-    public event Action? OnClick;
+    
+    [SerializableField, ShowInInspector] 
+    public string ActionName { get; set; } = "Button Click";
+    [SerializableField, ShowInInspector] 
+    public GameEvent OnClick { get; private set; } = new();
 
-    public Button(Event<Vector2I> invoker)
-    {
-        Invoker = invoker;
-    }
-
-    public void Click()
-    {
-        OnClick?.Invoke();
-    }
+    public void Click() => OnClick.Invoke();
 }

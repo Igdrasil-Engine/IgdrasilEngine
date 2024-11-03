@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Exceptions;
-using IgdrasilEngine.Engine.Runtime.Tasks;
+using IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
-namespace IgdrasilEngine.Engine.Runtime;
+namespace IgdrasilEngine.Engine.Runtime.Task;
 
 public static class TaskManager
 {

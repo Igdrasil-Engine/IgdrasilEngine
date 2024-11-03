@@ -1,4 +1,5 @@
-﻿using System.Xml.Serialization;
+﻿using System.Text;
+using System.Xml.Serialization;
 
 namespace IgdrasilEngine.Engine.IO;
 
@@ -17,9 +18,7 @@ public static class XmlUtils
     public static object? Deserialize(string value, Type type)
     {
         var serializer = new XmlSerializer(type);
-        using var stream = new MemoryStream();
-        using(var writer = new StreamWriter(stream))
-            writer.Write(value);
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(value));
         stream.Position = 0;
         return serializer.Deserialize(stream);
     }

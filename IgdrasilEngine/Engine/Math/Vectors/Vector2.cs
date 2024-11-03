@@ -186,8 +186,8 @@ public struct Vector2
     public static Vector2 Lerp(Vector2 a, Vector2 b, float t)
     {
         return new Vector2(
-            Math.Lerp(a.X, b.X, t),
-            Math.Lerp(a.Y, b.Y, t)
+            MathUtils.Lerp(a.X, b.X, t),
+            MathUtils.Lerp(a.Y, b.Y, t)
         );
     }
 

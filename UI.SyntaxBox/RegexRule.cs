@@ -29,14 +29,14 @@ namespace UI.SyntaxBox
         /// <returns></returns>
         public IEnumerable<FormatInstruction> Match(string Text)
         {
-            var regex = this.GetRegex();
+            var regex = GetRegex();
             var matches = regex.Matches(Text);
 
             foreach (Match match in matches)
             {
                 yield return (new FormatInstruction
                 {
-                    RuleId = this.RuleId,
+                    RuleId = RuleId,
                     FromChar = match.Index,
                     Length = match.Length,
                     Foreground = Foreground,
@@ -76,10 +76,10 @@ namespace UI.SyntaxBox
         // ...................................................................
         private Regex GetRegex()
         {
-            if (this._regex == null)
-                this._regex = new Regex(this.Pattern);
+            if (_regex == null)
+                _regex = new Regex(Pattern);
 
-            return (this._regex);
+            return (_regex);
         }
         // ...................................................................
         #endregion

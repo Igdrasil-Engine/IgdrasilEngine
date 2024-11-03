@@ -10,7 +10,7 @@ using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.BVH.Rect;
 using Silk.NET.OpenGL;
-using static IgdrasilEngine.Engine.IgdrasilEngine;
+using static IgdrasilEngine.Engine.Igdrasil;
 
 namespace IgdrasilEngine.Editor.Drawables;
 

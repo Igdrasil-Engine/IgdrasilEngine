@@ -2,11 +2,8 @@
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Lines;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Physics;
-using IgdrasilEngine.Engine.Physics.Components;
-using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
-namespace IgdrasilEngine.Engine.Utils;
+namespace IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 public class RectBVH2D<T> where T : RectBVH2DTransform<T>
 {
@@ -146,10 +143,7 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
         return result;
     }
 
-    public Box2 GetBoundaryBox()
-    {
-        return _root.AABB;
-    }
+    public Box2 GetBoundaryBox() => _root.AABB;
 
 
     public abstract class Node
@@ -468,7 +462,7 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
             Left?.Linecast(line, result);
             Right?.Linecast(line, result);
         }
-        
+
         protected internal void UpdateAABB()
         {
             if (Left == null && Right == null) return;

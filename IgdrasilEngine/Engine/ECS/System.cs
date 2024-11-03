@@ -6,7 +6,7 @@ namespace IgdrasilEngine.Engine.ECS;
 
 public abstract class System : GameObject
 {
-    [SerializableField] public bool IsActive = true;
+    [SerializableField, ShowInInspector] public bool IsActive = true;
 
 
     public virtual void Start(Entity entity) {}

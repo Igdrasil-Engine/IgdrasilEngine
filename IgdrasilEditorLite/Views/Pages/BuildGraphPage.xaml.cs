@@ -1,6 +1,6 @@
 ﻿using System.Windows.Controls;
-using IgdrasilEditorLite.Tools.Building;
 using IgdrasilEditorLite.ViewModels.Pages;
+using IgdrasilEngineEditorUtilities.Tools.Building;
 
 namespace IgdrasilEditorLite.Views.Pages
 {
@@ -37,6 +37,11 @@ namespace IgdrasilEditorLite.Views.Pages
         private void OnReload(object sender, RoutedEventArgs e)
         {
             (DataContext as BuildGraphViewModel)?.Reload();
+        }
+
+        private void OnMenuOpen(object sender, ContextMenuEventArgs e)
+        {
+            
         }
     }
 }

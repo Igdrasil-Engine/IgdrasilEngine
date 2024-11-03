@@ -1,5 +1,8 @@
 bin/
 obj/
 /packages/
+.idea
+.vs
 riderModule.iml
-/_ReSharper.Caches/
+*token*.json
+*tkn*.json

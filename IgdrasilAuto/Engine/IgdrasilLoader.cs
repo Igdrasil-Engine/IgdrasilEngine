@@ -1,16 +1,14 @@
-﻿using IgdrasilAuto.Editor;
-using IgdrasilAuto.Editor.Assets;
-using IgdrasilAuto.Editor.Tools;
-using IgdrasilAuto.Editor.Tools.Packing;
+﻿using IgdrasilEngine.Editor;
+using IgdrasilEngine.Editor.Assets;
+using IgdrasilEngine.Editor.Tools;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.SceneManagement;
-using Silk.NET.Maths;
 using Silk.NET.Windowing;
-using static IgdrasilEngine.Engine.IgdrasilEngine;
+using static IgdrasilEngine.Engine.Igdrasil;
 
-namespace IgdrasilAuto.Engine;
+namespace IgdrasilEngine.Engine;
 
 public static class IgdrasilLoader
 {

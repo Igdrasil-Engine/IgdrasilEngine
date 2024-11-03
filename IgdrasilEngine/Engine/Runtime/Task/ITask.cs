@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Runtime;
+﻿namespace IgdrasilEngine.Engine.Runtime.Task;
 
 public interface ITask
 {

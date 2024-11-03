@@ -21,8 +21,7 @@ public class Rigidbody : ECS.System
         if (rigidbody == null || rigidbody.IsStatic) return;
         var colliders = entity.GetComponents<AbstractBoxCollider>();
         if (colliders == null) return;
-
-        foreach (var collider in colliders.OfType<AbstractBoxCollider>())
+        foreach (var collider in colliders)
             collider.TestCollision();
         
         rigidbody.Velocity += rigidbody.Acceleration * deltaTime;
@@ -37,8 +36,8 @@ public class Rigidbody : ECS.System
         if (transform == null) return;
         var rigidbody = hit.Source.GetFirstComponent<RigidbodyData>();
         if (rigidbody == null || rigidbody.IsStatic) return;
-        rigidbody.Acceleration = Math.Math.Reflect(rigidbody.Acceleration, hit.Normal);
-        rigidbody.Velocity = Math.Math.Reflect(rigidbody.Velocity, hit.Normal);
+        rigidbody.Acceleration = Math.MathUtils.Reflect(rigidbody.Acceleration, hit.Normal);
+        rigidbody.Velocity = Math.MathUtils.Reflect(rigidbody.Velocity, hit.Normal);
     }
 
     public override void End(Entity entity)

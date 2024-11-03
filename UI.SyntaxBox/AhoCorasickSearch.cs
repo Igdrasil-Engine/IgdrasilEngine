@@ -45,19 +45,19 @@ namespace UI.SyntaxBox
             bool MatchWholeWords = true,
             bool OverlappingMatches = false)
         {
-            this._matchWholeWords = MatchWholeWords;
-            this._overlappingMatches = OverlappingMatches;
+            _matchWholeWords = MatchWholeWords;
+            _overlappingMatches = OverlappingMatches;
 
-            this._dictionary = Dictionary
+            _dictionary = Dictionary
                 .OrderByDescending((x) => x.Length)
                 .ToList();
 
             // The needed number of states is the sum length of the words in the 
             // dictionary + 1 (for the initial state).
-            this._maxStates = this._dictionary.Sum((word) => word.Length) + 1;
+            _maxStates = _dictionary.Sum((word) => word.Length) + 1;
 
-            this.InitiateTables();
-            this.InitiateAutomation();
+            InitiateTables();
+            InitiateAutomation();
         }
         // ...................................................................
         #endregion
@@ -70,24 +70,24 @@ namespace UI.SyntaxBox
         private void InitiateTables()
         {
             // Create and initiate the OUTPUT table to 0
-            this._output = new HashSet<int>[_maxStates];
-            for (int i = 0; i < this._maxStates; i++)
-                this._output[i] = new HashSet<int>();
+            _output = new HashSet<int>[_maxStates];
+            for (int i = 0; i < _maxStates; i++)
+                _output[i] = new HashSet<int>();
 
             // Create and initiate the FAIL table to 1
-            this._fail = new int[_maxStates];
+            _fail = new int[_maxStates];
             for (int i = 0; i < _maxStates; i++)
-                this._fail[i] = -1;
+                _fail[i] = -1;
 
             // Create and initiate the GOTO table to -1.
             int[] template = new int[MAX_CHARS];
             for (int i = 0; i < MAX_CHARS; i++)
                 template[i] = -1;
 
-            this._goto = new List<int[]>(this._maxStates);
-            this._goto.Add(template);
+            _goto = new List<int[]>(_maxStates);
+            _goto.Add(template);
             for (int i = 1; i < _maxStates; i++)
-                this._goto.Add((int[])template.Clone());
+                _goto.Add((int[])template.Clone());
         }
         // ...................................................................
         /// <summary>
@@ -112,9 +112,9 @@ namespace UI.SyntaxBox
             // 3 | -1| -1| -1|(4)| -      | -1     |
             // 4 | -1| -1| -1| -1| 1 (by) | -1     |
             // -------------------------------------
-            for (int i = 0; i < this._dictionary.Count; i++)
+            for (int i = 0; i < _dictionary.Count; i++)
             {
-                string word = this._dictionary[i];
+                string word = _dictionary[i];
 
                 // Always start at the root state
                 int currentState = 0;
@@ -154,17 +154,17 @@ namespace UI.SyntaxBox
             {
                 // Reset remaining upopulated goto of state 0 to revert to itself,
                 // meaning try with  the next character.
-                if (this._goto[0][i] == -1)
+                if (_goto[0][i] == -1)
                 {
-                    this._goto[0][i] = 0;
+                    _goto[0][i] = 0;
                 }
 
                 // Set the 1-depth states to fail back to state 0,
                 // meaning try again from scratch wit hthe current character.
                 else
                 {
-                    int gotoValue = this._goto[0][i];
-                    this._fail[gotoValue] = 0;
+                    int gotoValue = _goto[0][i];
+                    _fail[gotoValue] = 0;
                     queue.Enqueue(gotoValue);
                 }
             }
@@ -192,22 +192,22 @@ namespace UI.SyntaxBox
                 for (int i = 0; i < MAX_CHARS; i++)
                 {
                     // If a goto is defined:
-                    if (this._goto[state][i] != -1)
+                    if (_goto[state][i] != -1)
                     {
 
-                        int failure = this._fail[state];
+                        int failure = _fail[state];
 
-                        while (this._goto[failure][i] == -1)
+                        while (_goto[failure][i] == -1)
                         {
-                            failure = this._fail[failure];
+                            failure = _fail[failure];
                         }
 
-                        failure = this._goto[failure][i];
-                        this._fail[this._goto[state][i]] = failure;
+                        failure = _goto[failure][i];
+                        _fail[_goto[state][i]] = failure;
 
-                        this._output[this._goto[state][i]].AddRange(this._output[failure]);
+                        _output[_goto[state][i]].AddRange(_output[failure]);
 
-                        queue.Enqueue(this._goto[state][i]);
+                        queue.Enqueue(_goto[state][i]);
                     }
                 }
             }
@@ -223,12 +223,12 @@ namespace UI.SyntaxBox
         private int NextState(int CurrentState, int InputChar)
         {
             int current = CurrentState;
-            while (this._goto[current][InputChar] == -1)
+            while (_goto[current][InputChar] == -1)
             {
-                current = this._fail[current];
+                current = _fail[current];
             }
 
-            return (this._goto[current][InputChar]);
+            return (_goto[current][InputChar]);
         }
         // ...................................................................
         #endregion
@@ -251,18 +251,18 @@ namespace UI.SyntaxBox
             int current = 0;
             for (int i = 0; i < Text.Length; i++)
             {
-                current = this.NextState(current, Text[i]);
+                current = NextState(current, Text[i]);
                 
-                if (this._output[current].Count != 0)
+                if (_output[current].Count != 0)
                 {
-                    for (int j = 0; j < this._dictionary.Count; j++)
+                    for (int j = 0; j < _dictionary.Count; j++)
                     {
-                        if ((this._output[current].Contains(j)))
+                        if ((_output[current].Contains(j)))
                         {
-                            int length = this._dictionary[j].Length;
+                            int length = _dictionary[j].Length;
                             int firstChar = i - length + 1;
 
-                            if (!this._matchWholeWords
+                            if (!_matchWholeWords
                                 || Text.IsStartWordBoundary(firstChar)
                                 && Text.IsEndWordBoundary(i))
                             {
@@ -270,9 +270,9 @@ namespace UI.SyntaxBox
                                     {
                                         Position = firstChar,
                                         Length = length,
-                                        Value = this._dictionary[j]
+                                        Value = _dictionary[j]
                                     };
-                                if (this._overlappingMatches)
+                                if (_overlappingMatches)
                                 {
                                     yield return substring;
                                 }

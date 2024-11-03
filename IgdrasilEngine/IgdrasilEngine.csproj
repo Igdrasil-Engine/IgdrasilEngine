@@ -6,6 +6,8 @@
         <Nullable>enable</Nullable>
         <RootNamespace>IgdrasilEngine</RootNamespace>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <LangVersion>latest</LangVersion>
+        <Version>0.9.0</Version>
     </PropertyGroup>
 
     <ItemGroup>
@@ -27,6 +29,7 @@
 
     <ItemGroup>
       <Folder Include="Engine\AI\Brain\" />
+      <Folder Include="Engine\Runtime\Logging\" />
     </ItemGroup>
 
 </Project>

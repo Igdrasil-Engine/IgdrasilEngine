@@ -1,4 +1,4 @@
-﻿namespace IgdrasilAuto.Editor.Assets;
+﻿namespace IgdrasilEngine.Editor.Assets;
 
 public struct TextAsset
 {

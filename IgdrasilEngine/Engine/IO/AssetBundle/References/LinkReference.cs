@@ -4,7 +4,7 @@ namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 public class LinkReference : IReference
 {
-    [SerializableField] public Guid GUID { get; }
+    [SerializableField] public Guid GUID { get; set; }
 
     public LinkReference(Guid guid)
     {

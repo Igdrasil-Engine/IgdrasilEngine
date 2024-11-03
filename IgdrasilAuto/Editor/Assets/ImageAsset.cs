@@ -1,8 +1,8 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.IO.Encoding;
+using IgdrasilEngine.Engine.IO.Codecs;
 
-namespace IgdrasilAuto.Editor.Assets;
+namespace IgdrasilEngine.Editor.Assets;
 
 public struct ImageAsset
 {
@@ -25,10 +25,7 @@ public struct ImageAsset
                     ColorBits = Parameters[0],
                     LuminanceBits = Parameters[0]
                 };
-                var stream = nic.Encode(image);
-                var buffer = new byte[stream.Length];
-                stream.Write(buffer);
-                Data = buffer;
+                Data = nic.Encode(image);
                 break;
             }
             case Codec.RAW:
@@ -94,8 +91,7 @@ public struct ImageAsset
                     ColorBits = Parameters[0],
                     LuminanceBits = Parameters[0]
                 };
-                using var stream = new MemoryStream(Data);
-                return nic.Decode(stream);
+                return nic.Decode(Data);
             }
             case Codec.RAW:
             { 

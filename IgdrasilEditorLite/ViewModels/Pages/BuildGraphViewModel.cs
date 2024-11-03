@@ -1,27 +1,16 @@
-﻿using System;
-using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections;
 using System.Collections.ObjectModel;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Controls;
-using System.Windows.Forms;
 using IgdrasilEditorLite.Helpers;
-using IgdrasilEditorLite.Tools.Building;
-using IgdrasilEditorLite.Tools.Building.Graph;
-using IgdrasilEditorLite.Tools.Building.Graph.Attributes;
-using IgdrasilEditorLite.Tools.Building.Graph.Nodes.Input;
-using IgdrasilEditorLite.Tools.Utils;
-using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
+using IgdrasilEngineEditorUtilities.Tools.Building;
+using IgdrasilEngineEditorUtilities.Tools.Building.Graph;
+using IgdrasilEngineEditorUtilities.Tools.Building.Graph.Attributes;
 using Livet;
 using Livet.Commands;
-using NAudio.CoreAudioApi;
 using NodeGraph.NET6.Controls;
 using NodeGraph.NET6.Operation;
 using MenuItem = Wpf.Ui.Controls.MenuItem;
@@ -113,7 +102,8 @@ namespace IgdrasilEditorLite.ViewModels.Pages
         public BuildGraphViewModel()
         {
             var tree = new ResourceTree<Type>(null);
-            foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(t =>
+            var types = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetTypes()).SelectMany(t => t);
+            foreach (var type in types.Where(t =>
                          typeof(BuildNode).IsAssignableFrom(t) 
                          && t is { IsAbstract: false, IsInterface: false }))
             {

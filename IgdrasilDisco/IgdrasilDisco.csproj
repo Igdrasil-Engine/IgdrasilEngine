@@ -5,6 +5,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>IgdrasilEngine</RootNamespace>
+        <Version>0.0.0</Version>
     </PropertyGroup>
 
     <ItemGroup>
@@ -13,7 +14,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Engine\Network\" />
+      <Folder Include="Engine\Networking\" />
     </ItemGroup>
 
 </Project>

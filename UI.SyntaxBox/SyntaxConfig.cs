@@ -21,12 +21,12 @@ namespace UI.SyntaxBox
         {
             // Lazy-build an index of all rules so we can get the right
             // kind of rule quickly.
-            this._ruleIndex = new Lazy<Dictionary<DriverOperation, List<ISyntaxRule>>>(
+            _ruleIndex = new Lazy<Dictionary<DriverOperation, List<ISyntaxRule>>>(
                 () =>
                     {
                         // Set the ID of each rule to it's position.
                         // This is used for sorting the matches later.
-                        for (int i = 0; i < this.Count; i++)
+                        for (int i = 0; i < Count; i++)
                             this[i].RuleId = i;
 
                         return this.GroupBy((rule) => rule.Op)
@@ -48,7 +48,7 @@ namespace UI.SyntaxBox
         // ...................................................................
         public IEnumerable<FormatInstruction> Match(DriverOperation Operation, string Text)
         {
-            if (!this._ruleIndex.Value.TryGetValue(Operation, out List<ISyntaxRule> rules))
+            if (!_ruleIndex.Value.TryGetValue(Operation, out List<ISyntaxRule> rules))
                 return (new FormatInstruction[0]);
 
             List<FormatInstruction> matches = rules

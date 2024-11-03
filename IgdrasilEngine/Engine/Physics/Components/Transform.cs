@@ -21,7 +21,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
     
     private readonly List<Transform> _children = new();
     
-    [SerializableField] [ShowInInspector] public Transform? Parent
+    [SerializableField, ShowInInspector] public Transform? Parent
     {
         get => _parent;
         set
@@ -41,9 +41,9 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             }
         }
     }
-    [SerializableField] public override Entity? Entity { get; internal set; }
+    [SerializableField, ShowInInspector] public override Entity? Entity { get; internal set; }
 
-    [ShowInInspector] public Vector2 Position
+    [SerializableField, ShowInInspector] public Vector2 Position
     {
         get => _position;
         set
@@ -52,7 +52,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             OnChange();
         }
     }
-    [ShowInInspector] public Vector2 Scale
+    [SerializableField, ShowInInspector] public Vector2 Scale
     {
         get => _scale;
         set
@@ -61,7 +61,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             OnChange();
         }
     }
-    [SerializableField] [ShowInInspector] public float Rotation
+    [SerializableField, ShowInInspector] public float Rotation
     {
         get => _rotation;
         set
@@ -71,7 +71,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             OnChange();
         }
     }
-    [SerializableField] [ShowInInspector] public Vector2 Center
+    [SerializableField, ShowInInspector] public Vector2 Center
     {
         get => _center;
         set
@@ -82,7 +82,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
     }
 
     private Box2 _boundaryBox = new(-0.5f, -0.5f, 0.5f, 0.5f);
-    public Box2 BoundaryBox
+    [SerializableField, ShowInInspector] public Box2 BoundaryBox
     {
         get => _boundaryBox;
         set
@@ -129,7 +129,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
         return _children[index];
     }
 
-    public Vector2 GlobalPosition
+    [ShowInInspector(false)] public Vector2 GlobalPosition
     {
         get
         {
@@ -137,7 +137,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             return _parent.GlobalPosition + _position;
         }
     }
-    public Vector2 GlobalScale
+    [ShowInInspector(false)] public Vector2 GlobalScale
     {
         get
         {
@@ -145,7 +145,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             return _parent.GlobalScale + _scale;
         }
     }
-    public float GlobalRotation
+    [ShowInInspector(false)] public float GlobalRotation
     {
         get
         {

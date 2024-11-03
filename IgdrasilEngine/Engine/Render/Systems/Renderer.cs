@@ -3,6 +3,7 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Runtime;
+using IgdrasilEngine.Engine.Runtime.Task;
 
 namespace IgdrasilEngine.Engine.Render.Systems;
 
@@ -14,7 +15,7 @@ public class Renderer : Engine.ECS.System
         if (renderers == null) return;
         TaskManager.AddRenderTask(() =>
         {
-            foreach (var renderer in renderers.OfType<RenderData>())
+            foreach (var renderer in renderers)
                 renderer.GetDrawable()?.Create();
         });
     }
@@ -38,7 +39,7 @@ public class Renderer : Engine.ECS.System
         if (renderers == null) return;
         TaskManager.AddRenderTask(() =>
         {
-            foreach (var renderer in renderers.OfType<RenderData>())
+            foreach (var renderer in renderers)
                 renderer.GetDrawable()?.Dispose();
         });
     }

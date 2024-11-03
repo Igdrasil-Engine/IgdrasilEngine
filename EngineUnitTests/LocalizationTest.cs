@@ -6,21 +6,21 @@ namespace EngineUnitTests;
 [TestFixture]
 public class LocalizationTest
 {
-    private LocalizationTable _table;
+    private LocalizationTable<string> _table;
 
     [SetUp]
     public void Setup()
     {
         var en = CultureInfo.GetCultureInfo("en");
         var ru = CultureInfo.GetCultureInfo("ru");
-        _table = new LocalizationTable
+        _table = new LocalizationTable<string>
         {
-            ["slime"] = new LocalizedString
+            ["slime"] = new LocalizedAsset<string>
             {
                 [en] = "Slime",
                 [ru] = "Слизь",
             },
-            ["stone"] = new LocalizedString
+            ["stone"] = new LocalizedAsset<string>
             {
                 [en] = "Stone",
                 [ru] = "Камень",
@@ -34,8 +34,8 @@ public class LocalizationTest
         Assert.Multiple(() =>
         {
             _table.AutoChangeLanguage();
-            Assert.That(_table["slime"].Text, Is.EqualTo("Слизь"));
-            Assert.That(_table["stone"].Text, Is.EqualTo("Камень"));
+            Assert.That(_table["slime"].Value, Is.EqualTo("Слизь"));
+            Assert.That(_table["stone"].Value, Is.EqualTo("Камень"));
         });
     }
     [Test]
@@ -44,11 +44,11 @@ public class LocalizationTest
         Assert.Multiple(() =>
         {
             _table.AutoChangeLanguage();
-            Assert.That(_table["slime"].Text, Is.EqualTo("Слизь"));
-            Assert.That(_table["stone"].Text, Is.EqualTo("Камень"));
+            Assert.That(_table["slime"].Value, Is.EqualTo("Слизь"));
+            Assert.That(_table["stone"].Value, Is.EqualTo("Камень"));
             _table.ChangeLanguage(CultureInfo.GetCultureInfo("en"));
-            Assert.That(_table["slime"].Text, Is.EqualTo("Slime"));
-            Assert.That(_table["stone"].Text, Is.EqualTo("Stone"));
+            Assert.That(_table["slime"].Value, Is.EqualTo("Slime"));
+            Assert.That(_table["stone"].Value, Is.EqualTo("Stone"));
         });
     }
 }

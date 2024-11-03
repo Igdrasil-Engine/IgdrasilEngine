@@ -4,6 +4,7 @@ using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.BVH.Point;
+using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 

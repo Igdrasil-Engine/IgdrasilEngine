@@ -1,12 +1,11 @@
 ﻿using System.IO.Compression;
-using IgdrasilAuto.Editor.Assets;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
 using YamlDotNet.RepresentationModel;
 
-namespace IgdrasilAuto.Editor.Tools;
+namespace IgdrasilEngine.Editor.Tools;
 
 public static class AssetManager
 {
@@ -216,9 +215,10 @@ public static class AssetManager
     {
         var serializer = ComputeSerializerType(path);
         properties.Add("Type", "Container");
-        if (serializer is "Compressed")
+        if (serializer.StartsWith("Compressed"))
         {
             properties.Add("CompressionLevel", CompressionLevel.Optimal.ToString());
+            properties.Add("CompressionMethod", serializer.Replace("Compressed ", ""));
             serializer = "Binary";
         }
         properties.Add("Serializer", serializer);
@@ -226,7 +226,10 @@ public static class AssetManager
 
     private static Dictionary<IAssetBundleSerializer, string> Serializers { get; } = new(){
         {new AssetBundleBinarySerializer(), "Binary"},
-        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal), "Compressed"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal), "Compressed Deflate"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, Compression.CompressionMethod.GZip), "Compressed GZip"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, Compression.CompressionMethod.Brotli), "Compressed Brotli"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, Compression.CompressionMethod.ZLib), "Compressed ZLib"},
         {new AssetBundleJsonSerializer(), "Json"},
         {new AssetBundlePropertySerializer(), "Property"},
         {new AssetBundleXmlSerializer(), "Xml"},
@@ -241,6 +244,15 @@ public static class AssetManager
                 return type;
             } catch { }
         
+        throw new NotSupportedException("Could not find serializer type for " + path);
+    }
+    public static (AssetBundle? bundle, string type) Deserialize(string path)
+    {
+        var data = File.ReadAllBytes(path);
+        foreach (var (serializer, type) in Serializers)
+            try {
+                return (serializer.Deserialize(data), type);
+            } catch { }
         throw new NotSupportedException("Could not find serializer type for " + path);
     }
 

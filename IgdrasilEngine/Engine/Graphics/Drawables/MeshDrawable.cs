@@ -34,7 +34,7 @@ public class MeshDrawable : IDrawable, ITransformable
     public void Create()
     { 
         _task = new MeshLoadingTask(_mesh);
-        IgdrasilEngine.AddLoadingTask(_task);
+        Igdrasil.AddLoadingTask(_task);
     }
 
     // TODO: Finish mesh drawable
@@ -46,7 +46,7 @@ public class MeshDrawable : IDrawable, ITransformable
     public void Dispose()
     {
         _task.Unload();
-        IgdrasilEngine.RemoveLoadingTask(_task);
+        Igdrasil.RemoveLoadingTask(_task);
     }
 
     public Box2 GetBounds()

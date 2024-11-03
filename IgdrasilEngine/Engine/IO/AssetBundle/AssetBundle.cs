@@ -4,41 +4,31 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Editor.IO.Serializables;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
+using IgdrasilEngine.Engine.IO.Serializables;
 using IgdrasilEngine.Engine.Utils;
 using static System.Text.Encoding;
 using Convert = System.Convert;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle;
 
-public class AssetBundle
+public class AssetBundle : IEnumerable<BundleDataBlock>
 {
-    private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
-
     [SerializableField] private readonly Dictionary<Guid, BundleDataBlock> _blocks = new();
 
-    public bool Add(BundleDataBlock block)
-    {
-        return _blocks.TryAdd(block.GUID, block);
-    }
-    public bool Remove(Guid uuid)
-    {
-        return _blocks.Remove(uuid);
-    }
+    public void Add(BundleDataBlock block) => _blocks[block.GUID] = block;
 
-    public void Clear()
-    {
-        _blocks.Clear();
-    }
+    public bool TryAdd(BundleDataBlock block) => _blocks.TryAdd(block.GUID, block);
+
+    public bool Remove(Guid guid) => _blocks.Remove(guid);
+
+    public void Clear() => _blocks.Clear();
     public BundleDataBlock this[Guid guid] => _blocks[guid];
     public int Length => _blocks.Count;
     public IEnumerable<Guid> GUIDs => _blocks.Keys;
 
-    public void Serialize<T>(T value) where T : GameObject
-    {
-        Serialize(value.GUID, value);
-    }
+    public void Serialize<T>(T value) where T : GameObject => Serialize(value.GUID, value);
+
     public void Serialize<T>(Guid guid, T value)
     {
         var blocks = new Dictionary<object, BundleDataBlock>();
@@ -55,47 +45,49 @@ public class AssetBundle
     {
         if (value.GetType().FullName!.Contains("System.Collections.Generic.KeyValuePair`2"))
         {
-            var block = new BundleDataBlock(guid, value.GetType());
-            blocks.Add(value, block);
-            block.References.Add(
-                "key",
-                GenerateReference(value.GetType().GetField("key", Flags)!.GetValue(value), blocks)
-            );
-            block.References.Add(
-                "value",
-                GenerateReference(value.GetType().GetField("value", Flags)!.GetValue(value), blocks)
-            );
+            var block = new BundleDataBlock(guid, value.GetType())
+            {
+                References =
+                {
+                    ["key"] = GenerateReference(value.GetType()
+                        .GetField("key", MemberType.AllInstance)!.GetValue(value), blocks),
+                    ["value"] = GenerateReference(value.GetType()
+                        .GetField("value", MemberType.AllInstance)!.GetValue(value), blocks)
+                }
+            };
+            blocks[value] = block;
             Add(block);
         }
         else if (value is IBinarySerializable binarySerializable)
         {
-            var block = new BundleDataBlock(guid, type);
-            block.References.Add("data", GenerateReference(binarySerializable.Serialize(), blocks));
-            blocks.Add(value, block);
+            var block = new BundleDataBlock(guid, type)
+            {
+                References =
+                {
+                    ["data"] = GenerateReference(binarySerializable.Serialize(), blocks)
+                }
+            };
+            blocks[value] = block;
             Add(block);
         }
         else
         {
             var block = new BundleDataBlock(guid, type);
-            blocks.Add(value, block);
-            foreach (var info in type.GetFields(Flags))
+            blocks[value] = block;
+            foreach (var info in type.GetFields(MemberType.AllInstance))
             {
                 if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
                 var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
-                block.References.Add(
-                    attribute.Name ?? info.Name,
-                    GenerateReference(info.GetValue(value), blocks)
-                );
+                block.References[attribute.Name ?? info.Name] =
+                    GenerateReference(info.GetValue(value), blocks);
             }
 
-            foreach (var info in type.GetProperties(Flags))
+            foreach (var info in type.GetProperties(MemberType.AllInstance))
             {
                 if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
                 var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
-                block.References.Add(
-                    attribute.Name ?? info.Name,
-                    GenerateReference(info.GetValue(value), blocks)
-                );
+                block.References[attribute.Name ?? info.Name] =
+                    GenerateReference(info.GetValue(value), blocks);
             }
             
             if (value is IAssetSerializable assetSerializable)
@@ -127,11 +119,15 @@ public class AssetBundle
             float value => new RealNumberReference(value),
             double value => new RealNumberReference(value),
             Enum @enum => new StringReference(@enum.ToString()),
+            Type type => new StringReference(Convert.ToBase64String(UTF8.GetBytes(
+                type.AssemblyQualifiedName ?? type.FullName ?? type.Name))),
             Guid guid => new LinkReference(guid),
             byte[] value => new StringReference(Convert.ToBase64String(
-                Compression.Compress(value, CompressionLevel.Optimal))),
+                Compression.DeflateCompress(value, CompressionLevel.Optimal))),
             IConvertible value => new StringReference(value.ToString(CultureInfo.InvariantCulture)),
-            IEnumerable value => GenerateArrayReference(value, blocks),
+            Array value => GenerateArrayReference(value, blocks),
+            IList value => GenerateArrayReference(value, blocks),
+            IDictionary value => GenerateArrayReference(value, blocks),
             GameObject value => GenerateLinkReference(value, blocks, value.GUID),
             _ => GenerateLinkReference(obj, blocks, Guid.NewGuid())
         };
@@ -184,9 +180,9 @@ public class AssetBundle
 
         if (obj.GetType().FullName!.Contains("System.Collections.Generic.KeyValuePair`2"))
         {
-            obj.GetType().GetField("key", Flags)!.SetValue(obj,
+            obj.GetType().GetField("key", MemberType.AllInstance)!.SetValue(obj,
                 block.References["key"].Get(obj.GetType().GenericTypeArguments[0], g => Deserialize(g, objects)));
-            obj.GetType().GetField("value", Flags)!.SetValue(obj,
+            obj.GetType().GetField("value", MemberType.AllInstance)!.SetValue(obj,
                 block.References["value"].Get(obj.GetType().GenericTypeArguments[1], g => Deserialize(g, objects)));
         }
         else if (typeof(IBinarySerializable).IsAssignableFrom(block.Type))
@@ -197,7 +193,7 @@ public class AssetBundle
         }
         else
         {
-            foreach (var info in block.Type.GetFields(Flags))
+            foreach (var info in block.Type.GetFields(MemberType.AllInstance))
             {
                 if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
                 var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
@@ -221,7 +217,7 @@ public class AssetBundle
                 }
             }
 
-            foreach (var info in block.Type.GetProperties(Flags))
+            foreach (var info in block.Type.GetProperties(MemberType.AllInstance))
             {
                 if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
                 var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
@@ -251,10 +247,12 @@ public class AssetBundle
         return obj;
     }
 
-    
 
     public string ToString(IAssetBundleSerializer serializer)
     {
         return Default.GetString(serializer.Serialize(this));
     }
+
+    public IEnumerator<BundleDataBlock> GetEnumerator() => _blocks.Values.GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

@@ -7,6 +7,7 @@ using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap.Collision;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.Physics;
 
@@ -18,9 +19,8 @@ public static class Physics
     internal static void Load(Collection collection)
     {
         foreach (var collider in collection.Entities.SelectMany(entity => 
-                     entity.GetComponents<AbstractBoxCollider>() ?? Array.Empty<Component>()))
-            if (collider is AbstractBoxCollider boxCollider)
-                Colliders.OptimizedAdd(boxCollider);
+                     entity.GetComponents<AbstractBoxCollider>() ?? Array.Empty<AbstractBoxCollider>()))
+                Colliders.OptimizedAdd(collider);
         
         foreach (var value in collection.Collections.Values)
             Load(value);

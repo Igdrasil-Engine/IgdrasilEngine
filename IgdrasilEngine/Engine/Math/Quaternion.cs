@@ -107,10 +107,10 @@ public struct Quaternion
     public static Quaternion Lerp(Quaternion a, Quaternion b, float t)
     {
         return new Quaternion(
-            Math.Lerp(a.X, b.X, t),
-            Math.Lerp(a.Y, b.Y, t),
-            Math.Lerp(a.Z, b.Z, t),
-            Math.Lerp(a.W, b.W, t)
+            MathUtils.Lerp(a.X, b.X, t),
+            MathUtils.Lerp(a.Y, b.Y, t),
+            MathUtils.Lerp(a.Z, b.Z, t),
+            MathUtils.Lerp(a.W, b.W, t)
         );
     }
     public static Quaternion Slerp(Quaternion a, Quaternion b, float t)

@@ -4,7 +4,8 @@
         <TargetFramework>net7.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <RootNamespace>IgdrasilEngine</RootNamespace>
+        <RootNamespace>IgdrasilEngine.Steamworks</RootNamespace>
+        <Version>0.0.0</Version>
     </PropertyGroup>
 
     <ItemGroup>

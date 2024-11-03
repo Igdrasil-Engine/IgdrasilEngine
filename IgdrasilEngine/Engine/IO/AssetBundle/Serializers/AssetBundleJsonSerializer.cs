@@ -105,7 +105,7 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
                 }
             },
             ArrayReference value => SerializeArrayReference(value),
-            _ => throw new NotImplementedException("Reference not implemented!")
+            _ => throw new IndexOutOfRangeException("Reference type is not supported!")
         };
     }
 
@@ -175,7 +175,7 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
         {
             case JsonObject node:
                 if (node["Type"] is not JsonValue typeYaml)
-                    throw new NotImplementedException("Type is not scalar!");
+                    throw new JsonException("Type is not scalar!");
                 return typeYaml.GetValue<string>() switch
                 {
                     "Link" => new LinkReference((node["Value"] 
@@ -191,11 +191,11 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
                         as JsonValue)?.GetValue<string>() ?? throw new FormatException()),
                     "Array" => DeserializeArrayReference(node["Value"] as JsonArray
                                                          ?? throw new FormatException()),
-                    null => throw new NotImplementedException("Type is null!"),
-                    _ => throw new NotImplementedException("Reference not implemented!")
+                    null => throw new IndexOutOfRangeException("Type is null!"),
+                    _ =>  throw new IndexOutOfRangeException("Reference type is not supported!")
                 };
             default:
-                throw new NotImplementedException("Reference not implemented!");
+                throw new IndexOutOfRangeException("Reference type is not supported!");
         }
     }
 
