@@ -73,6 +73,7 @@
                             <ui:MenuItem Header="Open..." Click="OpenAssetBundle"/>
                             <Separator/>
                         </ui:MenuItem>
+                        <ui:MenuItem Header="Close" Click="CloseAssetBundle"/>
                         <Separator/>
                         <ui:MenuItem Header="Save" Click="SaveAssetBundle"/>
                         <ui:MenuItem Header="Save As" Click="SaveAssetBundleAs"/>

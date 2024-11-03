@@ -2,6 +2,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
 
@@ -37,12 +38,13 @@ public class ArrayReference : IReference
 
         if (typeof(IDictionary).IsAssignableFrom(type))
         {
+            var t = typeof(KeyValuePair<,>).MakeGenericType(type.GenericTypeArguments);
             var dictionary = (IDictionary?)Activator.CreateInstance(type, true);
             References.ForEach(reference =>
             {
-                var obj = reference.Get(typeof(KeyValuePair<,>), deserialize);
-                var key = obj?.GetType().GetProperty("Key")?.GetValue(obj);
-                var value = obj?.GetType().GetProperty("Value")?.GetValue(obj);
+                var obj = reference.Get(t, deserialize);
+                var key = obj?.GetType().GetField("key", MemberType.AllInstance)?.GetValue(obj);
+                var value = obj?.GetType().GetField("value", MemberType.AllInstance)?.GetValue(obj);
                 dictionary?.Add(key, value);
             });
             return dictionary;

@@ -14,8 +14,6 @@ namespace IgdrasilEngine.Engine.IO.AssetBundle;
 
 public class AssetBundle : IEnumerable<BundleDataBlock>
 {
-    private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
-
     [SerializableField] private readonly Dictionary<Guid, BundleDataBlock> _blocks = new();
 
     public void Add(BundleDataBlock block) => _blocks[block.GUID] = block;
@@ -52,9 +50,9 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
                 References =
                 {
                     ["key"] = GenerateReference(value.GetType()
-                        .GetField("key", Flags)!.GetValue(value), blocks),
+                        .GetField("key", MemberType.AllInstance)!.GetValue(value), blocks),
                     ["value"] = GenerateReference(value.GetType()
-                        .GetField("value", Flags)!.GetValue(value), blocks)
+                        .GetField("value", MemberType.AllInstance)!.GetValue(value), blocks)
                 }
             };
             blocks[value] = block;
@@ -76,7 +74,7 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
         {
             var block = new BundleDataBlock(guid, type);
             blocks[value] = block;
-            foreach (var info in type.GetFields(Flags))
+            foreach (var info in type.GetFields(MemberType.AllInstance))
             {
                 if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
                 var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
@@ -84,7 +82,7 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
                     GenerateReference(info.GetValue(value), blocks);
             }
 
-            foreach (var info in type.GetProperties(Flags))
+            foreach (var info in type.GetProperties(MemberType.AllInstance))
             {
                 if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
                 var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
@@ -127,7 +125,9 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
             byte[] value => new StringReference(Convert.ToBase64String(
                 Compression.DeflateCompress(value, CompressionLevel.Optimal))),
             IConvertible value => new StringReference(value.ToString(CultureInfo.InvariantCulture)),
-            IEnumerable value => GenerateArrayReference(value, blocks),
+            Array value => GenerateArrayReference(value, blocks),
+            IList value => GenerateArrayReference(value, blocks),
+            IDictionary value => GenerateArrayReference(value, blocks),
             GameObject value => GenerateLinkReference(value, blocks, value.GUID),
             _ => GenerateLinkReference(obj, blocks, Guid.NewGuid())
         };
@@ -180,9 +180,9 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
 
         if (obj.GetType().FullName!.Contains("System.Collections.Generic.KeyValuePair`2"))
         {
-            obj.GetType().GetField("key", Flags)!.SetValue(obj,
+            obj.GetType().GetField("key", MemberType.AllInstance)!.SetValue(obj,
                 block.References["key"].Get(obj.GetType().GenericTypeArguments[0], g => Deserialize(g, objects)));
-            obj.GetType().GetField("value", Flags)!.SetValue(obj,
+            obj.GetType().GetField("value", MemberType.AllInstance)!.SetValue(obj,
                 block.References["value"].Get(obj.GetType().GenericTypeArguments[1], g => Deserialize(g, objects)));
         }
         else if (typeof(IBinarySerializable).IsAssignableFrom(block.Type))
@@ -193,7 +193,7 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
         }
         else
         {
-            foreach (var info in block.Type.GetFields(Flags))
+            foreach (var info in block.Type.GetFields(MemberType.AllInstance))
             {
                 if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
                 var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
@@ -217,7 +217,7 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
                 }
             }
 
-            foreach (var info in block.Type.GetProperties(Flags))
+            foreach (var info in block.Type.GetProperties(MemberType.AllInstance))
             {
                 if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
                 var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;

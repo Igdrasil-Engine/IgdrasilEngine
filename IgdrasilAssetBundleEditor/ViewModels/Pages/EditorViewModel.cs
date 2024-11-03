@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Globalization;
 using System.Reflection;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -19,6 +20,8 @@ using Wpf.Ui.Controls;
 using Button = Wpf.Ui.Controls.Button;
 using MemberType = IgdrasilEngine.Engine.Utils.MemberType;
 using MenuItem = Wpf.Ui.Controls.MenuItem;
+using MessageBox = System.Windows.MessageBox;
+using MessageBoxButton = System.Windows.MessageBoxButton;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
 using TextBox = Wpf.Ui.Controls.TextBox;
 using TreeViewItem = Wpf.Ui.Controls.TreeViewItem;
@@ -53,6 +56,7 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                 case Scene scene:
                 {
                     Tree = BuildCollectionTree(scene);
+                    
                     Menu = ContextMenuFactory.Create(scene,
                         (mode, _) =>
                         {
@@ -61,8 +65,44 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                         mode => mode is "update");
                     break;
                 }
-                case LocalizationTable table:
+                case ILocalizationTable table:
                 {
+                    var add = new MenuItem {
+                        Header = "Add",
+                        Icon = new SymbolIcon{ Symbol = SymbolRegular.Add24 }
+                    };
+                    add.Click += (_, _) => {
+                        var dialog = new StringDialog("Localization Tag");
+                        if (dialog.ShowDialog() is not true) return;
+                        var type = typeof(LocalizedAsset<>).MakeGenericType(
+                            table.GetType().GenericTypeArguments[0]);
+                        table[dialog.SelectedValue] = (ILocalizedAsset) type.CreateInstance(true);
+                        Update();
+                    };
+                    Menu = new ContextMenu { Items = { add } };
+                    Tree = table.Select(pair =>
+                    {
+                        var item = new TreeViewItem
+                        {
+                            Header = $"{pair.Key}",
+                            IsExpanded = true,
+                            ContextMenu = ContextMenuFactory.Create(pair.Value, (tag, _) =>
+                            {
+                                switch (tag)
+                                {
+                                    case "update":
+                                        Update();
+                                        break;
+                                    case "remove":
+                                        table.Remove(pair.Key);
+                                        Update();
+                                        break;
+                                }
+                            }, tag => tag is "update" or "remove")
+                        };  
+                        item.Selected += (_, _) => UpdateLocalizationTableInspector(pair.Key, pair.Value);
+                        return item;
+                    }).ToList();
                     break;
                 }
                 case AssetBundle bundle:
@@ -75,7 +115,12 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                         var types = Assemblies
                             .SelectMany(assembly => assembly.GetTypes())
                             .Where(type => type is { IsClass: true, IsAbstract: false, IsGenericType: false})
-                            .ToDictionary(type => type.FullName ?? type.Name, type => type);
+                            .ToDictionary(type => {
+                                var displayName = type.Name;
+                                // if (type.Namespace != null)
+                                //     displayName = $"{type.Namespace[(type.Namespace.LastIndexOf('.') + 1)..]}.{displayName}";
+                                return $"{type.Assembly.GetName().Name} - {displayName}";
+                            }, type => type);
                         
                         var dialog = new ComboDialog("Block Type", types.Keys);
                         if (dialog.ShowDialog() is not true) return;
@@ -86,34 +131,138 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                         Update();
                     };
                     Menu = new ContextMenu { Items = { add } };
-                    Tree = bundle.Select(block => new TreeViewItem {
-                        Header = $"{block.GUID} - {block.Type.Name}",
-                        IsExpanded = true,
-                        ContextMenu = ContextMenuFactory.Create(block, (tag, _) =>
+                    Tree = bundle.Select(block =>
+                    {
+                        var item = new TreeViewItem
                         {
-                            switch (tag)
+                            Header = $"{block.GUID} - {block.Type.Name}",
+                            IsExpanded = true,
+                            ContextMenu = ContextMenuFactory.Create(block, (tag, _) =>
                             {
-                                case "update":
-                                    Update();
-                                    break;
-                                case "remove":
-                                    bundle.Remove(block.GUID);
-                                    Update();
-                                    break;
-                            }
-                        }, tag => tag is "update" or "remove"),
-                        ItemsSource = block.References.Select(pair => ReferenceToTreeViewItem(pair, () => block.References.Remove(pair.Key), reference => block.References[pair.Key] = reference, name =>
-                        {
-                            block.References[name] = block.References[pair.Key];
-                            block.References.Remove(pair.Key);
-                        }))
+                                switch (tag)
+                                {
+                                    case "update":
+                                        Update();
+                                        break;
+                                    case "remove":
+                                        bundle.Remove(block.GUID);
+                                        Update();
+                                        break;
+                                }
+                            }, tag => tag is "update" or "remove"),
+                            ItemsSource = block.References.Select(pair => ReferenceToTreeViewItem(pair,
+                                () => block.References.Remove(pair.Key),
+                                reference => block.References[pair.Key] = reference, name =>
+                                {
+                                    block.References[name] = block.References[pair.Key];
+                                    block.References.Remove(pair.Key);
+                                }))
+                        };
+                        item.MouseDoubleClick += (_, _) =>
+                            DragDropHelper.Invoke(item, block.GUID, DragDropEffects.Move, guid =>
+                            {
+                                if (guid == Guid.Empty) Update();
+                            });
+                        
+                        return item;
                     }).ToList();
                     break;
                 }
             }
         }
-        
-        
+
+        private void UpdateLocalizationTableInspector(string tag, ILocalizedAsset asset)
+        {
+            Inspector.Children.Clear();
+            Inspector.RowDefinitions.Clear();
+            var titleBox = new TextBlock
+            {
+                Text = tag,
+                FontSize = 20,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(10)
+            };
+            
+            Grid.SetRow(titleBox, Inspector.RowDefinitions.Count);
+            Grid.SetColumnSpan(titleBox, 2);
+            Inspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
+            Inspector.Children.Add(titleBox);
+            foreach (var obj in asset)
+            {
+                if (obj == null) continue;
+                var type = obj.GetType();
+                var lang = (string)type.GetProperty("Key", MemberType.AllInstance)?.GetValue(obj)!;
+                var value = type.GetProperty("Value", MemberType.AllInstance)?.GetValue(obj);
+                AddFieldInInspector(Inspector, true,
+                    content =>
+                    {
+                        var menu = ContextMenuFactory.Create(null, (tag, _) =>
+                        {
+                            switch (tag)
+                            {
+                                case "remove":
+                                    asset.Remove(lang);
+                                    Update();
+                                    break;
+                            }
+                        }, tag => tag is "update" or "remove");
+                        var dict = CultureInfo.GetCultures(CultureTypes.AllCultures)
+                            .ToDictionary(culture => culture.DisplayName, culture => culture.ThreeLetterISOLanguageName);
+                        var label = new ComboBox
+                        {
+                            SelectedValue = dict.First(kvp => kvp.Value == lang).Key,
+                            Margin = new Thickness(10),
+                            ItemsSource = dict.Keys,
+                            IsEditable = true,
+                            IsTextSearchEnabled = true,
+                            IsTextSearchCaseSensitive = false
+                        };
+                        label.SelectionChanged += (_, _) => { 
+                            try {
+                                var language = dict[(string)label.SelectedValue];
+                                asset[language] = asset[lang];
+                                asset.Remove(lang);
+                                lang = language;
+                            } catch {} 
+                        };
+                        label.ContextMenu = menu;
+                        Grid.SetRow(label, Inspector.RowDefinitions.Count);
+                        Inspector.Children.Add(label);
+
+                        content.ContextMenu = menu;
+                        Grid.SetRow(content, Inspector.RowDefinitions.Count);
+                        Grid.SetColumn(content, 1);
+                        Inspector.Children.Add(content);
+                        Inspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
+                    },
+                    lang, asset.Type, () => value, val =>
+                    {
+                        if (val != null) asset[lang] = val;
+                        else MessageBox.Show("Null value!", "Error", 
+                            MessageBoxButton.OK, MessageBoxImage.Error);
+                    }, null);
+            }
+            
+            var add = new Button
+            {
+                Content = "Add",
+                FontSize = 20,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Margin = new Thickness(10)
+            };
+            add.Click += (_, _) =>
+            {
+                asset[CultureInfo.InvariantCulture] = asset.Type.GetDefaultValue();
+                UpdateLocalizationTableInspector(tag, asset);
+            };
+            
+            Grid.SetRow(add, Inspector.RowDefinitions.Count);
+            Grid.SetColumnSpan(add, 2);
+            Inspector.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
+            Inspector.Children.Add(add);
+        }
+
+
         private List<TreeViewItem> BuildCollectionTree(Collection collection)
         {
             List<TreeViewItem> items = [];
@@ -152,30 +301,31 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                 item.Selected += (_, _) =>
                 {
                     if (item.IsSelectedRecursively()) return;
-                    UpdateInspector(pair.Key, pair.Value, () => item.Header = pair.Key);
+                    UpdateSceneInspector(pair.Key, pair.Value, () => item.Header = pair.Key);
                 };
-                
-                DragDropHelper.Drop<CollectionData>(item, data =>
-                {
-                    if (data == null) return null;
-                    if (data.Collection.GUID == collection.GUID) return data;
-                    return collection.Collections.TryAdd(data.Name, data.Collection) ? null : data;
-                });
-                DragDropHelper.Drop<Entity>(item, entity =>
-                {
-                    if (entity != null) collection.Entities.Add(entity);
-                    return null;
 
-                });
-                DragDropHelper.Drop<IgdrasilEngine.Engine.ECS.System>(item, system =>
+                item.Drop += (_, e) =>
                 {
-                    if (system != null) collection.Systems.Add(system);
-                    return null;
-                });
-                
+                    DragDropHelper.TestDrag<CollectionData>(e, data =>
+                    {
+                        if (data == null) return null;
+                        if (data.Collection.GUID == collection.GUID) return data;
+                        return collection.Collections.TryAdd(data.Name, data.Collection) ? null : data;
+                    });
+                    DragDropHelper.TestDrag<Entity>(e, entity =>
+                    {
+                        if (entity != null) collection.Entities.Add(entity);
+                        return null;
+                    });
+                    DragDropHelper.TestDrag<IgdrasilEngine.Engine.ECS.System>(e, system =>
+                    {
+                        if (system != null) collection.Systems.Add(system);
+                        return null;
+                    });
+                };
+
                 item.MouseDoubleClick += (_, _) =>
                 {
-                    Console.WriteLine("Collection drag started!");
                     DragDropHelper.Invoke(item, new CollectionData(pair.Key, pair.Value), DragDropEffects.Move, data =>
                     {
                         if (data != null) return;
@@ -218,20 +368,19 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                 };
                 item.Selected += (_, _) => {
                     if (item.IsSelectedRecursively()) return;
-                    UpdateInspector(entity.Name, entity, () => {
+                    UpdateSceneInspector(entity.Name, entity, () => {
                         item.Header = entity.Name;
                         item.Opacity = entity.IsActive ? 1 : 0.5;
                     });
                 };
+                item.Drop += (_, e) =>
+                    DragDropHelper.TestDrag<Component>(e, component =>
+                    {
+                        if (component != null) entity.AddComponent(component);
+                        return null;
+                    });
                 
-                DragDropHelper.Drop<Component>(item, component =>
-                {
-                    if (component == null) return null;
-                    entity.AddComponent(component);
-                    return null;
-                });
                 item.MouseDoubleClick += (_, _) => {
-                    Console.WriteLine("Entity drag started!");
                     DragDropHelper.Invoke(item, entity, DragDropEffects.Move, data =>
                     {  
                         if (data != null) return;
@@ -265,12 +414,11 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                         },
                         mode => mode is "update" or "remove")
                 };
-                item.Selected += (_, _) => UpdateInspector(system.GetType().Name, system, () => {
+                item.Selected += (_, _) => UpdateSceneInspector(system.GetType().Name, system, () => {
                         item.Header = system.GetType().Name;
                         item.Opacity = system.IsActive ? 1 : 0.5;
                     });
                 item.MouseDoubleClick += (_, _) => {
-                    Console.WriteLine("System drag started!");
                     DragDropHelper.Invoke(item, system, DragDropEffects.Move, data =>
                     {  
                         if (data != null) return;
@@ -309,9 +457,8 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                         },
                         mode => mode is "update" or "remove")
                 };
-                item.Selected += (_, _) => UpdateInspector(component.GetType().Name, component, () => item.Header = component.GetType().Name);
+                item.Selected += (_, _) => UpdateSceneInspector(component.GetType().Name, component, () => item.Header = component.GetType().Name);
                 item.MouseDoubleClick += (_, _) => {
-                    Console.WriteLine("Component drag started!");
                     
                     DragDropHelper.Invoke(item, component, DragDropEffects.Move, data =>
                     {  
@@ -324,14 +471,14 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
             }
             return items;
         }
-        private void UpdateInspector(string title, object obj, Action? updateObject)
+        private void UpdateSceneInspector(string title, object obj, Action? updateObject)
         {
             Inspector.Children.Clear();
+            Inspector.RowDefinitions.Clear();
             var titleBox = new TextBlock
             {
                 Text = title,
                 FontSize = 20,
-                Foreground = System.Windows.Media.Brushes.White,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(10)
             };
@@ -448,7 +595,6 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                                     var key = new TextBox
                                     {
                                         Text = (string)entry.Key,
-                                        Foreground = Brushes.White,
                                         VerticalAlignment = VerticalAlignment.Center,
                                         Margin = new Thickness(10)
                                     };
@@ -505,9 +651,8 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                 grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Auto) });
             }
         }
-        private void AddFieldInInspector(Grid grid, bool editable, Action<UIElement> createContent, string name, Type dataType, 
-            Func<object?> getValue, Action<object?> setValue, Action? updateObject)
-        {
+        private void AddFieldInInspector(Grid grid, bool editable, Action<FrameworkElement> createContent, string name, Type dataType, 
+            Func<object?> getValue, Action<object?> setValue, Action? updateObject) {
             if (typeof(Enum).IsAssignableFrom(dataType))
             {
                 var box = new ComboBox
@@ -526,7 +671,8 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                 var box = new CheckBox
                 {
                     IsChecked = getValue() is true,
-                    IsEnabled = editable
+                    IsEnabled = editable,
+                    Margin = new Thickness(10)
                 };
                 box.Checked += (_, _) => setValue(true);
                 box.Unchecked += (_, _) => setValue(false);
@@ -559,6 +705,7 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                 var box = new TextBox
                 {
                     Text = Convert.ToString(getValue()) ?? "",
+                    Margin = new Thickness(10)
                 };
                 box.SelectionChanged += (_, _) =>
                 {
@@ -584,7 +731,8 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                         Content = "Create",
                         HorizontalAlignment = HorizontalAlignment.Stretch,
                         VerticalContentAlignment = VerticalAlignment.Center,
-                        HorizontalContentAlignment = HorizontalAlignment.Center
+                        HorizontalContentAlignment = HorizontalAlignment.Center,
+                        Margin = new Thickness(10)
                     };
                     Grid.SetColumnSpan(create, 2);
                     create.Click += (_, _) =>
@@ -609,7 +757,8 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                         Content = "Create",
                         HorizontalAlignment = HorizontalAlignment.Stretch,
                         VerticalContentAlignment = VerticalAlignment.Center,
-                        HorizontalContentAlignment = HorizontalAlignment.Center
+                        HorizontalContentAlignment = HorizontalAlignment.Center,
+                        Margin = new Thickness(10)
                     };
                     Grid.SetColumnSpan(create, 2);
                     create.Click += (_, _) =>
@@ -619,7 +768,12 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                             var type1 = dataType;
                             var types = ProjectManager.Assemblies.SelectMany(assembly => assembly.GetTypes())
                                 .Where(type => type1.IsAssignableFrom(type) && type is { IsAbstract: false, IsInterface: false, IsGenericType: false })
-                                .ToDictionary(type => type.FullName ?? type.Name, type => type);
+                                .ToDictionary(type => {
+                                    var displayName = type.Name;
+                                    // if (type.Namespace != null)
+                                    //     displayName = $"{type.Namespace[(type.Namespace.LastIndexOf('.') + 1)..]}.{displayName}";
+                                    return $"{type.Assembly.GetName().Name} - {displayName}";
+                                }, type => type);
                             
                             var typeDialog = new ComboDialog("Value type selection!", types.Keys);
                             if (typeDialog.ShowDialog() is not true) return;
@@ -640,7 +794,6 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
             var label = new TextBlock
             {
                 Text = name,
-                Foreground = Brushes.White,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(10)
             };
@@ -725,7 +878,7 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                     };
                 }
                 case LinkReference link: {
-                    return new TreeViewItem {
+                    var item = new TreeViewItem {
                         Header = $"{pair.Key}: {link.GUID.ToString()}",
                         IsExpanded = true,
                         ContextMenu = ContextMenuFactory.Create(link, (tag, content) =>
@@ -747,6 +900,19 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                             }
                         }, tag => tag is "remove" or "change_type" || (changeName != null && tag is "rename")),
                     };
+                    item.MouseDoubleClick += (_, _) =>
+                        DragDropHelper.Invoke(item, link.GUID, DragDropEffects.Move, guid =>
+                        {
+                            if (guid == Guid.Empty) Update();
+                        });
+                    item.Drop += (_, e) =>
+                        DragDropHelper.TestDrag<Guid>(e, guid =>
+                        {
+                            if (guid == Guid.Empty) return Guid.Empty;
+                            link.GUID = guid;
+                            return Guid.Empty;
+                        });
+                    return item;
                 }
                 case NullReference @null: {
                     return new TreeViewItem {
@@ -958,7 +1124,7 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
 
         private static bool Filter(Type type) =>
             typeof(Scene).IsAssignableFrom(type) 
-            || typeof(LocalizationTable).IsAssignableFrom(type);
+            || typeof(ILocalizationTable).IsAssignableFrom(type);
         
         
         public void Load(AssetBundle bundle)
@@ -989,6 +1155,11 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
         }
         public void Close()
         {
+            Inspector.Children.Clear();
+            Tree = null;
+            Menu = null;
+            
+            
             _bundle = null;
             _content = null;
         }

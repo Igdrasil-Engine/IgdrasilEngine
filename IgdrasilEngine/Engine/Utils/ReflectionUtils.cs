@@ -52,4 +52,14 @@ public static class ReflectionUtils
         BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic,
         BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic
     ];
+    
+    public static object GetDefaultValue(this Type type)
+    {
+        if (type.IsValueType)
+        {
+            return Activator.CreateInstance(type);
+        }
+
+        return null;
+    }
 }

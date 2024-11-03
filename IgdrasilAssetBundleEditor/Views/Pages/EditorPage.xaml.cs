@@ -19,9 +19,9 @@ namespace IgdrasilAssetBundleEditor.Views.Pages
             var window = Application.Current.MainWindow as MainWindow
                          ?? throw new InvalidOperationException();
             
-            window.OnBundleLoaded += bundle => ViewModel.Load(bundle);
-            window.OnBundleSaved += () => ViewModel.Save();
-            window.OnBundleClosed += () => ViewModel.Close();
+            window.OnBundleLoading += bundle => ViewModel.Load(bundle);
+            window.OnBundleSaving += () => ViewModel.Save();
+            window.OnBundleClosing += () => ViewModel.Close();
         }
     }
 }

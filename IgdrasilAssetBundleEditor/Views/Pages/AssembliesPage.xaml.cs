@@ -13,6 +13,7 @@ namespace IgdrasilAssetBundleEditor.Views.Pages
             DataContext = this;
 
             InitializeComponent();
+            ViewModel.Update();
         }
     }
 }

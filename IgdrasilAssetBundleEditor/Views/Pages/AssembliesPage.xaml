@@ -7,7 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="DashboardPage"
-    d:DataContext="{d:DesignInstance local:EditorPage,
+    d:DataContext="{d:DesignInstance local:AssembliesPage,
                                      IsDesignTimeCreatable=False}"
     d:DesignHeight="450"
     d:DesignWidth="800"
@@ -16,7 +16,15 @@
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     mc:Ignorable="d">
 
-    <Grid>
-        
-    </Grid>
+    <ui:ListView
+        ItemsSource="{Binding ViewModel.Items, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
+        Margin="5">
+        <ui:ListView.ContextMenu>
+            <ContextMenu>
+                <ui:MenuItem Header="Add" Command="{Binding ViewModel.AddCommand}">
+                    <ui:MenuItem.Icon><ui:SymbolIcon Symbol="Add24"/></ui:MenuItem.Icon>
+                </ui:MenuItem>
+            </ContextMenu>
+        </ui:ListView.ContextMenu>
+    </ui:ListView>
 </Page>

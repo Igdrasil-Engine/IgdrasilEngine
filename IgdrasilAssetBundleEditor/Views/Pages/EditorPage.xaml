@@ -27,7 +27,8 @@
             ItemsSource="{Binding ViewModel.Tree, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}"
             Margin="5"/>
         <GridSplitter Grid.Column="1" Width="3" ResizeBehavior="PreviousAndNext" 
-                      HorizontalAlignment="Center" VerticalAlignment="Stretch" />
+                      HorizontalAlignment="Center" VerticalAlignment="Stretch" 
+                      Background="{DynamicResource ApplicationBackgroundBrush}"/>
         <ScrollViewer Grid.Column="2" PanningMode="VerticalOnly" 
                       Height="{Binding ActualHeight, ElementName=Root}" 
                       VerticalAlignment="Stretch" Background="Transparent">

@@ -4,11 +4,11 @@ using IgdrasilAssetBundleEditor.Helpers;
 using IgdrasilAssetBundleEditor.ViewModels.Windows;
 using IgdrasilAssetBundleEditor.Views.Dialogs;
 using IgdrasilAuto.Editor.Tools;
+using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
-using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.Localization;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Physics.Components;
@@ -19,7 +19,6 @@ using Wpf.Ui;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 using Application = System.Windows.Application;
-using Binding = System.Windows.Data.Binding;
 using MessageBox = System.Windows.Forms.MessageBox;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 
@@ -27,12 +26,12 @@ namespace IgdrasilAssetBundleEditor.Views.Windows
 {
     public partial class MainWindow : INavigationWindow
     {
-        public event Action<AssetBundle>? OnBundleLoaded;
-        public event Func<AssetBundle?>? OnBundleSaved;
-        public event Action? OnBundleClosed;
+        public event Action<AssetBundle>? OnBundleLoading;
+        public event Func<AssetBundle?>? OnBundleSaving;
+        public event Action? OnBundleClosing;
         
-        private string? _path = null;
-        private string? _type = null;
+        private string? _path;
+        private string? _type;
         
         public MainWindowViewModel ViewModel { get; }
 
@@ -42,6 +41,13 @@ namespace IgdrasilAssetBundleEditor.Views.Windows
             INavigationService navigationService
         )
         {
+            var dialog = new AuthDialog();
+            if (dialog.ShowDialog() is not true)
+            {
+                Application.Current.Shutdown();
+                return;
+            }
+
             ViewModel = viewModel;
             DataContext = this;
 
@@ -84,7 +90,7 @@ namespace IgdrasilAssetBundleEditor.Views.Windows
             throw new NotImplementedException();
         }
 
-        private void NewAssetBundle(object sender, RoutedEventArgs e) => OnBundleLoaded?.Invoke([]);
+        private void NewAssetBundle(object sender, RoutedEventArgs e) => OnBundleLoading?.Invoke([]);
 
         private void NewScene(object sender, RoutedEventArgs e)
         {
@@ -103,23 +109,24 @@ namespace IgdrasilAssetBundleEditor.Views.Windows
             scene.Collections.Add("camera", cameraCollection);
             AssetBundle bundle = [];
             bundle.Serialize(scene);
-            OnBundleLoaded?.Invoke(bundle);
+            OnBundleLoading?.Invoke(bundle);
         }
 
         private void NewLocalizationTable(object sender, RoutedEventArgs e)
         {
-            var table = new LocalizationTable();
+            var table = new LocalizationTable<string>();
             AssetBundle bundle = [];
             bundle.Serialize(table);
-            OnBundleLoaded?.Invoke(bundle);
+            OnBundleLoading?.Invoke(bundle);
         }
         
         
         private void OpenAssetBundle(object sender, RoutedEventArgs e)
         {
-            var dialog = new Microsoft.Win32.OpenFileDialog()
+            var dialog = new Microsoft.Win32.OpenFileDialog
             {
-                Multiselect = false
+                Multiselect = false,
+                Filter = "All Files (*.*)|*.*|Assets (*.asset)|*.asset|Scenes (*.scene)|*.scene|Localization (*.lang)|*.lang"
             };
             if (dialog.ShowDialog() is not true) return;
             try
@@ -127,7 +134,7 @@ namespace IgdrasilAssetBundleEditor.Views.Windows
                 var (bundle, type) = AssetManager.Deserialize(dialog.FileName);
                 if (bundle == null) 
                     throw new NullReferenceException("Bundle is empty!");
-                OnBundleLoaded?.Invoke(bundle);
+                OnBundleLoading?.Invoke(bundle);
                 _type = type;
                 _path = dialog.FileName;
             }
@@ -143,41 +150,51 @@ namespace IgdrasilAssetBundleEditor.Views.Windows
 
         private void SaveAssetBundle(object sender, RoutedEventArgs e)
         {
-            if (_path == null)
-            {
-                SaveAssetBundleAs(sender, e);
-                return;
-            }
-            var bundle = OnBundleSaved?.Invoke();
+            var bundle = OnBundleSaving?.Invoke();
             if (bundle == null)
             {
                 MessageBox.Show(
-                    "Bundle is empty!", 
+                    "Open file before saving!", 
                     "Error", 
                     MessageBoxButtons.OK, 
                     MessageBoxIcon.Error);
                 return;
             }
             
+            if (_path == null)
+            {
+                SaveAssetBundleAs(sender, e);
+                return;
+            }
+            
             if (_type == null)
             {
-                var dialog = new ComboDialog("Select file type", [
-                
+                var dialog = new ComboDialog("Serializer...", [
+                    "Binary", "JSON", "Property", "XML", "YAML"
                 ]);
                 if (dialog.ShowDialog() is not true) return;
                 _type = (string) dialog.SelectedValue!;
             }
-            File.WriteAllBytes(_path, AssetPacker.GetAssetBundleSerializer(_type).Serialize(bundle));
-            OnBundleClosed?.Invoke();
+
+            using var stream = File.Open(_path, FileMode.Create);
+            stream.Write(AssetPacker.GetAssetBundleSerializer(_type).Serialize(bundle));
         }
 
         private void SaveAssetBundleAs(object sender, RoutedEventArgs e)
         {
-            var dialog = new Microsoft.Win32.SaveFileDialog();
-            if (dialog.ShowDialog() is not true) return;
+            var saveFileDialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "All Files (*.*)|*.*|Assets (*.asset)|*.asset|Scenes (*.scene)|*.scene|Localization (*.lang)|*.lang"
+            };
+            if (saveFileDialog.ShowDialog() is not true) return;
             try
             {
-                _path = dialog.FileName;
+                _path = saveFileDialog.FileName;
+                var dialog = new ComboDialog("Serializer...", [
+                    "Binary", "JSON", "Property", "XML", "YAML"
+                ]);
+                if (dialog.ShowDialog() is not true) return;
+                _type = (string) dialog.SelectedValue!;
                 SaveAssetBundle(sender, e);
             }
             catch (Exception exception)
@@ -193,6 +210,13 @@ namespace IgdrasilAssetBundleEditor.Views.Windows
         private void LoadRecent(object sender, MouseEventArgs e)
         {
             
+        }
+
+        private void CloseAssetBundle(object sender, RoutedEventArgs e)
+        {
+            _path = null;
+            _type = null;
+            OnBundleClosing?.Invoke();
         }
     }
 }

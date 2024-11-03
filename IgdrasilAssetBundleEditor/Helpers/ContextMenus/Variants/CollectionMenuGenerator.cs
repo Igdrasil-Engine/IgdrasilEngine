@@ -1,5 +1,6 @@
 ﻿using System.Windows.Controls;
 using System.Windows.Data;
+using IgdrasilAssetBundleEditor.ViewModels.Pages;
 using IgdrasilAssetBundleEditor.Views.Dialogs;
 using IgdrasilEditorLite.Helpers.ContextMenus;
 using IgdrasilEngine.Engine.ECS;
@@ -63,11 +64,16 @@ public class CollectionMenuGenerator : IContextMenuGenerator
         };
         addSystem.Click += (_, _) =>
         {
-            var types = ProjectManager.Assemblies.SelectMany(assembly => assembly.GetTypes())
+            var types = EditorViewModel.Assemblies.SelectMany(assembly => assembly.GetTypes())
                 .Where(type =>
                     typeof(IgdrasilEngine.Engine.ECS.System).IsAssignableFrom(type) &&
                     type is { IsAbstract: false, IsInterface: false, IsGenericType: false })
-                .ToDictionary(type => type.FullName ?? type.Name, type => type);;
+                .ToDictionary(type => {
+                    var displayName = type.Name;
+                    // if (type.Namespace != null)
+                    //     displayName = $"{type.Namespace[(type.Namespace.LastIndexOf('.') + 1)..]}.{displayName}";
+                    return $"{type.Assembly.GetName().Name} - {displayName}";
+                }, type => type);
 
             var dialog = new ComboDialog("Add system...", types.Keys);
             if (dialog.ShowDialog() is not true) return;

@@ -2,35 +2,18 @@
 
 public static class DragDropHelper
 {
-    public static void Invoke<T>(UIElement element, T data, DragDropEffects effects, Action<T?> after) where T : class
+    public static void Invoke<T>(UIElement element, T data, DragDropEffects effects, Action<T?>? after)
     {
         var content = new DragRequest(data);
         DragDrop.DoDragDrop(element, content, effects);
-        after.Invoke(content.Content as T);
+        after?.Invoke((T)content.Content);
     }
 
-    public static void Drop<T>(UIElement element, Func<T?, T?> callback) where T : class
+    public static void TestDrag<T>(DragEventArgs e, Func<T?, T?> callback)
     {
-        element.AllowDrop = true;
-        element.Drop += (_, e) =>
-        {
-            if (e.Data.GetData(typeof(DragRequest)) is DragRequest data && data.Type == typeof(T))
-                data.Content = callback.Invoke(data.Content as T);
-        };
+        if (e.Data.GetData(typeof(DragRequest)) is DragRequest data && data.Type == typeof(T))
+            data.Content = callback.Invoke((T)data.Content);
     }
-
-    public static void DragEnter<T>(UIElement element, Action<DragEventArgs> callback) where T : class =>
-        element.DragEnter += (_, e) =>
-        {
-            if (e.Data.GetData(typeof(DragRequest)) is DragRequest data && data.Type == typeof(T)) 
-                callback.Invoke(e);
-        };
-    public static void DragLeave<T>(UIElement element, Action<DragEventArgs> callback) where T : class =>
-        element.DragLeave += (_, e) =>
-        {
-            if (e.Data.GetData(typeof(DragRequest)) is DragRequest data && data.Type == typeof(T)) 
-                callback.Invoke(e);
-        };
 
     private class DragRequest(object content)
     {

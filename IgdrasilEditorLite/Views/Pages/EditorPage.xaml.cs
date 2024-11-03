@@ -120,7 +120,7 @@ namespace IgdrasilEditorLite.Views.Pages
                         Symbol = asset switch
                         {
                             Scene => SymbolRegular.Collections24,
-                            LocalizationTable => SymbolRegular.Table24,
+                            ILocalizationTable => SymbolRegular.Table24,
                             AssetBundle => SymbolRegular.Archive24,
                             ImageAsset => SymbolRegular.Image24,
                             ShaderProgram or null => SymbolRegular.Code24,
@@ -715,7 +715,7 @@ namespace IgdrasilEditorLite.Views.Pages
                 control = asset switch
                 {
                     Scene => new SceneEditor(Editor, Inspector, _filepath, name),
-                    LocalizationTable => new LocalizationTableEditor(Editor, Inspector, _filepath),
+                    ILocalizationTable => new LocalizationTableEditor(Editor, Inspector, _filepath),
                     AssetBundle => new AssetBundleEditor(Editor, Inspector, _filepath),
                     ImageAsset => new ImageEditor(Editor, Inspector, _filepath),
                     TextAsset => new TextEditor(Editor, Inspector, _filepath),
