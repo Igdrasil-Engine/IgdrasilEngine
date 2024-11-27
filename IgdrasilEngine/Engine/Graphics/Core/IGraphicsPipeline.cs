@@ -8,5 +8,5 @@ public interface IGraphicsPipeline
     public void OnLoad(GameWindow window);
     public void OnRender(float delta);
     public void Cleanup();
-    void OnInit(ref WindowOptions options);
+    void OnInit(ref Silk.NET.Windowing.WindowOptions options);
 }

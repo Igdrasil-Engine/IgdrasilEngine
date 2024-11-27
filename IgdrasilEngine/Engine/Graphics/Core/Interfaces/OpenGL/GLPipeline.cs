@@ -19,7 +19,7 @@ public class GLPipeline : IGraphicsPipeline
 
     public IRenderContext Context => _context;
 
-    public void OnInit(ref WindowOptions options)
+    public void OnInit(ref Silk.NET.Windowing.WindowOptions options)
     {
         options.API = GraphicsAPI.Default;
     }

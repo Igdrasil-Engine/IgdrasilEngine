@@ -36,7 +36,7 @@ public class GameWindow
             _pipeline = _engine switch
             {
                 RenderEngine.Vulkan => new VulkanPipeline(Loaders),
-                RenderEngine.Default or RenderEngine.OpenGL => new GLPipeline(Loaders),
+                RenderEngine.OpenGL => new GLPipeline(Loaders),
                 _ => throw new ArgumentOutOfRangeException()
             };
             if (_loaded) OnLoad();
@@ -44,11 +44,12 @@ public class GameWindow
         }
     }
 
-    public GameWindow(WindowOptions options, RenderEngine engine)
+    public GameWindow(WindowOptions options)
     {
-        Engine = engine;
-        OnInit(ref options);
-        Window = Create(options);
+        Engine = options.Engine;
+        var silkOptions = options.SilkOptions;
+        OnInit(ref silkOptions);
+        Window = Create(silkOptions);
         Window.Load += OnLoad;
         Window.Render += OnRender;
         Window.Update += dt => Update?.Invoke(dt);
@@ -65,7 +66,7 @@ public class GameWindow
         Window.Run();
     }
 
-    private void OnInit(ref WindowOptions options)
+    private void OnInit(ref Silk.NET.Windowing.WindowOptions options)
     {
         _pipeline?.OnInit(ref options);
     }

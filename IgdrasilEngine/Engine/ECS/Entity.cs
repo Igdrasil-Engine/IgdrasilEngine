@@ -118,14 +118,13 @@ public sealed class Entity : GameObject, IAssetSerializable
         return _components.Values.SelectMany(list => list).Distinct();
     }
 
-    public void Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
+    void IAssetSerializable.Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
     {
-
         block.References.Add("Components", new ArrayReference(_components.Values.SelectMany(list =>
             list.Select(data => bundle.GenerateReference(data, blocks))).Distinct().ToList()));
     }
 
-    public void Deserialize(BundleDataBlock block, AssetBundle bundle, IDictionary<Guid, object> objects)
+    void IAssetSerializable.Deserialize(BundleDataBlock block, AssetBundle bundle, IDictionary<Guid, object> objects)
     {
         var blockReference = block.References["Components"];
         if (blockReference is not ArrayReference array)

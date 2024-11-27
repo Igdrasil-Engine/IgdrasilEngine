@@ -146,13 +146,13 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         return new Box2(_boxMin, _boxMax);
     }
 
-    public void Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
+    void IAssetSerializable.Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
     {
         block.References.Add("Data", new ArrayReference(_data.Select(pair => bundle.GenerateReference(
             new KeyValuePair<Vector2I, TileData>(pair.Key, new TileData(pair.Value)), blocks)).ToList()));
     }
 
-    public void Deserialize(BundleDataBlock block, AssetBundle bundle, IDictionary<Guid, object> objects)
+    void IAssetSerializable.Deserialize(BundleDataBlock block, AssetBundle bundle, IDictionary<Guid, object> objects)
     {
         var dictionary = block.References["Data"].Get(typeof(Dictionary<Vector2I, TileData>), 
             guid => bundle.Deserialize(guid, objects)) as Dictionary<Vector2I, TileData>;

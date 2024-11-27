@@ -13,8 +13,8 @@ public class Collection : GameObject
     [SerializableField] [ShowInInspector] public bool ExecuteParentSystems;
     [SerializableField] public readonly Dictionary<string, Collection> Collections = new();
     
-    [SerializableField] public readonly List<Entity> Entities = new();
-    [SerializableField] public readonly List<ECS.System> Systems = new();
+    [SerializableField] public readonly List<Entity> Entities = [];
+    [SerializableField] public readonly List<ECS.System> Systems = [];
     
     private readonly ConcurrentDictionary<(Entity, ECS.System), bool> _status = new();
 

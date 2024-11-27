@@ -11,13 +11,14 @@ public static class TaskManager
     private static ThreadPool[] _workerPools;
     
     private static Queue<ITask> _renderWaitlist = new();
-    private static List<ITask> _renderTasks = new();
+    private static List<ITask> _renderTasks = [];
 
     
     private static Queue<int> _requestCycle = new();
     private static (double rate, bool updated)[] _workerRates;
     public static void Initialize(int workerThreads)
     {
+        // TODO: Worker reworking)
         _workerPools = new ThreadPool[workerThreads];
         _workerRates = new (double, bool)[workerThreads];
         for (var i = 0; i < _workerPools.Length; i++)

@@ -6,29 +6,30 @@ namespace IgdrasilEngine.Engine.SceneManagement;
 public static class SceneManager
 {
     public static Scene? Current { get; private set; }
-    private static Dictionary<string, Scene> _scenes = new();
-    private static readonly AssetBundle CopyBuffer = new();
+    private static readonly Dictionary<string, Scene> Scenes = new();
+    private static readonly AssetBundle CopyBuffer = [];
     
     public static Scene GetScene(string name)
     {
-        return _scenes[name];
+        return Scenes[name];
     }
 
     public static void Add(string name, Scene scene)
     {
-        _scenes.Add(name, scene);
+        Scenes.Add(name, scene);
     }
-    public static void Replace(string name, Scene scene)
+    public static bool Replace(string name, Scene scene)
     {
-        if (!_scenes.ContainsKey(name)) return;
-        _scenes[name] = scene;
+        if (!Scenes.ContainsKey(name)) return false;
+        Scenes[name] = scene;
+        return true;
     }
     
     public static bool Load(int id)
     {
         id++;
-        if (_scenes.Values.Count < id) return false;
-        using var enumerator = _scenes.Values.GetEnumerator();
+        if (Scenes.Values.Count < id) return false;
+        using var enumerator = Scenes.Values.GetEnumerator();
         Scene? scene = null;
         while (id != 0 && enumerator.MoveNext())
         {
@@ -44,9 +45,9 @@ public static class SceneManager
     public static bool LoadCopy(int id)
     {
         id++;
-        if (_scenes.Values.Count < id) return false;
+        if (Scenes.Values.Count < id) return false;
         Scene? scene = null;
-        foreach (var scenesValue in _scenes.Values)
+        foreach (var scenesValue in Scenes.Values)
         {
             scene = scenesValue;
             id--;
@@ -60,14 +61,14 @@ public static class SceneManager
     }
     public static bool Load(string name)
     {
-        if (!_scenes.TryGetValue(name, out var scene)) return false;
+        if (!Scenes.TryGetValue(name, out var scene)) return false;
         if (Equals(scene, Current)) return false;
         Load(scene);
         return true;
     }
     public static bool LoadCopy(string name)
     {
-        if (!_scenes.TryGetValue(name, out var scene)) return false;
+        if (!Scenes.TryGetValue(name, out var scene)) return false;
         if (Equals(scene, Current)) return false;
         LoadCopy(scene);
         return true;
@@ -101,6 +102,6 @@ public static class SceneManager
     public static void Clear()
     {
         Unload();
-        _scenes.Clear();
+        Scenes.Clear();
     }
 }
