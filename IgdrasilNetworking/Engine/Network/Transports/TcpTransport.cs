@@ -65,7 +65,7 @@ public class TcpTransport : ITransport
         }
         if (_listener != null)
         {
-            // TODO: Multicast message 
+            // TODO: Multicast message
             return true;
         }
         return false;

@@ -7,7 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <Folder Include="Engine\" />
+      <Folder Include="Engine\Graphs\" />
     </ItemGroup>
 
 </Project>

@@ -1,11 +1,13 @@
 ﻿
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
+using IgdrasilEngine.Engine.Network.MessageConverters;
 
 namespace IgdrasilEngine.Engine.Network.System;
 
 public class NetworkSystem : ECS.System
 {
-    private IMessageConverter<Component> _converter;
+    private IMessageConverter<Component> _converter = new AssetBundleConverter<Component>(new AssetBundleBinarySerializer());
 
     public override void OnStartScene() => Network.Transport.OnDataReceived += OnReceive;
 
