@@ -1,6 +1,8 @@
-﻿namespace IgdrasilUtilities.Engine.Story;
+﻿using IgdrasilUtilities.Engine.Graphs;
 
-public class StoryNode
+namespace IgdrasilUtilities.Engine.Story;
+
+public class StoryNode : Node
 {
     
 }
