@@ -6,14 +6,14 @@ namespace IgdrasilEngine.Engine.Physics.Systems;
 
 public class Rigidbody : ECS.System
 {
-    public override void Start(Entity entity)
+    public override void OnStart(Entity entity)
     {
         var collider = entity.GetFirstComponent<AbstractBoxCollider>();
         if (collider == null) return;
         collider.OnCollision += OnCollision;
     }
 
-    public override void Update(Entity entity, float deltaTime)
+    public override void OnUpdate(Entity entity, float deltaTime)
     {
         var transform = entity.GetFirstComponent<Transform>();
         if (transform == null) return;
@@ -40,7 +40,7 @@ public class Rigidbody : ECS.System
         rigidbody.Velocity = Math.MathUtils.Reflect(rigidbody.Velocity, hit.Normal);
     }
 
-    public override void End(Entity entity)
+    public override void OnEnd(Entity entity)
     {
         var collider = entity.GetFirstComponent<AbstractBoxCollider>();
         if (collider == null) return;

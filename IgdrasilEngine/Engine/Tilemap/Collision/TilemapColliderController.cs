@@ -6,7 +6,7 @@ namespace IgdrasilEngine.Engine.Tilemap.Collision;
 
 public class TilemapColliderController : ECS.System
 {
-    public override void Start(Entity entity)
+    public override void OnStart(Entity entity)
     {
         var tilemap = entity.GetFirstComponent<Tilemap<TileWithColliders>>();
         if (tilemap == null) return;
@@ -16,7 +16,7 @@ public class TilemapColliderController : ECS.System
         
     }
 
-    public override void End(Entity entity)
+    public override void OnEnd(Entity entity)
     {
         var tilemap = entity.GetFirstComponent<Tilemap<TileWithColliders>>();
         if (tilemap == null) return;
@@ -60,12 +60,12 @@ public class TilemapColliderController : ECS.System
             internal set
             {
                 var transform = _entity?.GetFirstComponent<Transform>();
-                if (transform != null) transform.Changed -= OnChange;
+                if (transform != null) transform.OnChange.Remove(OnChange);
 
                 _entity = value;
             
                 transform = _entity?.GetFirstComponent<Transform>();
-                if (transform is not null) transform.Changed += OnChange;
+                if (transform is not null) transform.OnChange.Add(OnChange);
             }
         }
         private readonly Vector2I _gridPosition;

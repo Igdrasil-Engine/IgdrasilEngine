@@ -29,7 +29,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             if (_parent != null)
             {
                 _parent._children.Remove(this);
-                _parent.Changed -= OnChange;
+                _parent.OnChange.Remove(OnChangeInvoker);
             }
             
             _parent = value;
@@ -37,7 +37,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
             if (_parent != null)
             {
                 _parent._children.Add(this);
-                _parent.Changed += OnChange;
+                _parent.OnChange.Add(OnChangeInvoker);
             }
         }
     }
@@ -49,7 +49,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
         set
         {
             _position = value;
-            OnChange();
+            OnChangeInvoker();
         }
     }
     [SerializableField, ShowInInspector] public Vector2 Scale
@@ -58,7 +58,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
         set
         {
             _scale = value;
-            OnChange();
+            OnChangeInvoker();
         }
     }
     [SerializableField, ShowInInspector] public float Rotation
@@ -68,7 +68,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
         {
             if (MathF.Abs(_rotation - value) < float.Epsilon) return;
             _rotation = value;
-            OnChange();
+            OnChangeInvoker();
         }
     }
     [SerializableField, ShowInInspector] public Vector2 Center
@@ -77,7 +77,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
         set
         {
             _center = value;
-            OnChange();
+            OnChangeInvoker();
         }
     }
 
@@ -88,7 +88,7 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
         set
         {
             _boundaryBox = value;
-            OnChange();
+            OnChangeInvoker();
         }
     }
     public override Box2 AABB
@@ -168,13 +168,11 @@ public class Transform : RectBVH2DTransform<Transform>, ITransformable
         Apply(ref matrix);
         return matrix;
     }
-
-    public event Action? Changed;
     
 
-    private void OnChange()
+    private void OnChangeInvoker()
     {
         Location?.Relocate();
-        Changed?.Invoke();
+        OnChange.Invoke(this);
     }
 }

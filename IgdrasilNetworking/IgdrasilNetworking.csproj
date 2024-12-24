@@ -18,7 +18,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Engine\Networking\Transport\" />
+      <Folder Include="Engine\Network\MessageConverters\" />
     </ItemGroup>
 
 </Project>

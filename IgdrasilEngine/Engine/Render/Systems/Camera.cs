@@ -7,7 +7,7 @@ namespace IgdrasilEngine.Engine.Render.Systems;
 public class Camera : Engine.ECS.System
 {
 
-    public override void Start(Entity entity)
+    public override void OnStart(Entity entity)
     {
         var camera = entity.GetFirstComponent<CameraState>();
         if (camera == null) return;
@@ -16,7 +16,7 @@ public class Camera : Engine.ECS.System
         SceneManager.Current?.Cameras.Add(entity);
     }
 
-    public override void End(Entity entity)
+    public override void OnEnd(Entity entity)
     {
         var camera = entity.GetFirstComponent<CameraState>();
         if (camera == null) return;

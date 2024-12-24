@@ -9,7 +9,7 @@ namespace IgdrasilEngine.Engine.Render.Systems;
 
 public class Renderer : Engine.ECS.System
 {
-    public override void Start(Entity entity)
+    public override void OnStart(Entity entity)
     {
         var renderers = entity.GetComponents<RenderData>();
         if (renderers == null) return;
@@ -20,7 +20,7 @@ public class Renderer : Engine.ECS.System
         });
     }
 
-    public override void Render(Entity entity, RenderData data, Viewport viewport, float delta)
+    public override void OnRender(Entity entity, RenderData data, Viewport viewport, float delta)
     {
         var transform = entity.GetFirstComponent<Transform>();
         if (transform == null) return;
@@ -33,7 +33,7 @@ public class Renderer : Engine.ECS.System
         transform.BoundaryBox = data.GetDrawableSize();
     }
 
-    public override void End(Entity entity)
+    public override void OnEnd(Entity entity)
     {
         var renderers = entity.GetComponents<RenderData>();
         if (renderers == null) return;

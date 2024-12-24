@@ -13,12 +13,12 @@ public class BoxCollider : AbstractBoxCollider
         internal set
         {
             var transform = _entity?.GetFirstComponent<Transform>();
-            if (transform != null) transform.Changed -= OnChange;
+            if (transform != null) transform.OnChange.Remove(OnChangeInvoker);
 
             _entity = value;
             
             transform = _entity?.GetFirstComponent<Transform>();
-            if (transform is not null) transform.Changed += OnChange;
+            if (transform is not null) transform.OnChange.Add(OnChangeInvoker);
         }
     }
 
@@ -27,8 +27,4 @@ public class BoxCollider : AbstractBoxCollider
 
     protected override Entity? Source => Entity;
 
-    private void OnChange()
-    {
-        Location?.Relocate();
-    }
 }

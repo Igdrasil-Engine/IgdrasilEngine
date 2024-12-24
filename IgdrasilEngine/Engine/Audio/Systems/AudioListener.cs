@@ -8,7 +8,7 @@ namespace IgdrasilEngine.Engine.Audio.Systems;
 
 public class AudioListener : ECS.System
 {
-    public override void Update(Entity entity, float deltaTime)
+    public override void OnUpdate(Entity entity, float deltaTime)
     {
         var listener = entity.GetFirstComponent<AudioListenerData>();
         if (listener == null) return;

@@ -34,7 +34,7 @@ public class Collection : GameObject
                     var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
                     if (_status.TryGetValue(tuple, out var value) && value) return;
                     _status[tuple] = true;
-                    system.Start(entity);
+                    system.OnStart(entity);
                     _status[tuple] = false;
                 }, true), false);
         
@@ -53,7 +53,7 @@ public class Collection : GameObject
                     var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
                     if (_status.TryGetValue(tuple, out var value) && value) return;
                     _status[tuple] = true;
-                    system.Update(entity, delta);
+                    system.OnUpdate(entity, delta);
                     _status[tuple] = false;
                 }, true), false);
         foreach (var (_, collection) in Collections)
@@ -81,7 +81,7 @@ public class Collection : GameObject
     public void End()
     {
         foreach (var system in Systems)
-            ExecuteForAllEntities(entity => TaskManager.AddTask(() => system.End(entity), true), false);
+            ExecuteForAllEntities(entity => TaskManager.AddTask(() => system.OnEnd(entity), true), false);
         
         foreach (var entity in Entities)
             entity.EndScene();

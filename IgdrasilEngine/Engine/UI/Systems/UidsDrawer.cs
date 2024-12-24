@@ -7,10 +7,10 @@ namespace IgdrasilEngine.Engine.UI.Systems;
 
 public class UidsDrawer : ECS.System
 {
-    public override void Start(Entity entity)
+    public override void OnStart(Entity entity)
     {
         var transform = entity.GetFirstComponent<Transform>();
-        var uids = entity.GetFirstComponent<UidsContent>();
+        var uids = entity.GetFirstComponent<DocumentDrawer>();
         if (uids == null) return;
         if (transform == null) return;
         
@@ -18,7 +18,7 @@ public class UidsDrawer : ECS.System
         
     }
 
-    public override void End(Entity entity)
+    public override void OnEnd(Entity entity)
     {
         var transform = entity.GetFirstComponent<Transform>();
         var button = entity.GetFirstComponent<Button>();

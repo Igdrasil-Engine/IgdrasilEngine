@@ -14,7 +14,7 @@ namespace IgdrasilEngine.Engine.UI.Systems;
 public class ButtonController : ECS.System
 {
     private readonly Dictionary<Guid, (Action<IInputDevice, object?> call, Action<InputSystem?> connect, Action<InputSystem?> disconnect)> _actions = new();
-    public override void Start(Entity entity)
+    public override void OnStart(Entity entity)
     {
         var transform = entity.GetFirstComponent<Transform>();
         var button = entity.GetFirstComponent<Button>();
@@ -31,7 +31,7 @@ public class ButtonController : ECS.System
         InputSystem.InputSystemChangingStarted += disconnect;
     }
 
-    public override void End(Entity entity)
+    public override void OnEnd(Entity entity)
     {
         var transform = entity.GetFirstComponent<Transform>();
         var button = entity.GetFirstComponent<Button>();
