@@ -45,10 +45,10 @@ public class GLPipeline : IGraphicsPipeline
         if (scene is null) return;
         foreach (var camera in scene.Cameras)
         {
-            var state = camera.GetFirstComponent<CameraState>();
+            var state = camera.GetComponent<CameraState>();
             if (state == null) return;
         
-            var transform = camera.GetFirstComponent<Transform>();
+            var transform = camera.GetComponent<Transform>();
             if (transform == null) return;
         
             var viewport = state.Viewport;

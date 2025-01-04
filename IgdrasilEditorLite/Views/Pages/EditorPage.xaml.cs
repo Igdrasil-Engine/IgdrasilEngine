@@ -64,7 +64,7 @@ namespace IgdrasilEditorLite.Views.Pages
                         var path = AssetManager.FromAssetPath(
                             (_path == "" ? "" : $"{_path}/") + $"{reader.ReadString()}");
                         File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
-                        AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                        AssetManager.Add(path, Guid.Parse(reader.ReadString()));
                         
                         UpdateGrid();
                         FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
@@ -90,7 +90,7 @@ namespace IgdrasilEditorLite.Views.Pages
                         using var reader = new BinaryReader(stream);
                         var path = $"{AssetManager.AssetDir}/{reader.ReadString()}";
                         File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
-                        AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                        AssetManager.Add(path, Guid.Parse(reader.ReadString()));
                         
                         UpdateGrid();
                         FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
@@ -164,7 +164,7 @@ namespace IgdrasilEditorLite.Views.Pages
                                 using var reader = new BinaryReader(stream);
                                 var path = $"{dir}/{reader.ReadString()}";
                                 File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
-                                AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                                AssetManager.Add(path, Guid.Parse(reader.ReadString()));
                         
                                 UpdateGrid();
                                 FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
@@ -220,7 +220,7 @@ namespace IgdrasilEditorLite.Views.Pages
                                 using var reader = new BinaryReader(stream);
                                 var path = $"{Path.GetDirectoryName(file)}/{reader.ReadString()}";
                                 File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
-                                AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                                AssetManager.Add(path, Guid.Parse(reader.ReadString()));
                         
                                 UpdateGrid();
                                 FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
@@ -290,7 +290,7 @@ namespace IgdrasilEditorLite.Views.Pages
                             var path = AssetManager.FromAssetPath(
                                 (_path == "" ? "" : $"{_path}/") + $"{reader.ReadString()}");
                             File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
-                            AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                            AssetManager.Add(path, Guid.Parse(reader.ReadString()));
                         
                             UpdateGrid();
                             FileTree.ItemsSource = FillTree(AssetManager.AssetDir);
@@ -341,7 +341,7 @@ namespace IgdrasilEditorLite.Views.Pages
                             var path = AssetManager.FromAssetPath(
                                 (_path == "" ? "" : $"{_path}/") + $"{reader.ReadString()}");
                             File.WriteAllBytes(path, reader.ReadBytes(reader.ReadInt32()));
-                            AssetManager.AddAsset(path, Guid.Parse(reader.ReadString()));
+                            AssetManager.Add(path, Guid.Parse(reader.ReadString()));
                         
                             UpdateGrid();
                             FileTree.ItemsSource = FillTree(AssetManager.AssetDir);

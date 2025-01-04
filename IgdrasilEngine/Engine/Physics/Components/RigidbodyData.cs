@@ -1,13 +1,13 @@
-﻿using IgdrasilEngine.Editor.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Physics.Systems;
 
 namespace IgdrasilEngine.Engine.Physics.Components;
 
+[Serializable, LimitCount]
 public class RigidbodyData : Component
 {
-    private bool _isStatic = false;
+    private bool _isStatic;
     private float _mass = 1.0f;
     private Vector2 _velocity = Vector2.Zero;
     private Vector2 _acceleration = Vector2.Zero;

@@ -22,7 +22,7 @@ public class Renderer : Engine.ECS.System
 
     public override void OnRender(Entity entity, RenderData data, Viewport viewport, float delta)
     {
-        var transform = entity.GetFirstComponent<Transform>();
+        var transform = entity.GetComponent<Transform>();
         if (transform == null) return;
         var drawable = data.GetDrawable();
         if (drawable == null) return;

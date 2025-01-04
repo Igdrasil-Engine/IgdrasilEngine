@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Engine.Attributes;
+using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
@@ -7,6 +8,7 @@ using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.Physics.Components;
 
+[Serializable, LimitCount]
 public abstract class AbstractBoxCollider : RectBVH2DTransform<AbstractBoxCollider>, ITransformable
 {
     protected abstract Matrix3x3 BaseTransform { get; }

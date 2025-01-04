@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math;

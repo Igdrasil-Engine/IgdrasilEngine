@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Attributes;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;

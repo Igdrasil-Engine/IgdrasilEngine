@@ -9,7 +9,7 @@ public class Camera : Engine.ECS.System
 
     public override void OnStart(Entity entity)
     {
-        var camera = entity.GetFirstComponent<CameraState>();
+        var camera = entity.GetComponent<CameraState>();
         if (camera == null) return;
         camera.Viewport?.Start();
             
@@ -18,7 +18,7 @@ public class Camera : Engine.ECS.System
 
     public override void OnEnd(Entity entity)
     {
-        var camera = entity.GetFirstComponent<CameraState>();
+        var camera = entity.GetComponent<CameraState>();
         if (camera == null) return;
         camera.Viewport?.Stop();
         

@@ -7,7 +7,7 @@ public class AudioPlayer : ECS.System
 {
     public override void OnStart(Entity entity)
     {
-        var data = entity.GetFirstComponent<AudioSource>();
+        var data = entity.GetComponent<AudioSource>();
         if (data == null) return;
         data.Id = AudioSystem.CreateSource();
         if (data.PlayOnLoad) data.Play();
@@ -15,7 +15,7 @@ public class AudioPlayer : ECS.System
 
     public override void OnEnd(Entity entity)
     {
-        var data = entity.GetFirstComponent<AudioSource>();
+        var data = entity.GetComponent<AudioSource>();
         if (data == null) return;
         AudioSystem.DestroySource(data.Id);
     }

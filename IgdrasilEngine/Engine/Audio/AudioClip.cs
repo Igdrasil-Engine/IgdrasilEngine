@@ -1,6 +1,7 @@
 ﻿
 
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Audio.Components;
 
 namespace IgdrasilEngine.Engine.Audio;

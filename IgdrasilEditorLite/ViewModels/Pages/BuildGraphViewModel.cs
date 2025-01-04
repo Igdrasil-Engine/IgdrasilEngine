@@ -101,7 +101,7 @@ namespace IgdrasilEditorLite.ViewModels.Pages
 
         public BuildGraphViewModel()
         {
-            var tree = new ResourceTree<Type>(null);
+            var tree = new ResourceTree<Type>();
             var types = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetTypes()).SelectMany(t => t);
             foreach (var type in types.Where(t =>
                          typeof(BuildNode).IsAssignableFrom(t) 

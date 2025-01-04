@@ -8,7 +8,8 @@ public class ResourceTree<T> : IReadOnlyResourceTree<T> where T : class
     public IReadOnlyResourceTree<T>? Parent { get; }
     private readonly Dictionary<string, ResourceTree<T>> _branches = new();
 
-    public ResourceTree(IReadOnlyResourceTree<T>? parent)
+    public ResourceTree() : this(null) { }
+    private ResourceTree(IReadOnlyResourceTree<T>? parent)
     {
         Parent = parent;
     }
@@ -48,7 +49,9 @@ public class ResourceTree<T> : IReadOnlyResourceTree<T> where T : class
     }
     
     public IReadOnlyResourceTree<T> GetBranch(string folder) => _branches[folder];
-    
+
+    public ResourceTree<T> AddBranch(string folder) => _branches[folder] = new ResourceTree<T>();
+
     public bool TryGetBranch(string folder, out IReadOnlyResourceTree<T>? branch)
     {
         var value = _branches.TryGetValue(folder, out var tree);

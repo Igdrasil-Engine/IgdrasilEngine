@@ -24,6 +24,7 @@
       <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
       <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
       <ProjectReference Include="..\IgdrasilSteamworks\IgdrasilSteamworks.csproj" />
+      <ProjectReference Include="..\IgdrasilUtilities\IgdrasilUtilities.csproj" />
     </ItemGroup>
 
     <ItemGroup>

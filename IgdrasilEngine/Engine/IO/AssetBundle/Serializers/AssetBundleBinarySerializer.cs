@@ -9,13 +9,20 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
         using var stream = new MemoryStream();
         using (var writer = new BinaryWriter(stream))
         {
+            writer.Write(container.Types.Count);
+            foreach (var type in container.Types)
+            {
+                writer.Write(type.Key);
+                writer.Write(Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
+                        type.Value.AssemblyQualifiedName ?? type.Value.FullName ?? type.Value.Name)));
+            }
+            
             writer.Write(container.Length);
             foreach (var guid in container.GUIDs)
             {
                 var block = container[guid];
                 writer.Write(block.GUID.ToString());
-                writer.Write(Convert.ToBase64String(
-                    System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name)));
+                writer.Write(block.Type);
                 writer.Write(block.References.Count);
                 foreach (var (key, value) in block.References)
                 {
@@ -72,11 +79,16 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
         using var stream = new MemoryStream(data);
         using var reader = new BinaryReader(stream);
         var container = new AssetBundle();
+        
+        var typeCount = reader.ReadInt32();
+        for (var i = 0; i < typeCount; i++)
+            container.Types.Add(reader.ReadString(), Type.GetType(System.Text.Encoding.UTF8.GetString(
+                Convert.FromBase64String(reader.ReadString()))) ?? throw new InvalidOperationException());
+        
         var blockCount = reader.ReadInt32();
         for (var i = 0; i < blockCount; i++)
         {
-            var block = new BundleDataBlock(Guid.Parse(reader.ReadString()), 
-                Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(reader.ReadString()))) ?? throw new InvalidOperationException());
+            var block = new BundleDataBlock(Guid.Parse(reader.ReadString()), reader.ReadString());
             var refCount = reader.ReadInt32();
             for (var j = 0; j < refCount; j++)
             {

@@ -11,7 +11,7 @@ namespace IgdrasilEngine.Engine;
 
 public static class Igdrasil
 {
-    public static ResourceTree<object> Resources { get; } = new(null);
+    public static ResourceTree<object> Resources { get; } = new();
     public static GameWindow? Window { get; private set; }
     public static IRenderContext? Context => Window?.Context;
     

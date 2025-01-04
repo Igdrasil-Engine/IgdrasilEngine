@@ -10,10 +10,10 @@ public class AudioListener : ECS.System
 {
     public override void OnUpdate(Entity entity, float deltaTime)
     {
-        var listener = entity.GetFirstComponent<AudioListenerData>();
+        var listener = entity.GetComponent<AudioListenerData>();
         if (listener == null) return;
         
-        var transform = entity.GetFirstComponent<Transform>();
+        var transform = entity.GetComponent<Transform>();
         if (transform != null)
         {
             AudioSystem.SetListenerProperty(ListenerVector3.Position, new Vector3(
