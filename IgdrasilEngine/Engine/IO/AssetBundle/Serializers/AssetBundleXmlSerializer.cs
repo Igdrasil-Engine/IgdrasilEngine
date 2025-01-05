@@ -5,10 +5,8 @@ using IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
-public class AssetBundleXmlSerializer : IAssetBundleSerializer
+public class AssetBundleXmlSerializer(SaveOptions options = SaveOptions.None) : IAssetBundleSerializer
 {
-
-    public AssetBundleXmlSerializer() { }
 
     public byte[] Serialize(AssetBundle container)
     {
@@ -50,7 +48,7 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
 
         using var memoryStream = new MemoryStream();
         using (var writer = new StreamWriter(memoryStream))
-            xml.Save(writer);
+            xml.Save(writer, options);
             
         return memoryStream.ToArray();
     }
