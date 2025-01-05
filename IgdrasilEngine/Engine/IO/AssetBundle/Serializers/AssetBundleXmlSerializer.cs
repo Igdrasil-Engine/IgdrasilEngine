@@ -22,14 +22,15 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
         xml.Add(containerXml);
 
         foreach (var (key, value) in container.Types)
-            typesXml.Add(new XElement(key)
-            {
-                Value = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
-                    value.AssemblyQualifiedName ?? value.FullName ?? value.Name))
-            });
-        
-            
-        
+        {
+            var element = new XElement("type");
+            element.Add(new XAttribute("name", key));
+            element.Add(value.AssemblyQualifiedName ?? value.FullName ?? value.Name);
+            typesXml.Add(element);
+        }
+
+
+
         foreach (var guid in container.GUIDs)
         {
             var block = container[guid];
@@ -102,12 +103,25 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
         var root = xml.DocumentElement;
         if (root is not { Name: "bundle" }) return null;
 
-        foreach (XmlElement typeXml in root["types"])
-            container.Types.Add(typeXml.Name, 
-                Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
-                                 typeXml.InnerText)) 
-                             ?? throw new XmlException("Block without type attribute!")));
-        
+        foreach (var typeXml in root["types"].Cast<XmlElement>().Where(typeXml => typeXml.Name == "type"))
+            try
+            {
+                // Old style format
+                container.Types.Add(
+                    typeXml.Attributes.GetNamedItem("name")?.Value
+                    ?? throw new XmlException("Type without name attribute!"),
+                    Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
+                                     typeXml.InnerText))
+                                 ?? throw new XmlException("Type without value!")));
+            }
+            catch
+            {
+                container.Types.Add(
+                    typeXml.Attributes.GetNamedItem("name")?.Value
+                    ?? throw new XmlException("Type without name attribute!"),
+                    Type.GetType(typeXml.InnerText ?? throw new XmlException("Block without type attribute!")));
+            }
+
 
         foreach (XmlElement blockXml in root["blocks"])
             if (blockXml.Name == "block")
@@ -151,9 +165,7 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
                 referenceXml.FirstChild?.Value 
                 ?? throw new XmlException("Reference without value!"),
                 CultureInfo.InvariantCulture)),
-            "String" => new StringReference(
-                referenceXml.FirstChild?.Value 
-                ?? throw new XmlException("Reference without value!")),
+            "String" => new StringReference(referenceXml.FirstChild?.Value ?? ""),
             "UnsignedNumber" => new UnsignedNumberReference(ulong.Parse(
                 referenceXml.FirstChild?.Value 
                 ?? throw new XmlException("Reference without value!"),

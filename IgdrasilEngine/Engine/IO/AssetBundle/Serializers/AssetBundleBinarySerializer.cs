@@ -13,8 +13,7 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
             foreach (var type in container.Types)
             {
                 writer.Write(type.Key);
-                writer.Write(Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
-                        type.Value.AssemblyQualifiedName ?? type.Value.FullName ?? type.Value.Name)));
+                writer.Write(type.Value.AssemblyQualifiedName ?? type.Value.FullName ?? type.Value.Name);
             }
             
             writer.Write(container.Length);
@@ -82,9 +81,21 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
         
         var typeCount = reader.ReadInt32();
         for (var i = 0; i < typeCount; i++)
-            container.Types.Add(reader.ReadString(), Type.GetType(System.Text.Encoding.UTF8.GetString(
-                Convert.FromBase64String(reader.ReadString()))) ?? throw new InvalidOperationException());
-        
+        {
+            var key = reader.ReadString();
+            var encodedType = reader.ReadString();
+            try
+            {
+                // Old style format
+                container.Types.Add(key, Type.GetType(System.Text.Encoding.UTF8.GetString(
+                    Convert.FromBase64String(encodedType))) ?? throw new InvalidOperationException());
+            }
+            catch
+            {
+                container.Types.Add(key, Type.GetType(encodedType) ?? throw new InvalidOperationException());
+            }
+        }
+
         var blockCount = reader.ReadInt32();
         for (var i = 0; i < blockCount; i++)
         {

@@ -13,8 +13,7 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
         var blocksYaml = new YamlMappingNode();
         
         foreach (var (key, value) in container.Types)
-            typesYaml.Add(key, Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
-                    value.AssemblyQualifiedName ?? value.FullName ?? value.Name)));
+            typesYaml.Add(key, value.AssemblyQualifiedName ?? value.FullName ?? value.Name);
         
         foreach (var guid in container.GUIDs)
         {
@@ -155,11 +154,22 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
                     throw new YamlException(key.Start, key.End, "Key is not scalar!");
                 if (value is not YamlScalarNode valueYaml || valueYaml.Value == null)
                     throw new YamlException(value.Start, value.End, "Type is not scalar!");
-                container.Types.Add(keyYaml.Value, Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
-                    valueYaml.Value))) ?? throw new YamlException(key.Start, key.End,"Type parsing error!"));
+                try
+                {
+                    // Old style format
+                    container.Types.Add(keyYaml.Value, 
+                        Type.GetType(valueYaml.Value) 
+                        ?? throw new YamlException(key.Start, key.End, "Type parsing error!"));
+                }
+                catch
+                {
+                    container.Types.Add(keyYaml.Value, 
+                        Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(valueYaml.Value))) 
+                        ?? throw new YamlException(key.Start, key.End, "Type parsing error!"));
+                }
             }
 
-            
+
             foreach (var (key, value) in blocksYaml.Children)
             {
                 if (key is not YamlScalarNode guidYaml)

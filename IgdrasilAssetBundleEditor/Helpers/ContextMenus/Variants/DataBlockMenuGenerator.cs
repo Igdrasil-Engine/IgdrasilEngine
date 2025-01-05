@@ -36,7 +36,18 @@ public class DataBlockMenuGenerator : IContextMenuGenerator
                         
             var dialog = new ComboDialog("Block Type", types.Keys);
             if (dialog.ShowDialog() is not true) return;
-            block.Type = types[(string)dialog.SelectedValue];
+            var type = types[(string)dialog.SelectedValue];
+            string key;
+            // TODO: Not working without refactoring
+            // if (bundle.Types.ContainsValue(type)) key = bundle.Types.First(pair => pair.Value == type).Key;
+            // else
+            // {
+            //     key = type.Name;
+            //     var count = 0;
+            //     while (bundle.Types.ContainsKey(key)) key = $"{type.Name}_{++count}";
+            //     bundle.Types.Add(key, type);
+            // }
+            // block.Type = key;
             reqest("update", null);
         };
         menu.Items.Add(changeType);

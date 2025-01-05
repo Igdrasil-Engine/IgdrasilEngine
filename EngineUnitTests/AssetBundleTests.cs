@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
@@ -29,8 +30,8 @@ public class AssetBundleTests
     {
         // _serializer = new AssetBundleYamlSerializer();
         // _serializer = new AssetBundleJsonSerializer();
-        // _serializer = new AssetBundleXmlSerializer();
-        _serializer = new AssetBundlePropertySerializer();
+        _serializer = new AssetBundleXmlSerializer();
+        // _serializer = new AssetBundlePropertySerializer();
         // _serializer = new AssetBundleBinarySerializer();
         // _serializer = new AssetBundleCompressedSerializer(CompressionLevel.Optimal);
     }

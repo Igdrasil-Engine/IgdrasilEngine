@@ -14,8 +14,7 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
         using (var writer = new StreamWriter(stream))
         {
             foreach (var (key, value) in container.Types)
-                writer.WriteLine($"types.{key}={Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
-                        value.AssemblyQualifiedName ?? value.FullName ?? value.Name))}");
+                writer.WriteLine($"types.{key}={value.AssemblyQualifiedName ?? value.FullName ?? value.Name}");
             
             foreach (var guid in container.GUIDs)
             {
@@ -116,9 +115,25 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
         var container = new AssetBundle();
         var tree = containerTree["types"];
         foreach (var key in tree.Keys)
-            container.Types.Add(key, Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
-                tree[key].Value
-                ?? throw new FormatException()))) ?? throw new FormatException());
+        {
+            try
+            {
+                // Old style format
+                container.Types.Add(key,
+                    Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
+                        tree[key].Value
+                        ?? throw new FormatException()))) 
+                    ?? throw new FormatException());
+            }
+            catch
+            {
+                container.Types.Add(key,
+                    Type.GetType(
+                        tree[key].Value
+                        ?? throw new FormatException())
+                    ?? throw new FormatException());
+            }
+        }
         
         tree = containerTree["blocks"];
         foreach (var key in tree.Keys)

@@ -12,8 +12,8 @@ public class AssetBundleJsonSerializer(bool prettyPrint = false) : IAssetBundleS
     {
         var typeNode = new JsonObject();
         foreach (var type in container.Types)
-            typeNode.Add(type.Key, Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
-                    type.Value.AssemblyQualifiedName ?? type.Value.FullName ?? type.Value.Name)));
+            typeNode.Add(type.Key, 
+                type.Value.AssemblyQualifiedName ?? type.Value.FullName ?? type.Value.Name);
         
         var blockNode = new JsonObject();
         foreach (var guid in container.GUIDs)
@@ -144,15 +144,29 @@ public class AssetBundleJsonSerializer(bool prettyPrint = false) : IAssetBundleS
             
             if (node["Types"] is not JsonObject types) return null;
             foreach (var (key, type) in types)
-                container.Types.Add(key,  
-                    Type.GetType(System.Text.Encoding.UTF8.GetString(
-                        Convert.FromBase64String(
-                            type?.GetValue<string>() 
-                            ?? throw new JsonException("Type not found!")))) 
-                    ?? throw new JsonException("Type not found!"));
+            {
+                try
+                {
+                    // Old style format
+                    container.Types.Add(key,
+                        Type.GetType(System.Text.Encoding.UTF8.GetString(
+                            Convert.FromBase64String(
+                                type?.GetValue<string>()
+                                ?? throw new JsonException("Type not found!"))))
+                        ?? throw new JsonException("Type not found!"));
+                }
+                catch
+                {
+                    container.Types.Add(key,
+                        Type.GetType(
+                            type?.GetValue<string>()
+                            ?? throw new JsonException("Type not found!"))
+                        ?? throw new JsonException("Type not found!"));
+                }
+            }
             
            
-            if (types["Blocks"] is not JsonObject blocks) return null;
+            if (node["Blocks"] is not JsonObject blocks) return null;
             
             foreach (var (guidStr, value) in blocks)
             {
