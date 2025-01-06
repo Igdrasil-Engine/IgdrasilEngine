@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.SceneManagement;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
@@ -46,20 +47,18 @@ public class GLPipeline : IGraphicsPipeline
         if (scene is null) return;
         foreach (var camera in scene.Cameras)
         {
-            var state = camera.GetComponent<CameraState>();
-            if (state == null) return;
-        
             var transform = camera.GetComponent<Transform>();
             if (transform == null) return;
-        
-            var viewport = state.Viewport;
-            if (viewport == null) return;
-            state.Texture?.Bind();
-            _gl.Viewport(new Size(viewport.ViewRect.X, viewport.ViewRect.Y));
-            viewport.Transform = transform;
-            viewport.StartRender();
-            scene.Render(viewport, delta);
-            state.Texture?.Unbind();
+            foreach (var state in camera.GetComponents<CameraState>())
+            {
+                var viewport = state.Viewport;
+                if (viewport == null) return;
+                state.Texture?.Bind();
+                viewport.Transform = transform;
+                viewport.StartRender();
+                scene.Render(viewport, delta);
+                state.Texture?.Unbind();
+            }
         }
     }
 

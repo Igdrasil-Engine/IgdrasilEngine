@@ -17,6 +17,66 @@ public struct Vector3I
         Z = z;
     }
     public Vector3I(Vector3I original) : this(original.X, original.Y, original.Z) { }
+    public static Vector3I operator+(Vector3I a, Vector3I b)
+    {
+        return new Vector3I(
+            a.X + b.X,
+            a.Y + b.Y,
+            a.Z + b.Z
+        );
+    }
+    public static Vector3I operator-(Vector3I a, Vector3I b)
+    {
+        return new Vector3I(
+            a.X - b.X,
+            a.Y - b.Y,
+            a.Z - b.Z
+        );
+    }
+    public static Vector3I operator-(Vector3I vec)
+    {
+        return new Vector3I(
+            -vec.X,
+            -vec.Y,
+            -vec.Z
+        );
+    }
+    public static Vector3I operator*(Vector3I a, Vector3I b)
+    {
+        return new Vector3I(
+            a.X * b.X,
+            a.Y * b.Y,
+            a.Z * b.Z
+        );
+    }
+    public static Vector3I operator*(Vector3I a, int b)
+    {
+        return new Vector3I(
+            a.X * b,
+            a.Y * b,
+            a.Z * b
+        );
+    }
+    public static Vector3I operator*(int b, Vector3I a)
+    {
+        return a * b;
+    }
+    public static Vector3I operator/(Vector3I a, Vector3I b)
+    {
+        return new Vector3I(
+            a.X / b.X,
+            a.Y / b.Y,
+            a.Z / b.Z
+        );
+    }
+    public static Vector3I operator/(Vector3I a, int b)
+    {
+        return new Vector3I(
+            a.X / b,
+            a.Y / b,
+            a.Z / b
+        );
+    }
     public override string ToString()
     {
         return $"({X:f4}, {Y:f4}, {Z:f4})";

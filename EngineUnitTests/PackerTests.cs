@@ -9,7 +9,7 @@ using Silk.NET.OpenGL;
 namespace EngineUnitTests;
 
 [TestFixture]
-public class PackerTests
+public class zPackerTests
 {
     [Test]
     public void TestShaderAsset()

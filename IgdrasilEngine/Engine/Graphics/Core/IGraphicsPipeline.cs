@@ -1,6 +1,4 @@
-﻿using Silk.NET.Windowing;
-
-namespace IgdrasilEngine.Engine.Graphics.Core;
+﻿namespace IgdrasilEngine.Engine.Graphics.Core;
 
 public interface IGraphicsPipeline
 {

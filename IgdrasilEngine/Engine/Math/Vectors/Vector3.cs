@@ -12,7 +12,7 @@ public struct Vector3
     [SerializableField, ShowInInspector] public float Z;
     public float LengthSquared => X * X + Y * Y + Z * Z;
     public float Length => MathF.Sqrt(LengthSquared);
-    public Vector3 Normalized => X == 0 && Y == 0 && Z == 0 ? this : this / Length;
+    public Vector3 Normalized => X == 0 && Y == 0 && Z == 0 ? Zero : this / Length;
 
     public static Vector3 Zero => new(0, 0, 0);
     public static Vector3 One => new(1, 1, 1);

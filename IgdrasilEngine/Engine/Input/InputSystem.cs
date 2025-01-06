@@ -1,12 +1,10 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input;
 
-public class InputSystem
+public class InputSystem : GameObject
 {
     private static IInputContext _context = null!;
     private static readonly List<IGamepad> GamepadsList = [];
@@ -40,13 +38,13 @@ public class InputSystem
     public static event Action<InputSystem?>? InputSystemChangingStarted;
     public static event Action<InputSystem?>? InputSystemChangingCompleted;
 
-    public static void Initialize(GameWindow window)
+    internal static void Initialize(GameWindow window)
     {
         _context = window.Window.CreateInput();
         _context.ConnectionChanged += OnConnectionChanged;
     }
 
-    public static void UpdateSystem() => Update?.Invoke();
+    internal static void UpdateSystem() => Update?.Invoke();
 
     private static void OnConnectionChanged(IInputDevice device, bool connected)
     {
@@ -103,12 +101,22 @@ public class InputSystem
 
 
     [SerializableField] private readonly Dictionary<string, IAction> _actions = new();
-    public Vector2 ScreenPosition { get; private set; } = Vector2.Zero;
 
     public InputSystem() { }
 
-    public void AddAction(string name, IAction action) => _actions[name] = action;
+    public void AddAction<T>(string name, IAction<T> action) => _actions[name] = action;
     public IAction this[string name] => _actions[name];
+    
+    public bool TryGet<T>(string name, out IAction<T>? action)
+    {
+        if (_actions[name] is IAction<T> act)
+        {
+            action = act;
+            return true;
+        }
+        action = null;
+        return false;
+    }
 
     public bool IsActionPerforming(string name) => _actions.TryGetValue(name, out var action) && action.IsPerforming;
     public object? ActionValue(string name) => _actions.TryGetValue(name, out var action) ?  action.Value : null;

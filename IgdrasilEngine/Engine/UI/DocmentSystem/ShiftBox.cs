@@ -1,8 +1,4 @@
-﻿using System.Xml;
-using System.Xml.Schema;
-using System.Xml.Serialization;
-
-namespace IgdrasilEngine.Engine.UI.DocmentSystem;
+﻿namespace IgdrasilEngine.Engine.UI.DocmentSystem;
 
 public class ShiftBox(float left, float right, float top, float bottom)
 {

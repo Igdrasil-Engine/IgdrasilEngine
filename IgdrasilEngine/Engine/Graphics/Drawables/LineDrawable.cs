@@ -1,5 +1,4 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;

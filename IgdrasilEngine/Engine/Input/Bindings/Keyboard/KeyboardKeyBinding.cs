@@ -1,17 +1,13 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Keyboard;
 
-public class KeyboardKeyBinding : IBinding
+public class KeyboardKeyBinding : IBinding<bool>
 {
-    [SerializableField] public Key Key;
-    [SerializableField] public int Scancode;
-    public KeyboardKeyBinding(Key key, int scancode)
+    public Key Key;
+    public KeyboardKeyBinding(Key key)
     {
         Key = key;
-        Scancode = scancode;
         foreach (var keyboard in InputSystem.Keyboards)
         {
             keyboard.KeyUp += KeyUp;
@@ -21,14 +17,14 @@ public class KeyboardKeyBinding : IBinding
     
     private void KeyDown(IKeyboard keyboard, Key key, int scancode)
     {
-        if (Key != key || Scancode != scancode) return;
+        if (Key != key) return;
         Changed?.Invoke(keyboard, true);
     }
     private void KeyUp(IKeyboard keyboard, Key key, int scancode)
     {
-        if (Key != key || Scancode != scancode) return;
-        Changed?.Invoke(keyboard, null);
+        if (Key != key) return;
+        Changed?.Invoke(keyboard, false);
     }
     
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, bool>? Changed;
 }

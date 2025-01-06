@@ -1,12 +1,10 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Gamepad;
 
-public class GamepadButtonBinding : IBinding
+public class GamepadButtonBinding : IBinding<bool>
 {
-    [SerializableField] public Func<Button, bool> Selector;
+    public Func<Button, bool> Selector;
     public GamepadButtonBinding(Func<Button, bool> selector)
     {
         Selector = selector;
@@ -25,8 +23,8 @@ public class GamepadButtonBinding : IBinding
     private void OnButtonUp(IGamepad gamepad, Button button)
     {
         if (!Selector.Invoke(button)) return;
-        Changed?.Invoke(gamepad, null);
+        Changed?.Invoke(gamepad, false);
     }
 
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, bool>? Changed;
 }

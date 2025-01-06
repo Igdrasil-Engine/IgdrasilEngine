@@ -1,12 +1,9 @@
-﻿using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Math.Box;
+﻿using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Lines;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Engine.Tilemap.Collision;
-using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.Physics;

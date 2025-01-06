@@ -5,7 +5,6 @@ using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Engine.Utils.BVH.Point;
 using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.Physics.Components;

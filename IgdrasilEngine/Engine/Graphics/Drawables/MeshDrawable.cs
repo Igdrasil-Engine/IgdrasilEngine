@@ -1,5 +1,4 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;

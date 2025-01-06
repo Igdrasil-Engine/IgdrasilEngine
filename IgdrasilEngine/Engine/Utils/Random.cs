@@ -1,7 +1,4 @@
-﻿using IgdrasilEngine.Engine.Math.Curves;
-using IgdrasilEngine.Engine.Math.Curves.Bezier;
-
-namespace IgdrasilEngine.Engine.Utils;
+﻿namespace IgdrasilEngine.Engine.Utils;
 
 public class Random
 {

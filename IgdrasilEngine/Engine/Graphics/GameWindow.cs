@@ -3,9 +3,7 @@ using IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
 using IgdrasilEngine.Engine.Graphics.Core.Interfaces.Vulkan;
 using IgdrasilEngine.Engine.Input;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.Runtime.Task;
-using Silk.NET.Input;
 using Silk.NET.Windowing;
 using static Silk.NET.Windowing.Window;
 
@@ -79,8 +77,9 @@ public class GameWindow
     }
     private void OnRender(double delta)
     {
-        _pipeline?.OnRender((float)delta);
+        // TODO: Somewhere in pipeline bug that renders only one half of frames, another half are black
         TaskManager.RenderUpdate();
+        _pipeline?.OnRender((float)delta);
         Window.SwapBuffers();
     }
 

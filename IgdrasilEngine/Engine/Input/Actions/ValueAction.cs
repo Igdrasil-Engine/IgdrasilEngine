@@ -1,37 +1,35 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Actions;
 
-public class ValueAction : IAction
+public class ValueAction<T> : IAction<T>
 {
-    public event Action<IInputDevice, object?>? Performed;
+    public event Action<IInputDevice?, T>? Performed;
     public event Action<IInputDevice?>? Completed;
-    [SerializableField] public IActionInteraction Interaction { get; set; }
+    public IActionInteraction<T> Interaction { get; set; }
 
-    public ValueAction(IActionInteraction interaction)
+    public ValueAction(IActionInteraction<T> interaction, bool autoComplete = false)
     {
         Interaction = interaction;
         Performed += (_, obj) =>
         {
             Value = obj;
-            IsPerforming = obj is not null;
+            IsPerforming = true;
         };
         Completed += _ =>
         {
-            Value = null;
+            Value = default;
             IsPerforming = false;
         };
         InputSystem.Update += () =>
         {
-            if (IsPerforming)
+            if (IsPerforming && autoComplete)
                 Interaction.Complete(null, Completed);
         };
     }
 
     
-    public void AddBinding(string mapping, IBinding binding)
+    public void AddBinding(string mapping, IBinding<T> binding)
     {
         binding.Changed += (id, o) =>
         {
@@ -43,6 +41,6 @@ public class ValueAction : IAction
 
     public bool IsPerforming { get; private set; }
 
-    public object? Value { get; private set; }
+    public T? Value { get; private set; }
     
 }

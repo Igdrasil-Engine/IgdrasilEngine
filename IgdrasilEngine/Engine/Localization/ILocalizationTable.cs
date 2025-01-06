@@ -1,7 +1,4 @@
-﻿using System.Collections;
-using System.Globalization;
-using IgdrasilEngine.Editor.Attributes;
-using Silk.NET.SDL;
+﻿using System.Globalization;
 
 namespace IgdrasilEngine.Engine.Localization;
 

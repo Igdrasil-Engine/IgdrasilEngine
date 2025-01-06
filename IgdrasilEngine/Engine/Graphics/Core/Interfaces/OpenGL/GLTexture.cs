@@ -5,6 +5,8 @@ namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
 
 public struct GLTexture : ITexture
 {
+    public uint Width { get; }
+    public uint Height { get; }
     private readonly GL _gl;
     private readonly uint _id;
     
@@ -14,6 +16,8 @@ public struct GLTexture : ITexture
     {
         _gl = gl;
         _id = gl.GenTexture();
+        Width = image.Width;
+        Height = image.Height;
         gl.BindTexture(TextureTarget.Texture2D, _id);
         
         gl.TexImage2D<byte>(TextureTarget.Texture2D, 0, 

@@ -1,6 +1,5 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Input;
-using IgdrasilEngine.Engine.Input.Actions;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Physics.Components;
@@ -13,7 +12,7 @@ namespace IgdrasilEngine.Engine.UI.Systems;
 
 public class ButtonController : ECS.System
 {
-    private readonly Dictionary<Guid, (Action<IInputDevice, object?> call, Action<InputSystem?> connect, Action<InputSystem?> disconnect)> _actions = new();
+    private readonly Dictionary<Guid, (Action<IInputDevice?, Vector2I> call, Action<InputSystem?> connect, Action<InputSystem?> disconnect)> _actions = new();
     public override void OnStart(Entity entity)
     {
         var transform = entity.GetComponent<Transform>();
@@ -21,7 +20,7 @@ public class ButtonController : ECS.System
         if (button == null) return;
         if (transform == null) return;
         
-        var call = new Action<IInputDevice, object?>((_, o) => CreateCall((Vector2I)o, transform, button));
+        var call = new Action<IInputDevice?, Vector2I>((_, o) => CreateCall(o, transform, button));
         var connect = new Action<InputSystem?>(_ => ConnectToInputSystem(button, call));
         var disconnect = new Action<InputSystem?>(_ => DisconnectFromInputSystem(button, call));
         
@@ -45,15 +44,19 @@ public class ButtonController : ECS.System
     }
 
 
-    private static void ConnectToInputSystem(Button button, Action<IInputDevice, object?> action)
+    private static void ConnectToInputSystem(Button button, Action<IInputDevice?, Vector2I> action)
     {
         if (InputSystem.ActiveInputSystem == null) return;
-        InputSystem.ActiveInputSystem[button.ActionName].Performed += action;
+        if (InputSystem.ActiveInputSystem.TryGet<Vector2I>(
+                button.ActionName, out var act))
+            act.Performed += action;
     }
-    private static void DisconnectFromInputSystem(Button button, Action<IInputDevice, object?> action)
+    private static void DisconnectFromInputSystem(Button button, Action<IInputDevice?, Vector2I> action)
     {
         if (InputSystem.ActiveInputSystem == null) return;
-        InputSystem.ActiveInputSystem[button.ActionName].Performed -= action;
+        if (InputSystem.ActiveInputSystem.TryGet<Vector2I>(
+                button.ActionName, out var act))
+            act.Performed -= action;
     }
     private static void CreateCall(Vector2I pos, Transform transform, Button button)
     {

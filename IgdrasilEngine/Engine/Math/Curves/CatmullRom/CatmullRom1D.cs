@@ -1,6 +1,4 @@
 ﻿
-using IgdrasilEngine.Engine.Math.Vectors;
-
 namespace IgdrasilEngine.Engine.Math.Curves.CatmullRom;
 
 public class CatmullRom1D : Curve<float, float>

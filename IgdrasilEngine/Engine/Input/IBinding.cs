@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Input;
 
-public interface IBinding
+public interface IBinding<out T>
 {
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, T>? Changed;
 }

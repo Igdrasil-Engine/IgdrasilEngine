@@ -1,6 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
 using Silk.NET.OpenCL;
-using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Runtime.ComputeShaders;
 

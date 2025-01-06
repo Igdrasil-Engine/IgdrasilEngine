@@ -2,8 +2,6 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Reflection;
-using System.Runtime.CompilerServices;
-using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.IO.Serializables;

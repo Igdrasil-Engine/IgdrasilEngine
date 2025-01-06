@@ -11,7 +11,10 @@ public class RenderTexture : ITexture
 {
     [SerializableField, ShowInInspector] private readonly Vector2I? _textureSizeIfNoteExists;
     [SerializableField, ShowInInspector] public string TextureName { get; private set; }
-
+    
+    public uint Width { get; private set; }
+    public uint Height { get; private set; }
+    
     public RenderTexture(string textureName, Vector2I? textureSizeIfNoteExists = null)
     {
         TextureName = textureName;
@@ -38,9 +41,10 @@ public class RenderTexture : ITexture
         }
 
         var texture = buffer[TextureName];
-        _framebuffer = Igdrasil.Context.CreateFramebuffer(texture);
+        Width = texture.Width;
+        Height = texture.Height;
+        _framebuffer = Igdrasil.Context.CreateFramebuffer(TextureName);
     }
-
     public void Bind() => _framebuffer.Bind();
 
     public void Unbind() => IFramebuffer.Screen?.Bind();

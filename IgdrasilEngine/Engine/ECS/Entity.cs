@@ -6,7 +6,6 @@ using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.IO.Serializables;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.ECS;
 

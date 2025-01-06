@@ -1,7 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.SceneManagement;
 
 namespace IgdrasilEngine.Engine.Utils.BVH.Point;
 

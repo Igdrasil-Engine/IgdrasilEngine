@@ -1,13 +1,10 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Utils;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Mouse;
 
-public class MouseButtonBinding : IBinding
+public class MouseButtonBinding : IBinding<bool>
 {
-    [SerializableField] public MouseButton Button;
+    public MouseButton Button;
     public MouseButtonBinding(MouseButton button)
     {
         Button = button;
@@ -26,9 +23,9 @@ public class MouseButtonBinding : IBinding
     private void MouseUp(IMouse mouse, MouseButton button)
     {
         if (Button != button) return;
-        Changed?.Invoke(mouse, null);
+        Changed?.Invoke(mouse, false);
     }
     
 
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, bool>? Changed;
 }

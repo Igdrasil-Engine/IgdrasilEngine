@@ -1,12 +1,10 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Joystick;
 
-public class JoystickButtonBinding : IBinding
+public class JoystickButtonBinding : IBinding<bool>
 {
-    [SerializableField] public Func<Button, bool> Selector;
+    public Func<Button, bool> Selector;
     public JoystickButtonBinding(Func<Button, bool> selector)
     {
         Selector = selector;
@@ -25,8 +23,8 @@ public class JoystickButtonBinding : IBinding
     private void OnButtonUp(IJoystick joystick, Button button)
     {
         if (!Selector.Invoke(button)) return;
-        Changed?.Invoke(joystick, null);
+        Changed?.Invoke(joystick, false);
     }
 
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, bool>? Changed;
 }

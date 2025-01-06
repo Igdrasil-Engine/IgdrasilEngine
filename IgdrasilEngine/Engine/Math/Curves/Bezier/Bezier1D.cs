@@ -1,6 +1,4 @@
-﻿using IgdrasilEngine.Engine.Math.Vectors;
-
-namespace IgdrasilEngine.Engine.Math.Curves.Bezier;
+﻿namespace IgdrasilEngine.Engine.Math.Curves.Bezier;
 
 public class Bezier1D : Curve<float, Bezier1D.Point>
 {

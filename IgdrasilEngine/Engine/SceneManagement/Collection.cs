@@ -3,9 +3,7 @@ using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Render.Components;
-using IgdrasilEngine.Engine.Runtime;
 using IgdrasilEngine.Engine.Runtime.Task;
-using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
@@ -29,6 +27,8 @@ public class Collection : GameObject
     public void Start()
     {
         foreach (var system in Systems)
+        {
+            TaskManager.AddTask(() => system.OnStartScene());
             ExecuteForAllEntities(
                 entity => TaskManager.AddTask(() =>
                 {
@@ -38,7 +38,8 @@ public class Collection : GameObject
                     system.OnStart(entity);
                     _status[tuple] = false;
                 }, true), false);
-        
+        }
+
         foreach (var entity in Entities)
             entity.StartScene();
         
@@ -67,13 +68,8 @@ public class Collection : GameObject
             ExecuteForAllEntities(
                 entity => TaskManager.AddRenderTask(() =>
                 {
-                    var data = entity.GetComponents<RenderData>();
-                    if (data == null) return;
-                    foreach (var component in data)
-                    {
-                        var renderData = (RenderData)component;
+                    foreach (var renderData in entity.GetComponents<RenderData>())
                         renderOrder.Enqueue((entity, system, renderData), -renderData.ZIndex);
-                    }
                 }), true);
         foreach (var (_, collection) in Collections)
             collection.Render(renderOrder);
@@ -82,8 +78,11 @@ public class Collection : GameObject
     public void End()
     {
         foreach (var system in Systems)
+        {
             ExecuteForAllEntities(entity => TaskManager.AddTask(() => system.OnEnd(entity), true), false);
-        
+            TaskManager.AddTask(() => system.OnEndScene());
+        }
+
         foreach (var entity in Entities)
             entity.EndScene();
         

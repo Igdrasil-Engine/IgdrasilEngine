@@ -1,8 +1,5 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using Silk.NET.Maths;
+﻿using IgdrasilEngine.Engine.Attributes;
 using Silk.NET.OpenGL;
-using Silk.NET.Windowing;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
 

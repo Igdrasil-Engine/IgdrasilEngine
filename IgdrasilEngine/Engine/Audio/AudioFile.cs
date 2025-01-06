@@ -1,5 +1,4 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 using NAudio.Wave;
 using Silk.NET.OpenAL;
 

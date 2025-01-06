@@ -1,12 +1,10 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Gamepad;
 
-public class GamepadTriggerBinding : IBinding
+public class GamepadTriggerBinding : IBinding<float>
 {
-    [SerializableField] public int TriggerIndex;
+    public int TriggerIndex;
     public GamepadTriggerBinding(int triggerIndex)
     {
         TriggerIndex = triggerIndex;
@@ -21,5 +19,5 @@ public class GamepadTriggerBinding : IBinding
         Changed?.Invoke(gamepad, trigger.Position);
     }
 
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, float>? Changed;
 }

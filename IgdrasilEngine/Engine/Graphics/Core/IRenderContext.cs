@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Buffers;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
-using Buffer = System.Buffer;
 
 namespace IgdrasilEngine.Engine.Graphics.Core;
 
@@ -21,7 +21,7 @@ public interface IRenderContext
     public void Clear(ClearBufferMask mask);
     public void DrawArrays(PrimitiveType primitiveType, int shift, uint size);
     public void DrawElements(PrimitiveType primitiveType, int shift, uint size, DrawElementsType type);
-    public IFramebuffer CreateFramebuffer(ITexture texture);
-    internal IFramebuffer CreateFramebuffer(uint id);
+    public IFramebuffer CreateFramebuffer(string textureName);
+    internal IFramebuffer CreateFramebuffer(uint id, Vector2I viewportSize);
     
 }

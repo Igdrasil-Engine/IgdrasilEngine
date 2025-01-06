@@ -1,5 +1,4 @@
-﻿using System.Resources;
-using System.Text;
+﻿using System.Text;
 using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.UI.DocmentSystem.Processing.Commands;

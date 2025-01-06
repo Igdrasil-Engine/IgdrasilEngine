@@ -1,12 +1,10 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Joystick;
 
-public class JoystickAxisBinding : IBinding
+public class JoystickAxisBinding : IBinding<float>
 {
-    [SerializableField] public int AxisIndex;
+     public int AxisIndex;
     public JoystickAxisBinding(int axisIndex)
     {
         AxisIndex = axisIndex;
@@ -22,5 +20,5 @@ public class JoystickAxisBinding : IBinding
         
     }
 
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, float>? Changed;
 }

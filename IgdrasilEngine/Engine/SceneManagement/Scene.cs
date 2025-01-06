@@ -2,8 +2,7 @@
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
-using IgdrasilEngine.Engine.Utils;
-using IgdrasilEngine.Engine.Utils.BVH.Point;
+using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
@@ -23,6 +22,7 @@ public class Scene : Collection
     public void Render(Viewport viewport, float delta)
     {
         Render(_renderOrder);
+        TaskManager.RenderUpdate();
         while (_renderOrder.Count > 0)
         {
             var (entity, system, data) = _renderOrder.Dequeue();

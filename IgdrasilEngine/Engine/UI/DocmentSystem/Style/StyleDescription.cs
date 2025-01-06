@@ -1,8 +1,6 @@
 ﻿using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Xml;
-using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.UI.DocmentSystem.Attributes;
 using IgdrasilEngine.Engine.UI.DocmentSystem.Processing;

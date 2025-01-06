@@ -1,6 +1,4 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine;
-using IgdrasilEngine.Engine.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Core;
@@ -8,9 +6,7 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.BVH.Point;
-using IgdrasilEngine.Engine.Utils.BVH.Rect;
 using Silk.NET.OpenGL;
 using static IgdrasilEngine.Engine.Igdrasil;
 

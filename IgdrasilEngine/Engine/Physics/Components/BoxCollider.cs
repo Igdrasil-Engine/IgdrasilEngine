@@ -1,5 +1,4 @@
-﻿using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math.Matrices;
 
 namespace IgdrasilEngine.Engine.Physics.Components;

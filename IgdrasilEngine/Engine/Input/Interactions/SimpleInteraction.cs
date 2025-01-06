@@ -1,11 +1,10 @@
-﻿using Microsoft.VisualBasic;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Interactions;
 
-public class SimpleInteraction : IActionInteraction
+public class SimpleInteraction<T> : IActionInteraction<T>
 {
-    public void Perform(IInputDevice? device, object? o, Action<IInputDevice?, object?>? performed)
+    public void Perform(IInputDevice? device, T o, Action<IInputDevice?, T>? performed)
     {
         performed?.Invoke(device, o);
     }

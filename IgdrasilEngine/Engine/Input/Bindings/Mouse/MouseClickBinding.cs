@@ -1,14 +1,11 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Utils;
+﻿using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Mouse;
 
-public class MouseClickBinding : IBinding
+public class MouseClickBinding : IBinding<Vector2>
 {
-    [SerializableField] public MouseButton Button;
+    public MouseButton Button;
     public MouseClickBinding(MouseButton button)
     {
         Button = button;
@@ -24,5 +21,5 @@ public class MouseClickBinding : IBinding
     }
     
 
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, Vector2>? Changed;
 }

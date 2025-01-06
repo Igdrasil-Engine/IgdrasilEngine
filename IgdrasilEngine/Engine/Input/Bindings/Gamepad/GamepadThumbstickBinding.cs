@@ -1,13 +1,11 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Gamepad;
 
-public class GamepadThumbstickBinding : IBinding
+public class GamepadThumbstickBinding : IBinding<Vector2>
 {
-    [SerializableField] public int ThumbstickIndex;
+    public int ThumbstickIndex;
     public GamepadThumbstickBinding(int thumbstickIndex)
     {
         ThumbstickIndex = thumbstickIndex;
@@ -23,5 +21,5 @@ public class GamepadThumbstickBinding : IBinding
         
     }
 
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, Vector2>? Changed;
 }

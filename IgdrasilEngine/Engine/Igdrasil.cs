@@ -37,8 +37,8 @@ public static class Igdrasil
         {
             TaskManager.Update();
             SceneManager.Current?.Update((float) delta);
-            InputSystem.UpdateSystem();
             TaskManager.Wait();
+            InputSystem.UpdateSystem();
         };
         Window.Closing += () =>
         {

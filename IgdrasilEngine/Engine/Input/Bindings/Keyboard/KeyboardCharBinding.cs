@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Keyboard;
 
-public class KeyboardCharBinding : IBinding
+public class KeyboardCharBinding : IBinding<char>
 {
     public KeyboardCharBinding()
     {
@@ -15,5 +15,5 @@ public class KeyboardCharBinding : IBinding
         Changed?.Invoke(keyboard, c);
     }
     
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, char>? Changed;
 }

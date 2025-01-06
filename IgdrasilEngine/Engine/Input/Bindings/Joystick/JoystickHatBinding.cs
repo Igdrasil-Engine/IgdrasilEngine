@@ -1,12 +1,10 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
-using Silk.NET.Input;
+﻿using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Joystick;
 
-public class JoystickHatBinding : IBinding
+public class JoystickHatBinding : IBinding<Position2D>
 {
-    [SerializableField] public int HatIndex;
+    public int HatIndex;
     public JoystickHatBinding(int hatIndex)
     {
         HatIndex = hatIndex;
@@ -22,5 +20,5 @@ public class JoystickHatBinding : IBinding
         
     }
 
-    public event Action<IInputDevice, object?>? Changed;
+    public event Action<IInputDevice, Position2D>? Changed;
 }

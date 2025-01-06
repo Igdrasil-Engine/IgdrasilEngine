@@ -1,5 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Buffers;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
@@ -83,13 +84,17 @@ public class GLRenderContext : IRenderContext
         }
     }
 
-    public IFramebuffer CreateFramebuffer(ITexture texture)
+    public IFramebuffer? CreateFramebuffer(string textureName)
     { 
+        if (!_textureBuffer.Contains(textureName)) return null;
         var id = _gl.GenFramebuffer();
         _gl.BindFramebuffer(FramebufferTarget.Framebuffer, id);
+        var texture = _textureBuffer[textureName];
         texture.Bind();
-        return new GLFramebuffer(_gl, null, id);
+        return new GLFramebuffer(_gl, 
+            (GLTexture)texture, new Vector2I((int) texture.Width, (int) texture.Height), id);
     }
 
-    public IFramebuffer CreateFramebuffer(uint id) => new GLFramebuffer(_gl, null, id);
+    public IFramebuffer CreateFramebuffer(uint id, Vector2I viewportSize) => 
+        new GLFramebuffer(_gl, null, viewportSize, id);
 }
