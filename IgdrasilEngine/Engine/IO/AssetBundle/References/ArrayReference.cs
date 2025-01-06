@@ -2,6 +2,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.References;

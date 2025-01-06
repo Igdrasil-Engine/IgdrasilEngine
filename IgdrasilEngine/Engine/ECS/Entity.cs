@@ -1,4 +1,6 @@
-﻿using IgdrasilEngine.Editor.Attributes;
+﻿using System.Reflection;
+using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.IO.Serializables;
@@ -43,20 +45,35 @@ public sealed class Entity : GameObject, IAssetSerializable
         AddComponent(component);
     }
 
-    public void AddComponent(Component component)
+    public bool AddComponent(Component component)
     {
+        var type = component.GetType();
+        do
+        {
+            var attribute = type.GetCustomAttribute<LimitCountAttribute>();
+            if (attribute != null 
+                && _components.TryGetValue(type, out var typeComponents)
+                && typeComponents.Count >= attribute.Count) 
+                return false;
+            
+            type = type.BaseType;
+        } while (type != null && type != typeof(Component));
+
+
         component.Entity = this;
         if (_sceneActive && component is Transform transform)
             SceneManager.Current?.Transforms.OptimizedAdd(transform);
 
-        var type = component.GetType();
+        type = component.GetType();
         do
         {
             if (!_components.ContainsKey(type))
-                _components.Add(type, new List<Component>());
+                _components.Add(type, []);
             _components[type].Add(component);
             type = type.BaseType;
         } while (type != null && type != typeof(Component));
+
+        return true;
     }
 
     public void RemoveComponent(Component component)
@@ -93,7 +110,7 @@ public sealed class Entity : GameObject, IAssetSerializable
         return _taggedComponents[tag];
     }
 
-    public T? GetFirstComponent<T>() where T : Component
+    public T? GetComponent<T>() where T : Component
     {
         return _components.TryGetValue(typeof(T), out var components) ? components[0] as T : null;
     }
@@ -103,9 +120,9 @@ public sealed class Entity : GameObject, IAssetSerializable
         return _components.TryGetValue(typeof(T), out var components) && components.Count > 0;
     }
 
-    public IEnumerable<T>? GetComponents<T>() where T : Component
+    public IEnumerable<T> GetComponents<T>() where T : Component
     {
-        return _components.TryGetValue(typeof(T), out var components) ? components.Cast<T>() : null;
+        return _components.TryGetValue(typeof(T), out var components) ? components.Cast<T>() : Array.Empty<T>();
     }
 
     public IEnumerable<string> GetTags()
@@ -118,14 +135,13 @@ public sealed class Entity : GameObject, IAssetSerializable
         return _components.Values.SelectMany(list => list).Distinct();
     }
 
-    public void Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
+    void IAssetSerializable.Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
     {
-
         block.References.Add("Components", new ArrayReference(_components.Values.SelectMany(list =>
             list.Select(data => bundle.GenerateReference(data, blocks))).Distinct().ToList()));
     }
 
-    public void Deserialize(BundleDataBlock block, AssetBundle bundle, IDictionary<Guid, object> objects)
+    void IAssetSerializable.Deserialize(BundleDataBlock block, AssetBundle bundle, IDictionary<Guid, object> objects)
     {
         var blockReference = block.References["Components"];
         if (blockReference is not ArrayReference array)

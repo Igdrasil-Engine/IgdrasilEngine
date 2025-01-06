@@ -4,18 +4,18 @@ using IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
-public class AssetBundleJsonSerializer : IAssetBundleSerializer
+public class AssetBundleJsonSerializer(bool prettyPrint = false) : IAssetBundleSerializer
 {
-    public bool PrettyPrint;
-
-    public AssetBundleJsonSerializer(bool prettyPrint = false)
-    {
-        PrettyPrint = prettyPrint;
-    }
+    public bool PrettyPrint = prettyPrint;
 
     public byte[] Serialize(AssetBundle container)
     {
-        var containerNode = new JsonObject();
+        var typeNode = new JsonObject();
+        foreach (var type in container.Types)
+            typeNode.Add(type.Key, 
+                type.Value.AssemblyQualifiedName ?? type.Value.FullName ?? type.Value.Name);
+        
+        var blockNode = new JsonObject();
         foreach (var guid in container.GUIDs)
         {
             var block = container[guid];
@@ -23,14 +23,18 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
             foreach (var (key, value) in block.References)
                 referencesNode.Add(key, SerializeReference(value));
             
-            containerNode.Add(guid.ToString(), new JsonObject
+            blockNode.Add(guid.ToString(), new JsonObject
             {
-                { "Type", Convert.ToBase64String(
-                    System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name)) },
+                { "Type", block.Type },
                 { "References", referencesNode }
             });
         }
 
+        var containerNode = new JsonObject
+        {
+            { "Types", typeNode },
+            { "Blocks", blockNode }
+        };
         using var memoryStream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(memoryStream, new JsonWriterOptions { Indented = PrettyPrint, }))
             containerNode.WriteTo(writer);
@@ -137,7 +141,34 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
             var container = new AssetBundle();
 
             if (json is not JsonObject node) return null;
-            foreach (var (guidStr, value) in node)
+            
+            if (node["Types"] is not JsonObject types) return null;
+            foreach (var (key, type) in types)
+            {
+                try
+                {
+                    // Old style format
+                    container.Types.Add(key,
+                        Type.GetType(System.Text.Encoding.UTF8.GetString(
+                            Convert.FromBase64String(
+                                type?.GetValue<string>()
+                                ?? throw new JsonException("Type not found!"))))
+                        ?? throw new JsonException("Type not found!"));
+                }
+                catch
+                {
+                    container.Types.Add(key,
+                        Type.GetType(
+                            type?.GetValue<string>()
+                            ?? throw new JsonException("Type not found!"))
+                        ?? throw new JsonException("Type not found!"));
+                }
+            }
+            
+           
+            if (node["Blocks"] is not JsonObject blocks) return null;
+            
+            foreach (var (guidStr, value) in blocks)
             {
                 if (guidStr == null)
                     throw new JsonException("GUID is null!");
@@ -147,11 +178,9 @@ public class AssetBundleJsonSerializer : IAssetBundleSerializer
                 if (value is not JsonObject blockYaml)
                     throw new JsonException("References is not mapping!");
 
-                var block = new BundleDataBlock(guid, Type.GetType(System.Text.Encoding.UTF8.GetString(
-                                                          Convert.FromBase64String(
-                                                              blockYaml["Type"]?.GetValue<string>() ??
-                                                              throw new JsonException("Type not found!"))))
-                                                      ?? throw new JsonException("Type not found!"));
+                var block = new BundleDataBlock(guid, 
+                    blockYaml["Type"]?.GetValue<string>() 
+                    ?? throw new JsonException("Type not found!"));
 
                 foreach (var (name, referenceYaml) in blockYaml["References"]?.AsObject() ??
                                                       throw new JsonException("References not found!"))

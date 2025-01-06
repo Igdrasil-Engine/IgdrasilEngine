@@ -2,6 +2,6 @@
 
 public interface IBinarySerializable
 {
-    public byte[] Serialize();
-    public void Deserialize(byte[] data);
+    byte[] Serialize();
+    void Deserialize(byte[] data);
 }

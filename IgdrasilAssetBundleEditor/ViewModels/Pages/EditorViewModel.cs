@@ -124,10 +124,17 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                         
                         var dialog = new ComboDialog("Block Type", types.Keys);
                         if (dialog.ShowDialog() is not true) return;
-                        bundle.Add(new BundleDataBlock(
-                            Guid.NewGuid(), 
-                            types[(string)dialog.SelectedValue]
-                        ));
+                        var type = types[(string)dialog.SelectedValue];
+                        string key;
+                        if (bundle.Types.ContainsValue(type)) key = bundle.Types.First(pair => pair.Value == type).Key;
+                        else
+                        {
+                            key = type.Name;
+                            var count = 0;
+                            while (bundle.Types.ContainsKey(key)) key = $"{type.Name}_{++count}";
+                            bundle.Types.Add(key, type);
+                        }
+                        bundle.Add(new BundleDataBlock(Guid.NewGuid(), key));
                         Update();
                     };
                     Menu = new ContextMenu { Items = { add } };
@@ -135,7 +142,7 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
                     {
                         var item = new TreeViewItem
                         {
-                            Header = $"{block.GUID} - {block.Type.Name}",
+                            Header = $"{block.GUID} - {block.Type}",
                             IsExpanded = true,
                             ContextMenu = ContextMenuFactory.Create(block, (tag, _) =>
                             {
@@ -1131,8 +1138,8 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
         {
             _bundle = bundle;
             var dict = bundle
-                .Where(block => Filter(block.Type))
-                .ToDictionary(block => $"{block.Type.Name} - {block.GUID}", block => block.GUID);
+                .Where(block => Filter(bundle.Types[block.Type]))
+                .ToDictionary(block => $"{block.Type} - {block.GUID}", block => block.GUID);
             dict["AssetBundle"] = Guid.Empty;
 
             if (dict.Count > 1)

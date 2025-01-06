@@ -13,7 +13,7 @@ public class VulkanPipeline : IGraphicsPipeline
         _loaders = loaders;
     }
 
-    public void OnInit(ref WindowOptions options)
+    public void OnInit(ref Silk.NET.Windowing.WindowOptions options)
     {
         options.API = GraphicsAPI.DefaultVulkan;
     }

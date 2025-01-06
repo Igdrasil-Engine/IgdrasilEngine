@@ -9,7 +9,12 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
 {
     public byte[] Serialize(AssetBundle container)
     {
-        var containerYaml = new YamlMappingNode();
+        var typesYaml = new YamlMappingNode();
+        var blocksYaml = new YamlMappingNode();
+        
+        foreach (var (key, value) in container.Types)
+            typesYaml.Add(key, value.AssemblyQualifiedName ?? value.FullName ?? value.Name);
+        
         foreach (var guid in container.GUIDs)
         {
             var block = container[guid];
@@ -18,14 +23,19 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
             foreach (var (key, value) in block.References)
                 referencesYaml.Add(key, SerializeReference(value));
             
-            containerYaml.Add(guid.ToString(), new YamlMappingNode
+            blocksYaml.Add(guid.ToString(), new YamlMappingNode
             {
-                { "Type", Convert.ToBase64String(
-                    System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name)) },
+                { "Type", block.Type },
                 { "References", referencesYaml }
             });
         }
-
+        
+        var containerYaml = new YamlMappingNode
+        {
+            { "Types", typesYaml },
+            { "Blocks", blocksYaml }
+        };
+        
         var stream = new YamlStream(new YamlDocument(containerYaml));
         using var memoryStream = new MemoryStream();
         using (var writer = new StreamWriter(memoryStream))
@@ -135,10 +145,35 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
         foreach (var document in yaml.Documents)
         {
             if (document.RootNode is not YamlMappingNode node) continue;
-            foreach (var (key, value) in node.Children)
+            if (node["Types"] is not YamlMappingNode typesYaml) continue;
+            if (node["Blocks"] is not YamlMappingNode blocksYaml) continue;
+
+            foreach (var (key, value) in typesYaml.Children)
+            {
+                if (key is not YamlScalarNode keyYaml || keyYaml.Value == null)
+                    throw new YamlException(key.Start, key.End, "Key is not scalar!");
+                if (value is not YamlScalarNode valueYaml || valueYaml.Value == null)
+                    throw new YamlException(value.Start, value.End, "Type is not scalar!");
+                try
+                {
+                    // Old style format
+                    container.Types.Add(keyYaml.Value, 
+                        Type.GetType(valueYaml.Value) 
+                        ?? throw new YamlException(key.Start, key.End, "Type parsing error!"));
+                }
+                catch
+                {
+                    container.Types.Add(keyYaml.Value, 
+                        Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(valueYaml.Value))) 
+                        ?? throw new YamlException(key.Start, key.End, "Type parsing error!"));
+                }
+            }
+
+
+            foreach (var (key, value) in blocksYaml.Children)
             {
                 if (key is not YamlScalarNode guidYaml)
-                    throw new YamlException(key.Start, key.End,"GUID is not scalar!");
+                    throw new YamlException(key.Start, key.End, "GUID is not scalar!");
                 if (!Guid.TryParse(guidYaml.Value, out var guid))
                     throw new YamlException(key.Start, key.End,"GUID parsing error!");
                 
@@ -153,9 +188,7 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
                 if (typeYaml.Value == null)
                     throw new YamlException(key.Start, key.End,"Type parsing error!");
                 
-                var block = new BundleDataBlock(guid, 
-                    Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(typeYaml.Value))) 
-                    ?? throw new YamlException(key.Start, key.End,"Type parsing error!"));
+                var block = new BundleDataBlock(guid, typeYaml.Value);
                 foreach (var (nameYaml, referenceYaml) in referencesYaml)
                 {
                     if (nameYaml is not YamlScalarNode nameScalar)

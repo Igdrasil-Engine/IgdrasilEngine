@@ -5,17 +5,17 @@ namespace IgdrasilEngine.Engine.Audio.Systems;
 
 public class AudioPlayer : ECS.System
 {
-    public override void Start(Entity entity)
+    public override void OnStart(Entity entity)
     {
-        var data = entity.GetFirstComponent<AudioSource>();
+        var data = entity.GetComponent<AudioSource>();
         if (data == null) return;
         data.Id = AudioSystem.CreateSource();
         if (data.PlayOnLoad) data.Play();
     }
 
-    public override void End(Entity entity)
+    public override void OnEnd(Entity entity)
     {
-        var data = entity.GetFirstComponent<AudioSource>();
+        var data = entity.GetComponent<AudioSource>();
         if (data == null) return;
         AudioSystem.DestroySource(data.Id);
     }

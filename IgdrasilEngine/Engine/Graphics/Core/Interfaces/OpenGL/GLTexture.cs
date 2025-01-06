@@ -7,6 +7,8 @@ public struct GLTexture : ITexture
 {
     private readonly GL _gl;
     private readonly uint _id;
+    
+    internal uint Id => _id;
 
     internal GLTexture(GL gl, RawImage image)
     {

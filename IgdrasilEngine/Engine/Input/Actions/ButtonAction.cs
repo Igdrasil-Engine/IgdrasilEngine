@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Attributes;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Actions;
@@ -6,15 +7,22 @@ namespace IgdrasilEngine.Engine.Input.Actions;
 public class ButtonAction : IAction
 {
     public event Action<IInputDevice, object?>? Performed;
-    public event Action<IInputDevice>? Completed;
+    public event Action<IInputDevice?>? Completed;
     [SerializableField] public IActionInteraction Interaction { get; set; }
-    private bool _performing;
 
     public ButtonAction(IActionInteraction interaction)
     {
         Interaction = interaction;
-        Performed += (_, obj) => _performing = obj is not null;
-        Completed += _ => _performing = false;
+        Performed += (_, obj) =>
+        {
+            Value = true;
+            IsPerforming = obj is not null;
+        };
+        Completed += _ =>
+        {
+            Value = false;
+            IsPerforming = false;
+        };
     }
 
     
@@ -30,6 +38,8 @@ public class ButtonAction : IAction
         };
     }
 
-    public bool IsPerforming() => _performing;
+    public bool IsPerforming { get; private set; }
+
+    public object? Value { get; private set; }
     
 }

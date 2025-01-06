@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Drawables;
@@ -10,7 +11,7 @@ namespace IgdrasilEngine.Engine.Render.Components;
 public class SpriteRenderData : RenderData
 {
     public override Entity? Entity { get; internal set; }
-    [SerializableField] [ShowInInspector] public Sprite? Sprite;
+    [SerializableField, ShowInInspector] public Sprite? Sprite;
 
     public SpriteRenderData()
     {

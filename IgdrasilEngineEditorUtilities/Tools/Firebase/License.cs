@@ -32,8 +32,8 @@ public class License
     [JsonIgnore]
     public DateTime ActivationDate
     {
-        get => DateTime.FromBinary(StartTime); 
-        private set => StartTime = value.ToBinary();
+        get => DateTime.UnixEpoch.AddMilliseconds(StartTime); 
+        private set => StartTime = (long) value.Subtract(DateTime.UnixEpoch).TotalMilliseconds;
     }
     [JsonIgnore]
     public DateTime ExpirationDate => DateTime.FromBinary(StartTime).AddDays(ExpiresAfter);

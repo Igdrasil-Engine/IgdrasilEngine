@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Runtime;
 
 namespace IgdrasilEngine.Engine.ECS;

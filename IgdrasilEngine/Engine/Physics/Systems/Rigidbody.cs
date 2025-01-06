@@ -6,18 +6,18 @@ namespace IgdrasilEngine.Engine.Physics.Systems;
 
 public class Rigidbody : ECS.System
 {
-    public override void Start(Entity entity)
+    public override void OnStart(Entity entity)
     {
-        var collider = entity.GetFirstComponent<AbstractBoxCollider>();
+        var collider = entity.GetComponent<AbstractBoxCollider>();
         if (collider == null) return;
         collider.OnCollision += OnCollision;
     }
 
-    public override void Update(Entity entity, float deltaTime)
+    public override void OnUpdate(Entity entity, float deltaTime)
     {
-        var transform = entity.GetFirstComponent<Transform>();
+        var transform = entity.GetComponent<Transform>();
         if (transform == null) return;
-        var rigidbody = entity.GetFirstComponent<RigidbodyData>();
+        var rigidbody = entity.GetComponent<RigidbodyData>();
         if (rigidbody == null || rigidbody.IsStatic) return;
         var colliders = entity.GetComponents<AbstractBoxCollider>();
         if (colliders == null) return;
@@ -32,17 +32,17 @@ public class Rigidbody : ECS.System
     private static void OnCollision(Hit hit)
     {
         if (hit.Source == null) return;
-        var transform = hit.Source.GetFirstComponent<Transform>();
+        var transform = hit.Source.GetComponent<Transform>();
         if (transform == null) return;
-        var rigidbody = hit.Source.GetFirstComponent<RigidbodyData>();
+        var rigidbody = hit.Source.GetComponent<RigidbodyData>();
         if (rigidbody == null || rigidbody.IsStatic) return;
         rigidbody.Acceleration = Math.MathUtils.Reflect(rigidbody.Acceleration, hit.Normal);
         rigidbody.Velocity = Math.MathUtils.Reflect(rigidbody.Velocity, hit.Normal);
     }
 
-    public override void End(Entity entity)
+    public override void OnEnd(Entity entity)
     {
-        var collider = entity.GetFirstComponent<AbstractBoxCollider>();
+        var collider = entity.GetComponent<AbstractBoxCollider>();
         if (collider == null) return;
         collider.OnCollision -= OnCollision;
     }

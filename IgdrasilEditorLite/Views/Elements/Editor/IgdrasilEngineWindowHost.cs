@@ -3,6 +3,7 @@ using System.Windows.Interop;
 using IgdrasilEngine.Engine;
 using Silk.NET.Core.Contexts;
 using Silk.NET.Windowing;
+using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 using WindowState = Silk.NET.Windowing.WindowState;
 
 namespace IgdrasilEditorLite.Views.Elements.Editor

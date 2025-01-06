@@ -26,7 +26,7 @@ public class Scene : Collection
         while (_renderOrder.Count > 0)
         {
             var (entity, system, data) = _renderOrder.Dequeue();
-            system.Render(entity, data, viewport, delta);
+            system.OnRender(entity, data, viewport, delta);
         }
     }
 }

@@ -13,13 +13,15 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
         using var stream = new MemoryStream();
         using (var writer = new StreamWriter(stream))
         {
+            foreach (var (key, value) in container.Types)
+                writer.WriteLine($"types.{key}={value.AssemblyQualifiedName ?? value.FullName ?? value.Name}");
+            
             foreach (var guid in container.GUIDs)
             {
                 var block = container[guid];
-                writer.WriteLine($"{guid}.type={Convert.ToBase64String(
-                    System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name))}");
+                writer.WriteLine($"blocks.{guid}.type={block.Type}");
                 foreach (var (key, value) in block.References)
-                    SerializeReference($"{guid}.references.{key}", value, writer);
+                    SerializeReference($"blocks.{guid}.references.{key}", value, writer);
             }
 
             writer.Flush();
@@ -111,12 +113,33 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
         }
 
         var container = new AssetBundle();
-        foreach (var key in containerTree.Keys)
+        var tree = containerTree["types"];
+        foreach (var key in tree.Keys)
         {
-            var blockTree = containerTree[key];
-            var block = new BundleDataBlock(Guid.Parse(key), 
-                Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(blockTree["type"].Value
-                    ?? throw new FormatException()))) ?? throw new FormatException());
+            try
+            {
+                // Old style format
+                container.Types.Add(key,
+                    Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
+                        tree[key].Value
+                        ?? throw new FormatException()))) 
+                    ?? throw new FormatException());
+            }
+            catch
+            {
+                container.Types.Add(key,
+                    Type.GetType(
+                        tree[key].Value
+                        ?? throw new FormatException())
+                    ?? throw new FormatException());
+            }
+        }
+        
+        tree = containerTree["blocks"];
+        foreach (var key in tree.Keys)
+        {
+            var blockTree = tree[key];
+            var block = new BundleDataBlock(Guid.Parse(key), blockTree["type"].Value);
 
             if (blockTree.Keys.Contains("references"))
             {

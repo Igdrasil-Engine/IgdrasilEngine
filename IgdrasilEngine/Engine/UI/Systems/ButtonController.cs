@@ -14,10 +14,10 @@ namespace IgdrasilEngine.Engine.UI.Systems;
 public class ButtonController : ECS.System
 {
     private readonly Dictionary<Guid, (Action<IInputDevice, object?> call, Action<InputSystem?> connect, Action<InputSystem?> disconnect)> _actions = new();
-    public override void Start(Entity entity)
+    public override void OnStart(Entity entity)
     {
-        var transform = entity.GetFirstComponent<Transform>();
-        var button = entity.GetFirstComponent<Button>();
+        var transform = entity.GetComponent<Transform>();
+        var button = entity.GetComponent<Button>();
         if (button == null) return;
         if (transform == null) return;
         
@@ -31,10 +31,10 @@ public class ButtonController : ECS.System
         InputSystem.InputSystemChangingStarted += disconnect;
     }
 
-    public override void End(Entity entity)
+    public override void OnEnd(Entity entity)
     {
-        var transform = entity.GetFirstComponent<Transform>();
-        var button = entity.GetFirstComponent<Button>();
+        var transform = entity.GetComponent<Transform>();
+        var button = entity.GetComponent<Button>();
         if (button == null) return;
         if (transform == null) return;
         
@@ -61,7 +61,7 @@ public class ButtonController : ECS.System
         if (scene is null) return;
         var tm = Matrix3x3.Expand(transform.ToMatrix()).Inverted();
         var aabb = transform.BoundaryBox;
-        foreach (var state in scene.Cameras.Select(camera => camera.GetFirstComponent<CameraState>()))
+        foreach (var state in scene.Cameras.Select(camera => camera.GetComponent<CameraState>()))
         {
             if (state?.Viewport == null) return;
             var worldPos = state.Viewport.ScreenToWorld(pos);

@@ -21,4 +21,7 @@ public interface IRenderContext
     public void Clear(ClearBufferMask mask);
     public void DrawArrays(PrimitiveType primitiveType, int shift, uint size);
     public void DrawElements(PrimitiveType primitiveType, int shift, uint size, DrawElementsType type);
+    public IFramebuffer CreateFramebuffer(ITexture texture);
+    internal IFramebuffer CreateFramebuffer(uint id);
+    
 }

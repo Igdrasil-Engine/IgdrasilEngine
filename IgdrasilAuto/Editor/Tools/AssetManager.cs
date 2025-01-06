@@ -11,7 +11,7 @@ public static class AssetManager
 {
     public static string AssetDir = Directory.GetCurrentDirectory();
     
-    internal static readonly ResourceTree<Asset> Assets = new(null);
+    internal static readonly ResourceTree<Asset> Assets = new();
     
     public static void UpdateAssetRegistry(Func<IEnumerable<string>, int> conflictResolver)
     {
@@ -48,24 +48,14 @@ public static class AssetManager
         Assets.Remove(path => !Path.Exists(FromAssetPath(path)));
     }
 
-    public static string ToAssetPath(string path)
-    {
-        return Path.GetRelativePath(AssetDir, path);
-    }
-    public static string FromAssetPath(string path)
-    {
-        return Path.GetFullPath(path, AssetDir);
-    }
+    public static string ToAssetPath(string path) => Path.GetRelativePath(AssetDir, path);
 
-    public static YamlMappingNode? GetProperties(string path)
-    {
-        return Assets[path]?.Properties;
-    }
+    public static string FromAssetPath(string path) => Path.GetFullPath(path, AssetDir);
 
-    public static Guid? GetGuid(string path)
-    {
-        return Assets[path]?.Guid;
-    }
+    public static YamlMappingNode? GetProperties(string path) => Assets[path]?.Properties;
+
+    public static Guid? GetGuid(string path) => Assets[path]?.Guid;
+
     public static void ChangeGuid(string path, Guid guid)
     {
         if (Assets[path] == null) return;
@@ -82,7 +72,7 @@ public static class AssetManager
         Assets.Remove(file);
         File.Delete(file);
     }
-    public static void AddAsset(string path, Guid guid)
+    public static void Add(string path, Guid guid)
     {
         string hash;
         using(var stream = File.OpenRead(path))

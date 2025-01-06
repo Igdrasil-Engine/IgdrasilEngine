@@ -7,6 +7,7 @@ using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.SceneManagement;
 using Silk.NET.Windowing;
 using static IgdrasilEngine.Engine.Igdrasil;
+using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
 namespace IgdrasilEngine.Engine;
 
@@ -18,7 +19,6 @@ public static class IgdrasilLoader
     public static bool IsDebug { get; set; }
     public static string StartScene { get; set; } = "";
     public static WindowOptions Options { get; set; } = WindowOptions.Default;
-    public static RenderEngine Engine { get; set; } = RenderEngine.OpenGL;
     public static int ThreadCount { get; set; } = 8;
 
     public static void AddPackagePath(string path) => Paths.Add(path);
@@ -47,8 +47,13 @@ public static class IgdrasilLoader
             if (asset is not AssetBundle bundle)
                 Bundle.Serialize(guid, asset);
             else
+            {
+                foreach (var (key, type) in bundle.Types)
+                    Bundle.Types.Add(key, type);
+            
                 foreach (var g in bundle.GUIDs)
                     Bundle.Add(bundle[g]);
+            }
             registry.AddItem(new AssetRegistry.Item(
                 guid, 
                 rel.Replace(Path.GetExtension(path), ""), 
@@ -61,7 +66,7 @@ public static class IgdrasilLoader
 
     public static void Run(Guid entrypoint)
     {
-        Initialize(Options, Engine, ThreadCount);
+        Initialize(Options, ThreadCount);
         Unpack(entrypoint);
         Start(StartScene, !IsDebug);
     }

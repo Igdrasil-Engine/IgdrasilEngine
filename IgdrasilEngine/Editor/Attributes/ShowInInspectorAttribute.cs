@@ -1,12 +1,7 @@
 ﻿namespace IgdrasilEngine.Editor.Attributes;
 
 [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
-public class ShowInInspectorAttribute : Attribute
+public class ShowInInspectorAttribute(bool editable = true) : Attribute
 {
-    public ShowInInspectorAttribute(bool editable = true)
-    {
-        Editable = editable;
-    }
-
-    public bool Editable { get; }
+    public bool Editable { get; } = editable;
 }

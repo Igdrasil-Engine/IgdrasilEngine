@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.Exceptions;
+﻿using System.Diagnostics.CodeAnalysis;
+using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
 namespace IgdrasilEngine.Engine.Runtime.Task;
@@ -7,17 +8,19 @@ public static class TaskManager
 {
     private const double MinTpsChangeRate = 0.1;
     private const double MaxTpsChangeRate = 0.5;
-    private static Queue<ITask> _workerWaitlist = new();
+    private static readonly Queue<ITask> WorkerWaitlist = new();
     private static ThreadPool[] _workerPools;
     
-    private static Queue<ITask> _renderWaitlist = new();
-    private static List<ITask> _renderTasks = new();
-
+    private static readonly Queue<ITask> RenderWaitlist = new();
+    private static readonly List<ITask> RenderTasks = [];
     
-    private static Queue<int> _requestCycle = new();
+    private static readonly Queue<int> RequestCycle = new();
     private static (double rate, bool updated)[] _workerRates;
+    
+    
     public static void Initialize(int workerThreads)
     {
+        // TODO: Worker reworking)
         _workerPools = new ThreadPool[workerThreads];
         _workerRates = new (double, bool)[workerThreads];
         for (var i = 0; i < _workerPools.Length; i++)
@@ -50,11 +53,11 @@ public static class TaskManager
 
     public static void AddTask(ITask task)
     {
-        _workerWaitlist.Enqueue(task);
+        WorkerWaitlist.Enqueue(task);
     }
     public static void CancelTask(ITask task)
     {
-        _workerWaitlist.Remove(task);
+        WorkerWaitlist.Remove(task);
         foreach (var workerPool in _workerPools)
             workerPool.CancelTask(task);
         
@@ -73,7 +76,7 @@ public static class TaskManager
     }
     public static void AddRenderTask(ITask task)
     {
-        _renderWaitlist.Enqueue(task);
+        RenderWaitlist.Enqueue(task);
     }
     public static void AddRenderTask(Action task)
     {
@@ -82,22 +85,22 @@ public static class TaskManager
     
     public static void Update()
     {
-        _requestCycle.Clear();
+        RequestCycle.Clear();
         for (var i = 0; i < _workerPools.Length; i++)
             if (_workerPools[i].IsTasksRequested)
             {
-                _requestCycle.Enqueue(i);
+                RequestCycle.Enqueue(i);
                 _workerRates[i] = (_workerPools[i].Tps, false);
             }
 
-        while (_requestCycle.TryDequeue(out var i))
+        while (RequestCycle.TryDequeue(out var i))
         {
             var workerPool = _workerPools[i];
             if (_workerRates[i].rate < 0) continue;
-            if (!_workerWaitlist.TryDequeue(out var task)) break;
+            if (!WorkerWaitlist.TryDequeue(out var task)) break;
             workerPool.AddTask(task);
             _workerRates[i] = (_workerRates[i].rate - 1, true);
-            _requestCycle.Enqueue(i);
+            RequestCycle.Enqueue(i);
         }
         for (var i = 0; i < _workerRates.Length; i++)
             if (_workerRates[i].updated)
@@ -134,19 +137,19 @@ public static class TaskManager
 
     public static void WaitAll()
     {
-        while (_workerWaitlist.Count > 0 || _workerPools.Any(pool => !pool.IsTasksRequested))
+        while (WorkerWaitlist.Count > 0 || _workerPools.Any(pool => !pool.IsTasksRequested))
             Update();
     }
 
     public static void Wait()
     {
-        while (_workerWaitlist.Any(task => task.NeedWait) || _workerPools.Any(pool => pool.NeedWait))
+        while (WorkerWaitlist.Any(task => task.NeedWait) || _workerPools.Any(pool => pool.NeedWait))
             Update();
     }
 
     public static void RenderUpdate()
     {
-        while (_renderWaitlist.TryDequeue(out var task))
+        while (RenderWaitlist.TryDequeue(out var task))
         {
             if (task == null || task.IsExpired()) continue;
             if (task.CanExecute())
@@ -160,10 +163,10 @@ public static class TaskManager
                     throw new EngineTaskException("Exception in Render Thread", e);
                 }
             }
-            else _renderTasks.Add(task);
+            else RenderTasks.Add(task);
         }
-        _renderTasks.ForEach(task => _renderWaitlist.Enqueue(task));
-        _renderTasks.Clear();
+        RenderTasks.ForEach(task => RenderWaitlist.Enqueue(task));
+        RenderTasks.Clear();
     }
 
     private class ThreadPool

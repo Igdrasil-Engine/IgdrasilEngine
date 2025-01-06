@@ -6,9 +6,9 @@ namespace IgdrasilEngine.Engine.Tilemap.Collision;
 
 public class TilemapColliderController : ECS.System
 {
-    public override void Start(Entity entity)
+    public override void OnStart(Entity entity)
     {
-        var tilemap = entity.GetFirstComponent<Tilemap<TileWithColliders>>();
+        var tilemap = entity.GetComponent<Tilemap<TileWithColliders>>();
         if (tilemap == null) return;
         tilemap.OnTileChanged += OnTileChanged;
         foreach (var position in tilemap.GetTakenPositions())
@@ -16,9 +16,9 @@ public class TilemapColliderController : ECS.System
         
     }
 
-    public override void End(Entity entity)
+    public override void OnEnd(Entity entity)
     {
-        var tilemap = entity.GetFirstComponent<Tilemap<TileWithColliders>>();
+        var tilemap = entity.GetComponent<Tilemap<TileWithColliders>>();
         if (tilemap == null) return;
         tilemap.OnTileChanged -= OnTileChanged;
     }
@@ -59,13 +59,13 @@ public class TilemapColliderController : ECS.System
             get => _entity;
             internal set
             {
-                var transform = _entity?.GetFirstComponent<Transform>();
-                if (transform != null) transform.Changed -= OnChange;
+                var transform = _entity?.GetComponent<Transform>();
+                if (transform != null) transform.OnChange.Remove(OnChange);
 
                 _entity = value;
             
-                transform = _entity?.GetFirstComponent<Transform>();
-                if (transform is not null) transform.Changed += OnChange;
+                transform = _entity?.GetComponent<Transform>();
+                if (transform is not null) transform.OnChange.Add(OnChange);
             }
         }
         private readonly Vector2I _gridPosition;
@@ -75,7 +75,7 @@ public class TilemapColliderController : ECS.System
         {
             _gridPosition = gridPosition;
             Entity = entity;
-            _tilemap = entity?.GetFirstComponent<Tilemap<TileWithColliders>>() 
+            _tilemap = entity?.GetComponent<Tilemap<TileWithColliders>>() 
                        ?? throw new ArgumentException("Entity has no tilemap!");
             _tilemap.OnGridResize += OnChange;
             Position = collider.Position;
@@ -88,7 +88,7 @@ public class TilemapColliderController : ECS.System
         {
             get
             {
-                var transform = Entity?.GetFirstComponent<Transform>()?.ToMatrix() ?? Matrix3x3.Identity;
+                var transform = Entity?.GetComponent<Transform>()?.ToMatrix() ?? Matrix3x3.Identity;
                 Matrix3x3.Translate(ref transform, new Vector2(_gridPosition.X, _gridPosition.Y));
                 Matrix3x3.Scale(ref transform, _tilemap.GridSize);
                 return transform;

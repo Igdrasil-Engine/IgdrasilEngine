@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.ECS;
+﻿using IgdrasilEngine.Engine.Attributes;
+using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
@@ -7,6 +8,7 @@ using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.Physics.Components;
 
+[Serializable, LimitCount]
 public abstract class AbstractBoxCollider : RectBVH2DTransform<AbstractBoxCollider>, ITransformable
 {
     protected abstract Matrix3x3 BaseTransform { get; }
@@ -18,7 +20,7 @@ public abstract class AbstractBoxCollider : RectBVH2DTransform<AbstractBoxCollid
     private Vector2 _position = Vector2.Zero;
     private float _rotation;
 
-    public event Action<Hit> OnCollision;
+    public GameEvent<Hit> OnCollision;
 
     
     public Vector2 Center
@@ -27,7 +29,7 @@ public abstract class AbstractBoxCollider : RectBVH2DTransform<AbstractBoxCollid
         set
         {
             _center = value;
-            OnChange();
+            OnChangeInvoker();
         }
     }
 
@@ -37,7 +39,7 @@ public abstract class AbstractBoxCollider : RectBVH2DTransform<AbstractBoxCollid
         set
         {
             _scale = value;
-            OnChange();
+            OnChangeInvoker();
         }
     }
     public Vector2 Position
@@ -46,7 +48,7 @@ public abstract class AbstractBoxCollider : RectBVH2DTransform<AbstractBoxCollid
         set
         {
             _position = value;
-            OnChange();
+            OnChangeInvoker();
         }
     }
 
@@ -56,7 +58,7 @@ public abstract class AbstractBoxCollider : RectBVH2DTransform<AbstractBoxCollid
         set
         {
             _rotation = value;
-            OnChange();
+            OnChangeInvoker();
         }
     }
 
@@ -114,8 +116,9 @@ public abstract class AbstractBoxCollider : RectBVH2DTransform<AbstractBoxCollid
         _buffer.Clear();
     }
 
-    private void OnChange()
+    protected void OnChangeInvoker()
     {
         Location?.Relocate();
+        OnChange.Invoke(this);
     }
 }

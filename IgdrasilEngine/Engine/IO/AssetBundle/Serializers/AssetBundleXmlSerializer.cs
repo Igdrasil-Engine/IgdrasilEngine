@@ -5,26 +5,38 @@ using IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
-public class AssetBundleXmlSerializer : IAssetBundleSerializer
+public class AssetBundleXmlSerializer(SaveOptions options = SaveOptions.None) : IAssetBundleSerializer
 {
-
-    public AssetBundleXmlSerializer() { }
 
     public byte[] Serialize(AssetBundle container)
     {
         var xml = new XDocument();
-        var containerXml = new XElement("container");
+        var typesXml = new XElement("types");
+        var blocksXml = new XElement("blocks");
+        
+        var containerXml = new XElement("bundle");
+        containerXml.Add(typesXml);
+        containerXml.Add(blocksXml);
         xml.Add(containerXml);
+
+        foreach (var (key, value) in container.Types)
+        {
+            var element = new XElement("type");
+            element.Add(new XAttribute("name", key));
+            element.Add(value.AssemblyQualifiedName ?? value.FullName ?? value.Name);
+            typesXml.Add(element);
+        }
+
+
 
         foreach (var guid in container.GUIDs)
         {
             var block = container[guid];
             var blockXml = new XElement("block");
-            containerXml.Add(blockXml);
+            blocksXml.Add(blockXml);
             
             blockXml.Add(new XAttribute("guid", guid));
-            blockXml.Add(new XAttribute("type", Convert.ToBase64String(
-                System.Text.Encoding.UTF8.GetBytes(block.Type.AssemblyQualifiedName ?? block.Type.FullName ?? block.Type.Name))));
+            blockXml.Add(new XAttribute("type", block.Type));
 
             foreach (var (key, value) in block.References)
             { 
@@ -36,7 +48,7 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
 
         using var memoryStream = new MemoryStream();
         using (var writer = new StreamWriter(memoryStream))
-            xml.Save(writer);
+            xml.Save(writer, options);
             
         return memoryStream.ToArray();
     }
@@ -87,17 +99,35 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
 
         var container = new AssetBundle();
         var root = xml.DocumentElement;
-        if (root is not { Name: "container" }) return null;
+        if (root is not { Name: "bundle" }) return null;
 
-        foreach (XmlElement blockXml in root)
+        foreach (var typeXml in root["types"].Cast<XmlElement>().Where(typeXml => typeXml.Name == "type"))
+            try
+            {
+                // Old style format
+                container.Types.Add(
+                    typeXml.Attributes.GetNamedItem("name")?.Value
+                    ?? throw new XmlException("Type without name attribute!"),
+                    Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
+                                     typeXml.InnerText))
+                                 ?? throw new XmlException("Type without value!")));
+            }
+            catch
+            {
+                container.Types.Add(
+                    typeXml.Attributes.GetNamedItem("name")?.Value
+                    ?? throw new XmlException("Type without name attribute!"),
+                    Type.GetType(typeXml.InnerText ?? throw new XmlException("Block without type attribute!")));
+            }
+
+
+        foreach (XmlElement blockXml in root["blocks"])
             if (blockXml.Name == "block")
             {
                 var block = new BundleDataBlock(Guid.Parse(
                         blockXml.Attributes.GetNamedItem("guid")?.Value
                         ?? throw new XmlException("Block without guid attribute!")),
-                    Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
-                        blockXml.Attributes.GetNamedItem("type")?.Value ??
-                        throw new XmlException("Block without type attribute!")))) ??
+                    blockXml.Attributes.GetNamedItem("type")?.Value ??
                     throw new XmlException("Block without type attribute!"));
                 container.Add(block);
 
@@ -133,9 +163,7 @@ public class AssetBundleXmlSerializer : IAssetBundleSerializer
                 referenceXml.FirstChild?.Value 
                 ?? throw new XmlException("Reference without value!"),
                 CultureInfo.InvariantCulture)),
-            "String" => new StringReference(
-                referenceXml.FirstChild?.Value 
-                ?? throw new XmlException("Reference without value!")),
+            "String" => new StringReference(referenceXml.FirstChild?.Value ?? ""),
             "UnsignedNumber" => new UnsignedNumberReference(ulong.Parse(
                 referenceXml.FirstChild?.Value 
                 ?? throw new XmlException("Reference without value!"),

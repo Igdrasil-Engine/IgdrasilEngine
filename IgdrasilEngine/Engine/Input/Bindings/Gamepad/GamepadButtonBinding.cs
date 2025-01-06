@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
+using IgdrasilEngine.Engine.Attributes;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Gamepad;

@@ -62,7 +62,7 @@ public class AssetPacker
         PackInBundle(registry, registryGuid);
         foreach (var (name, bundle) in Buffer)
             File.WriteAllBytes($"{directory}/{name}.bin", serializer.Serialize(bundle));
-
+        
         if (CompileShaders)
         {
             _gl.Dispose();
@@ -85,8 +85,13 @@ public class AssetPacker
         if (data is not AssetBundle bundle)
             selected.Serialize(guid, data);
         else
+        {
+            foreach (var (key, type) in bundle.Types)
+                selected.Types.Add(key, type);
+            
             foreach (var g in bundle.GUIDs)
                 selected.Add(bundle[g]);
+        }
     }
 
     public static object? GetAsset(string path, out string name)
