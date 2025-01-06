@@ -32,8 +32,8 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
 
     [SerializableField] private readonly Dictionary<string, int> _tileNames = new();
     [SerializableField] private readonly Dictionary<int, T> _tiles = new();
-    [SerializableField] private readonly Dictionary<Vector2I, int> _tilemap = new();
-    private readonly Dictionary<Vector2I, Dictionary<string, object>> _data = new();
+    [SerializableField] private readonly Dictionary<Vector3I, int> _tilemap = new();
+    private readonly Dictionary<Vector3I, Dictionary<string, object>> _data = new();
     
     private readonly TilemapDrawable<T> _drawable;
     [SerializableField] private Vector2 _boxMin;
@@ -43,7 +43,7 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     [SerializableField] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
     [SerializableField] public BlendingFactor DestinationBlend = BlendingFactor.OneMinusSrcAlpha;
     
-    public event Action<Tilemap<T>, Vector2I, bool>? OnTileChanged;
+    public event Action<Tilemap<T>, Vector3I, bool>? OnTileChanged;
     public event Action? OnGridResize;
 
     public Tilemap()
@@ -83,13 +83,13 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         return _tiles.GetValueOrDefault(id);
     }
 
-    public void SetTile(Vector2I position, string tileName)
+    public void SetTile(Vector3I position, string tileName)
     {
         if (!_tileNames.TryGetValue(tileName, out var value)) return;
         SetTile(position, value);
         
     }
-    public void SetTile(Vector2I position, int id)
+    public void SetTile(Vector3I position, int id)
     {
         if (_tilemap.ContainsKey(position))
             RemoveTile(position);
@@ -108,30 +108,30 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         _boxMax.X = MathF.Max(_boxMax.X, pos.X + GridSize.X);
         _boxMax.Y = MathF.Max(_boxMax.Y, pos.Y + GridSize.Y);
     }
-    public void RemoveTile(Vector2I position)
+    public void RemoveTile(Vector3I position)
     {
         OnTileChanged?.Invoke(this, position, false);
         _tilemap.Remove(position);
         _data.Remove(position);
     }
-    public bool HasTile(Vector2I position)
+    public bool HasTile(Vector3I position)
     {
         return _tilemap.ContainsKey(position);
     }
-    public int GetTileID(Vector2I position)
+    public int GetTileID(Vector3I position)
     {
         return _tilemap.GetValueOrDefault(position);
     }
-    public T? GetTile(Vector2I position)
+    public T? GetTile(Vector3I position)
     {
         return _tiles.GetValueOrDefault(GetTileID(position));
     }
-    public Dictionary<string, object>? GetTileData(Vector2I position)
+    public Dictionary<string, object>? GetTileData(Vector3I position)
     {
         return _data.TryGetValue(position, out var data) ? data : null;
     }
 
-    public IEnumerable<Vector2I> GetTakenPositions()
+    public IEnumerable<Vector3I> GetTakenPositions()
     {
         return _tilemap.Keys;
     }
@@ -150,13 +150,13 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     void IAssetSerializable.Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
     {
         block.References.Add("Data", new ArrayReference(_data.Select(pair => bundle.GenerateReference(
-            new KeyValuePair<Vector2I, TileData>(pair.Key, new TileData(pair.Value)), blocks)).ToList()));
+            new KeyValuePair<Vector3I, TileData>(pair.Key, new TileData(pair.Value)), blocks)).ToList()));
     }
 
     void IAssetSerializable.Deserialize(BundleDataBlock block, AssetBundle bundle, IDictionary<Guid, object> objects)
     {
-        var dictionary = block.References["Data"].Get(typeof(Dictionary<Vector2I, TileData>), 
-            guid => bundle.Deserialize(guid, objects)) as Dictionary<Vector2I, TileData>;
+        var dictionary = block.References["Data"].Get(typeof(Dictionary<Vector3I, TileData>), 
+            guid => bundle.Deserialize(guid, objects)) as Dictionary<Vector3I, TileData>;
         foreach (var (key, tileData) in dictionary)
             _data[key] = tileData.Data;
     }

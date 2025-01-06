@@ -265,7 +265,7 @@ public class AssetBundleTests
             }));
         for (var y = -3; y <= 3; y++)
         for (var x = -3; x <= 3; x++)
-            tilemap.SetTile(new Vector2I(x, y), (x + y) % 2 == 0 ? "coin" : "bottle");
+            tilemap.SetTile(new Vector3I(x, y, 0), (x + y) % 2 == 0 ? "coin" : "bottle");
         tilemapEntity.AddComponent(tilemap);
         collection1.Entities.Add(tilemapEntity);
         collection1.Systems.Add(new TilemapColliderController());

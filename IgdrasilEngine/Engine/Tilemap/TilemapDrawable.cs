@@ -13,7 +13,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
 {
     private readonly Tilemap<T> _tilemap;
     
-    private readonly Dictionary<int, Queue<Vector2I>> _generator = new();
+    private readonly Dictionary<int, Queue<Vector3I>> _generator = new();
     private readonly uint[] _triangles = new uint[6];
     private readonly float[] _data = new float[16];
 
@@ -52,7 +52,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         {
             var id = _tilemap.GetTileID(position);
             if (!_generator.ContainsKey(id))
-                _generator.Add(id, new Queue<Vector2I>());
+                _generator.Add(id, new Queue<Vector3I>());
             _generator[id].Enqueue(position);
         }
 
@@ -82,7 +82,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                         (pos.Y + (b0 ? 0 : 1) - 0.5f) * _tilemap.GridSize.Y
                     );
                     var tp = state.Transform * new Vector3(p.X, p.Y, 1);
-                    tp.Z = state.ZIndex;
+                    tp.Z = state.ZIndex + pos.Z;
                     tp = viewport.WorldToView(tp);
                     if (outside
                         && viewport.View.Min.X - 1 <= tp.X

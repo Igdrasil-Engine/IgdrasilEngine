@@ -23,7 +23,7 @@ public class TilemapColliderController : ECS.System
         tilemap.OnTileChanged -= OnTileChanged;
     }
 
-    private static void OnTileChanged(Tilemap<TileWithColliders> tilemap, Vector2I position, bool placed)
+    private static void OnTileChanged(Tilemap<TileWithColliders> tilemap, Vector3I position, bool placed)
     {
         var tile = tilemap.GetTile(position)!;
         var data = tilemap.GetTileData(position)!;
@@ -34,7 +34,7 @@ public class TilemapColliderController : ECS.System
             {
                 colliders[i] = new Collider(
                     tile.Colliders[i],
-                    position,
+                    new Vector2I(position.X, position.Y),
                     tilemap.Entity
                 );
                 Physics.Physics.AddCollider(colliders[i]);
