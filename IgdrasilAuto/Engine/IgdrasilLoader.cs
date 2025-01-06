@@ -47,8 +47,13 @@ public static class IgdrasilLoader
             if (asset is not AssetBundle bundle)
                 Bundle.Serialize(guid, asset);
             else
+            {
+                foreach (var (key, type) in bundle.Types)
+                    Bundle.Types.Add(key, type);
+            
                 foreach (var g in bundle.GUIDs)
                     Bundle.Add(bundle[g]);
+            }
             registry.AddItem(new AssetRegistry.Item(
                 guid, 
                 rel.Replace(Path.GetExtension(path), ""), 

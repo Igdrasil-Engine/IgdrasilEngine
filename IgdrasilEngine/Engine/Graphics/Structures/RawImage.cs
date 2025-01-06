@@ -20,10 +20,17 @@ public struct RawImage
 
     public RawImage(uint width, uint height, byte[] data)
     {
-        Parameters = new List<Parameter>();
+        Parameters = [];
         Width = width;
         Height = height;
         Data = data;
+    }
+    public RawImage(uint width, uint height)
+    {
+        Parameters = [];
+        Width = width;
+        Height = height;
+        Data = new byte[width * height * 4];
     }
 
     public RawImage(Stream stream)
@@ -31,7 +38,7 @@ public struct RawImage
         var image = ImageResult.FromStream(stream, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
         if (image == null)
             throw new IOException("Failed to load image!");
-        Parameters = new List<Parameter>();
+        Parameters = [];
         Width = (uint)image.Width;
         Height = (uint)image.Height;
         Data = image.Data;

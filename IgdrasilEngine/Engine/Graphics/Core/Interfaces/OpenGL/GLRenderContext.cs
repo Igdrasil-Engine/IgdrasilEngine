@@ -82,4 +82,14 @@ public class GLRenderContext : IRenderContext
             _gl.DrawElements(primitiveType, size, type, (void*)shift);
         }
     }
+
+    public IFramebuffer CreateFramebuffer(ITexture texture)
+    { 
+        var id = _gl.GenFramebuffer();
+        _gl.BindFramebuffer(FramebufferTarget.Framebuffer, id);
+        texture.Bind();
+        return new GLFramebuffer(_gl, null, id);
+    }
+
+    public IFramebuffer CreateFramebuffer(uint id) => new GLFramebuffer(_gl, null, id);
 }

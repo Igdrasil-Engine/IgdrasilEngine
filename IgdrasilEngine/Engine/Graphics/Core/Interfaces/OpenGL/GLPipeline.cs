@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.Physics.Components;
+﻿using System.Drawing;
+using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using Silk.NET.OpenGL;
@@ -53,9 +54,12 @@ public class GLPipeline : IGraphicsPipeline
         
             var viewport = state.Viewport;
             if (viewport == null) return;
+            state.Texture?.Bind();
+            _gl.Viewport(new Size(viewport.ViewRect.X, viewport.ViewRect.Y));
             viewport.Transform = transform;
             viewport.StartRender();
             scene.Render(viewport, delta);
+            state.Texture?.Unbind();
         }
     }
 

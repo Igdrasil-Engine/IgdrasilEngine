@@ -1,5 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
+using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
@@ -13,7 +14,7 @@ namespace IgdrasilEngine.Engine.Graphics.Structures;
 [Serializable]
 public class Viewport
 {
-    private Vector2I _viewRect= new(1280, 720);
+    private Vector2I _viewRect = new(1280, 720);
     private Box3 _view;
     private ICameraProjection? _projection;
 
@@ -26,7 +27,10 @@ public class Viewport
             _viewRect = value;
             if (!RecomputeView) return;
             var size = View.HalfSize;
-            size.Y = size.X * _viewRect.Y / _viewRect.X;
+            var maxRect = int.Max(_viewRect.X, _viewRect.Y);
+            var maxSize = float.Max(size.X, size.Y);
+            size.X = maxSize * _viewRect.X / maxRect;
+            size.Y = maxSize * _viewRect.Y / maxRect;
             var center = View.Center;
             View = new Box3(center - size, center + size);
         }
@@ -81,11 +85,13 @@ public class Viewport
     }
 
     public Viewport(CameraProjections projection, 
-        Vector2I screenSize, float width, float minZ, float maxZ)
+        Vector2I screenSize, float size, float minZ, float maxZ)
     {
         ViewRect = screenSize;
-        width *= 0.5f;
-        var height = width * screenSize.Y / screenSize.X;
+        size *= 0.5f;
+        var maxSize = int.Max(screenSize.X, screenSize.Y);
+        var width = size * screenSize.X / maxSize;
+        var height = size * screenSize.Y / maxSize;
         View = new Box3(-width, -height, minZ, width, height, maxZ);
         Projection = projection;
     }

@@ -2,15 +2,16 @@
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Box;
-using IgdrasilEngine.Engine.Math.Matrices;
+using IgdrasilEngine.Engine.Render.Structures;
 
 namespace IgdrasilEngine.Engine.Render.Components;
 
-[Serializable, LimitCount]
+[Serializable]
 public class CameraState : Component
 {
     public override Entity? Entity { get; internal set; }
-    [SerializableField] [ShowInInspector] public Viewport? Viewport;
+    [SerializableField, ShowInInspector] public Viewport? Viewport;
+    [SerializableField, ShowInInspector] public RenderTexture? Texture;
 }
