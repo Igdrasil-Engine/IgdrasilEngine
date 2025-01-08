@@ -14,13 +14,19 @@ public class ButtonAction : IAction<bool>
         Interaction = interaction;
         Performed += (_, obj) =>
         {
-            Value = true;
-            IsPerforming = obj;
+            lock (this)
+            {
+                Value = true;
+                IsPerforming = obj;
+            }
         };
         Completed += _ =>
         {
-            Value = false;
-            IsPerforming = false;
+            lock (this)
+            {
+                Value = false;
+                IsPerforming = false;
+            }
         };
     }
 
@@ -29,7 +35,7 @@ public class ButtonAction : IAction<bool>
     {
         binding.Changed += (index, o) =>
         {
-            if (InputSystem.CurrentMapping != null && mapping != InputSystem.CurrentMapping) return;
+            if (!InputSystem.ActiveMappings.Contains(mapping)) return;
             if (o) Interaction.Perform(index, o, Performed);
             else Interaction.Complete(index, Completed);
         };

@@ -14,7 +14,18 @@ public class MouseMoveBinding : IBinding<Vector2>
 
     private void MouseMove(IMouse mouse, System.Numerics.Vector2 pos)
     {
-        Changed?.Invoke(mouse, new Vector2(pos.X, pos.Y));
+        int sizeX, sizeY;
+        if (Igdrasil.Window != null)
+        {
+            sizeX = Igdrasil.Window.Window.Size.X;
+            sizeY = Igdrasil.Window.Window.Size.Y;
+        }
+        else
+        {
+            sizeX = 1280;
+            sizeY = 720;
+        }
+        Changed?.Invoke(mouse, new Vector2(pos.X / sizeX, pos.Y / sizeY));
     }
 
     public event Action<IInputDevice, Vector2>? Changed;

@@ -7,6 +7,7 @@ using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.IO.Serializables;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Utils;
 using Silk.NET.OpenGL;
@@ -134,6 +135,29 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     public IEnumerable<Vector3I> GetTakenPositions()
     {
         return _tilemap.Keys;
+    }
+
+    public Vector3I? WorldToTilemap(Vector2 worldPosition, int z)
+    {
+        var mtx = Entity?.GetComponent<Transform>()?.ToMatrix().Inverted();
+        if (!mtx.HasValue) return null;
+        var pos = mtx.Value * new Vector3(worldPosition);
+        return new Vector3I(
+            (int) float.Round(pos.X / GridSize.X),
+            (int) float.Round(pos.Y / GridSize.Y),
+            z
+        );
+    }
+    public Vector2? TilemapToWorld(Vector3I tilePosition)
+    {
+        var mtx = Entity?.GetComponent<Transform>()?.ToMatrix();
+        if (!mtx.HasValue) return null;
+        var pos = mtx.Value * new Vector3(
+            tilePosition.X * GridSize.X,
+            tilePosition.Y * GridSize.Y,
+            1
+        );
+        return new Vector2(pos.X, pos.Y);
     }
 
     

@@ -23,7 +23,7 @@ public class InputSystem : GameObject
     
     public static event Action<IInputDevice>? DeviceConnected;
     public static event Action<IInputDevice>? DeviceDisconnected;
-    public static string? CurrentMapping { get; set; } = null;
+    public static List<string> ActiveMappings { get; } = [];
 
     public static InputSystem? ActiveInputSystem
     {

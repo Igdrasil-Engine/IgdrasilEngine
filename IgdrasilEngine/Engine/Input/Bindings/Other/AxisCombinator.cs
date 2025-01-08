@@ -1,6 +1,6 @@
 ﻿using Silk.NET.Input;
 
-namespace IgdrasilEngine.Engine.Input.Bindings.Combinator;
+namespace IgdrasilEngine.Engine.Input.Bindings.Other;
 
 public class AxisCombinator : IBinding<float>
 {

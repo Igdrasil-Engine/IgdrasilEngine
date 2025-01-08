@@ -13,13 +13,19 @@ public class ValueAction<T> : IAction<T>
         Interaction = interaction;
         Performed += (_, obj) =>
         {
-            Value = obj;
-            IsPerforming = true;
+            lock (this)
+            {
+                Value = obj;
+                IsPerforming = true;
+            }
         };
         Completed += _ =>
         {
-            Value = default;
-            IsPerforming = false;
+            lock (this)
+            {
+                Value = default;
+                IsPerforming = false;
+            }
         };
         InputSystem.Update += () =>
         {
@@ -33,8 +39,7 @@ public class ValueAction<T> : IAction<T>
     {
         binding.Changed += (id, o) =>
         {
-            if (InputSystem.CurrentMapping != null && mapping != InputSystem.CurrentMapping) return;
-            
+            if (!InputSystem.ActiveMappings.Contains(mapping)) return;
             Interaction.Perform(id, o, Performed);
         };
     }

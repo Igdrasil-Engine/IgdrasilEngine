@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.Input;
 
-namespace IgdrasilEngine.Engine.Input.Bindings.Combinator;
+namespace IgdrasilEngine.Engine.Input.Bindings.Other;
 
 public class Vector2Combinator : IBinding<Vector2>
 {  

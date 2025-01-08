@@ -28,7 +28,7 @@ public class Collection : GameObject
     {
         foreach (var system in Systems)
         {
-            TaskManager.AddTask(() => system.OnStartScene());
+            TaskManager.AddTask(() => system.OnStartScene(), true);
             ExecuteForAllEntities(
                 entity => TaskManager.AddTask(() =>
                 {
@@ -50,14 +50,19 @@ public class Collection : GameObject
     public void Update(float delta)
     {
         foreach (var system in Systems)
+        {
+            TaskManager.AddTask(() => system.OnUpdateScene(delta), true);
             ExecuteForAllEntities(
-                entity => TaskManager.AddTask(() => {
+                entity => TaskManager.AddTask(() =>
+                {
                     var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
                     if (_status.TryGetValue(tuple, out var value) && value) return;
                     _status[tuple] = true;
                     system.OnUpdate(entity, delta);
                     _status[tuple] = false;
                 }, true), false);
+        }
+
         foreach (var (_, collection) in Collections)
             collection.Update(delta);
     }
@@ -80,7 +85,7 @@ public class Collection : GameObject
         foreach (var system in Systems)
         {
             ExecuteForAllEntities(entity => TaskManager.AddTask(() => system.OnEnd(entity), true), false);
-            TaskManager.AddTask(() => system.OnEndScene());
+            TaskManager.AddTask(() => system.OnEndScene(),true);
         }
 
         foreach (var entity in Entities)

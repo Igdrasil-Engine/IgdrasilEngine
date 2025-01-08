@@ -92,10 +92,7 @@ public class Sprite : IDrawable, ITransformable
         Igdrasil.RemoveLoadingTask(_task);
     }
 
-    public Box2 GetBounds()
-    {
-        return new Box2(-0.5f, -0.5f, 0.5f, 0.5f);
-    }
+    public Box2 GetBounds() => new(-0.5f, -0.5f, 0.5f, 0.5f);
 
     private class SpriteLoadingTask : GraphicsLoadingTask
     {
@@ -119,11 +116,10 @@ public class Sprite : IDrawable, ITransformable
             }, BufferUsageARB.StaticDraw);
         
             Triangles = Igdrasil.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
-            Triangles.Load(new uint[]
-            {
+            Triangles.Load([
                 0, 1, 3,   // first triangle
                 1, 2, 3    // second triangle
-            }, BufferUsageARB.StaticDraw);
+            ], BufferUsageARB.StaticDraw);
             Loaded = true;
         }
 

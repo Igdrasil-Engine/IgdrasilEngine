@@ -17,7 +17,18 @@ public class MouseClickBinding : IBinding<Vector2>
     private void Click(IMouse mouse, MouseButton button, System.Numerics.Vector2 pos)
     {
         if (Button != button) return;
-        Changed?.Invoke(mouse, new Vector2(pos.X, pos.Y));
+        int sizeX, sizeY;
+        if (Igdrasil.Window != null)
+        {
+            sizeX = Igdrasil.Window.Window.Size.X;
+            sizeY = Igdrasil.Window.Window.Size.Y;
+        }
+        else
+        {
+            sizeX = 1280;
+            sizeY = 720;
+        }
+        Changed?.Invoke(mouse, new Vector2(pos.X / sizeX, pos.Y / sizeY));
     }
     
 

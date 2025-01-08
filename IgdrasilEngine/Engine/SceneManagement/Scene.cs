@@ -9,9 +9,10 @@ namespace IgdrasilEngine.Engine.SceneManagement;
 
 public class Scene : Collection
 {
-    public List<Entity> Cameras { get; } = new();
-    
-    
+    public List<Entity> Cameras { get; } = [];
+    public Entity? ScreenCamera => Cameras.LastOrDefault(entity => entity.GetComponents<CameraState>().Any(state => state.Texture == null), null);
+
+
     public readonly RectBVH2D<Transform> Transforms = new();
     private readonly PriorityQueue<(Entity, ECS.System, RenderData), float> _renderOrder = new();
 
