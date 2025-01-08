@@ -6,6 +6,8 @@ namespace IgdrasilEngine.Engine.Input.Bindings.Gamepad;
 public class GamepadThumbstickBinding : IBinding<Vector2>
 {
     public int ThumbstickIndex;
+    public float ThumbstickThreshold = 1e-5f;
+    
     public GamepadThumbstickBinding(int thumbstickIndex)
     {
         ThumbstickIndex = thumbstickIndex;
@@ -17,8 +19,9 @@ public class GamepadThumbstickBinding : IBinding<Vector2>
     private void OnThumbstickMoved(IGamepad gamepad, Thumbstick thumbstick)
     {
         if (thumbstick.Index != ThumbstickIndex) return;
+        if (thumbstick.Position < ThumbstickThreshold) 
+            Changed?.Invoke(gamepad, Vector2.Zero);
         Changed?.Invoke(gamepad, new Vector2(thumbstick.X, thumbstick.Y));
-        
     }
 
     public event Action<IInputDevice, Vector2>? Changed;
