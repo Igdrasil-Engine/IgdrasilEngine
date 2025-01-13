@@ -23,8 +23,8 @@ public class Random
         var s0 = _state0;
         var s1 = _state1 ^ s0;
 
-        _state0 = (s0 << 55 | s0 >> 64 - 55) ^ s1 ^ s1 << 14;
-        _state1 = s1 << 36 | s1 >> 64 - 36;
+        _state0 = (s0 << 55 | s0 >> 9) ^ s1 ^ s1 << 14;
+        _state1 = s1 << 36 | s1 >> 28;
 
         return _state0 + _state1;
     }

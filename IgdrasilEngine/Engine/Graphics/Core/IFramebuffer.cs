@@ -5,9 +5,15 @@ namespace IgdrasilEngine.Engine.Graphics.Core;
 
 public interface IFramebuffer : IDisposable
 {
-    public static IFramebuffer? Screen => Igdrasil.Context?.CreateFramebuffer(0, 
-        new Vector2I(Igdrasil.Window.Window.Size.X, Igdrasil.Window.Window.Size.Y));
-    
+    public static IFramebuffer? Screen
+    {
+        get
+        {
+            return Igdrasil.Context?.CreateFramebuffer(0, () => 
+                new Vector2I(Igdrasil.Window.Window.Size.X, Igdrasil.Window.Window.Size.Y));
+        }
+    }
+
     public ITexture? Texture { get; }
     public void Bind();
 }

@@ -57,7 +57,7 @@ public class GLPipeline : IGraphicsPipeline
                 viewport.Transform = transform;
                 viewport.StartRender();
                 scene.Render(viewport, delta);
-                state.Texture?.Unbind();
+                IFramebuffer.Screen?.Bind();
             }
         }
     }

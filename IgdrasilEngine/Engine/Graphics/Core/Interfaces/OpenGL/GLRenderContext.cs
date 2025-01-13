@@ -92,9 +92,11 @@ public class GLRenderContext : IRenderContext
         var texture = _textureBuffer[textureName];
         texture.Bind();
         return new GLFramebuffer(_gl, 
-            (GLTexture)texture, new Vector2I((int) texture.Width, (int) texture.Height), id);
+            (GLTexture)texture, 
+            () => new Vector2I((int) texture.Width, (int) texture.Height),
+            id);
     }
 
-    public IFramebuffer CreateFramebuffer(uint id, Vector2I viewportSize) => 
+    public IFramebuffer CreateFramebuffer(uint id, Func<Vector2I> viewportSize) => 
         new GLFramebuffer(_gl, null, viewportSize, id);
 }

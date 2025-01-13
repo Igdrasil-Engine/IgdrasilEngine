@@ -14,6 +14,13 @@ public static class UID
         try { exclude.Add(id); } catch { /*ignored*/ }
         return id;
     }
+    public static long GenerateLong(IEnumerable<long> exclude)
+    {
+        var id = Random.NextLong();
+        while (exclude.Contains(id)) 
+            id = Random.NextLong();
+        return id;
+    }
     public static long GenerateLong() => GenerateLong(LongExclude);
     public static void ResetLong() => LongExclude.Clear();
     
@@ -24,6 +31,13 @@ public static class UID
         while (exclude.Contains(id)) 
             id = Random.NextInt();
         try { exclude.Add(id); } catch { /*ignored*/ }
+        return id;
+    }
+    public static int GenerateInt(IEnumerable<int> exclude)
+    {
+        var id = Random.NextInt();
+        while (exclude.Contains(id)) 
+            id = Random.NextInt();
         return id;
     }
     public static int GenerateInt() => GenerateInt(IntExclude);

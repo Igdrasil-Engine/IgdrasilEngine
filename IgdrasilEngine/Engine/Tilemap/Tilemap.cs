@@ -10,31 +10,46 @@ using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.Structures;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Tilemap;
 
 public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
 {
-    private Vector2 _gridSize = new(1, 1);
     [SerializableField] public override Entity? Entity { get; internal set; }
 
+    private Vector2 _gridSize = Vector2.One;
     [SerializableField]
     [ShowInInspector]
     public Vector2 GridSize
     {
         get => _gridSize;
-        set
-        {
+        set {
             _gridSize = value;
             OnGridResize?.Invoke();
         }
     }
+    
+    private Vector3I _chunkSize = new(64, 64, 64);
+    [SerializableField]
+    [ShowInInspector]
+    public Vector3I ChunkSize
+    {
+        get => _chunkSize;
+        set {
+            _chunkSize = value;
+            _tilemap.GridSize = ChunkSize;
+            _data.GridSize = ChunkSize;
+            OnChunkResize?.Invoke();
+        }
+    }
 
     [SerializableField] private readonly Dictionary<string, int> _tileNames = new();
+    [SerializableField] private readonly Dictionary<int, string> _tileMasks = new();
     [SerializableField] private readonly Dictionary<int, T> _tiles = new();
-    [SerializableField] private readonly Dictionary<Vector3I, int> _tilemap = new();
-    private readonly Dictionary<Vector3I, Dictionary<string, object>> _data = new();
+    [SerializableField] private readonly ChunkedDictionary3DI<int> _tilemap = new();
+    private readonly ChunkedDictionary3DI<Dictionary<string, object>> _data = new();
     
     private readonly TilemapDrawable<T> _drawable;
     [SerializableField] private Vector2 _boxMin;
@@ -46,6 +61,7 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     
     public event Action<Tilemap<T>, Vector3I, bool>? OnTileChanged;
     public event Action? OnGridResize;
+    public event Action? OnChunkResize;
 
     public Tilemap()
     {
@@ -56,7 +72,7 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
 
     public void AddTileToTilemap(string name, T tile)
     {
-        var uid = UID.GenerateInt(_tiles.Keys);
+        var uid = UID.GenerateInt(_tiles.Keys.Append(0));
         _tiles[uid] = tile;
         _tileNames[name] = uid;
     }
@@ -75,6 +91,11 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     {
         return _tileNames.GetValueOrDefault(tileName);
     }
+    public string? GetTileName(int tileId) => 
+        _tileMasks.TryGetValue(tileId, out var tileName) ? tileName : null;
+    public string? GetTileName(Vector3I pos) => 
+        _tileMasks.TryGetValue(GetTileID(pos), out var tileName) ? tileName : null;
+
     public T? GetTile(string tileName)
     {
         return _tiles.GetValueOrDefault(GetTileID(tileName));
@@ -90,50 +111,46 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         SetTile(position, value);
         
     }
+
     public void SetTile(Vector3I position, int id)
     {
         if (_tilemap.ContainsKey(position))
             RemoveTile(position);
-        
+
         _tilemap.Add(position, id);
         _data.Add(position, new Dictionary<string, object>());
         OnTileChanged?.Invoke(this, position, true);
-        
+
         var pos = new Vector2(
             GridSize.X * (position.X - 0.5f),
             GridSize.Y * (position.Y - 0.5f)
         );
-        
+
         _boxMin.X = MathF.Min(_boxMin.X, pos.X);
         _boxMin.Y = MathF.Min(_boxMin.Y, pos.Y);
         _boxMax.X = MathF.Max(_boxMax.X, pos.X + GridSize.X);
         _boxMax.Y = MathF.Max(_boxMax.Y, pos.Y + GridSize.Y);
     }
+
     public void RemoveTile(Vector3I position)
     {
         OnTileChanged?.Invoke(this, position, false);
         _tilemap.Remove(position);
         _data.Remove(position);
     }
-    public bool HasTile(Vector3I position)
-    {
-        return _tilemap.ContainsKey(position);
-    }
-    public int GetTileID(Vector3I position)
-    {
-        return _tilemap.GetValueOrDefault(position);
-    }
-    public T? GetTile(Vector3I position)
-    {
-        return _tiles.GetValueOrDefault(GetTileID(position));
-    }
-    public Dictionary<string, object>? GetTileData(Vector3I position)
-    {
-        return _data.TryGetValue(position, out var data) ? data : null;
-    }
 
-    public IEnumerable<Vector3I> GetTakenPositions()
+    public bool HasTile(Vector3I position) => _tilemap.ContainsKey(position);
+    public int GetTileID(Vector3I position) => _tilemap.GetValueOrDefault(position);
+
+    public T? GetTile(Vector3I position) => _tiles.GetValueOrDefault(GetTileID(position));
+
+    public Dictionary<string, object>? GetTileData(Vector3I position) => _data.TryGetValue(position, out var data) ? data : null;
+
+    public IEnumerable<Vector3I> GetTakenPositions() => _tilemap.Keys;
+
+    public IEnumerable<Vector3I> GetTakenPositions(Box3 view)
     {
+          
         return _tilemap.Keys;
     }
 
@@ -161,15 +178,9 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     }
 
     
-    public override IDrawable GetDrawable()
-    {
-        return _drawable;
-    }
+    public override IDrawable GetDrawable() => _drawable;
 
-    public override Box2 GetDrawableSize()
-    {
-        return new Box2(_boxMin, _boxMax);
-    }
+    public override Box2 GetDrawableSize() => new(_boxMin, _boxMax);
 
     void IAssetSerializable.Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
     {
@@ -183,6 +194,8 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
             guid => bundle.Deserialize(guid, objects)) as Dictionary<Vector3I, TileData>;
         foreach (var (key, tileData) in dictionary)
             _data[key] = tileData.Data;
+        foreach (var (key, value) in _tileNames)
+            _tileMasks[value] = key;
     }
 
     private class TileData

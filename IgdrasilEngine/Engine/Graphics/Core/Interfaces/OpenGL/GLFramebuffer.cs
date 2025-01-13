@@ -9,10 +9,10 @@ public class GLFramebuffer : IFramebuffer
 {
     private readonly GL _gl;
     private readonly GLTexture? _texture;
-    private readonly Vector2I _viewportSize;
+    private readonly Func<Vector2I> _viewportSize;
     private readonly uint _id;
 
-    internal GLFramebuffer(GL gl, GLTexture? texture, Vector2I viewportSize, uint id)
+    internal GLFramebuffer(GL gl, GLTexture? texture, Func<Vector2I> viewportSize, uint id)
     {
         _gl = gl;
         _texture = texture;
@@ -31,7 +31,8 @@ public class GLFramebuffer : IFramebuffer
                 FramebufferTarget.Framebuffer, 
                 FramebufferAttachment.ColorAttachment0, 
                 _texture.Value.Id, 0);
-        _gl.Viewport(new Size(_viewportSize.X, _viewportSize.Y));
+        var viewportSize = _viewportSize.Invoke();
+        _gl.Viewport(new Size(viewportSize.X, viewportSize.Y));
     }
 
     public void Dispose() => _gl.DeleteFramebuffer(_id);

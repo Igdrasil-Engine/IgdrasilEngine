@@ -49,7 +49,7 @@ public class TilemapColliderController : ECS.System
         }
         else throw new NullReferenceException("Could not find colliders data!");
     }
-    
+
     private class Collider : AbstractBoxCollider
     {
         private Entity? _entity;

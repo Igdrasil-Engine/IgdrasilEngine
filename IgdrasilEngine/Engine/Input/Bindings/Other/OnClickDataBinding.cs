@@ -28,7 +28,6 @@ public class OnClickDataBinding<T> : IBinding<T>
         get => _valueBinding;
         set
         {
-            
             if (_valueBinding != null) _valueBinding.Changed -= ChangeValue;
             _valueBinding = value;
             if (_valueBinding != null) _valueBinding.Changed += ChangeValue;

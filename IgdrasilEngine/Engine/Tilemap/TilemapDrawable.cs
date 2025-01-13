@@ -47,8 +47,9 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
 
         _task.Attributes.EnableAttribute(posAttr.Value);
         _task.Attributes.EnableAttribute(uvAttr.Value);
-        
-        foreach (var position in _tilemap.GetTakenPositions())
+
+        var positions = _tilemap.GetTakenPositions(viewport.View);
+        foreach (var position in positions)
         {
             var id = _tilemap.GetTileID(position);
             if (!_generator.ContainsKey(id))

@@ -22,6 +22,6 @@ public interface IRenderContext
     public void DrawArrays(PrimitiveType primitiveType, int shift, uint size);
     public void DrawElements(PrimitiveType primitiveType, int shift, uint size, DrawElementsType type);
     public IFramebuffer CreateFramebuffer(string textureName);
-    internal IFramebuffer CreateFramebuffer(uint id, Vector2I viewportSize);
+    internal IFramebuffer CreateFramebuffer(uint id, Func<Vector2I> viewportSize);
     
 }

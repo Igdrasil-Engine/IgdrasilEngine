@@ -47,7 +47,10 @@ public class RenderTexture : ITexture
     }
     public void Bind() => _framebuffer.Bind();
 
-    public void Unbind() => IFramebuffer.Screen?.Bind();
+    public void Unbind()
+    {
+        IFramebuffer.Screen?.Bind();
+    }
 
     public void Dispose() => _framebuffer.Dispose();
 
