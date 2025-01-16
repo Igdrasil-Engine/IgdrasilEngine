@@ -53,7 +53,7 @@ public class LineDrawable : IDrawable, ITransformable
     public void Draw(Viewport viewport, RenderState state)
     {
         if (Igdrasil.Context == null)
-            throw new RenderContextException("Render context not exists!");
+            throw new RenderContextException();
         if (state.Material == null || !state.Material.IsShaderExists()) return;
         if (Line == null) return;
         

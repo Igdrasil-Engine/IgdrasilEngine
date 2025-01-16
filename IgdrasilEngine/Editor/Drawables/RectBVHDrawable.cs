@@ -31,7 +31,7 @@ public class RectBVHDrawable<T> : IDrawable where T : RectBVH2DTransform<T>
     {  
         if (!_task.Loaded) return;
         if (Context == null)
-            throw new RenderContextException("Render context not exists!");
+            throw new RenderContextException();
         if (state.Material == null || !state.Material.IsShaderExists()) return;
         
         var posAttr = state.Material.GetAttributeLocation("Position");

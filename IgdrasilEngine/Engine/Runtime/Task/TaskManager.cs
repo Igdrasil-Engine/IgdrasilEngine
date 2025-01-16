@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.Exceptions;
+﻿using System.Text;
+using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
 namespace IgdrasilEngine.Engine.Runtime.Task;
@@ -159,7 +160,7 @@ public static class TaskManager
                 }
                 catch (Exception e)
                 {
-                    throw new EngineTaskException("Exception in Render Thread", e);
+                    throw new EngineTaskException(null, "Exception in Render Thread", e);
                 }
             }
             else RenderTasks.Add(task);
@@ -175,7 +176,7 @@ public static class TaskManager
         private bool _running;
         private readonly Thread _thread;
         private readonly Queue<ITask> _tasks = new();
-        private readonly List<ITask> _waitlist = new();
+        private readonly List<ITask> _waitlist = [];
         private long _lastRequestTime;
         private int _executedTasks;
         private bool _requested;
@@ -197,6 +198,8 @@ public static class TaskManager
         }
         public bool NeedWait { get; private set; }
         public double Tps { get; private set; } = 5;
+        public int TasksCount => _tasks.Count;
+        public int WaitlistCount => _waitlist.Count;
 
         public ThreadPool(string name, double tpsChangeRate)
         {
@@ -272,7 +275,7 @@ public static class TaskManager
                             }
                             catch (Exception e)
                             {
-                                throw new EngineTaskException($"Exception in {_thread.Name}", e);
+                                throw new EngineTaskException(this, $"Exception in {_thread.Name}", e);
                             }
 
                             _executedTasks++;
@@ -301,6 +304,50 @@ public static class TaskManager
                     IsTasksRequested = true;
                     Monitor.Wait(this);
                 }
+            }
+        }
+    }
+    private class EngineTaskException : IgdrasilException
+    {
+        private readonly ThreadPool? _pool;
+
+        public EngineTaskException(ThreadPool? pool)
+        {
+            _pool = pool;
+        }
+
+        public EngineTaskException(ThreadPool? pool, string? message) : base(message)
+        {
+            _pool = pool;
+        }
+
+        public EngineTaskException(ThreadPool? pool, string? message, Exception? innerException) : base(message, innerException)
+        {
+            _pool = pool;
+        }
+
+        public override void WriteAdditionalData(StringBuilder builder)
+        {
+            builder.AppendLine("## Task Manager:");
+            builder.AppendLine($"### Worker Waitlist Count: {WorkerWaitlist.Count}");
+            builder.AppendLine($"### Worker Waitlist Count: {WorkerWaitlist.Count}");
+            
+            if (_pool != null)
+            {
+                builder.AppendLine("## Exception Thread Pool:");
+                builder.AppendLine($"### Name: {_pool.Name}");
+                builder.AppendLine($"### Tasks Requested: {_pool.IsTasksRequested}");
+                builder.AppendLine($"### Need Wait: {_pool.NeedWait}");
+                builder.AppendLine($"### TPS: {_pool.Tps}");
+                builder.AppendLine($"### Waitlist Count: {_pool.TasksCount}");
+                builder.AppendLine($"### Skipped Count: {_pool.WaitlistCount}");
+            }
+            else
+            {
+                builder.AppendLine("## Exception Render Pool:");
+                builder.AppendLine($"### Waitlist Count: {RenderWaitlist.Count}");
+                builder.AppendLine($"### Skipped Count: {RenderTasks.Count}");
+                
             }
         }
     }

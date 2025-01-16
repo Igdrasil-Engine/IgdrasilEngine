@@ -1,12 +1,13 @@
-﻿namespace IgdrasilEngine.Engine.Exceptions;
+﻿using System.Text;
 
-public class RenderContextException : Exception
+namespace IgdrasilEngine.Engine.Exceptions;
+
+public class RenderContextException : IgdrasilException
 {
-    public RenderContextException()
+
+    public RenderContextException() : base("Render context not exists!")
     {
     }
 
-    public RenderContextException(string? message) : base(message)
-    {
-    }
+    public override void WriteAdditionalData(StringBuilder builder) => builder.AppendLine("Render Context Exists: False");
 }

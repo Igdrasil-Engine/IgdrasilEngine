@@ -33,12 +33,6 @@ public class GLPipeline : IGraphicsPipeline
             loader.Load();
         _gl.Enable(EnableCap.DepthTest);
         _gl.Enable(EnableCap.Blend);
-        _gl.ClearColor(
-            window.ClearColor.X,
-            window.ClearColor.Y,
-            window.ClearColor.Z,
-            window.ClearColor.W
-        );
     }
 
     public void OnRender(float delta)
@@ -51,13 +45,18 @@ public class GLPipeline : IGraphicsPipeline
             if (transform == null) return;
             foreach (var state in camera.GetComponents<CameraState>())
             {
+                _gl.ClearColor(
+                    state.BackgroundColor.X,
+                    state.BackgroundColor.Y,
+                    state.BackgroundColor.Z,
+                    state.BackgroundColor.W
+                );
                 var viewport = state.Viewport;
                 if (viewport == null) return;
                 state.Texture?.Bind();
                 viewport.Transform = transform;
                 viewport.StartRender();
                 scene.Render(viewport, delta);
-                IFramebuffer.Screen?.Bind();
             }
         }
     }

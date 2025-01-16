@@ -6,6 +6,7 @@ namespace IgdrasilEngine.Engine.SceneManagement;
 public static class SceneManager
 {
     public static Scene? Current { get; private set; }
+    public static string? CurrentName { get; private set; }
     private static readonly Dictionary<string, Scene> Scenes = new();
     private static readonly AssetBundle CopyBuffer = [];
     
@@ -28,64 +29,70 @@ public static class SceneManager
     public static bool Load(int id)
     {
         id++;
-        if (Scenes.Values.Count < id) return false;
-        using var enumerator = Scenes.Values.GetEnumerator();
+        if (Scenes.Count < id) return false;
         Scene? scene = null;
-        while (id != 0 && enumerator.MoveNext())
+        string? name = null;
+        foreach (var pair in Scenes)
         {
-            scene = enumerator.Current;
+            name = pair.Key;
+            scene = pair.Value;
             id--;
+            if (id == 0) break;
         }
         
-        if (scene == null) return false;
+        if (scene == null || name == null) return false;
         if (Equals(scene, Current)) return false;
-        Load(scene);
+        Load(scene, name);
         return true;
     }
     public static bool LoadCopy(int id)
     {
         id++;
-        if (Scenes.Values.Count < id) return false;
+        if (Scenes.Count < id) return false;
         Scene? scene = null;
-        foreach (var scenesValue in Scenes.Values)
+        string? name = null;
+        foreach (var pair in Scenes)
         {
-            scene = scenesValue;
+            name = pair.Key;
+            scene = pair.Value;
             id--;
             if (id == 0) break;
         }
         
         if (scene == null) return false;
         if (Equals(scene, Current)) return false;
-        LoadCopy(scene);
+        LoadCopy(scene, name);
         return true;
     }
     public static bool Load(string name)
     {
         if (!Scenes.TryGetValue(name, out var scene)) return false;
         if (Equals(scene, Current)) return false;
-        Load(scene);
+        Load(scene, name);
         return true;
     }
     public static bool LoadCopy(string name)
     {
         if (!Scenes.TryGetValue(name, out var scene)) return false;
         if (Equals(scene, Current)) return false;
-        LoadCopy(scene);
+        LoadCopy(scene, name);
         return true;
     }
-    private static void Load(Scene scene)
+    private static void Load(Scene scene, string name)
     {
         Unload();
         Current = scene;
+        CurrentName = name;
         Physics.Physics.Load(Current);
         Current.Start();
     }
-    private static void LoadCopy(Scene scene)
+    private static void LoadCopy(Scene scene, string name)
     {
         Unload();
         
         CopyBuffer.Serialize(scene);
         Current = (Scene) CopyBuffer.Deserialize(scene.GUID);
+        CurrentName = name;
         CopyBuffer.Clear();
         
         Physics.Physics.Load(Current);
@@ -97,6 +104,7 @@ public static class SceneManager
         Current.End();
         Physics.Physics.Unload();
         Current = null;
+        CurrentName = null;
     }
 
     public static void Clear()

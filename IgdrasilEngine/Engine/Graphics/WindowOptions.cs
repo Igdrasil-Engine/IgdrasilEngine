@@ -6,7 +6,7 @@ using Silk.NET.Windowing;
 
 namespace IgdrasilEngine.Engine.Graphics;
 
-public struct WindowOptions
+public class WindowOptions
 {
     public WindowOptions(
         bool isVisible,
@@ -42,7 +42,6 @@ public struct WindowOptions
         WindowBorder = windowBorder;
         ShouldSwapAutomatically = shouldSwapAutomatically;
         VideoMode = videoMode;
-        PreferredDepthBufferBits = preferredDepthBufferBits;
         TransparentFramebuffer = transparentFramebuffer;
         TopMost = topMost;
         IsEventDriven = isEventDriven;
@@ -54,6 +53,43 @@ public struct WindowOptions
         Samples = samples;
         WindowClass = windowClass;
         IsContextControlDisabled = isContextControlDisabled;
+    }
+    
+    public WindowOptions()
+    {
+        IsVisible = true;
+        Position = new Vector2I(50, 50);
+        Size = new Vector2I(1280, 720);
+        FramesPerSecond = 0.0;
+        UpdatesPerSecond = 0.0;
+        Engine = RenderEngine.OpenGL;
+        
+        var title = "Silk.NET Window";
+        try
+        {
+            var name = Assembly.GetEntryAssembly()?.GetName().Name;
+            if (name != null)
+                title = name;
+        }
+        catch
+        {
+        }
+        Title = title;
+        WindowState = WindowState.Normal;
+        WindowBorder = WindowBorder.Resizable;
+        ShouldSwapAutomatically = false;
+        VideoMode = VideoMode.Default;
+        TransparentFramebuffer = false;
+        TopMost = false;
+        IsEventDriven = false;
+        VSync = true;
+        SharedContext = null;
+        PreferredDepthBufferBits = null;
+        PreferredStencilBufferBits = null;
+        PreferredBitDepth = null;
+        Samples = null;
+        WindowClass = null;
+        IsContextControlDisabled = false;
     }
 
     static WindowOptions()
@@ -68,12 +104,10 @@ public struct WindowOptions
         catch
         {
         }
-
         Default = new WindowOptions(true, new Vector2I(50, 50), new Vector2I(1280, 720), 0.0, 0.0,
-            RenderEngine.OpenGL, title, WindowState.Normal, WindowBorder.Resizable, true, true, VideoMode.Default);
+            RenderEngine.OpenGL, title, WindowState.Normal, WindowBorder.Resizable, true, false, VideoMode.Default);
         DefaultVulkan = new WindowOptions(true, new Vector2I(50, 50), new Vector2I(1280, 720), 0.0, 0.0,
-            RenderEngine.Vulkan, title, WindowState.Normal, WindowBorder.Resizable, false, false,
-            VideoMode.Default);
+            RenderEngine.Vulkan, title, WindowState.Normal, WindowBorder.Resizable, false, false, VideoMode.Default);
     }
 
     public static WindowOptions Default { get; }

@@ -1,11 +1,9 @@
 ﻿using IgdrasilEngine.Editor;
 using IgdrasilEngine.Editor.Assets;
 using IgdrasilEngine.Editor.Tools;
-using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.SceneManagement;
-using Silk.NET.Windowing;
 using static IgdrasilEngine.Engine.Igdrasil;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
@@ -17,6 +15,8 @@ public static class IgdrasilLoader
     private static readonly AssetBundle Bundle = new();
 
     public static bool IsDebug { get; set; }
+
+    public static bool SendExceptions { get; set; } = true;
     public static string StartScene { get; set; } = "";
     public static WindowOptions Options { get; set; } = WindowOptions.Default;
     public static int ThreadCount { get; set; } = 8;
@@ -28,6 +28,10 @@ public static class IgdrasilLoader
         {
             var bundle = serializer.Deserialize(File.ReadAllBytes(path));
             if (bundle is null) throw new Exception($"Failed to load package {path}!");
+            
+            foreach (var (name, type) in bundle.Types) 
+                Bundle.Types.Add(name, type);
+            
             foreach (var guid in bundle.GUIDs) 
                 Bundle.Add(bundle[guid]);
         }
@@ -68,7 +72,7 @@ public static class IgdrasilLoader
     {
         Initialize(Options, ThreadCount);
         Unpack(entrypoint);
-        Start(StartScene, !IsDebug);
+        Start(StartScene, !IsDebug, SendExceptions);
     }
 
     public static void Unpack(Guid entrypoint)

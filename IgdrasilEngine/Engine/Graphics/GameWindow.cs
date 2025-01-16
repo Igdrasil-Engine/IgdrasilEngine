@@ -18,8 +18,7 @@ public class GameWindow
 
     public IRenderContext? Context => _pipeline?.Context; 
     public IWindow Window { get; }
-    public Vector4 ClearColor = Vector4.Zero;
-    public List<GraphicsLoadingTask> Loaders { get; } = new();
+    public List<GraphicsLoadingTask> Loaders { get; } = [];
     public event Action<double>? Update;
     public event Action? Closing;
     
@@ -80,6 +79,7 @@ public class GameWindow
         // TODO: Somewhere in pipeline bug that renders only one half of frames, another half are black
         TaskManager.RenderUpdate();
         _pipeline?.OnRender((float)delta);
+        TaskManager.RenderUpdate();
         Window.SwapBuffers();
     }
 

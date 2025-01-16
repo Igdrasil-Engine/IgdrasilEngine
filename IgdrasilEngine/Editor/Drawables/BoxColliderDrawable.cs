@@ -32,7 +32,7 @@ public class BoxColliderDrawable : IDrawable
     {
         if (_task is not { Loaded: true }) return;
         if (Igdrasil.Context == null)
-            throw new RenderContextException("Render context not exists!");
+            throw new RenderContextException();
         if (state.Material == null || !state.Material.IsShaderExists()) return;
         
         var posAttr = state.Material.GetAttributeLocation("Position");
