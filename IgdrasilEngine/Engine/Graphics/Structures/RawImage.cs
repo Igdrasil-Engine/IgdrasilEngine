@@ -69,6 +69,8 @@ public struct RawImage
         writer.WriteTga(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream);
     }
     
+    public int ColorBits => (int)(Data.Length / (Width * Height));
+    
     [Serializable]
     public class Parameter
     {

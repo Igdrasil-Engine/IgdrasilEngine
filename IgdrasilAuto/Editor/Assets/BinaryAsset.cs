@@ -1,8 +1,10 @@
-﻿namespace IgdrasilEngine.Editor.Assets;
+﻿using IgdrasilEngine.Engine.Attributes;
+
+namespace IgdrasilEngine.Editor.Assets;
 
 public struct BinaryAsset
 {
-    public byte[] Data { get; private set; }
+    [SerializableField] public byte[] Data { get; private set; }
 
     public BinaryAsset(byte[] data)
     {

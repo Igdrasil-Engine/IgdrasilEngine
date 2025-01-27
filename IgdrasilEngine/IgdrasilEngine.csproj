@@ -21,6 +21,7 @@
       <PackageReference Include="Silk.NET.OpenGL" Version="2.21.0" />
       <PackageReference Include="Silk.NET.Vulkan" Version="2.21.0" />
       <PackageReference Include="Silk.NET.Windowing" Version="2.21.0" />
+      <PackageReference Include="SpaceWizards.SharpFont" Version="1.0.2" />
       <PackageReference Include="StbImageSharp" Version="2.27.14" />
       <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
       <PackageReference Include="StbTrueTypeSharp" Version="1.26.12" />

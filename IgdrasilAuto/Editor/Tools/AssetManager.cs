@@ -3,6 +3,7 @@ using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
+using SharpFont;
 using YamlDotNet.RepresentationModel;
 
 namespace IgdrasilEngine.Editor.Tools;
@@ -171,6 +172,13 @@ public static class AssetManager
             // Code
             case ".cs":
                 properties.Add("Type", "Code");
+                break;
+            
+            // Font
+            case ".ttf":
+                properties.Add("Type", "Font");
+                properties.Add("Render", LoadTarget.Normal.ToString());
+                properties.Add("Size", "26.6");
                 break;
             
             // Text

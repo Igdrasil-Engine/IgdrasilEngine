@@ -13,6 +13,8 @@ using IgdrasilEngine.Engine.Input;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
+using Silk.NET.Windowing;
+using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
 namespace IgdrasilEngine.Engine;
 
@@ -22,6 +24,8 @@ public static class Igdrasil
     public static GameWindow? Window { get; private set; }
     public static IRenderContext? Context => Window?.Context;
     
+    internal static List<GraphicsLoadingTask> GraphicsLoadersWritable { get; } = [];
+    public static IReadOnlyList<GraphicsLoadingTask> GraphicsLoaders => GraphicsLoadersWritable;
 
     public static void Initialize(WindowOptions options, int threads)
     {
@@ -84,25 +88,14 @@ public static class Igdrasil
         str.Append("## Render Engine: ").AppendLine(Window?.Engine.ToString());
         
         str.AppendLine("## Loaders: ");
-        foreach (var loader in Window?.Loaders)
+        foreach (var loader in GraphicsLoadersWritable)
             str.Append("* ").Append(loader.GetType().FullName ?? loader.GetType().Name)
                 .Append(" - ").AppendLine(loader.Loaded ? "Loaded" : "Not Loaded");
         str.Append("## Scene: ").AppendLine(SceneManager.CurrentName);
 
-        if (exception is IgdrasilException e)
-            e.WriteAdditionalData(str);
+        if (exception is IgdrasilException e) e.WriteAdditionalData(str);
         
         
-        var message = $$"""
-                        {
-                            "title": "Auto reported bug {{Guid.NewGuid()}}",
-                            "body": "{{HttpUtility.JavaScriptStringEncode(str.ToString())}}",
-                            "labels": [
-                                "bug",
-                                "autoreported"
-                            ]
-                        }
-                        """;
         HttpClient client = new();
         client.DefaultRequestHeaders.Accept.ParseAdd("*/*");
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Igdrasil Engine/1.0.0");
@@ -113,7 +106,20 @@ public static class Igdrasil
         client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
         var post = client.PostAsync(
             "https://api.github.com/repos/Igdrasil-Engine/IgdrasilEngine/issues",
-            new StringContent(message, Encoding.UTF8, "application/json")
+            new StringContent(
+                $$"""
+                  {
+                      "title": "Auto reported bug {{Guid.NewGuid()}}",
+                      "body": "{{HttpUtility.JavaScriptStringEncode(str.ToString())}}",
+                      "labels": [
+                          "bug",
+                          "autoreported"
+                      ]
+                  }
+                  """,
+                Encoding.UTF8,
+                "application/json"
+            )
         );
         post.Wait();
         Console.WriteLine(
@@ -126,6 +132,7 @@ public static class Igdrasil
     {
         Window?.Close();
     }
+
 
     public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders)
     {
@@ -143,12 +150,12 @@ public static class Igdrasil
 
     public static void AddLoadingTask(GraphicsLoadingTask task)
     {
-        Window?.Loaders.Add(task);
+        GraphicsLoadersWritable.Add(task);
         if (Context != null)
             task.Load();
     }
     public static void RemoveLoadingTask(GraphicsLoadingTask task)
     {
-        Window?.Loaders.Remove(task);
+        GraphicsLoadersWritable.Remove(task);
     }
 }

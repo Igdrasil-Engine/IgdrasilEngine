@@ -18,7 +18,6 @@ public class GameWindow
 
     public IRenderContext? Context => _pipeline?.Context; 
     public IWindow Window { get; }
-    public List<GraphicsLoadingTask> Loaders { get; } = [];
     public event Action<double>? Update;
     public event Action? Closing;
     
@@ -32,8 +31,8 @@ public class GameWindow
             _engine = value;
             _pipeline = _engine switch
             {
-                RenderEngine.Vulkan => new VulkanPipeline(Loaders),
-                RenderEngine.OpenGL => new GLPipeline(Loaders),
+                RenderEngine.Vulkan => new VulkanPipeline(Igdrasil.GraphicsLoadersWritable),
+                RenderEngine.OpenGL => new GLPipeline(Igdrasil.GraphicsLoadersWritable),
                 _ => throw new ArgumentOutOfRangeException()
             };
             if (_loaded) OnLoad();

@@ -1,0 +1,69 @@
+﻿using IgdrasilEngine.Editor.Tools;
+using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Vectors;
+using SharpFont;
+
+namespace IgdrasilEngine.Engine.Render.Structures;
+
+public class Font
+{
+    private static readonly Library Library = new();
+    public string Name { get; private set; }
+    private Dictionary<char, Box2> Characters { get; set; } = new();
+    private float _scale;
+
+    public Font(string name, string path, float size = 26.6f, LoadTarget target = LoadTarget.Normal)
+    {
+        Name = name;
+        using var face = new Face(Library, path);
+        ParseFont(target, size, face);
+    }
+    public Font(string name, byte[] data, float size = 26.6f, LoadTarget target = LoadTarget.Normal)
+    {
+        Name = name;
+        using (var stream = File.Open("temp.bin", FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read))
+            stream.Write(data, 0, data.Length);
+        var face = new Face(Library, "temp.bin");
+        ParseFont(target, size, face);
+    }
+
+    private void ParseFont(LoadTarget target, float size, Face face)
+    {
+        face.SetCharSize(0, size, 0, 96);
+        var c = face.GetFirstChar(out var glyphId);
+
+        float avgSize = 0;
+        List<(RawImage img, uint ch)> data = []; 
+        while (c != 0)
+        {
+            face.LoadGlyph(glyphId, LoadFlags.Render, target);
+            var bitmap = face.Glyph.Bitmap;
+            if (bitmap.Width > 0 && bitmap.Rows > 0)
+            {
+                data.Add(new ValueTuple<RawImage, uint>(new RawImage(
+                    (uint)bitmap.Width, (uint)bitmap.Rows, bitmap.BufferData
+                ), c));
+                avgSize += bitmap.Rows;
+            }
+            c = face.GetNextChar(c, out glyphId);
+        }
+
+        var atlas = AtlasGenerator.GenerateAtlas(
+            data.Select(pair => pair.img).ToList(), 
+            out var remappers
+        );
+
+        _scale = 0;
+        for (var i = 0; i < remappers.Count; i++)
+        {
+            _scale += remappers[i].UV.Size.Y;
+            Characters.Add((char)data[i].ch, remappers[i].UV);
+        }
+        _scale = 0.01f * avgSize / _scale;
+        Igdrasil.LoadTexture(Name, atlas);
+    }
+
+    internal Box2 GetCharacterUV(char c) => Characters.GetValueOrDefault(c);
+    internal Vector2 GetCharacterSize(char c) => GetCharacterUV(c).Size * _scale;
+}

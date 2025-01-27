@@ -13,7 +13,7 @@ using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
-public class Sprite : IDrawable, ITransformable
+public class Sprite : GameObject, IDrawable, ITransformable
 {
     private Box2 _uv = new(0, 0, 1, 1);
     public Vector2 Scale { get; set; } = Vector2.One;
@@ -44,8 +44,10 @@ public class Sprite : IDrawable, ITransformable
     private SpriteLoadingTask _task;
     public void Create()
     {
-        _task = new SpriteLoadingTask();
-        _task.UV = _uv;
+        _task = new SpriteLoadingTask
+        {
+            UV = _uv
+        };
         Igdrasil.AddLoadingTask(_task);
     }
 
@@ -96,7 +98,6 @@ public class Sprite : IDrawable, ITransformable
 
     private class SpriteLoadingTask : GraphicsLoadingTask
     {
-        public bool Loaded = false;
         public IVertexBuffer<float> Vertices;
         public IVertexBuffer<uint> Triangles;
         public IVertexAttributes Attributes;
@@ -120,7 +121,6 @@ public class Sprite : IDrawable, ITransformable
                 0, 1, 3,   // first triangle
                 1, 2, 3    // second triangle
             ], BufferUsageARB.StaticDraw);
-            Loaded = true;
         }
 
         protected override void OnUnload()
@@ -129,7 +129,6 @@ public class Sprite : IDrawable, ITransformable
             Vertices.Dispose();
             Triangles.Dispose();
             Attributes.Dispose();
-            Loaded = false;
         }
     }
 }

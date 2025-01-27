@@ -1,16 +1,18 @@
-﻿namespace IgdrasilEngine.Engine.Utils;
+﻿using System.Reflection;
+
+namespace IgdrasilEngine.Engine.Utils;
 
 public enum MemberType
 {
-    PublicInstance = 0,
-    NonPublicInstance = 1,
-    AllInstance = 2,
+    PublicInstance = BindingFlags.Instance | BindingFlags.Public,
+    NonPublicInstance = BindingFlags.Instance | BindingFlags.NonPublic,
+    AllInstance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
         
-    PublicStatic = 3,
-    NonPublicStatic = 4,
-    AllStatic = 5,
+    PublicStatic = BindingFlags.Static | BindingFlags.Public,
+    NonPublicStatic = BindingFlags.Static | BindingFlags.NonPublic,
+    AllStatic = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
         
-    Public = 6,
-    NonPublic = 7,
-    All = 8,
+    Public = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public,
+    NonPublic = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic,
+    All = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
 }

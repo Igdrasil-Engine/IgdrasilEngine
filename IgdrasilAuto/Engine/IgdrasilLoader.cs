@@ -3,6 +3,7 @@ using IgdrasilEngine.Editor.Assets;
 using IgdrasilEngine.Editor.Tools;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
+using IgdrasilEngine.Engine.Render.Structures;
 using IgdrasilEngine.Engine.SceneManagement;
 using static IgdrasilEngine.Engine.Igdrasil;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
@@ -101,6 +102,9 @@ public static class IgdrasilLoader
                     break;
                 case TextAsset text:
                     Resources.Add(item.Path, text.Text);
+                    break;
+                case FontAsset font:
+                    Resources.Add(item.Path, new Font(item.Name, font.Data, font.Size, font.Target));
                     break;
                 case CompiledShaderProgram shader:
                     LoadShader(item.Name, shader);

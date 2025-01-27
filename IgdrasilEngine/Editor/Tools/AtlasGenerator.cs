@@ -7,13 +7,13 @@ namespace IgdrasilEngine.Editor.Tools;
 
 public static class AtlasGenerator
 {
-    public static RawImage GenerateAtlas(RawImage[] images, out Remapper[] remappers)
+    public static RawImage GenerateAtlas(IReadOnlyList<RawImage> images, out IReadOnlyList<Remapper> remappers)
     {
-        if (images.Length == 0) 
+        if (images.Count == 0) 
             throw new ArgumentException("No images provided.");
 
         var size = new Vector2I(0, 0);
-        var positions = new Vector2I[images.Length];
+        var positions = new Vector2I[images.Count];
         var queue = new PriorityQueue<(RawImage, int), int>(images.Select((img, i) => ((img, i), -(int)(img.Width * img.Height))));
         var spaces = new List<Box2>();
         while (queue.Count > 0)
@@ -37,8 +37,8 @@ public static class AtlasGenerator
                 var maxX = int.Max((int) image.Width, size.X);
                 var maxY = int.Max((int) image.Height, size.Y);
                 
-                var score1 = maxY * (image.Width + size.X) - size.Y * size.X - image.Width * image.Height;
-                var score2 = maxX * (image.Height + size.Y) - size.Y * size.X - image.Width * image.Height;
+                var score2 = maxY * (image.Width + size.X) - size.Y * size.X - image.Width * image.Height;
+                var score1 = maxX * (image.Height + size.Y) - size.Y * size.X - image.Width * image.Height;
 
                 if (score1 <= score2)
                 {
@@ -106,12 +106,13 @@ public static class AtlasGenerator
         }
         
         var data = new byte[size.X * size.Y * 4];
-        remappers = new Remapper[images.Length];
-        for (var i = 0; i < images.Length; i++)
+        var buffer = new Remapper[images.Count];
+        for (var i = 0; i < images.Count; i++)
         {
             var pos = positions[i];
             var image = images[i];
-            remappers[i] = new Remapper(new Box2(
+            var bits = image.ColorBits;
+            buffer[i] = new Remapper(new Box2(
                 (float) pos.X / size.X,
                 (float) pos.Y / size.Y,
                 (float) (pos.X + image.Width) / size.X,
@@ -125,12 +126,24 @@ public static class AtlasGenerator
                 for (var x = 0; x < image.Width; x++)
                 {
                     var globalIndex = (pos.X + x + globalLayer) * 4;
-                    var localIndex = (x + localLayer) * 4;
-                    for (var j = 0; j < 4; j++)
-                        data[globalIndex + j] = image.Data[localIndex + j];
+                    var localIndex = (x + localLayer) * bits;
+                    switch (bits)
+                    {
+                        case 1:
+                            for (var j = 0; j < 4; j++)
+                                data[globalIndex + j] = image.Data[localIndex];
+                            break;
+                        default:
+                            for (var j = 0; j < bits; j++)
+                                data[globalIndex + j] = image.Data[localIndex + j];
+                            for (var j = bits; j < 4; j++)
+                                data[globalIndex + j] = 255;
+                            break;
+                    }
                 }
             }
         }
+        remappers = buffer;
         return new RawImage((uint)size.X, (uint)size.Y, data);
     }
 
@@ -143,12 +156,12 @@ public static class AtlasGenerator
             _globalSpace = globalSpace;
         }
 
-        public Vector2 Remap(Vector2 uv)
-        {
-            return new Vector2(
+        public Vector2 Remap(Vector2 uv) =>
+            new(
                 MathUtils.Lerp(_globalSpace.Min.X, _globalSpace.Max.X, uv.X),
                 MathUtils.Lerp(_globalSpace.Min.Y, _globalSpace.Max.Y, uv.Y)
             );
-        }
+        
+        public Box2 UV => _globalSpace;
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.IO.Compression;
+﻿using System.Globalization;
+using System.IO.Compression;
 using IgdrasilEngine.Editor.Assets;
 using IgdrasilEngine.Engine.Audio;
 using IgdrasilEngine.Engine.Graphics.Structures;
@@ -6,6 +7,7 @@ using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Structures;
+using SharpFont;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
@@ -151,7 +153,7 @@ public class AssetPacker
             {
                 using var stream = File.OpenRead(path);
                 var image = new RawImage(stream);
-                var codec = Enum.Parse<ImageAsset.Codec>((properties["Codec"] as YamlScalarNode)?.Value!);
+                var codec = Enum.Parse<ImageAsset.Codec>((properties["Codec"] as YamlScalarNode)?.Value ?? ImageAsset.Codec.NIC.ToString());
 
                 return new ImageAsset(image, codec, codec =>
                 {
@@ -169,19 +171,21 @@ public class AssetPacker
                 });
             }
             case "text":
-            {
                 return new TextAsset(File.ReadAllText(path));
-            }
             case "code":
             {
                 if (PackCode) 
                     return new CodeAsset(File.ReadAllText(path));
                 return null;
             }
-            case "binary":
-            {
-                return new BinaryAsset(File.ReadAllBytes(path));
+            case "font":
+            { 
+                var target = Enum.Parse<LoadTarget>((properties["Render"] as YamlScalarNode)?.Value ?? LoadTarget.Normal.ToString());
+                var size = float.Parse((properties["Size"] as YamlScalarNode)?.Value ?? "26.6", CultureInfo.InvariantCulture);
+                return new FontAsset(File.ReadAllBytes(path), target, size);
             }
+            case "binary":
+                return new BinaryAsset(File.ReadAllBytes(path));
             default:
                 throw new NotSupportedException($"Unknown asset type: {properties["Type"]}");
         }

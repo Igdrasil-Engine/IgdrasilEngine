@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.IO.AssetBundle;
@@ -111,18 +112,28 @@ public sealed class Entity : GameObject, IAssetSerializable
 
     public T? GetComponent<T>() where T : Component
     {
-        return _components.TryGetValue(typeof(T), out var components) ? components[0] as T : null;
+        return _components.TryGetValue(typeof(T), out var components) && components.Count > 0 ? components[0] as T : null;
+    }
+    public bool TryGetComponent<T>([NotNullWhen(true)] out T? component) where T : Component
+    {
+        if (!_components.TryGetValue(typeof(T), out var components) || components.Count <= 0)
+        {
+            component = null;
+            return false;
+        }
+        component = components[0] as T;
+        return component != null;
     }
 
-    public bool HasComponent<T>() where T : Component
-    {
-        return _components.TryGetValue(typeof(T), out var components) && components.Count > 0;
-    }
+    public bool HasComponent<T>() where T : Component => 
+        _components.TryGetValue(typeof(T), out var components) && components.Count > 0;
 
-    public IEnumerable<T> GetComponents<T>() where T : Component
-    {
-        return _components.TryGetValue(typeof(T), out var components) ? components.Cast<T>() : Array.Empty<T>();
-    }
+    public IEnumerable<T> GetComponents<T>() where T : Component => 
+        _components.TryGetValue(typeof(T), out var components) 
+            ? components.Cast<T>() : Array.Empty<T>();
+
+    public bool TryGetComponents<T>([NotNullWhen(true)] out List<Component>? components) where T : Component => 
+        _components.TryGetValue(typeof(T), out components);
 
     public IEnumerable<string> GetTags()
     {

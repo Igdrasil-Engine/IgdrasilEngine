@@ -6,5 +6,5 @@ public abstract class Component : GameObject
 {
     [SerializableField] public virtual Entity? Entity { get; internal set; }
     
-    [SerializableField] public GameEvent<Component> OnChange { get; init; } = new();
+    [SerializableField] public GameEvent<Component> OnChange { get; protected set; } = new();
 }

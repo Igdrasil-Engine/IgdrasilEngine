@@ -12,7 +12,7 @@ using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
-public class LineDrawable : IDrawable, ITransformable
+public class LineDrawable : GameObject, IDrawable, ITransformable
 {
     public Vector2 Scale { get; set; } = Vector2.One;
     public Vector2 Position { get; set; }

@@ -7,8 +7,8 @@ namespace IgdrasilEngine.Engine.ECS;
 
 public class AbstractGameEvent : GameObject
 {
-    [SerializableField, ShowInInspector]
-    private readonly List<EventAction> _events = [];
+    [SerializableField("Events"), ShowInInspector]
+    protected readonly List<EventAction> _events = [];
 
     protected void Invoke(params object?[]? values) => _events.ForEach(action => action.Invoke(values));
     protected void Add(GameObject host, MethodInfo info) => 
@@ -39,16 +39,24 @@ public class AbstractGameEvent : GameObject
     private static Type[] GetMethodArgumentsTypes(MethodInfo info) => 
         info.GetParameters().Select(parameterInfo => parameterInfo.ParameterType).ToArray();
     
-    private class EventAction(GameObject host, string methodName, Type[]? types)
+    protected class EventAction
     {
         [SerializableField, ShowInInspector]
-        private readonly GameObject _host = host;
+        private readonly GameObject _host;
         
         [SerializableField, ShowInInspector]
-        private readonly string _methodName = methodName;
+        private readonly string _methodName;
         
         [SerializableField, ShowInInspector]
-        private readonly Type[]? _types = types;
+        private readonly Type[]? _types;
+
+        private EventAction() {}
+        public EventAction(GameObject host, string methodName, Type[]? types)
+        {
+            _host = host;
+            _methodName = methodName;
+            _types = types;
+        }
 
         public void Invoke(object?[]? values)
         {

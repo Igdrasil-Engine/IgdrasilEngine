@@ -90,16 +90,16 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
                 blocks[value] = block;
                 foreach (var info in type.GetFields(MemberType.AllInstance))
                 {
-                    if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>();
+                    if (attribute == null) continue;
                     block.References[attribute.Name ?? info.Name] =
                         GenerateReference(info.GetValue(value), blocks);
                 }
 
                 foreach (var info in type.GetProperties(MemberType.AllInstance))
                 {
-                    if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>();
+                    if (attribute == null) continue;
                     block.References[attribute.Name ?? info.Name] =
                         GenerateReference(info.GetValue(value), blocks);
                 }
@@ -216,8 +216,8 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
             {
                 foreach (var info in Types[block.Type].GetFields(MemberType.AllInstance))
                 {
-                    if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>();
+                    if (attribute == null) continue;
 
                     var o = block.References[attribute.Name ?? info.Name]
                         .Get(info.FieldType, g => Deserialize(g, objects));
@@ -240,8 +240,8 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
 
                 foreach (var info in Types[block.Type].GetProperties(MemberType.AllInstance))
                 {
-                    if (!Attribute.IsDefined(info, typeof(SerializableFieldAttribute))) continue;
-                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>()!;
+                    var attribute = info.GetCustomAttribute<SerializableFieldAttribute>();
+                    if (attribute == null) continue;
                     var o = block.References[attribute.Name ?? info.Name]
                         .Get(info.PropertyType, g => Deserialize(g, objects));
                     try

@@ -7,7 +7,7 @@ using IgdrasilEngine.Engine.SceneManagement;
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
-public class MeshDrawable : IDrawable, ITransformable
+public class MeshDrawable : GameObject, IDrawable, ITransformable
 {
     public Vector2 Scale { get; set; } = Vector2.One;
     public Vector2 Position { get; set; }
