@@ -5,7 +5,7 @@ using IgdrasilEngine.Engine.Math.Matrices;
 namespace IgdrasilEngine.Engine.Math.Vectors;
 
 [Serializable]
-public struct Vector4
+public struct Vector4 : IEquatable<Vector4>
 {
     [SerializableField, ShowInInspector] public float X;
     [SerializableField, ShowInInspector] public float Y;
@@ -230,5 +230,15 @@ public struct Vector4
     public override int GetHashCode()
     {
         return HashCode.Combine(X, Y, Z, W);
+    }
+
+    public bool Equals(Vector4 other)
+    {
+        return X.Equals(other.X) && Y.Equals(other.Y) && Z.Equals(other.Z) && W.Equals(other.W);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is Vector4 other && Equals(other);
     }
 }

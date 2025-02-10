@@ -76,13 +76,14 @@ public class TextDrawable : GameObject, IDrawable, ITransformable
         if (_task is not { Loaded: true }) return;
         if (Igdrasil.Context == null)
             throw new RenderContextException();
-        if (state.Material == null || !state.Material.IsShaderExists()) return;
+        var material = state.Materials[0];
+        if (material == null || !material.IsShaderExists()) return;
         var textureBuffer = Igdrasil.Context.GetTextureBuffer();
         if (Font?.Name == null || !textureBuffer.Contains(Font.Name)) return;
         
-        var posAttr = state.Material.GetAttributeLocation("Position");
+        var posAttr = material.GetAttributeLocation("Position");
         if (!posAttr.HasValue) return;
-        var uvAttr = state.Material.GetAttributeLocation("UV");
+        var uvAttr = material.GetAttributeLocation("UV");
         if (!uvAttr.HasValue) return;
         _task.Vertices.Bind();
         _task.Attributes.AddAttribute(posAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 0);
@@ -97,9 +98,9 @@ public class TextDrawable : GameObject, IDrawable, ITransformable
         Igdrasil.Context.SetBlend(SourceBlend, DestinationBlend);
         var transform = new Matrix3x3(state.Transform);
         ITransformable.Apply(this, ref transform);
-        state.Material.SetSystemProperties(Color, state.ZIndex,  
+        material.SetSystemProperties(Color, state.ZIndex,  
             viewport.WorldToView(Matrix3x3.Expand(transform)).Transpose);
-        state.Material.Apply();
+        material.Apply();
         
         _task.Attributes.Bind();
         Igdrasil.Context.DrawElements(PrimitiveType.Triangles, 0,(uint)(6 * Text.Length), DrawElementsType.UnsignedInt);

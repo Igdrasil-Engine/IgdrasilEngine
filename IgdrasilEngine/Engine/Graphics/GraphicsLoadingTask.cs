@@ -6,11 +6,13 @@ public abstract class GraphicsLoadingTask
 
     public void Load()
     {
+        if (Loaded) return;
         OnLoad();
         Loaded = true;
     }
     public void Unload()
     {
+        if (!Loaded) return;
         Loaded = false;
         OnUnload();
     }

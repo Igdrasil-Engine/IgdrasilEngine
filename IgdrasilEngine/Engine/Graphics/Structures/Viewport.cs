@@ -120,21 +120,32 @@ public class Viewport
         var tm = Matrix3x3.Expand(Transform?.ToMatrix() ?? Matrix3x3.Identity);
         return mtx * (tm * _wtv).Inverted();
     }
-    public Vector2 ViewToScreen(Vector3 vec)
-    {
-        return new Vector2(
+    public Vector2 ViewToScreen(Vector3 vec) =>
+        new(
             (int)((vec.X + 1) * 0.5),
             (int)((1 - vec.Y) * 0.5)
         );
-    }
-    public Vector3 ScreenToView(Vector2 vec)
-    {
-        return new Vector3(
+
+    public Vector3 ScreenToView(Vector2 vec) =>
+        new(
             2f * vec.X - 1,
             1 - 2f * vec.Y,
             1
         );
-    }
+
+    public static Matrix3x3 ScreenToViewMatrix() =>
+        new(
+            2,  0, -1,
+            0, -2,  1,
+            0,  0,  1
+        );
+    public static Matrix3x3 ViewToScreenMatrix() =>
+        new(
+            0.5f,  0,     0.5f,
+            0,    -0.5f,  0.5f,
+            0   ,  0,     1
+        );
+
     public Vector2 WorldToScreen(Vector3 vec)
     {
         return ViewToScreen(WorldToView(vec));

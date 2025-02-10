@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.Attributes;
+﻿using System.Diagnostics.CodeAnalysis;
+using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Graphics;
 using Silk.NET.Input;
 
@@ -107,7 +108,7 @@ public class InputSystem : GameObject
     public void AddAction<T>(string name, IAction<T> action) => _actions[name] = action;
     public IAction this[string name] => _actions[name];
     
-    public bool TryGet<T>(string name, out IAction<T>? action)
+    public bool TryGet<T>(string name, [NotNullWhen(true)] out IAction<T>? action)
     {
         if (_actions[name] is IAction<T> act)
         {

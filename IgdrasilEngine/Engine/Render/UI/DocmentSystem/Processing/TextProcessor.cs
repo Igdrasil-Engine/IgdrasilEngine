@@ -125,7 +125,7 @@ public static partial class TextProcessor
             }
 
         var output = "";
-        while(engine.TryPop(out var value)) output = $"{value} " + output;
+        while (engine.TryPop(out var value)) output = $"{value} " + output;
         return output[..^1];
     }
 

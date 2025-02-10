@@ -34,12 +34,13 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         if (_task is not { Loaded: true }) return;
         if (Igdrasil.Context == null)
             throw new RenderContextException();
-        if (state.Material == null || !state.Material.IsShaderExists()) return;
+        var material = state.Materials[0];
+        if (material == null || !material.IsShaderExists()) return;
         var textureBuffer = Igdrasil.Context.GetTextureBuffer();
         
-        var posAttr = state.Material.GetAttributeLocation("Position");
+        var posAttr = material.GetAttributeLocation("Position");
         if (!posAttr.HasValue) return;
-        var uvAttr = state.Material.GetAttributeLocation("UV");
+        var uvAttr = material.GetAttributeLocation("UV");
         if (!uvAttr.HasValue) return;
         _task.Vertices.Bind();
         _task.Attributes.AddAttribute(posAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 0);
@@ -112,9 +113,9 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             }
 
             Igdrasil.Context.SetBlend(_tilemap.SourceBlend, _tilemap.DestinationBlend);
-            state.Material.SetSystemProperties(Vector4.One, state.ZIndex,  
+            material.SetSystemProperties(Vector4.One, state.ZIndex,  
                 viewport.WorldToView(Matrix3x3.Expand(state.Transform)).Transpose);
-            state.Material.Apply();
+            material.Apply();
 
 
             _task.Attributes.Bind();

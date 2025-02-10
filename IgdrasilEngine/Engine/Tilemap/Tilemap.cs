@@ -2,6 +2,7 @@
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.IO.Serializables;
@@ -45,6 +46,7 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         }
     }
 
+    [SerializableField, ShowInInspector] public Material? Material { get; set; }
     [SerializableField] private readonly Dictionary<string, int> _tileNames = new();
     [SerializableField] private readonly Dictionary<int, string> _tileMasks = new();
     [SerializableField] private readonly Dictionary<int, T> _tiles = new();
@@ -177,7 +179,9 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         return new Vector2(pos.X, pos.Y);
     }
 
-    
+
+    protected internal override Material?[] Materials => [Material];
+
     public override IDrawable GetDrawable() => _drawable;
 
     public override Box2 GetDrawableSize() => new(_boxMin, _boxMax);

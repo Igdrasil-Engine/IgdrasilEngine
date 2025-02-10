@@ -32,11 +32,12 @@ public class PointBVHDrawable<T> : IDrawable where T : PointBVH2DTransform<T>
         if (!_task.Loaded) return;
         if (Context == null)
             throw new RenderContextException();
-        if (state.Material == null || !state.Material.IsShaderExists()) return;
+        var material = state.Materials[0];
+        if (material == null || !material.IsShaderExists()) return;
         
-        var posAttr = state.Material.GetAttributeLocation("Position");
+        var posAttr = material.GetAttributeLocation("Position");
         if (!posAttr.HasValue) return;
-        var uvAttr = state.Material.GetAttributeLocation("UV");
+        var uvAttr = material.GetAttributeLocation("UV");
         if (!uvAttr.HasValue) return;
         _task.Vertices.Bind();
         _task.Attributes.AddAttribute(posAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 0);
@@ -51,9 +52,9 @@ public class PointBVHDrawable<T> : IDrawable where T : PointBVH2DTransform<T>
         _task.Triangles.ResetIndex();
         BVH.Render(_task.Vertices, _task.Triangles);
         // Console.WriteLine(BVH.Depth());
-        state.Material.SetSystemProperties(Color, state.ZIndex,  
+        material.SetSystemProperties(Color, state.ZIndex,  
             viewport.WorldToView(Matrix3x3.Expand(state.Transform)).Transpose);
-        state.Material.Apply();
+        material.Apply();
         _task.Attributes.Bind();
         Context.DrawElements(PrimitiveType.Triangles, 0, _task.Triangles.Index, DrawElementsType.UnsignedInt);
         

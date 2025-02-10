@@ -14,24 +14,29 @@ public partial class StyleSheet
     
     public void RemoveRequest(StyleRequest request) => _requests.Remove(request);
     public void RemoveDescription(StyleDescription description) => _descriptions.Remove(description);
-    
-    public int Apply(UIElement element)
+
+    public void Apply(UIDocument document)
     {
-        var variables = new Dictionary<string, string>();
-        return _requests.Count(request =>
-               {
-                   try
-                   {
-                       request.Apply(element, variables);
-                       return true;
-                   }
-                   catch (Exception e)
-                   {
-                       Console.WriteLine(e.Message);
-                       return false;
-                   }
-               }) +
-               _descriptions.Count(description => description.TryApply(element, variables));
+        var sheet = new StyleSheet();
+        sheet._requests.AddRange(_requests);
+        sheet._descriptions.AddRange(_descriptions);
+        
+        var dictionary = new Dictionary<string, string>();
+        foreach (var request in _requests)
+            request.Apply(sheet, dictionary);
+        
+        Apply(document, dictionary);
+    }
+
+    private void Apply(UIElement element, Dictionary<string, string> variables)
+    {
+        element.ApplyStyles(_descriptions
+            .Where(description => description.CanApply(element))
+            .OrderByDescending(description => description.Filter)
+            .Select(description => description.Properties),
+            variables
+        );
+        element.Children.ForEach(e => Apply(e, variables));
     }
 
     public static StyleSheet Deserialize(string content)

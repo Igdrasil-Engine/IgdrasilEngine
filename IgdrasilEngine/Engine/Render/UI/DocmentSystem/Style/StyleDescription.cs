@@ -8,18 +8,17 @@ using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.Render.UI.DocmentSystem.Style;
 
-public partial class StyleDescription
+public partial class StyleDescription(StyleDescription.FilterType type, string filter, StyleProperties properties)
 {
-    [SerializableField] private readonly FilterType _type;
-    [SerializableField] private readonly string _filter;
-    [SerializableField] private readonly IDictionary<string, string> _properties;
+    [SerializableField] private readonly FilterType _type = type;
+    [SerializableField] private readonly string _filter = filter;
+    [SerializableField] private readonly StyleProperties _properties = properties;
     
-    public StyleDescription(FilterType type, string filter, IDictionary<string, string> properties)
-    {
-        _type = type;
-        _filter = filter;
-        _properties = properties;
-    }
+    public FilterType Type => _type;
+    public string Filter => _filter;
+    public StyleProperties Properties => _properties;
+    
+    internal StyleDescription() : this(FilterType.Class, "", new StyleProperties()) {}
 
     public bool CanApply(UIElement element)
     {
@@ -30,30 +29,6 @@ public partial class StyleDescription
             FilterType.Element => element.ElementName == _filter,
             _ => throw new ArgumentOutOfRangeException()
         };
-    }
-    public void Apply(UIElement element, IDictionary<string, string> variables)
-    {
-        var type = element.GetType();
-        foreach (var info in type.GetFields(MemberType.AllInstance))
-        {
-            var attribute = info.GetCustomAttribute<StylePropertyAttribute>();
-            if (attribute != null && _properties.TryGetValue(attribute.Name ?? info.Name.SplitCamelCase("-"), out var value))
-                info.SetValue(element, Convert.ChangeType(TextProcessor.Execute(value, variables), info.FieldType));
-        }
-
-        foreach (var info in type.GetProperties(MemberType.AllInstance))
-        {
-            var attribute = info.GetCustomAttribute<StylePropertyAttribute>();
-            if (attribute != null && _properties.TryGetValue(attribute.Name ?? info.Name.SplitCamelCase("-"), out var value))
-                info.SetValue(element, Convert.ChangeType(TextProcessor.Execute(value, variables), info.PropertyType));
-        }
-    }
-
-    public bool TryApply(UIElement element, IDictionary<string, string> variables)
-    {
-        if (!CanApply(element)) return false;
-        Apply(element, variables);
-        return true;
     }
 
     
@@ -80,10 +55,7 @@ public partial class StyleDescription
                 break;
         }
         var content = extractor.Groups["content"].Value;
-        var properties = PropertyRegex().Matches(content).Where(x => x.Success);
-        return new StyleDescription(type, name, properties.ToDictionary(
-            x => x.Groups["key"].Value, 
-            x => x.Groups["value"].Value));
+        return new StyleDescription(type, name, StyleProperties.Deserialize(content));
     }
     public static string Serialize(StyleDescription description)
     {
@@ -97,15 +69,11 @@ public partial class StyleDescription
             _ => throw new ArgumentOutOfRangeException()
         });
         builder.AppendLine($"{description._filter} {{");
-        foreach (var (key, value) in description._properties)
-            builder.AppendLine($"\t{key}: {value};");
+        builder.AppendLine(StyleProperties.Serialize(description._properties));
         builder.AppendLine("}");
         
         return builder.ToString();
     }
-    
-    [GeneratedRegex(@"(?'key'[^\s\/*\n]{1}[^:\/]*):[\s]*(?'value'[^;]*);")]
-    private static partial Regex PropertyRegex();
     
     [GeneratedRegex(@"(?'name'[^{\s]*)[\s]*{(?'content'[^}]*)}")]
     private static partial Regex ContentExtractionRegex();

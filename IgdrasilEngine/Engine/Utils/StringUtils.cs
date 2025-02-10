@@ -10,7 +10,7 @@ public static partial class StringUtils
             current.Replace("{" + p.Key + "}", p.Value, comparisonType));
     }
     
-    public static string SplitCamelCase(this string value, string separator = " ")
+    public static string SplitCamelCase(this string value, bool uppercase = true, string separator = " ")
     {
         var words = CamelCaseRegex().Matches(value).OfType<Match>()
             .Select(m =>
@@ -18,7 +18,13 @@ public static partial class StringUtils
                 var value = m.Value;
                 if (value.StartsWith('_')) value = value[1..];
                 else if (value.StartsWith("m_")) value = value[2..];
-                if (char.IsUpper(value[0])) return char.ToUpper(m.Value[0]) + m.Value[1..];
+                
+                if (char.IsUpper(value[0]) ^ uppercase)
+                {
+                    if (uppercase)
+                        return char.ToUpper(value[0]) + value[1..];
+                    return char.ToLower(value[0]) + value[1..];
+                }
                 return value;
             })
             .ToArray();

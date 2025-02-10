@@ -27,7 +27,7 @@ public class Renderer : Engine.ECS.System
         if (drawable == null) return;
 
         viewport.Draw(drawable, new RenderState(
-            transform.ToMatrix(), data.ZIndex, data.Material
+            transform.ToMatrix(), data.ZIndex, data.Materials
         ));
         transform.BoundaryBox = data.GetDrawableSize();
     }

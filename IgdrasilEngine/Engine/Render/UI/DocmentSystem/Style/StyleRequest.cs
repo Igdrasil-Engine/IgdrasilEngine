@@ -24,7 +24,7 @@ public abstract partial class StyleRequest
     [SerializableField] 
     public string Content = "";
 
-    public abstract void Apply(UIElement element, IDictionary<string, string> variables);
+    public abstract void Apply(StyleSheet sheet, IDictionary<string, string> variables);
     
     public static StyleRequest? Deserialize(string request)
     {

@@ -2,6 +2,9 @@
 using IgdrasilEngine.Engine.Render.UI.DocmentSystem.Elements;
 using IgdrasilEngine.Engine.Render.UI.DocmentSystem.Processing;
 using IgdrasilEngine.Engine.Render.UI.DocmentSystem.Style;
+using Silk.NET.Vulkan;
+using Image = IgdrasilEngine.Engine.Render.UI.DocmentSystem.Elements.Image;
+using Viewport = IgdrasilEngine.Engine.Graphics.Structures.Viewport;
 
 namespace EngineUnitTests;
 
@@ -22,7 +25,10 @@ public class UITests
     {
         var document = new UIDocument();
         document.Children.Add(new Button());
-        document.Children.Add(new Image());
+        var div = new Division();
+        div.Children.Add(new Image{Source = "Tilemap"});
+        div.Children.Add(new Text{Content = "Hello World"});
+        document.Children.Add(div);
         var doc = UIDocument.Serialize(document);
         Console.WriteLine(doc);
         var restored = UIDocument.Serialize(UIDocument.Deserialize(doc)!);
@@ -80,7 +86,8 @@ public class UITests
     {
         const string css =
             """
-            @var sh 13;
+            @var a 5;
+            @var sh 8 + $a;
             document {
                 margin: (5 + $sh) (14 - $sh) 3 8;
                 background: rgba(173 - $sh, 43 + $sh, 117, 195);

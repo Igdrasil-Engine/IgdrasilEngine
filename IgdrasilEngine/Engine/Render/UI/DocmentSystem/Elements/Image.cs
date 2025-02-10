@@ -5,10 +5,10 @@ using IgdrasilEngine.Engine.Render.UI.DocmentSystem.Processing;
 
 namespace IgdrasilEngine.Engine.Render.UI.DocmentSystem.Elements;
 
-[XmlRoot("button")]
+[XmlRoot("img")]
 public class Image : UIElement
 {
-    public override string ElementName => "button";
+    public override string ElementName => "img";
 
     private string _source;
     [XmlAttribute("source"), StyleProperty("source")]
@@ -18,10 +18,8 @@ public class Image : UIElement
         set => _source = TextProcessor.Execute(value, new Dictionary<string, string>());
     }
 
-    protected override void OnRender(DocumentDrawer.RenderProcessor processor)
-    {
-        throw new NotImplementedException();
-    }
+    protected override void OnRender(DocumentDrawer.DocumentProcessor processor) => 
+        processor.DrawImage(BoundaryBox, _source, Foreground);
 
     public override UIElement CloneElement() =>
         new Image

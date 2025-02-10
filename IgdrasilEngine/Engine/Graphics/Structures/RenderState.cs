@@ -2,23 +2,13 @@
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
 
-public struct RenderState
+public struct RenderState(Matrix3x3 transform, float zIndex, Material?[] materials)
 {
-    public float ZIndex;
-    public Matrix3x3 Transform;
-    public Material? Material;
+    public readonly float ZIndex = zIndex;
+    public Matrix3x3 Transform = transform;
+    public readonly Material?[] Materials = materials;
 
-    public RenderState(Matrix3x3 transform, float zIndex, Material? material)
+    public RenderState(RenderState state, Material?[]  materials) : this(state.Transform, state.ZIndex, materials)
     {
-        Transform = transform;
-        ZIndex = zIndex;
-        Material = material;
-    }
-
-    public RenderState(RenderState state, Material? material)
-    {
-        Material = material;
-        Transform = state.Transform;
-        ZIndex = state.ZIndex;
     }
 }

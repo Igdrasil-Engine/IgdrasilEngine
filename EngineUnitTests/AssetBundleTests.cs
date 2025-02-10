@@ -31,7 +31,7 @@ public class AssetBundleTests
     {
         // _serializer = new AssetBundleYamlSerializer();
         // _serializer = new AssetBundleJsonSerializer();
-        // _serializer = new AssetBundleXmlSerializer();
+        _serializer = new AssetBundleXmlSerializer();
         // _serializer = new AssetBundlePropertySerializer();
         // _serializer = new AssetBundleBinarySerializer();
         // _serializer = new AssetBundleCompressedSerializer(CompressionLevel.Optimal);
@@ -300,9 +300,9 @@ public class AssetBundleTests
             TextureName = tex,
             UV = new Box2(0.2f, 0.2f, 0.8f, 0.8f)
         };
-        entity.AddComponent(new SpriteRenderData
+        entity.AddComponent(new SingleMaterialRenderData()
         {
-            Sprite = drawable
+            Drawable = drawable
         });
         var boxCollider = new BoxCollider()
         {

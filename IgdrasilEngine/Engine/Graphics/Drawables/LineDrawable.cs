@@ -54,10 +54,11 @@ public class LineDrawable : GameObject, IDrawable, ITransformable
     {
         if (Igdrasil.Context == null)
             throw new RenderContextException();
-        if (state.Material == null || !state.Material.IsShaderExists()) return;
+        var material = state.Materials[0];
+        if (material == null || !material.IsShaderExists()) return;
         if (Line == null) return;
         
-        var posAttr = state.Material.GetAttributeLocation("Position");
+        var posAttr = material.GetAttributeLocation("Position");
         if (!posAttr.HasValue) return;
         _task.Vertices.Bind();
         _task.Attributes.AddAttribute(posAttr.Value, 2, VertexAttribPointerType.Float, false, 2 * sizeof(float), 0);
@@ -107,9 +108,9 @@ public class LineDrawable : GameObject, IDrawable, ITransformable
         
         var transform = new Matrix3x3(state.Transform);
         ITransformable.Apply(this, ref transform);
-        state.Material.SetSystemProperties(Color, state.ZIndex,  
+        material.SetSystemProperties(Color, state.ZIndex,  
             viewport.WorldToView(Matrix3x3.Expand(state.Transform)).Transpose);
-        state.Material.Apply();
+        material.Apply();
         
         _task.Attributes.Bind();
         Igdrasil.Context.DrawElements(PrimitiveType.Triangles, 0, count, DrawElementsType.UnsignedInt);

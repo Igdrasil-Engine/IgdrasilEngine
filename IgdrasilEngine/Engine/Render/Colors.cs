@@ -13,4 +13,5 @@ public static class Colors
     public static Vector4 Yellow => new(1f, 1f, 0f, 1f);
     public static Vector4 Cyan => new(0f, 1f, 1f, 1f);
     public static Vector4 Magenta => new(1f, 0f, 1f, 1f);
+    public static Vector4 Transparent => new(0f, 0f, 0f, 0f);
 }

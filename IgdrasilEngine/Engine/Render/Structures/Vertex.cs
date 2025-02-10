@@ -4,18 +4,18 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Render.Structures;
 
-public struct Vertex
+public struct Vertex(Vector2 position, Vector2 uv)
 {
-    [SerializableField] public Vector2 Position;
-    [SerializableField] public Vector2 UV;
-    [SerializableField] public Vector2 Color;
+    [SerializableField] public Vector2 Position = position;
+    [SerializableField] public Vector2 UV = uv;
+    public Vertex() : this(Vector2.Zero, Vector2.Zero) { }
 
-    public Vertex(Vector2 position, Vector2 uv, Vector2 color)
+    public void Load(float[] data, int position)
     {
-        Position = position;
-        UV = uv;
-        Color = color;
+        var pos = position * 4;
+        data[pos] = Position.X;
+        data[pos + 1] = Position.Y;
+        data[pos + 2] = UV.X;
+        data[pos + 3] = UV.Y;
     }
-
-    public static int Size => Marshal.SizeOf<Vertex>();
 }

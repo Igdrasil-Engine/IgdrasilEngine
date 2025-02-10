@@ -4,14 +4,16 @@ namespace IgdrasilEngine.Engine.Render.UI.DocmentSystem.Processing;
 
 public static class Converters
 {
-     public static string EncodeShiftBox(ShiftBox box)
-    {
+     public static string? EncodeShiftBox(ShiftBox box, ShiftBox defaultValue)
+     {
+         if (Equals(box, defaultValue)) return null;
         if (MathF.Abs(box.Top - box.Bottom) < 1e-5 && MathF.Abs(box.Left - box.Right) < 1e-5)
             return MathF.Abs(box.Top - box.Left) < 1e-5 ? $"{box.Top}" : $"{box.Top} {box.Left}";
         return $"{box.Top} {box.Bottom} {box.Left} {box.Right}";
     }
-    public static ShiftBox ParseShiftBox(string value)
+    public static ShiftBox ParseShiftBox(string? value, ShiftBox defaultValue)
     {
+        if (value is null) return defaultValue;
         var str = TextProcessor.Execute($"\"{value}\"", new Dictionary<string, string>()).Split(" ");
         return str.Length switch
         {
@@ -23,8 +25,9 @@ public static class Converters
     }
     
     
-    public static string EncodeColor(Vector4 color)
+    public static string? EncodeColor(Vector4 color, Vector4 defaultValue)
     {
+        if (Equals(color, defaultValue)) return null;
         var str = Convert.ToHexString(new[]
         {
             (byte)(color.X * 255),
@@ -40,8 +43,9 @@ public static class Converters
         return "#" + str;
     }
 
-    public static Vector4 ParseColor(string value)
+    public static Vector4 ParseColor(string? value, Vector4 defaultValue)
     {
+        if (value is null) return defaultValue;
         if (!value.StartsWith("#"))
             throw new Exception($"Invalid value {value}");
 
