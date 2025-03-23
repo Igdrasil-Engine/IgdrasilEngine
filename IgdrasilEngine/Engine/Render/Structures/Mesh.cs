@@ -8,9 +8,7 @@ public class Mesh
     [SerializableField, ShowInInspector] public Vertex[] Vertices { get; set; }
     [SerializableField, ShowInInspector] public uint[] Triangles { get; set; }
 
-    public void MarkDirty()
-    {
-        IsDirty = true;
-    }
-    internal bool IsDirty { get; private set; }
+    private bool _dirty;
+    public void MarkDirty() => _dirty = true;
+    public bool IsDirty() => _dirty;
 }

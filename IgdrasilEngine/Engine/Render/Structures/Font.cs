@@ -28,6 +28,18 @@ public class Font
         ParseFont(target, size, face);
     }
 
+    public Vector2? GetStringSize(string text, float size)
+    {
+        var x = 0f;
+        var y = 0f;
+        foreach (var charSize in text.Select(GetCharacterSize))
+        {
+            x += charSize.X;
+            y = MathF.Max(y, charSize.Y);
+        }
+        return new Vector2(x, y);
+    }
+
     private void ParseFont(LoadTarget target, float size, Face face)
     {
         face.SetCharSize(0, size, 0, 96);

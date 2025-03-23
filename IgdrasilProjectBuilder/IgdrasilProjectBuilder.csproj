@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>IgdrasilEngine</RootNamespace>
+        <Version>0.5.0</Version>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
+      <ProjectReference Include="..\IgdrasilCompute\IgdrasilCompute.csproj" />
+      <ProjectReference Include="..\IgdrasilInput\IgdrasilInput.csproj" />
+      <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
+      <ProjectReference Include="..\IgdrasilPhysics\IgdrasilPhysics.csproj" />
+      <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
+      <ProjectReference Include="..\IgdrasilUtilities\IgdrasilUtilities.csproj" />
+    </ItemGroup>
+
+</Project>

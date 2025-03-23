@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net7.0</TargetFramework>
+        <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>IgdrasilEngine</RootNamespace>
@@ -9,11 +9,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
+      <PackageReference Include="FreeTypeSharp" Version="3.0.0" />
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="FreeTypeSharp" Version="3.0.0" />
+      <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
     </ItemGroup>
 
 </Project>

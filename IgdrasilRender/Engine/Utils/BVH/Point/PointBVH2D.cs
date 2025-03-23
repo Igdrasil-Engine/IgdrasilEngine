@@ -1,0 +1,522 @@
+﻿using IgdrasilEngine.Engine.Graphics.Core;
+using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Vectors;
+
+namespace IgdrasilEngine.Engine.Utils.BVH.Point;
+
+public class PointBVH2D<T> where T : PointBVH2DTransform<T>
+{
+    private readonly Stack<Node> _stack = new();
+    private readonly Branch _root;
+
+    public PointBVH2D()
+    {
+        _root = new Branch(null, default!);
+        _root.Root = _root;
+    }
+
+    public uint Depth()
+    {
+        return _root.Depth();
+    }
+
+    public void Add(T value)
+    {
+        lock (_root)
+        {
+            _root.Add(value);
+        }
+    }
+
+    public void OptimizedAdd(T value)
+    {
+        lock (_root)
+        {
+            _root.OptimizedAdd(value);
+        }
+    }
+
+    public void Remove(T value)
+    {
+        lock (_root)
+        {
+            _root.Remove(value);
+        }
+    }
+
+    public void FindNearest(Vector2 position, float radius, List<T> result)
+    {
+        lock (_root)
+        {
+            _root.FindNearestFwd(position, radius, result);
+        }
+    }
+
+    public List<T> FindNearest(Vector2 position, float radius)
+    {
+        var result = new List<T>();
+        FindNearest(position, radius, result);
+        return result;
+    }
+
+    public void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
+    {
+        lock (_root)
+        {
+            _root.Render(vertices, triangles);
+        }
+    }
+    public void Clear()
+    {
+        lock (_root)
+        {
+            _root.Left = null;
+            _root.Right = null;
+            _root.AABB = new Box2(Vector2.Zero, Vector2.Zero);
+        }
+    }
+
+    public Box2 GetBoundaryBox()
+    {
+        return _root.AABB;
+    }
+
+    public abstract class Node
+    {
+        protected internal Branch Root;
+        protected internal Branch? Parent;
+        protected internal Box2 AABB;
+
+        protected Node(Box2 aabb, Branch? parent, Branch root)
+        {
+            AABB = aabb;
+            Parent = parent;
+            Root = root;
+        }
+
+        public abstract uint Depth();
+
+        public abstract void Add(T value);
+        public abstract void Add(T value, Stack<Node> stack);
+        public abstract void OptimizedAdd(T value);
+        public abstract void OptimizedAdd(T value, Stack<Node> stack);
+        public abstract void Remove(T value);
+        public abstract void Remove(T value, Stack<Node> stack);
+        public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result);
+        public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack);
+        public abstract void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles);
+
+        public void FindNearestBwd(Vector2 position, float radius, List<T> result)
+        {
+            lock (Root)
+            {
+                if (Parent == null) return;
+                if (Parent.Left == this)
+                    Parent.Right?.FindNearestFwd(position, radius, result);
+                else
+                    Parent.Left?.FindNearestFwd(position, radius, result);
+                Parent.FindNearestBwd(position, radius, result);
+            }
+        }
+
+
+        protected void RemoveCurrentNode()
+        {
+            if (Parent == null) return;
+            if (Parent.Left == this)
+            {
+                Parent.Left = null;
+                if (Parent.Right == null)
+                    Parent.RemoveCurrentNode();
+                else
+                    Parent.Replace(Parent.Right);
+            }
+            else
+            {
+                Parent.Right = null;
+                if (Parent.Left == null)
+                    Parent.RemoveCurrentNode();
+                else
+                    Parent.Replace(Parent.Left);
+
+            }
+        }
+
+        protected void Replace(Node node)
+        {
+            if (Parent == null) return;
+            if (Parent.Left == this)
+                Parent.Left = node;
+            else
+                Parent.Right = node;
+            node.Parent = Parent;
+            Parent.UpdateAABB();
+        }
+    }
+
+    public class Branch : Node
+    {
+        protected internal Node? Left;
+        protected internal Node? Right;
+
+        public Branch(Branch? parent, Branch root) : base(new Box2(Vector2.Zero, Vector2.Zero), parent, root)
+        {
+        }
+
+        public override uint Depth()
+        {
+            var left = Left?.Depth() ?? 0;
+            var right = Right?.Depth() ?? 0;
+            return System.Math.Max(left, right) + 1;
+        }
+
+        public override void Add(T value)
+        {
+            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
+            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+
+            if (left < right)
+            {
+                if (Left == null)
+                    Left = new Leaf(this, Root, value);
+                else Left.Add(value);
+            }
+            else
+            {
+                if (Right == null)
+                    Right = new Leaf(this, Root, value);
+                else Right.Add(value);
+            }
+
+            UpdateAABB();
+        }
+
+        public override void Add(T value, Stack<Node> stack)
+        {
+            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
+            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+
+            if (left < right)
+            {
+                if (Left == null)
+                    Left = new Leaf(this, Root, value);
+                else stack.Push(Left);
+            }
+            else
+            {
+                if (Right == null)
+                    Right = new Leaf(this, Root, value);
+                else stack.Push(Right);
+            }
+        }
+
+        public override void OptimizedAdd(T value)
+        {
+            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
+            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+
+            if (left < right)
+            {
+                if (Left == null)
+                {
+                    Left = new Leaf(this, Root, value);
+                    Balance();
+                    UpdateAABB();
+                }
+                else if (left <= 0)
+                    Left.OptimizedAdd(value);
+                else
+                {
+                    var node = new Branch(this, Root);
+                    node.Left = new Leaf(node, Root, value);
+                    node.Right = Left;
+                    Left.Parent = node;
+                    Left = node;
+                    node.Balance();
+                    node.UpdateAABB();
+                }
+            }
+            else
+            {
+                if (Right == null)
+                {
+                    Right = new Leaf(this, Root, value);
+                    Balance();
+                    UpdateAABB();
+                }
+                else if (right <= 0)
+                    Right.OptimizedAdd(value);
+                else
+                {
+                    var node = new Branch(this, Root);
+                    node.Left = new Leaf(node, Root, value);
+                    node.Right = Right;
+                    Right.Parent = node;
+                    Right = node;
+                    node.Balance();
+                    node.UpdateAABB();
+                }
+            }
+
+            UpdateAABB();
+        }
+
+        public override void OptimizedAdd(T value, Stack<Node> stack)
+        {
+            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
+            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+
+            if (left < right)
+            {
+                if (Left == null)
+                    Left = new Leaf(this, Root, value);
+                else if (left <= 0)
+                    stack.Push(Left);
+                else
+                {
+                    var node = new Branch(Left.Parent, Root);
+                    node.Left = new Leaf(node, Root, value);
+                    node.Right = Left;
+                    Left.Parent = node;
+                    Left = node;
+                    node.Balance();
+                    node.UpdateAABB();
+                }
+            }
+            else
+            {
+                if (Right == null)
+                    Right = new Leaf(this, Root, value);
+                else if (right <= 0)
+                    stack.Push(Right);
+                else
+                {
+                    var node = new Branch(Right.Parent, Root);
+                    node.Left = new Leaf(node, Root, value);
+                    node.Right = Right;
+                    Right.Parent = node;
+                    Right = node;
+                    node.Balance();
+                    node.UpdateAABB();
+                }
+            }
+        }
+
+        private void Balance()
+        {
+            RemoveHoles();
+        }
+
+        private void RemoveHoles()
+        {
+            if (Left == null)
+            {
+                if (Right == null)
+                    RemoveCurrentNode();
+                else
+                {
+                    if (Right is Branch br)
+                        br.RemoveHoles();
+                    Replace(Right);
+                }
+
+                return;
+            }
+
+            if (Right == null)
+            {
+                if (Left == null)
+                    RemoveCurrentNode();
+                else
+                {
+                    if (Left is Branch br)
+                        br.RemoveHoles();
+                    Replace(Left);
+                }
+
+                return;
+            }
+        }
+
+        public override void Remove(T value)
+        {
+
+            Left?.Remove(value);
+            Right?.Remove(value);
+            if (Left == null && Right == null)
+                RemoveCurrentNode();
+            else UpdateAABB();
+        }
+
+        public override void Remove(T value, Stack<Node> stack)
+        {
+            if (Left != null) stack.Push(Left);
+            if (Right != null) stack.Push(Right);
+        }
+
+        public override void FindNearestFwd(Vector2 position, float radius, List<T> result)
+        {
+            if (!Box2.SphereIntersection(AABB, position, radius)) return;
+            Left?.FindNearestFwd(position, radius, result);
+            Right?.FindNearestFwd(position, radius, result);
+        }
+
+        public override void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack)
+        {
+            if (!Box2.SphereIntersection(AABB, position, radius)) return;
+            if (Left != null) stack.Push(Left);
+            if (Right != null) stack.Push(Right);
+        }
+
+        public override void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
+        {
+            Left?.Render(vertices, triangles);
+            Right?.Render(vertices, triangles);
+            var i = vertices.Index >>> 2;
+            vertices.Update(new[]
+            {
+                AABB.Max.X, AABB.Max.Y, 0.0f, 0.0f, // top right
+                AABB.Max.X, AABB.Min.Y, 0.0f, 1.0f, // bottom right
+                AABB.Min.X, AABB.Min.Y, 1.0f, 1.0f, // bottom left
+                AABB.Min.X, AABB.Max.Y, 1.0f, 0.0f // top left
+            });
+            triangles.Update(new[]
+            {
+                i, i + 1, i + 3, // first triangle
+                i + 1, i + 2, i + 3 // second triangle
+            });
+        }
+
+        protected internal void UpdateAABB()
+        {
+            if (Left == null && Right == null) return;
+            var left = Left?.AABB ?? Right!.AABB;
+            var right = Right?.AABB ?? Left!.AABB;
+            AABB = Box2.Union(left, right);
+        }
+
+        public void Relocate(T value)
+        {
+            if (Parent == null)
+            {
+                OptimizedAdd(value);
+                return;
+            }
+
+            if (Left == null && Right == null)
+                RemoveCurrentNode();
+            else Parent.UpdateAABB();
+
+            if (Parent.AABB.ContainsInclusive(value.TreePosition))
+            {
+                Parent.OptimizedAdd(value);
+                return;
+            }
+
+            Parent.Relocate(value);
+        }
+    }
+
+    public class Leaf : Node
+    {
+        private readonly T _value;
+
+        public Leaf(Branch? parent, Branch root, T value) : base(new Box2(value.TreePosition, value.TreePosition),
+            parent, root)
+        {
+            _value = value;
+            _value.Location = this;
+        }
+
+        public override uint Depth()
+        {
+            return 1;
+        }
+
+        public override void Add(T value)
+        {
+            OptimizedAdd(value);
+        }
+
+        public override void Add(T value, Stack<Node> stack)
+        {
+            OptimizedAdd(value);
+        }
+
+        public void Relocate()
+        {
+            lock (Root)
+            {
+                // if (Parent == null)
+                // {
+                //     OptimizedAdd(_value);
+                //     return;
+                // }
+                Root.Remove(_value);
+                Root.OptimizedAdd(_value);
+                // Parent.UpdateAABB();
+                //
+                // if (Parent.AABB.ContainsInclusive(_value.TreePosition))
+                // {
+                //     Parent.OptimizedAdd(_value);
+                //     return;
+                // }
+                // Parent.Relocate(_value);
+            }
+        }
+
+        public override void OptimizedAdd(T value)
+        {
+            if (Parent == null) return;
+            if (Parent.Left == this)
+            {
+                var node = new Branch(Parent, Root);
+                node.Left = new Leaf(node, Root, value);
+                node.Right = this;
+                Parent.Left = node;
+                Parent = node;
+                node.UpdateAABB();
+            }
+            else
+            {
+                var node = new Branch(Parent, Root);
+                node.Left = new Leaf(node, Root, value);
+                node.Right = this;
+                Parent.Right = node;
+                Parent = node;
+                node.UpdateAABB();
+            }
+        }
+
+        public override void OptimizedAdd(T value, Stack<Node> stack)
+        {
+            OptimizedAdd(value);
+        }
+
+        public override void Remove(T value)
+        {
+            if (!_value.Equals(value)) return;
+            RemoveCurrentNode();
+        }
+
+        public override void Remove(T value, Stack<Node> stack)
+        {
+            Remove(value);
+        }
+
+        public override void FindNearestFwd(Vector2 position, float radius, List<T> result)
+        {
+            if (Vector2.Distance(position, _value.TreePosition) > radius) return;
+            result.Add(_value);
+        }
+
+        public override void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack)
+        {
+            FindNearestFwd(position, radius, result);
+        }
+
+        public override void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
+        {
+        }
+    }
+}

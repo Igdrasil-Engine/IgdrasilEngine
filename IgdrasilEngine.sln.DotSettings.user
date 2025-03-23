@@ -8,6 +8,7 @@
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AAccessTokenCredential_002Ecs_002Fl_003AC_0021_003FUsers_003Fsasha_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E2_003Fresharper_002Dhost_003FSourcesCache_003F898f9c993666ea2f0dba6cb35dd6468a4ef49db6604c63c99466f15cb2dc46_003FAccessTokenCredential_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AAction_002Ecs_002Fl_003AC_0021_003FUsers_003Fsasha_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E2_003Fresharper_002Dhost_003FDecompilerCache_003Fdecompiler_003Fae7b821dd3ae45b4a8027ef197e5363fb1e910_003Fb9_003Fcdb1d861_003FAction_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AAction_00602_002Ecs_002Fl_003AC_0021_003FUsers_003Fsasha_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E2_003Fresharper_002Dhost_003FDecompilerCache_003Fdecompiler_003Fae7b821dd3ae45b4a8027ef197e5363fb1e910_003Feb_003Fb1797f6f_003FAction_00602_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AAction_00603_002Ecs_002Fl_003AC_0021_003FUsers_003Fsasha_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E3_003Fresharper_002Dhost_003FDecompilerCache_003Fdecompiler_003F2832e8c2b81f4641b3863f406ce3a519c90938_003Fc2_003Fc4c95347_003FAction_00603_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AActivator_002Ecs_002Fl_003AC_0021_003FUsers_003Fsasha_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E2_003Fresharper_002Dhost_003FSourcesCache_003Fde21e876baeb9b64198ec33d7bc155ed60737930c38dea1bcaed0b014ab3ec9_003FActivator_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AActivator_002ERuntimeType_002Ecs_002Fl_003AC_0021_003FUsers_003Fsasha_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E2_003Fresharper_002Dhost_003FSourcesCache_003Fce69f6cec9e1e318ba33adb1288eed9914a07b5f3d46222c4a847ba3c1c040_003FActivator_002ERuntimeType_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AApplication_002Ecs_002Fl_003AC_0021_003FUsers_003Fsasha_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E2_003Fresharper_002Dhost_003FSourcesCache_003F6665f2e3e843578225e3796b83c5342a58c3f72bfef19eeee7aa90d157d4949_003FApplication_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
@@ -241,12 +242,29 @@
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\vortice.mathematics\1.4.25\lib\net7.0\Vortice.Mathematics.dll" /&gt;&#xD;
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\silk.net.opencl\2.21.0\lib\net5.0\Silk.NET.OpenCL.dll" /&gt;&#xD;
 &lt;/AssemblyExplorer&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=a41d58b0_002Ddf14_002D4fef_002D9ebc_002Dc76128dbe43e/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="AssetBundleTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=71071172_002De476_002D4dff_002Db785_002D8475a3eea9ba/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="TestInstantException #2" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net7.0::EngineUnitTests.AssetBundleTests&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net7.0::EngineUnitTests.UITests.TestDocument&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net7.0::EngineUnitTests.UITests.TestTextProcessor&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net7.0::EngineUnitTests.UITests&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::4E75D5CA-6A2D-49C5-BC73-E7DEBA4EA0DB::net8.0::ModularEngineUnitTests.Tests.TestInstantException&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=8c6c4f37_002D5272_002D418c_002Da715_002Dfc161e813514/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="TestInstantException #3" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::4E75D5CA-6A2D-49C5-BC73-E7DEBA4EA0DB::net8.0::ModularEngineUnitTests.Tests.TestInstantException&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=9eb42869_002D30c2_002D4cd6_002Dbfad_002D1d2ae4b2cc0a/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="TestInstantException #4" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::4E75D5CA-6A2D-49C5-BC73-E7DEBA4EA0DB::net8.0::ModularEngineUnitTests.Tests.TestInstantException&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=a41d58b0_002Ddf14_002D4fef_002D9ebc_002Dc76128dbe43e/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="AssetBundleTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::4E75D5CA-6A2D-49C5-BC73-E7DEBA4EA0DB::net8.0::ModularEngineUnitTests.Tests.TestInstantException&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=ac116c1c_002D7a06_002D4913_002Da185_002Df2ea7e54fdb6/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="TestInstantException" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::4E75D5CA-6A2D-49C5-BC73-E7DEBA4EA0DB::net8.0::ModularEngineUnitTests.Tests.TestInstantException&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	

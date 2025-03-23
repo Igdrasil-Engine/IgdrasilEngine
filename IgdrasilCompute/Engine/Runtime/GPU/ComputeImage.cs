@@ -1,0 +1,104 @@
+﻿using Silk.NET.OpenCL;
+
+namespace Igdrasil.Engine.Runtime.GPU;
+
+public class ComputeImage<T> : IDisposable where T : unmanaged
+{
+    public nint Pointer { get; }
+    
+    public unsafe ComputeImage(MemFlags flags, ImageFormat format, ImageDesc description)
+    {
+        Pointer = ComputeManager.Cl.CreateImage(ComputeManager.Context, 
+            flags, 
+            format, 
+            description, 
+            null,
+            null);
+        if (Pointer == IntPtr.Zero)
+            throw new Exception("Compute image creation error.");
+    }
+    public unsafe ComputeImage(T[] data, MemFlags flags, ImageFormat format, ImageDesc description)
+    {
+        fixed (T* ptr = data)
+        {
+            Pointer = ComputeManager.Cl.CreateImage(ComputeManager.Context,
+                flags,
+                format,
+                description,
+                ptr,
+                null);
+        }
+        if (Pointer == IntPtr.Zero)
+            throw new Exception("Compute image creation error.");
+    }
+    public unsafe void Read(T[] buffer, nuint[] origin, nuint[] region, nuint rowSize, nuint sliceSize)
+    {
+        fixed (void* ptr = buffer)
+        {
+            var errNum = ComputeManager.Cl.EnqueueReadImage(
+                ComputeManager.CommandQueue, 
+                Pointer, 
+                true, 
+                origin, 
+                region, 
+                rowSize,
+                sliceSize,
+                ptr, 
+                0, 
+                (ReadOnlySpan<IntPtr>)null, 
+                (Span<IntPtr>)null
+            );
+            if (errNum != (int) ErrorCodes.Success)
+                throw new Exception("Error reading image.");
+            
+        }
+    }
+    public unsafe void Write(T[] buffer, nuint[] origin, nuint[] region, nuint rowSize, nuint sliceSize)
+    {
+        fixed (void* ptr = buffer)
+        {
+            var errNum = ComputeManager.Cl.EnqueueWriteImage(
+                ComputeManager.CommandQueue, 
+                Pointer, 
+                true, 
+                origin,
+                region,
+                rowSize,
+                sliceSize,
+                ptr,
+                0,
+                (ReadOnlySpan<IntPtr>)null, 
+                (Span<IntPtr>)null
+            );
+            if (errNum != (int) ErrorCodes.Success)
+                throw new Exception("Error writing image.");
+            
+        }
+    }
+    public void CopyTo(ComputeImage<T> dst, nuint[] srcOrigin, nuint[] dstOrigin, nuint[] region)
+    {
+        var errNum = ComputeManager.Cl.EnqueueCopyImage(
+            ComputeManager.CommandQueue, 
+            Pointer, 
+            dst.Pointer, 
+            srcOrigin,
+            dstOrigin,
+            region,
+            0,
+            (ReadOnlySpan<IntPtr>)null, 
+            (Span<IntPtr>)null
+        );
+        if (errNum != (int) ErrorCodes.Success)
+            throw new Exception("Error copying image.");
+    }
+
+    public unsafe void GetProperty<T1>(ImageInfo info, out T1 value) where T1 : unmanaged => 
+        ComputeManager.Cl.GetImageInfo(
+            Pointer, 
+            info, 
+            (nuint)sizeof(T1),
+            out value, 
+            out _
+        );
+    public void Dispose() => ComputeManager.Cl.ReleaseMemObject(Pointer);
+}

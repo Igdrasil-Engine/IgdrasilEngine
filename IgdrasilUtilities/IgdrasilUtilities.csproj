@@ -1,21 +1,36 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net7.0</TargetFramework>
+        <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <RootNamespace>IgdrasilEngine</RootNamespace>
+        <Version>1.0.0</Version>
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
+        <PackageReference Include="NAudio" Version="2.2.1" />
+        <PackageReference Include="NAudio.Lame" Version="2.1.0" />
+        <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
+        <PackageReference Include="Silk.NET.OpenAL" Version="2.21.0" />
+        
+        <PackageReference Include="LLamaSharp" Version="0.19.0" />
+        <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.19.0" />
+        <PackageReference Include="LLamaSharp.Backend.Cuda12" Version="0.19.0" />
+        <PackageReference Include="LLamaSharp.Backend.OpenCL" Version="0.13.0" />
+        <PackageReference Include="LLamaSharp.Backend.Vulkan" Version="0.19.0" />
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="LLamaSharp" Version="0.19.0" />
-      <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.19.0" />
-      <PackageReference Include="LLamaSharp.Backend.Cuda12" Version="0.19.0" />
-      <PackageReference Include="LLamaSharp.Backend.OpenCL" Version="0.13.0" />
-      <PackageReference Include="LLamaSharp.Backend.Vulkan" Version="0.19.0" />
+      <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
+      <ProjectReference Include="..\IgdrasilInput\IgdrasilInput.csproj" />
+      <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Engine\Render\" />
     </ItemGroup>
 
 </Project>

@@ -1,0 +1,153 @@
+﻿
+using IgdrasilEngine.Engine.Graphics.Core;
+using IgdrasilEngine.Engine.IO.AssetBundle;
+using IgdrasilEngine.Engine.Render.Components;
+using Silk.NET.OpenGL;
+
+namespace IgdrasilEngine.Engine.SceneManagement;
+
+public static class SceneManager
+{
+    public static Scene? Current { get; private set; }
+    public static string? CurrentName { get; private set; }
+    private static readonly Dictionary<string, Scene> Scenes = new();
+    private static readonly AssetBundle CopyBuffer = [];
+
+    public static void Initialize()
+    {
+        if (Igdrasil.Window == null)
+            throw new NullReferenceException("Engine not initialized!");
+        Igdrasil.Window.OnRender += Render;
+    }
+
+    private static void Render(IRenderContext context, float delta)
+    {
+        var scene = Current;
+        if (scene is null) return;
+        foreach (var camera in scene.Cameras)
+        {
+            var transform = camera.GetComponent<Transform>();
+            if (transform == null) return;
+            foreach (var state in camera.GetComponents<CameraState>())
+            {
+                context.ClearColor(state.BackgroundColor);
+                var viewport = state.Viewport;
+                if (viewport == null) return;
+                state.Texture?.Bind();
+                viewport.Transform = transform;
+                viewport.StartRender();
+                scene.Render(viewport, delta);
+            }
+        }
+    }
+
+
+    public static Scene GetScene(string name)
+    {
+        return Scenes[name];
+    }
+
+    public static void Add(string name, Scene scene)
+    {
+        Scenes.Add(name, scene);
+    }
+    public static bool Replace(string name, Scene scene)
+    {
+        if (!Scenes.ContainsKey(name)) return false;
+        Scenes[name] = scene;
+        return true;
+    }
+    
+    public static bool Load(int id)
+    {
+        id++;
+        if (Scenes.Count < id) return false;
+        Scene? scene = null;
+        string? name = null;
+        foreach (var pair in Scenes)
+        {
+            name = pair.Key;
+            scene = pair.Value;
+            id--;
+            if (id == 0) break;
+        }
+        
+        if (scene == null || name == null) return false;
+        if (Equals(scene, Current)) return false;
+        Load(scene, name);
+        return true;
+    }
+    public static bool LoadCopy(int id)
+    {
+        id++;
+        if (Scenes.Count < id) return false;
+        Scene? scene = null;
+        string? name = null;
+        foreach (var pair in Scenes)
+        {
+            name = pair.Key;
+            scene = pair.Value;
+            id--;
+            if (id == 0) break;
+        }
+        
+        if (scene == null) return false;
+        if (Equals(scene, Current)) return false;
+        LoadCopy(scene, name);
+        return true;
+    }
+    public static bool Load(string name)
+    {
+        if (!Scenes.TryGetValue(name, out var scene)) return false;
+        if (Equals(scene, Current)) return false;
+        Load(scene, name);
+        return true;
+    }
+    public static bool LoadCopy(string name)
+    {
+        if (!Scenes.TryGetValue(name, out var scene)) return false;
+        if (Equals(scene, Current)) return false;
+        LoadCopy(scene, name);
+        return true;
+    }
+    private static void Load(Scene scene, string name)
+    {
+        Unload();
+        Current = scene;
+        CurrentName = name;
+        OnSceneLoaded?.Invoke(Current);
+        // Physics.Physics.Load(Current);
+        Current.Start();
+    }
+    private static void LoadCopy(Scene scene, string name)
+    {
+        Unload();
+        
+        CopyBuffer.Serialize(scene);
+        Current = (Scene) CopyBuffer.Deserialize(scene.GUID);
+        CurrentName = name;
+        CopyBuffer.Clear();
+        
+        OnSceneLoaded?.Invoke(Current);
+        // Physics.Physics.Load(Current);
+        Current.Start();
+    }
+    public static void Unload()
+    {
+        if (Current == null) return;
+        OnSceneUnloaded?.Invoke(Current);
+        // Physics.Physics.Unload();
+        Current.End();
+        Current = null;
+        CurrentName = null;
+    }
+
+    public static void Clear()
+    {
+        Unload();
+        Scenes.Clear();
+    }
+    
+    public static event Action<Scene>? OnSceneLoaded;
+    public static event Action<Scene>? OnSceneUnloaded;
+}

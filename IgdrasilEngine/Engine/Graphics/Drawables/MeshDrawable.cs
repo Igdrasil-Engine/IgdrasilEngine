@@ -49,7 +49,7 @@ public class MeshDrawable : GameObject, IDrawable, ITransformable
     public void Draw(Viewport viewport, RenderState state)
     {
         if (_task is not { Loaded: true } || Mesh == null) return;
-        if (Mesh.IsDirty == true)
+        if (Mesh.IsDirty())
         {
             _task.Unload();
             _task.Load();

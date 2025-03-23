@@ -40,7 +40,6 @@ public class WindowOptions
         Title = title;
         WindowState = windowState;
         WindowBorder = windowBorder;
-        ShouldSwapAutomatically = shouldSwapAutomatically;
         VideoMode = videoMode;
         TransparentFramebuffer = transparentFramebuffer;
         TopMost = topMost;
@@ -77,7 +76,6 @@ public class WindowOptions
         Title = title;
         WindowState = WindowState.Normal;
         WindowBorder = WindowBorder.Resizable;
-        ShouldSwapAutomatically = false;
         VideoMode = VideoMode.Default;
         TransparentFramebuffer = false;
         TopMost = false;
@@ -124,7 +122,7 @@ public class WindowOptions
         WindowState,
         WindowBorder,
         VSync,
-        ShouldSwapAutomatically,
+        false,
         VideoMode,
         PreferredDepthBufferBits,
         PreferredStencilBufferBits,
@@ -143,8 +141,6 @@ public class WindowOptions
 
 
     public bool IsVisible { get; set; }
-
-    public bool ShouldSwapAutomatically { get; set; }
 
     public bool IsEventDriven { get; set; }
 

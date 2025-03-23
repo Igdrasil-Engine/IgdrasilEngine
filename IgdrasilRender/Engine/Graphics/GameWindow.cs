@@ -1,0 +1,90 @@
+﻿using IgdrasilEngine.Engine.Graphics.Core;
+using IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
+using IgdrasilEngine.Engine.Graphics.Core.Interfaces.Vulkan;
+using IgdrasilEngine.Engine.Runtime.Task;
+using Silk.NET.OpenGL;
+using Silk.NET.Windowing;
+using static Silk.NET.Windowing.Window;
+
+namespace IgdrasilEngine.Engine.Graphics;
+
+
+public class GameWindow
+{
+    private RenderEngine _engine;
+    private IGraphicsPipeline? _pipeline;
+    private bool _loaded;
+
+    public IRenderContext? Context => _pipeline?.Context; 
+    public IWindow Window { get; }
+    public event Action<double>? Update;
+    public event Action? Closing;
+    
+
+    public RenderEngine Engine
+    {
+        get => _engine;
+        set
+        {
+            _pipeline?.Cleanup();
+            _engine = value;
+            _pipeline = _engine switch
+            {
+                RenderEngine.Vulkan => new VulkanPipeline(Igdrasil.GraphicsLoadersWritable),
+                RenderEngine.OpenGL => new GLPipeline(Igdrasil.GraphicsLoadersWritable),
+                _ => throw new ArgumentOutOfRangeException()
+            };
+            if (_loaded) OnLoad();
+            
+        }
+    }
+
+    public GameWindow(WindowOptions options)
+    {
+        Engine = options.Engine;
+        var silkOptions = options.SilkOptions;
+        OnInit(ref silkOptions);
+        Window = Create(silkOptions);
+        Window.Load += OnLoadCall;
+        Window.Render += OnRenderCall;
+        Window.Update += dt => Update?.Invoke(dt);
+        Window.Closing += () =>
+        {
+            _pipeline?.Cleanup();
+            Closing?.Invoke();
+        };
+    }
+    
+    public void Run()
+    {
+        Window.IsVisible = true;
+        Window.Run();
+    }
+
+    private void OnInit(ref Silk.NET.Windowing.WindowOptions options) => 
+        _pipeline?.OnInit(ref options);
+
+    private void OnLoadCall()
+    {
+        OnLoad?.Invoke();
+        _pipeline?.OnLoad(this);
+        TaskManager.WaitAll();
+        _loaded = true;
+    }
+    private void OnRenderCall(double delta)
+    {
+        TaskManager.RenderUpdate();
+        if (_pipeline != null) OnRender?.Invoke(_pipeline.Context, (float)delta);
+        TaskManager.RenderUpdate();
+        Window.SwapBuffers();
+    }
+
+    public void Close()
+    {
+        _pipeline?.Cleanup();
+        Window.Close();
+        _loaded = false; 
+    }
+    public event Action? OnLoad;
+    public event Action<IRenderContext, float>? OnRender;
+}

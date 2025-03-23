@@ -1,6 +1,4 @@
-﻿using IgdrasilEngine.Engine.Network.Transports;
-
-namespace IgdrasilEngine.Engine.Network;
+﻿namespace IgdrasilEngine.Engine.Network;
 
 public static class Network
 {

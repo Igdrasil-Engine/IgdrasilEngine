@@ -1,0 +1,13 @@
+﻿using System.Text;
+
+namespace IgdrasilEngine.Engine.Exceptions;
+
+public class RenderContextException : IgdrasilException
+{
+
+    public RenderContextException() : base("Render context not exists!")
+    {
+    }
+
+    public override void WriteAdditionalData(StringBuilder builder) => builder.AppendLine("Render Context Exists: False");
+}
