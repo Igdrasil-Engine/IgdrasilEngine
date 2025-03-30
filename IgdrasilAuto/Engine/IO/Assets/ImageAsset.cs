@@ -17,17 +17,10 @@ public struct ImageAsset
         switch (codec)
         {
             case Codec.NIC:
-            {
-                var nic = new NighthoggImageCodec
-                {
-                    AlphaBits = Parameters[0],
-                    AlphaMultiplierBits = Parameters[0],
-                    ColorBits = Parameters[0],
-                    LuminanceBits = Parameters[0]
-                };
-                Data = nic.Encode(image);
+                Data = NighthoggImageCodec.Encode(image, 
+                    Parameters[0], Parameters[1], 
+                    Parameters[2], Parameters[3]);
                 break;
-            }
             case Codec.RAW:
             {
                 using var steam = new MemoryStream();
@@ -40,35 +33,35 @@ public struct ImageAsset
             }
             case Codec.PNG:
             {
-                var stream = new MemoryStream();
+                using var stream = new MemoryStream();
                 image.SavePng(stream);
                 Data = stream.ToArray();
                 break;
             }
             case Codec.JPEG:
             {
-                var stream = new MemoryStream();
+                using var stream = new MemoryStream();
                 image.SaveJpg(stream, Parameters[0]);
                 Data = stream.ToArray();
                 break;
             }
             case Codec.BMP:
             {
-                var stream = new MemoryStream();
+                using var stream = new MemoryStream();
                 image.SaveBmp(stream);
                 Data = stream.ToArray();
                 break;
             }
             case Codec.HDR:
             {
-                var stream = new MemoryStream();
+                using var stream = new MemoryStream();
                 image.SaveHdr(stream);
                 Data = stream.ToArray();
                 break;
             }
             case Codec.TGA:
             {
-                var stream = new MemoryStream();
+                using var stream = new MemoryStream();
                 image.SaveTga(stream);
                 Data = stream.ToArray();
                 break;
@@ -83,16 +76,7 @@ public struct ImageAsset
         switch (ImageCodec)
         {
             case Codec.NIC:
-            {
-                var nic = new NighthoggImageCodec
-                {
-                    AlphaBits = Parameters[0],
-                    AlphaMultiplierBits = Parameters[0],
-                    ColorBits = Parameters[0],
-                    LuminanceBits = Parameters[0]
-                };
-                return nic.Decode(Data);
-            }
+                return NighthoggImageCodec.Decode(Data);
             case Codec.RAW:
             { 
                 using var stream = new MemoryStream(Data);

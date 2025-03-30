@@ -52,4 +52,6 @@ public class GLVertexAttributes : IVertexAttributes
     {
         _gl.DeleteVertexArray(_array);
     }
+
+    public uint GetPointer() => _array;
 }

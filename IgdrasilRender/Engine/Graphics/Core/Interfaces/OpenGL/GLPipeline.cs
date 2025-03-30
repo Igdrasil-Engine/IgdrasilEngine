@@ -24,6 +24,7 @@ public class GLPipeline : IGraphicsPipeline
 
     public void OnLoad(GameWindow window)
     {
+        Igdrasil.Logger.Info("Render Engine: OpenGL");
         _gl = GL.GetApi(window.Window);
         _context = new GLRenderContext(_gl);
         foreach (var loader in _loaders) 

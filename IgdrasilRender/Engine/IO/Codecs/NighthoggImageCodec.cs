@@ -1,11 +1,12 @@
 ﻿using System.IO.Compression;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.Logging;
 using static System.Text.Encoding;
 
 namespace IgdrasilEngine.Engine.IO.Codecs;
 
-public class NighthoggImageCodec
+public static class NighthoggImageCodec
 {
     public const string FormatName = "nhi";
     private static readonly byte[] Verifier = UTF8.GetBytes(FormatName).ToArray();
@@ -13,8 +14,7 @@ public class NighthoggImageCodec
     private static readonly int PatternBits = (int) MathF.Ceiling(
         MathF.Log2(PatternCount));
 
-    private static readonly int[,] Patterns =
-    {
+    private static readonly int[,] Patterns = {
         {0, 0, 0, 0},
         {1, 0, 0, 0},
         {0, 1, 0, 0},
@@ -34,25 +34,26 @@ public class NighthoggImageCodec
         {0, 2, 0, 1}
     };
     
-    public int AlphaBits { get; set; } = 4;
-    public int AlphaMultiplierBits { get; set; } = 2;
+    public static ILogger? Logger = Igdrasil.Logger;
     
-    public int ColorBits { get; set; } = 6;
-    public int LuminanceBits { get; set; } = 8;
-    public Compression.CompressionMethod Method { get; set; } = Compression.CompressionMethod.Deflate;
-    
-    public byte[] Encode(RawImage image)
+    public static byte[] Encode(RawImage image, 
+        int alphaBits = 4, int alphaMultiplierBits = 2, int colorBits = 6, 
+        int luminanceBits = 8, Compression.CompressionMethod compressionMethod = Compression.CompressionMethod.Deflate)
     {
         var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
         writer.Write(Verifier);
+        writer.Write((byte)alphaBits);
+        writer.Write((byte)alphaMultiplierBits);
+        writer.Write((byte)colorBits);
+        writer.Write((byte)luminanceBits);
         writer.Write(image.Width);
         writer.Write(image.Height);
 
-        var lMul = (1 << LuminanceBits) - 1;
-        var cMul = (1 << ColorBits) - 1;
-        var aMul = (1 << AlphaBits) - 1;
-        var amMul = (1 << AlphaMultiplierBits) - 1;
+        var lMul = (1 << luminanceBits) - 1;
+        var cMul = (1 << colorBits) - 1;
+        var aMul = (1 << alphaBits) - 1;
+        var amMul = (1 << alphaMultiplierBits) - 1;
         var amFactor = (float) amMul / 3;
         
         long buff = 0;
@@ -73,7 +74,7 @@ public class NighthoggImageCodec
                 if (bx + x >= image.Width || by + y >= image.Height)
                 {
                     block[x, y] = (0f, 0f, 0.5f, 0.5f);
-                    WriteDataWithShift(writer, 0, LuminanceBits, ref buff, ref pos);
+                    WriteDataWithShift(writer, 0, luminanceBits, ref buff, ref pos);
                     continue;
                 }
                 var i = (bx + x + (by + y) * image.Width) * 4;
@@ -88,7 +89,7 @@ public class NighthoggImageCodec
                     ((r - l) / 0.7874f + 1) * 0.5f,
                     (float) image.Data[i + 3] / 255
                 );
-                WriteDataWithShift(writer, (int)(lMul * l), LuminanceBits, ref buff, ref pos);
+                WriteDataWithShift(writer, (int)(lMul * l), luminanceBits, ref buff, ref pos);
             }
             var index = SelectBestPattern(block);
             var (pattern, count) = Pattern(index);
@@ -111,9 +112,9 @@ public class NighthoggImageCodec
                     avg[i, 1] /= avg[i, 3];
                     avg[i, 2] /= avg[i, 3];
                 }
-                WriteDataWithShift(writer, (int)(cMul * avg[i, 0]), ColorBits, ref buff, ref pos);
-                WriteDataWithShift(writer, (int)(cMul * avg[i, 1]), ColorBits, ref buff, ref pos);
-                WriteDataWithShift(writer, (int)(aMul * avg[i, 2]), AlphaBits, ref buff, ref pos);
+                WriteDataWithShift(writer, (int)(cMul * avg[i, 0]), colorBits, ref buff, ref pos);
+                WriteDataWithShift(writer, (int)(cMul * avg[i, 1]), colorBits, ref buff, ref pos);
+                WriteDataWithShift(writer, (int)(aMul * avg[i, 2]), alphaBits, ref buff, ref pos);
             }
             
             for (var y = 0; y < 2; y++)
@@ -122,28 +123,31 @@ public class NighthoggImageCodec
                 var alpha = block[x, y].Item4;
                 if (avg[pattern[x, y], 2] != 0) alpha /= avg[pattern[x, y], 2];
                 alpha = amFactor * (1.5f * MathF.Max(0f, MathF.Min(2f, alpha)));
-                WriteDataWithShift(writer, (int) MathF.Round(alpha + 1e-3f), AlphaMultiplierBits, ref buff, ref pos);
+                WriteDataWithShift(writer, (int) MathF.Round(alpha + 1e-3f), alphaMultiplierBits, ref buff, ref pos);
             }
         }
         if (buff != 0) stream.WriteByte((byte)(buff & 0b1111_1111));
-        return Compression.Compress(stream.ToArray(), CompressionLevel.Optimal, Method);
+        return Compression.Compress(stream.ToArray(), CompressionLevel.Optimal, compressionMethod);
     }
 
-    public RawImage Decode(byte[] imageData)
+    public static RawImage Decode(byte[] imageData, Compression.CompressionMethod compressionMethod = Compression.CompressionMethod.Deflate)
     {
-        using var stream = new MemoryStream(Compression.Decompress(imageData, Method));
+        using var stream = new MemoryStream(Compression.Decompress(imageData, compressionMethod));
         using var reader = new BinaryReader(stream);
         if (Verifier.Any(v => reader.ReadByte() != v))
             throw new FormatException("Codec signature mismatch!");
-        
+        int alphaBits = reader.ReadByte();
+        int alphaMultiplierBits = reader.ReadByte();
+        int colorBits = reader.ReadByte();
+        int luminanceBits = reader.ReadByte();
         var width = reader.ReadUInt32();
         var height = reader.ReadUInt32();
         var data = new byte[4 * width * height];
         
-        var lMul = (1 << LuminanceBits) - 1;
-        var cMul = (1 << ColorBits) - 1;
-        var aMul = (1 << AlphaBits) - 1;
-        var amMul = (1 << AlphaMultiplierBits) - 1;
+        var lMul = (1 << luminanceBits) - 1;
+        var cMul = (1 << colorBits) - 1;
+        var aMul = (1 << alphaBits) - 1;
+        var amMul = (1 << alphaMultiplierBits) - 1;
         var amFactor = (float) amMul / 3;
         
         var pos = 0;
@@ -155,23 +159,23 @@ public class NighthoggImageCodec
         {
             for (var y = 0; y < 2; y++)
             for (var x = 0; x < 2; x++)
-                lightness[x, y] = (float) ReadDataOfSize(reader, LuminanceBits, ref buff, ref pos) / lMul;
+                lightness[x, y] = (float) ReadDataOfSize(reader, luminanceBits, ref buff, ref pos) / lMul;
             
             var patternIndex = (int)ReadDataOfSize(reader, PatternBits, ref buff, ref pos);
             var (pattern, count) = Pattern(patternIndex);
             
             for (var i = 0; i < count; i++)
                 colors[i] = (
-                    (float) ReadDataOfSize(reader, ColorBits, ref buff, ref pos) / cMul, 
-                    (float) ReadDataOfSize(reader, ColorBits, ref buff, ref pos) / cMul, 
-                    (float) ReadDataOfSize(reader, AlphaBits, ref buff, ref pos) / aMul
+                    (float) ReadDataOfSize(reader, colorBits, ref buff, ref pos) / cMul, 
+                    (float) ReadDataOfSize(reader, colorBits, ref buff, ref pos) / cMul, 
+                    (float) ReadDataOfSize(reader, alphaBits, ref buff, ref pos) / aMul
                 );
             
             for (var y = 0; y < 2; y++)
             for (var x = 0; x < 2; x++)
             {
                 if (bx + x >= width || by + y >= height) continue;
-                var am = ReadDataOfSize(reader, AlphaMultiplierBits, ref buff, ref pos) / amFactor;
+                var am = ReadDataOfSize(reader, alphaMultiplierBits, ref buff, ref pos) / amFactor;
                 var mul = 2f * am / 3;
 
                 var l = lightness[x, y];

@@ -22,6 +22,7 @@ public class VulkanPipeline : IGraphicsPipeline
 
     public void OnLoad(IWindow window)
     {
+        Igdrasil.Logger.Info("Render Engine: Vulkan");
         _vk = Vk.GetApi();
     }
 

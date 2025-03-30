@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Graphics.Core;
 
-public interface IVertexBuffer<T> : IDisposable
+public interface IVertexBuffer<T> : IDisposable, IPointable<uint>
 {
     public uint Index { get; set; }
     public void Bind();

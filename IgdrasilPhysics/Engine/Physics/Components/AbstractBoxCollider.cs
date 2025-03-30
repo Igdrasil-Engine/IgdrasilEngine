@@ -1,5 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Math;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
@@ -101,7 +102,7 @@ public abstract class AbstractBoxCollider : RectBVH2DTransform<AbstractBoxCollid
         Collisions(_buffer);
         foreach (var collider in _buffer)
         {
-            var point = Physics.BoxCollision(Vector2.One, Transform, Vector2.One, collider.Transform);
+            var point = MathUtils.BoxCollision(Vector2.One, Transform, Vector2.One, collider.Transform);
             if (!point.HasValue) return;
             
             var dir = new Vector2(collider.Transform.Inverted() * new Vector3(point.Value));

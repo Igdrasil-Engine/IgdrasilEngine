@@ -1,6 +1,6 @@
 ﻿namespace IgdrasilEngine.Engine.Graphics.Structures;
 
-public interface ITexture : IDisposable
+public interface ITexture : IDisposable, IPointable<uint>
 {
     public uint Width { get; }
     public uint Height { get; }

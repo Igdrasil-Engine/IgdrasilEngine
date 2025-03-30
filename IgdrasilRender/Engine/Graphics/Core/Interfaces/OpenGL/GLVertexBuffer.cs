@@ -63,4 +63,6 @@ public class GLVertexBuffer<T> : IVertexBuffer<T> where T : unmanaged
         Unbind();
         _gl.DeleteBuffer(_buffer);
     }
+
+    public uint GetPointer() => _index;
 }

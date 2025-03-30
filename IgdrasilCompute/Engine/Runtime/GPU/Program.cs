@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Runtime.GPU;
 
-public class Program : IDisposable
+public class Program : IDisposable, IPointable<nint>
 {
     internal nint Pointer { get; }
 
@@ -33,4 +33,5 @@ public class Program : IDisposable
 
     public Kernel CreateKernel(string kernelName) => new(this, kernelName);
     public void Dispose() => ComputeManager.Cl.ReleaseProgram(Pointer);
+    IntPtr IPointable<IntPtr>.GetPointer() => Pointer;
 }

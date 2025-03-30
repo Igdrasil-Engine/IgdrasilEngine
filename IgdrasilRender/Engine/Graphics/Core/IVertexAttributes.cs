@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Graphics.Core;
 
-public interface IVertexAttributes : IDisposable
+public interface IVertexAttributes : IDisposable, IPointable<uint>
 {
     public void AddAttribute(uint index, int size,
         VertexAttribPointerType type,

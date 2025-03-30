@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Runtime.GPU;
+﻿namespace IgdrasilEngine.Engine.Utils.Structures;
 
 public class ScalableArray<T>(int startBatch, float scalingFactor = 2)
 {

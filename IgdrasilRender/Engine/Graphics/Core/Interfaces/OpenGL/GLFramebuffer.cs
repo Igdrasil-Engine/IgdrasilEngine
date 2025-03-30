@@ -30,10 +30,11 @@ public class GLFramebuffer : IFramebuffer
             _gl.FramebufferTexture(
                 FramebufferTarget.Framebuffer, 
                 FramebufferAttachment.ColorAttachment0, 
-                _texture.Value.Id, 0);
+                ((IPointable<uint>)_texture.Value).GetPointer(), 0);
         var viewportSize = _viewportSize.Invoke();
         _gl.Viewport(new Size(viewportSize.X, viewportSize.Y));
     }
 
     public void Dispose() => _gl.DeleteFramebuffer(_id);
+    uint IPointable<uint>.GetPointer() => _id;
 }

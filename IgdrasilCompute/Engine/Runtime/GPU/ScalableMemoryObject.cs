@@ -1,8 +1,9 @@
-﻿using Silk.NET.OpenCL;
+﻿using IgdrasilEngine.Engine.Utils.Structures;
+using Silk.NET.OpenCL;
 
 namespace IgdrasilEngine.Engine.Runtime.GPU;
 
-public class ScalableMemoryObject<T> : IDisposable where T : unmanaged
+public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
 {
     public ScalableArray<T> Data { get; }
     public nint Pointer { get; private set; }
@@ -90,4 +91,5 @@ public class ScalableMemoryObject<T> : IDisposable where T : unmanaged
         );
 
     public void Dispose() => ComputeManager.Cl.ReleaseMemObject(Pointer);
+    IntPtr IPointable<IntPtr>.GetPointer() => Pointer;
 }

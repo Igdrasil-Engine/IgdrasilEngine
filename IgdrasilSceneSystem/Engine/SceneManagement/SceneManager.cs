@@ -2,12 +2,14 @@
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Utils.Logging;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
 public static class SceneManager
 {
+    private static ILogger? _logger;
     public static Scene? Current { get; private set; }
     public static string? CurrentName { get; private set; }
     private static readonly Dictionary<string, Scene> Scenes = new();
@@ -18,6 +20,8 @@ public static class SceneManager
         if (Igdrasil.Window == null)
             throw new NullReferenceException("Engine not initialized!");
         Igdrasil.Window.OnRender += Render;
+        Igdrasil.OnClose += Clear;
+        _logger = Igdrasil.GetLogger("Scene Manager");
     }
 
     private static void Render(IRenderContext context, float delta)
@@ -42,19 +46,18 @@ public static class SceneManager
     }
 
 
-    public static Scene GetScene(string name)
-    {
-        return Scenes[name];
-    }
+    public static Scene GetScene(string name) => Scenes[name];
 
     public static void Add(string name, Scene scene)
     {
         Scenes.Add(name, scene);
+        _logger?.Info("Scene {0} added!", name);
     }
     public static bool Replace(string name, Scene scene)
     {
         if (!Scenes.ContainsKey(name)) return false;
         Scenes[name] = scene;
+        _logger?.Info("Scene {0} replaced!", name);
         return true;
     }
     
@@ -118,6 +121,7 @@ public static class SceneManager
         OnSceneLoaded?.Invoke(Current);
         // Physics.Physics.Load(Current);
         Current.Start();
+        _logger?.Info("Scene {0} loaded!", name);
     }
     private static void LoadCopy(Scene scene, string name)
     {
@@ -131,6 +135,7 @@ public static class SceneManager
         OnSceneLoaded?.Invoke(Current);
         // Physics.Physics.Load(Current);
         Current.Start();
+        _logger?.Info("Copy of scene {0} loaded!", name);
     }
     public static void Unload()
     {
@@ -139,6 +144,7 @@ public static class SceneManager
         // Physics.Physics.Unload();
         Current.End();
         Current = null;
+        _logger?.Info("Scene {0} unloaded!", CurrentName ?? "unnamed");
         CurrentName = null;
     }
 

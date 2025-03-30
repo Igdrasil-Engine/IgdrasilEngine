@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Graphics.Core;
 
-public interface IFramebuffer : IDisposable
+public interface IFramebuffer : IDisposable, IPointable<uint>
 {
     public static IFramebuffer? Screen
     {

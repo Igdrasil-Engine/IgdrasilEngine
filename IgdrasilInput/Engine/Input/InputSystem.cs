@@ -1,12 +1,14 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Utils.Logging;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input;
 
 public class InputSystem : GameObject
 {
+    private static ILogger? _logger;
     private static IInputContext _context = null!;
     private static readonly List<IGamepad> GamepadsList = [];
     private static readonly List<IJoystick> JoysticksList = [];
@@ -34,6 +36,7 @@ public class InputSystem : GameObject
             InputSystemChangingStarted?.Invoke(_activeInputSystem);
             _activeInputSystem = value;
             InputSystemChangingCompleted?.Invoke(_activeInputSystem);
+            _logger?.Info("Active input system changed!");
         }
     }
     public static event Action<InputSystem?>? InputSystemChangingStarted;
@@ -49,6 +52,7 @@ public class InputSystem : GameObject
             _context = Igdrasil.Window.Window.CreateInput();
             _context.ConnectionChanged += OnConnectionChanged;
         };
+        _logger = Igdrasil.GetLogger("Input System");
     }
 
     internal static void UpdateSystem() => Update?.Invoke();
@@ -56,7 +60,28 @@ public class InputSystem : GameObject
     private static void OnConnectionChanged(IInputDevice device, bool connected)
     {
         if (connected)
+        {
+            switch (device)
+            {
+                case IGamepad gamepad:
+                    GamepadsList.Add(gamepad);
+                    break;
+                case IJoystick joystick:
+                    JoysticksList.Add(joystick);
+                    break;
+                case IKeyboard keyboard:
+                    KeyboardsList.Add(keyboard);
+                    break;
+                case IMouse mouse:
+                    MiceList.Add(mouse);
+                    break;
+                default:
+                    OtherDevicesList.Add(device);
+                    break;
+            }
             DeviceConnected?.Invoke(device);
+            _logger?.Info("Device {0} connected!", device.Name);
+        }
         else
         {
             switch (device)
@@ -78,6 +103,7 @@ public class InputSystem : GameObject
                     break;
             }
             DeviceDisconnected?.Invoke(device);
+            _logger?.Info("Device {0} disconnected!", device.Name);
         }
     }
 

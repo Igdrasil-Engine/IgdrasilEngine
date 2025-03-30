@@ -2,9 +2,9 @@
 
 namespace IgdrasilEngine.Engine.Runtime.GPU;
 
-public class MemoryObject<T> : IDisposable where T : unmanaged
+public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
 {
-    public nint Pointer { get; }
+    private nint Pointer { get; }
 
     public unsafe MemoryObject(T[] buffer, MemFlags flags)
     {
@@ -85,4 +85,5 @@ public class MemoryObject<T> : IDisposable where T : unmanaged
         );
 
     public void Dispose() => ComputeManager.Cl.ReleaseMemObject(Pointer);
+    IntPtr IPointable<IntPtr>.GetPointer() => Pointer;
 }

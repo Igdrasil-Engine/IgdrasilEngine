@@ -2,9 +2,9 @@
 
 namespace IgdrasilEngine.Engine.Runtime.GPU;
 
-public class Kernel : IDisposable
+public class Kernel : IDisposable, IPointable<nint>
 {
-    internal nint Pointer { get; }
+    private nint Pointer { get; }
 
     internal unsafe Kernel(Program program, string kernelName)
     {
@@ -14,7 +14,7 @@ public class Kernel : IDisposable
         throw new Exception("Failed to create kernel");
     }
 
-    public unsafe void SetArgument<T>(uint index, T argument) where T : unmanaged
+    public unsafe void SetArgument<T>(uint index, T argument) where T : unmanaged 
     {
         var errNum = ComputeManager.Cl.SetKernelArg(Pointer, index, (nuint)sizeof(T), argument);
         if (errNum != (int)ErrorCodes.Success)
@@ -29,7 +29,12 @@ public class Kernel : IDisposable
             if (errNum != (int)ErrorCodes.Success)
                 throw new Exception("Error setting kernel argument.");
         }
-       
+    }
+    public unsafe void SetArgument(uint index, IPointable<nint> objects)
+    {
+        var errNum = ComputeManager.Cl.SetKernelArg(Pointer, index, (nuint)sizeof(nint), objects.GetPointer());
+        if (errNum != (int)ErrorCodes.Success)
+            throw new Exception("Error setting kernel argument.");
     }
 
     public unsafe void Run(nuint[] globalSize, nuint[] localSize)
@@ -54,4 +59,5 @@ public class Kernel : IDisposable
     }
 
     public void Dispose() => ComputeManager.Cl.ReleaseContext(Pointer);
+    IntPtr IPointable<IntPtr>.GetPointer() => Pointer;
 }

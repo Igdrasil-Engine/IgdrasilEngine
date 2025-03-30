@@ -9,8 +9,6 @@ public struct GLTexture : ITexture
     public uint Height { get; }
     private readonly GL _gl;
     private readonly uint _id;
-    
-    internal uint Id => _id;
 
     internal GLTexture(GL gl, RawImage image)
     {
@@ -44,4 +42,6 @@ public struct GLTexture : ITexture
     {
         _gl.DeleteTexture(_id);
     }
+
+    uint IPointable<uint>.GetPointer() => _id;
 }

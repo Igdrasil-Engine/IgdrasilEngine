@@ -58,4 +58,6 @@ public class RenderTexture : ITexture
 
         protected override void OnUnload() => texture.Dispose();
     }
+
+    uint IPointable<uint>.GetPointer() => _framebuffer.GetPointer();
 }

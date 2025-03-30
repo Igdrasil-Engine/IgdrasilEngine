@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
 
-public interface IShader : IDisposable
+public interface IShader : IDisposable, IPointable<uint>
 {
     public void Apply();
     public CompiledShaderProgram Export();

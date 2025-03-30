@@ -13,4 +13,8 @@
     <ItemGroup>
         <PackageReference Include="Silk.NET.OpenCL" Version="2.22.0" />
     </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
+    </ItemGroup>
 </Project>
