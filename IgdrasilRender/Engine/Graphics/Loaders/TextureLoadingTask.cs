@@ -17,6 +17,7 @@ public class TextureLoadingTask : GraphicsLoadingTask
     {
         var shader = Igdrasil.Context.CreateTexture(_image);
         Igdrasil.Context.GetTextureBuffer()[_name] = shader;
+        Igdrasil.Logger.Info("Texture {0} loaded!", _name);
     }
 
     protected override void OnUnload()
@@ -24,5 +25,6 @@ public class TextureLoadingTask : GraphicsLoadingTask
         var buffer = Igdrasil.Context.GetTextureBuffer();
         buffer[_name].Dispose();
         buffer.Remove(_name);
+        Igdrasil.Logger.Info("Texture {0} unloaded!", _name);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
 
-namespace IgdrasilEngine.Editor.Assets;
+namespace IgdrasilEngine.Engine.IO.Assets;
 
 public struct CodeAsset
 {

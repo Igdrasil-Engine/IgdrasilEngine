@@ -1,7 +1,6 @@
 ﻿using System.IO;
 using System.Windows.Controls;
 using IgdrasilAssetBundleEditor.Views.Dialogs;
-using IgdrasilEditorLite.Helpers.ContextMenus;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;

@@ -7,6 +7,7 @@ public class RenderContextException : IgdrasilException
 
     public RenderContextException() : base("Render context not exists!")
     {
+        Igdrasil.Logger.Error("Render context not exists!");
     }
 
     public override void WriteAdditionalData(StringBuilder builder) => builder.AppendLine("Render Context Exists: False");

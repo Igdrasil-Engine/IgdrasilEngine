@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
 using SharpFont;
 
-namespace IgdrasilEngine.Editor.Assets;
+namespace IgdrasilEngine.Engine.IO.Assets;
 
 public struct FontAsset
 {

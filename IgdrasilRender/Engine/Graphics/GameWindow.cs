@@ -26,6 +26,7 @@ public class GameWindow
         get => _engine;
         set
         {
+            Igdrasil.Logger.Info("Changing render engine...");
             _pipeline?.Cleanup();
             _engine = value;
             _pipeline = _engine switch
@@ -34,8 +35,8 @@ public class GameWindow
                 RenderEngine.OpenGL => new GLPipeline(Igdrasil.GraphicsLoadersWritable),
                 _ => throw new ArgumentOutOfRangeException()
             };
-            if (_loaded) OnLoad();
-            
+            if (_loaded) OnLoadCall();
+            Igdrasil.Logger.Info("Render engine changed!");
         }
     }
 
@@ -70,6 +71,7 @@ public class GameWindow
         _pipeline?.OnLoad(this);
         TaskManager.WaitAll();
         _loaded = true;
+        Igdrasil.Logger.Info("Window loaded!");
     }
     private void OnRenderCall(double delta)
     {
@@ -84,6 +86,7 @@ public class GameWindow
         _pipeline?.Cleanup();
         Window.Close();
         _loaded = false; 
+        Igdrasil.Logger.Info("Window closed!");
     }
     public event Action? OnLoad;
     public event Action<IRenderContext, float>? OnRender;

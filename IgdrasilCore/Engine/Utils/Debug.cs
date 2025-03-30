@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Runtime;
+﻿namespace IgdrasilEngine.Engine.Utils;
 
 public static class Debug
 {

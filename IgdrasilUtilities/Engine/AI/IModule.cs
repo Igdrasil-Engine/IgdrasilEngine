@@ -1,4 +1,4 @@
-﻿namespace IgdrasilUtilities.Engine.AI;
+﻿namespace IgdrasilEngine.Engine.AI;
 
 public interface IModule
 {

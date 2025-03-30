@@ -1,7 +1,5 @@
 ﻿using System.Windows.Controls;
 using IgdrasilAssetBundleEditor.Helpers.ContextMenus.Variants;
-using IgdrasilEditorLite.Helpers.ContextMenus;
-using IgdrasilEditorLite.Helpers.ContextMenus.Variants;
 
 namespace IgdrasilAssetBundleEditor.Helpers.ContextMenus;
 

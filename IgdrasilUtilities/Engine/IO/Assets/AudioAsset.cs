@@ -1,12 +1,11 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Audio;
 using IgdrasilEngine.Engine.IO.Codecs;
 using NAudio.Lame;
 using NAudio.Wave;
 using Silk.NET.OpenAL;
 
-namespace IgdrasilEngine.Editor.Assets;
+namespace IgdrasilEngine.Engine.IO.Assets;
 
 public struct AudioAsset
 {

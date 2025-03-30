@@ -1,6 +1,6 @@
 ﻿using Silk.NET.OpenCL;
 
-namespace Igdrasil.Engine.Runtime.GPU;
+namespace IgdrasilEngine.Engine.Runtime.GPU;
 
 internal static class ComputeManager
 {

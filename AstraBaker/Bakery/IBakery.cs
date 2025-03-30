@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.AstraBaker.Bakery;
+﻿namespace IgdrasilEngine.Engine.AstraBaker.Bakery;
 
 public interface IBakery<in TI, out TO>
 {

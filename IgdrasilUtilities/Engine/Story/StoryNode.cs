@@ -1,9 +1,7 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine;
-using IgdrasilEngine.Engine.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
 
-namespace IgdrasilUtilities.Engine.Story;
+namespace IgdrasilEngine.Engine.Story;
 
 public class StoryNode : GameObject
 {

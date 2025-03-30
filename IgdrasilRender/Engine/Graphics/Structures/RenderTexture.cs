@@ -1,11 +1,9 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Core;
-using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Vectors;
 
-namespace IgdrasilEngine.Engine.Render.Structures;
+namespace IgdrasilEngine.Engine.Graphics.Structures;
 
 public class RenderTexture : ITexture
 {

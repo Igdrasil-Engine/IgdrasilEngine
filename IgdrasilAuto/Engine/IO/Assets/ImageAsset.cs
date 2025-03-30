@@ -1,9 +1,8 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.Codecs;
 
-namespace IgdrasilEngine.Editor.Assets;
+namespace IgdrasilEngine.Engine.IO.Assets;
 
 public struct ImageAsset
 {

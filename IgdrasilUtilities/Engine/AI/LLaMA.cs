@@ -1,7 +1,7 @@
 ﻿using LLama;
 using LLama.Common;
 
-namespace IgdrasilUtilities.Engine.AI;
+namespace IgdrasilEngine.Engine.AI;
 
 public static class LLaMA
 {

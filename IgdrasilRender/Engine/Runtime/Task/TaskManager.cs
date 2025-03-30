@@ -20,6 +20,7 @@ public static class TaskManager
     
     public static void Initialize(int workerThreads)
     {
+        Igdrasil.Logger.Info("Task Manager initialization started...");
         // TODO: Worker reworking)
         _workerPools = new ThreadPool[workerThreads];
         _workerRates = new (double, bool)[workerThreads];
@@ -27,10 +28,12 @@ public static class TaskManager
         {
             var rate = (double) i / (_workerPools.Length - 1);
             rate = MinTpsChangeRate + (MaxTpsChangeRate - MinTpsChangeRate) * rate;
-            _workerPools[i] = new ThreadPool($"Worker-{i}", rate);
+            _workerPools[i] = new ThreadPool($"Worker {i}", rate);
+            Igdrasil.Logger.Info($"{_workerPools[i].Name} initialized!");
         }
 
-        Thread.CurrentThread.Name = "RenderThread";
+        Thread.CurrentThread.Name = "Render Thread";
+        Igdrasil.Logger.Info("Task Manager initialized!");
     }
     private static void Remove<T>(this Queue<T> queue, T itemToRemove) where T : class
     {
@@ -44,6 +47,8 @@ public static class TaskManager
     {
         foreach (var workerPool in _workerPools)
             workerPool.Start();
+        
+        Igdrasil.Logger.Info("Task Manager started!");
     }
     public static void Stop()
     {
@@ -240,6 +245,7 @@ public static class TaskManager
 
         public void Start()
         {
+            Igdrasil.Logger.Info($"{Name} started!");
             _thread.Start();
         }
         public void Stop()

@@ -1,7 +1,6 @@
-﻿using System.Runtime.InteropServices;
-using Silk.NET.OpenCL;
+﻿using Silk.NET.OpenCL;
 
-namespace Igdrasil.Engine.Runtime.GPU;
+namespace IgdrasilEngine.Engine.Runtime.GPU;
 
 public class Kernel : IDisposable
 {

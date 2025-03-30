@@ -8,6 +8,7 @@ using IgdrasilEngine.Engine.Graphics.Loaders;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.Runtime.Task;
+using IgdrasilEngine.Engine.Utils.Logging;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
@@ -22,10 +23,29 @@ public static class Igdrasil
     internal static List<GraphicsLoadingTask> GraphicsLoadersWritable { get; } = [];
     public static IReadOnlyList<GraphicsLoadingTask> GraphicsLoaders => GraphicsLoadersWritable;
 
+    private static readonly StringBuilder LogBuffer = new();
+    private static readonly LoggingContext LoggingContext = new(
+        Console.Out,
+        new StringWriter(LogBuffer)
+    );
+    internal static readonly ILogger Logger = GetLogger("Igdrasil Engine");
+    static Igdrasil()
+    {
+        Thread.CurrentThread.Name = "Engine Init Worker";
+        Directory.CreateDirectory("logs");
+        LoggingContext.AddWriter(new StreamWriter(new FileStream(
+            $"logs/{DateTime.Now:dd-MM-yyyy HH_mm_ss}.log", 
+            FileMode.CreateNew, FileAccess.Write
+        )));
+    }
+    
+    public static ILogger GetLogger(string tag) => LoggerFactory.CreateLogger(tag, LoggingContext);
+
     public static void InitializeWindow(WindowOptions options, int threads)
     {
         Window = new GameWindow(options);
         InitializeWithoutWindow(threads);
+        Logger.Info("Window initialized!");
     }
 
     public static void InitializeWithoutWindow(int threads)
@@ -42,8 +62,14 @@ public static class Igdrasil
         {
             AppDomain.CurrentDomain.UnhandledException += (_, args) => HandleException((Exception) args.ExceptionObject);
             TaskScheduler.UnobservedTaskException += (_, args) => HandleException(args.Exception);
+            Logger.Info("Exception auto reporter connected!");
         }
-        if (Window == null) return;
+
+        if (Window == null)
+        {
+            Logger.Warning("Window not initialized!");
+            return;
+        }
         Window.Update += delta =>
         {
             TaskManager.Update();
@@ -60,6 +86,7 @@ public static class Igdrasil
             TaskManager.Stop();
             Resources.Clear();
         };
+        Logger.Info("Ad astra abyssosque!");
         Window.Run();
     }
 
@@ -93,6 +120,8 @@ public static class Igdrasil
             e.WriteAdditionalData(str);
             tags.AddRange(e.AdditionalTags);
         }
+        str.AppendLine("# Log:").AppendLine(LogBuffer.ToString());
+        
         
         HttpClient client = new();
         client.DefaultRequestHeaders.Accept.ParseAdd("*/*");
@@ -125,6 +154,7 @@ public static class Igdrasil
 
     public static void Exit()
     {
+        Logger.Info("Exiting...");
         Window?.Close();
     }
 
@@ -132,15 +162,18 @@ public static class Igdrasil
     public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders)
     {
         AddLoadingTask(new ShaderLoadingTask(name, shaders));
+        Logger.Info("Loading task of shader with name {0} added!", name);
     }
     public static void LoadShader(string name, CompiledShaderProgram shader)
     {
         AddLoadingTask(new RawShaderLoadingTask(name, shader));
+        Logger.Info("Loading task of shader with name {0} added!", name);
     }
 
     public static void LoadTexture(string name, RawImage image)
     {
         AddLoadingTask(new TextureLoadingTask(name, image));
+        Logger.Info("Loading task of texture with name {0} added!", name);
     }
 
     public static void AddLoadingTask(GraphicsLoadingTask task)

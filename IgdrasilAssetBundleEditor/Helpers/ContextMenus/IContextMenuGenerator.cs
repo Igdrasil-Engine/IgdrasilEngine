@@ -1,6 +1,6 @@
 ﻿using System.Windows.Controls;
 
-namespace IgdrasilEditorLite.Helpers.ContextMenus;
+namespace IgdrasilAssetBundleEditor.Helpers.ContextMenus;
 
 public interface IContextMenuGenerator
 {

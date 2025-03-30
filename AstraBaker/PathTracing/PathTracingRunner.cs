@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Runtime.ComputeShaders;
 using Silk.NET.OpenCL;
 
-namespace IgdrasilEngine.AstraBaker.PathTracing;
+namespace IgdrasilEngine.Engine.AstraBaker.PathTracing;
 
 public class PathTracingRunner : IDisposable
 {

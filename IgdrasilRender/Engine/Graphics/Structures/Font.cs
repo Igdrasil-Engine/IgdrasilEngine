@@ -1,10 +1,9 @@
-﻿using IgdrasilEngine.Editor.Tools;
-using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Box;
+﻿using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Utils;
 using SharpFont;
 
-namespace IgdrasilEngine.Engine.Render.Structures;
+namespace IgdrasilEngine.Engine.Graphics.Structures;
 
 public class Font
 {
@@ -13,19 +12,21 @@ public class Font
     private Dictionary<char, Box2> Characters { get; set; } = new();
     private float _scale;
 
-    public Font(string name, string path, float size = 26.6f, LoadTarget target = LoadTarget.Normal)
+    public Font(string name, string path, float size = 26.6f, LoadTarget target = LoadTarget.Normal, int atlasMargin = 1)
     {
         Name = name;
         using var face = new Face(Library, path);
-        ParseFont(target, size, face);
+        ParseFont(target, size, face, atlasMargin);
     }
-    public Font(string name, byte[] data, float size = 26.6f, LoadTarget target = LoadTarget.Normal)
+    public Font(string name, byte[] data, float size = 26.6f, LoadTarget target = LoadTarget.Normal, int atlasMargin = 1)
     {
         Name = name;
         using (var stream = File.Open("temp.bin", FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read))
             stream.Write(data, 0, data.Length);
         var face = new Face(Library, "temp.bin");
-        ParseFont(target, size, face);
+        ParseFont(target, size, face, atlasMargin);
+        face.Dispose();
+        File.Delete("temp.bin");
     }
 
     public Vector2? GetStringSize(string text, float size)
@@ -40,7 +41,7 @@ public class Font
         return new Vector2(x, y);
     }
 
-    private void ParseFont(LoadTarget target, float size, Face face)
+    private void ParseFont(LoadTarget target, float size, Face face, int atlasMargin)
     {
         face.SetCharSize(0, size, 0, 96);
         var c = face.GetFirstChar(out var glyphId);
@@ -63,8 +64,10 @@ public class Font
 
         var atlas = AtlasGenerator.GenerateAtlas(
             data.Select(pair => pair.img).ToList(), 
-            out var remappers
+            out var remappers,
+            atlasMargin
         );
+        // atlas.SavePng(File.Open("temp.png", FileMode.Create, FileAccess.Write, FileShare.None));
 
         _scale = 0;
         for (var i = 0; i < remappers.Count; i++)

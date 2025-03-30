@@ -17,6 +17,7 @@ public class ShaderLoadingTask : GraphicsLoadingTask
     {
         var shader = Igdrasil.Context.CreateShader(_shaders);
         Igdrasil.Context.GetShaderBuffer()[_name] = shader;
+        Igdrasil.Logger.Info("Shader {0} loaded!", _name);
     }
 
     protected override void OnUnload()
@@ -24,5 +25,6 @@ public class ShaderLoadingTask : GraphicsLoadingTask
         var buffer = Igdrasil.Context.GetShaderBuffer();
         buffer[_name].Dispose();
         buffer.Remove(_name);
+        Igdrasil.Logger.Info("Shader {0} unloaded!", _name);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using Silk.NET.OpenCL;
 
-namespace Igdrasil.Engine.Runtime.GPU;
+namespace IgdrasilEngine.Engine.Runtime.GPU;
 
 public class ComputeImage<T> : IDisposable where T : unmanaged
 {

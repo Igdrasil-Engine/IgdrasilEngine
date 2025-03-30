@@ -1,6 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 
-namespace IgdrasilUtilities.Engine.AI.Modules;
+namespace IgdrasilEngine.Engine.AI.Modules;
 
 public partial class MemoryModule : IModule
 {

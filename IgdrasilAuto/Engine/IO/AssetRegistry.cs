@@ -1,7 +1,6 @@
-﻿using IgdrasilEngine.Editor.Attributes;
-using IgdrasilEngine.Engine.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 
-namespace IgdrasilEngine.Editor;
+namespace IgdrasilEngine.Engine.IO;
 
 public class AssetRegistry
 {

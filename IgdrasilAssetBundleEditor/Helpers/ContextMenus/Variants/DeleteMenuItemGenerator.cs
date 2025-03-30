@@ -2,7 +2,7 @@
 using Wpf.Ui.Controls;
 using MenuItem = Wpf.Ui.Controls.MenuItem;
 
-namespace IgdrasilEditorLite.Helpers.ContextMenus.Variants;
+namespace IgdrasilAssetBundleEditor.Helpers.ContextMenus.Variants;
 
 public class DeleteMenuItemGenerator : IContextMenuGenerator
 {

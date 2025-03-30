@@ -1,10 +1,9 @@
 ﻿using System.Text.RegularExpressions;
-using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.IO.Serializables;
 using LLama;
 using LLama.Common;
 
-namespace IgdrasilUtilities.Engine.AI;
+namespace IgdrasilEngine.Engine.AI;
 
 public partial class ArtificialPersonLLaMA : GameObject, IBinarySerializable
 {
