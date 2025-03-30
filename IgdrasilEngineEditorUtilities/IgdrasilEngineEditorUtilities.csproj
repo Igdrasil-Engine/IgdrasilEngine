@@ -21,12 +21,9 @@
     </ItemGroup>
     
     <ItemGroup>
-      <ProjectReference Include="..\AstraBaker\AstraBaker.csproj" />
       <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
       <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
-      <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
       <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
-      <ProjectReference Include="..\IgdrasilSteamworks\IgdrasilSteamworks.csproj" />
     </ItemGroup>
     
     <ItemGroup>

@@ -32,13 +32,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\AstraBaker\AstraBaker.csproj" />
     <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
     <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
     <ProjectReference Include="..\IgdrasilEngineEditorUtilities\IgdrasilEngineEditorUtilities.csproj" />
-    <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
     <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
-    <ProjectReference Include="..\IgdrasilSteamworks\IgdrasilSteamworks.csproj" />
     <ProjectReference Include="..\NodeGraph.NET6\NodeGraph.NET6.csproj" />
     <ProjectReference Include="..\UI.SyntaxBox\UI.SyntaxBox.csproj">
       <Project>{092063a5-5be7-42a8-b9ce-c8cab526240d}</Project>

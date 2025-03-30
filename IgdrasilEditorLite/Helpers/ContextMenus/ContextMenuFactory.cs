@@ -2,8 +2,6 @@
 using System.Windows.Data;
 using IgdrasilEditorLite.Helpers.ContextMenus.Variants;
 using IgdrasilEditorLite.Views.Dialogs;
-using IgdrasilEngine.Engine;
-using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngineEditorUtilities.Tools.Building;
 using Wpf.Ui.Controls;
 using MenuItem = System.Windows.Controls.MenuItem;

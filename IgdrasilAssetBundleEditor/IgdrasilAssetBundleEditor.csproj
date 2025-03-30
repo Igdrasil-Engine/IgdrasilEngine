@@ -28,7 +28,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\IgdrasilEngineEditorUtilities\IgdrasilEngineEditorUtilities.csproj" />
-    <ProjectReference Include="..\IgdrasilEngine\IgdrasilEngine.csproj" />
   </ItemGroup>
 
   <ItemGroup>

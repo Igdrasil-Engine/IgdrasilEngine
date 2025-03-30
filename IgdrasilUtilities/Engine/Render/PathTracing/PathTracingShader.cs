@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.AstraBaker.PathTracing;
+﻿namespace IgdrasilEngine.Engine.Render.PathTracing;
 
 public class PathTracingShader
 {

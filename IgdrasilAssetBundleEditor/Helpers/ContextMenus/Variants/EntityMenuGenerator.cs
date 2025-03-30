@@ -2,8 +2,6 @@
 using System.Windows.Data;
 using IgdrasilAssetBundleEditor.ViewModels.Pages;
 using IgdrasilAssetBundleEditor.Views.Dialogs;
-using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngineEditorUtilities.Tools.Building;
 using Wpf.Ui.Controls;
 using MenuItem = Wpf.Ui.Controls.MenuItem;

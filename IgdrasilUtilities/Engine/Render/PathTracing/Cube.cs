@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Math;
 using IgdrasilEngine.Engine.Math.Vectors;
 
-namespace IgdrasilEngine.Engine.AstraBaker.PathTracing;
+namespace IgdrasilEngine.Engine.Render.PathTracing;
 
 public struct Cube
 {
