@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net7.0</TargetFramework>
+        <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
 
@@ -21,11 +21,19 @@
       <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
       <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
       <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
+      <ProjectReference Include="..\IgdrasilPhysics\IgdrasilPhysics.csproj" />
+      <ProjectReference Include="..\IgdrasilProjectBuilder\IgdrasilProjectBuilder.csproj" />
       <ProjectReference Include="..\IgdrasilUtilities\IgdrasilUtilities.csproj" />
     </ItemGroup>
 
     <ItemGroup>
       <Folder Include="TestData\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Reference Include="IgdrasilEngine">
+        <HintPath>..\IgdrasilEngine\bin\Debug\net7.0\IgdrasilEngine.dll</HintPath>
+      </Reference>
     </ItemGroup>
 
 </Project>

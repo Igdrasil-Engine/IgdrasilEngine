@@ -1,9 +1,7 @@
-﻿using System.Security.Cryptography;
-using IgdrasilEngine.Editor.Assets;
-using IgdrasilEngine.Editor.Tools;
+﻿using IgdrasilEngine.Editor.Tools;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
-using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.IO.Assets;
 using Silk.NET.OpenGL;
 
 namespace EngineUnitTests;
@@ -14,8 +12,7 @@ public class zPackerTests
     [Test]
     public void TestShaderAsset()
     {
-        var shader = new ShaderProgram(new[]
-        {
+        var shader = new ShaderProgram([
             new ShaderScript(ShaderType.VertexShader, 
                 """
                 #version 330 core
@@ -53,7 +50,7 @@ public class zPackerTests
                     outputColor = texture(tex, uv) * color;
                 }
                 """)
-        });
+        ]);
 
         var path = @"D:\Projects\C#Projects\Auximun\EngineUnitTests\TestData\test.shader";
         shader.Save(path);

@@ -1,5 +1,5 @@
-﻿using IgdrasilUtilities.Engine.AI;
-using IgdrasilUtilities.Engine.AI.Modules;
+﻿using IgdrasilEngine.Engine.AI;
+using IgdrasilEngine.Engine.AI.Modules;
 using LLama.Common;
 using LLama.Sampling;
 

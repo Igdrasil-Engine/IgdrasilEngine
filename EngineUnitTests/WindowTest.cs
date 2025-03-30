@@ -1,7 +1,5 @@
 ﻿using IgdrasilEngine.Engine;
-using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.SceneManagement;
-using Silk.NET.Windowing;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
 namespace EngineUnitTests;
@@ -13,9 +11,11 @@ public class WindowTest
     public void StartGameTest()
     {  
         var scene = new Scene();
-        Igdrasil.Initialize(WindowOptions.Default, 8);
+        Igdrasil.InitializeWindow(WindowOptions.Default, 8);
+        SceneManager.Initialize();
         SceneManager.Add("scene", scene);
-        Igdrasil.Start("scene");
+        SceneManager.Load("scene");
+        Igdrasil.Start();
     }
     
 }
