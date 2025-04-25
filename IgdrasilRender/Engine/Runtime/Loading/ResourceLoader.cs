@@ -1,5 +1,4 @@
 ﻿using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.IO.AssetBundle;
 
 namespace IgdrasilEngine.Engine.Runtime.Loading;
 

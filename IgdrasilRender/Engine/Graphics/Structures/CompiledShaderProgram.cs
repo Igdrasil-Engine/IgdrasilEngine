@@ -5,8 +5,8 @@ namespace IgdrasilEngine.Engine.Graphics.Structures;
 
 public struct CompiledShaderProgram
 {
-    [SerializableField] internal int Format { get; private set; }
-    [SerializableField] internal byte[] Binary { get; private set; }
+    [SerializableField] public int Format { get; private set; }
+    [SerializableField] public byte[] Binary { get; private set; }
 
     public CompiledShaderProgram(Stream stream)
     {
@@ -15,7 +15,7 @@ public struct CompiledShaderProgram
         var len = reader.ReadInt32();
         Binary = reader.ReadBytes(len);
     }
-    internal CompiledShaderProgram(byte[] binary, int format)
+    public CompiledShaderProgram(byte[] binary, int format)
     {
         Binary = binary;
         Format = format;

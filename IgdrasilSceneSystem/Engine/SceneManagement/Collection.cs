@@ -80,8 +80,10 @@ public class Collection : GameObject
                 ExecuteForAllEntities(
                     entity => TaskManager.AddRenderTask(() =>
                     {
+                        var transform = entity.GetComponent<Transform>();
+                        if (transform == null) return;
                         foreach (var renderData in entity.GetComponents<RenderData>())
-                            renderOrder.Enqueue((entity, renderer, renderData), -renderData.ZIndex);
+                            renderOrder.Enqueue((entity, renderer, renderData), -transform.Position.Z);
                     }), true);
         foreach (var (_, collection) in Collections)
             collection.Render(renderOrder);

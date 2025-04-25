@@ -14,7 +14,7 @@ public class GenerateAesKey : BuildNode
     public byte[] Key;
     
     public override void Execute() =>
-        Key = Encryption.AesGenerateKey(KeyBytes);
+        Key = EncryptionHelper.AesGenerateKey(KeyBytes);
 
 
     public override byte[] Serialize() => BitConverter.GetBytes(KeyBytes);

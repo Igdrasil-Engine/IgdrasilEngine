@@ -2,9 +2,7 @@
 using System.Reflection;
 using System.Xml.Serialization;
 using IgdrasilEngine.Engine.IO;
-using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Render.UI.Components;
-using IgdrasilEngine.Engine.Render.UI.DocmentSystem.Attributes;
 using IgdrasilEngine.Engine.Render.UI.DocmentSystem.Processing;
 
 namespace IgdrasilEngine.Engine.Render.UI.DocmentSystem;

@@ -111,8 +111,8 @@ public static class TaskManager
             if (_workerRates[i].updated)
             {
                 var workerPool = _workerPools[i];
-                // Debug console writer
-                // Console.WriteLine($"{workerPool.Name} request more tasks! TPS: {workerPool.Tps:f2}");
+                Igdrasil.Logger.Debug("{0} request more tasks! TPS: {1:f2}", 
+                    workerPool.Name, workerPool.Tps);
                 workerPool.CompleteRequest();
             }
         
@@ -356,5 +356,7 @@ public static class TaskManager
                 
             }
         }
+
+        public override string[] AdditionalTags => ["Task System"];
     }
 }

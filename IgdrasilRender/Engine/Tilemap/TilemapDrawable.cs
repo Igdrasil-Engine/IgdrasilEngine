@@ -79,12 +79,12 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                 {
                     var b = (i & 2) == 2;
                     var b0 = (i & 1) == 1 ^ b;
-                    var p = new Vector2(
+                    var p = new Vector3(
                         (pos.X + (b ? 0 : 1) - 0.5f) * _tilemap.GridSize.X,
-                        (pos.Y + (b0 ? 0 : 1) - 0.5f) * _tilemap.GridSize.Y
+                        (pos.Y + (b0 ? 0 : 1) - 0.5f) * _tilemap.GridSize.Y,
+                        pos.Z
                     );
-                    var tp = state.Transform * new Vector3(p.X, p.Y, 1);
-                    tp.Z = state.ZIndex + pos.Z;
+                    var tp = new Vector3(state.Transform * new Vector4(p.X, p.Y, p.Z + pos.Z, 1));
                     tp = viewport.WorldToView(tp);
                     if (outside
                         && viewport.View.Min.X - 1 <= tp.X
@@ -113,8 +113,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             }
 
             Igdrasil.Context.SetBlend(_tilemap.SourceBlend, _tilemap.DestinationBlend);
-            material.SetSystemProperties(Vector4.One, state.ZIndex,  
-                viewport.WorldToView(Matrix3x3.Expand(state.Transform)).Transpose);
+            material.SetSystemProperties(Vector4.One, viewport.WorldToView(state.Transform).Transpose);
             material.Apply();
 
 
@@ -150,11 +149,8 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         Igdrasil.RemoveLoadingTask(_task);
     }
 
-    public Box2 GetBounds()
-    {
-        return _tilemap.GetDrawableSize();
-    }
-    
+    public Box3 GetBounds() => _tilemap.GetDrawableSize();
+
     private class TilemapLoadingTask : GraphicsLoadingTask
     {
         public IVertexBuffer<float> Vertices;

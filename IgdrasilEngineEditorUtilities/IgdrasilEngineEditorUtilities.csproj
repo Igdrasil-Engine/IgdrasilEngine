@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net7.0</TargetFramework>
+        <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
@@ -24,6 +24,7 @@
       <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
       <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
       <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
+      <ProjectReference Include="..\IgdrasilProjectBuilder\IgdrasilProjectBuilder.csproj" />
     </ItemGroup>
     
     <ItemGroup>

@@ -1,6 +1,5 @@
 ﻿using System.Globalization;
 using System.IO.Compression;
-using System.Reflection;
 using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Audio;
 using IgdrasilEngine.Engine.Exceptions;
@@ -10,6 +9,7 @@ using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.IO.Assets;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.Compression;
 using IgdrasilEngine.Engine.Utils.Structures;
 using SharpFont;
 using Silk.NET.Maths;
@@ -64,7 +64,7 @@ public class AssetPacker
                 rel.Replace(Path.GetExtension(path), ""), 
                 name));
         }
-        var registryGuid = Guid.NewGuid();
+        var registryGuid = Guid.Empty;
         PackInBundle(registry, registryGuid);
         foreach (var (name, bundle) in Buffer)
             File.WriteAllBytes($"{directory}/{name}.bin", serializer.Serialize(bundle));
@@ -215,7 +215,7 @@ public class AssetPacker
             {
                 return new AssetBundleCompressedSerializer(
                     Enum.Parse<CompressionLevel>((properties["CompressionLevel"] as YamlScalarNode)?.Value), 
-                    Enum.Parse<Compression.CompressionMethod>((properties["CompressionMethod"] as YamlScalarNode)?.Value));
+                    Enum.Parse<CompressionHelper.CompressionMethod>((properties["CompressionMethod"] as YamlScalarNode)?.Value));
             }
             catch
             {
@@ -239,7 +239,7 @@ public class AssetPacker
     
     public static Guid LoadAssets()
     {
-        var obj = typeof(IgdrasilLoader)
+        var obj = typeof(IgdrasilStaticLoader)
             .GetField("Bundle", MemberType.NonPublicStatic)?.GetValue(null);
         if (obj is not AssetBundle assetBundle)
             throw new WhatTheFuckException("In IngdrasilLodaer not exists Bundle field???");

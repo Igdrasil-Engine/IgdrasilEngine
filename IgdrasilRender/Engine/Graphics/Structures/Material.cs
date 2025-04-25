@@ -99,14 +99,12 @@ public class Material
         return true;
     }
 
-    public virtual void SetSystemProperties(Vector4 color, float zIndex, Matrix4x4 transform)
+    public virtual void SetSystemProperties(Vector4 color, Matrix4x4 transform)
     {
         Properties.RemoveAll(property => property.Name == "color");
-        Properties.RemoveAll(property => property.Name == "zIndex");
         Properties.RemoveAll(property => property.Name == "transform");
         
         Properties.Add(new Property("color", color));
-        Properties.Add(new Property("zIndex", zIndex));
         Properties.Add(new Property("transform", transform));
     }
 

@@ -1,6 +1,7 @@
 ﻿using System.IO.Compression;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.Compression;
 using IgdrasilEngineEditorUtilities.Tools.Building.Graph.Attributes;
 
 namespace IgdrasilEngineEditorUtilities.Tools.Building.Graph.Nodes.Encoding;
@@ -20,7 +21,7 @@ public class Compress : BuildNode
     
     
     public override void Execute() =>
-        CompressedData = Compression.DeflateCompress(Data, CompressionLevel);
+        CompressedData = CompressionHelper.DeflateCompress(Data, CompressionLevel);
 
     public override byte[] Serialize() => [(byte)CompressionLevel];
 

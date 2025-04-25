@@ -9,13 +9,12 @@ namespace IgdrasilEngine.Engine.Render.Components;
 
 public abstract class RenderData : Component, IComparable<RenderData>
 {
-    [SerializableField, ShowInInspector] public float ZIndex;
     protected internal abstract Material?[] Materials { get; }
     
     public abstract IDrawable? GetDrawable();
-    public abstract Box2 GetDrawableSize();
+    public abstract Box3 GetDrawableSize();
     public int CompareTo(RenderData? other)
     {
-        return other == null ? 0 : ZIndex.CompareTo(other.ZIndex);
+        return other == null ? 0 : 111; // TODO: Fix z ordering
     }
 }

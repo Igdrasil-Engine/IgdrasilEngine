@@ -1,6 +1,5 @@
 ﻿using System.IO;
 using System.Windows.Forms;
-using IgdrasilAssetBundleEditor.Helpers;
 using IgdrasilAssetBundleEditor.ViewModels.Windows;
 using IgdrasilAssetBundleEditor.Views.Dialogs;
 using IgdrasilEngine.Editor.Tools;
@@ -11,7 +10,6 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.Localization;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;

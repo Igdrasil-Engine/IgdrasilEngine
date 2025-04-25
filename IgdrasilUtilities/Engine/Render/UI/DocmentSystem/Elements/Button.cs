@@ -1,10 +1,8 @@
 ﻿using System.Xml.Serialization;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Input;
-using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.UI.Components;
-using IgdrasilEngine.Engine.Render.UI.DocmentSystem.Attributes;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Render.UI.DocmentSystem.Elements;

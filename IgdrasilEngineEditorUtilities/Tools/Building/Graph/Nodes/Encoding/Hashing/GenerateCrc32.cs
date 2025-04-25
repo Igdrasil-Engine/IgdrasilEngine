@@ -13,7 +13,7 @@ public class GenerateCrc32 : BuildNode
     public uint Value;
     
     public override void Execute() =>
-        Value = Hash.GenerateCrc32(Data);
+        Value = HashHelper.GenerateCrc32(Data);
 
 
     public override byte[] Serialize() => [];

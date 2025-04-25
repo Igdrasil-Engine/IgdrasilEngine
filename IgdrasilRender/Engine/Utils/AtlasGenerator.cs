@@ -3,7 +3,6 @@ using IgdrasilEngine.Engine.Math;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Utils.Logging;
-using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Utils;
 

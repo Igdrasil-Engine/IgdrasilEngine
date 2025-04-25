@@ -23,7 +23,7 @@ public class DecryptRsa : BuildNode
     public byte[] Data;
     
     public override void Execute() =>
-        Data = Encryption.RsaDecrypt(EncryptedData, PrivateKey, Padding, KeySize);
+        Data = EncryptionHelper.RsaDecrypt(EncryptedData, PrivateKey, Padding, KeySize);
 
 
     public override byte[] Serialize()

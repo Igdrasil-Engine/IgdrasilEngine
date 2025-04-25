@@ -14,7 +14,7 @@ public class GenerateMd5 : BuildNode
     
     
     public override void Execute() =>
-        Value = Hash.GenerateMd5(Data);
+        Value = HashHelper.GenerateMd5(Data);
 
 
     public override byte[] Serialize() => [];

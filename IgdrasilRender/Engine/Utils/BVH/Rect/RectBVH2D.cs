@@ -13,7 +13,7 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
 
     public RectBVH2D()
     {
-        _root = new Branch(null, default!);
+        _root = new Branch(null, null!);
         _root.Root = _root;
     }
 
@@ -83,7 +83,7 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
         }
     }
 
-    public void Raycast(Ray ray, List<T> result)
+    public void Raycast(Ray2 ray, List<T> result)
     {
         lock (_root)
         {
@@ -95,7 +95,7 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
         }
     }
 
-    public void Linecast(Line line, List<T> result)
+    public void Linecast(Line2 line, List<T> result)
     {
         lock (_root)
         {
@@ -170,7 +170,7 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
         public abstract void Remove(T value, Stack<Node> stack);
         public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result);
         public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack);
-        public abstract void Raycast(Ray ray, List<T> result);
+        public abstract void Raycast(Ray2 ray, List<T> result);
         public abstract void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles);
         
         public void FindNearestBwd(Vector2 position, float radius, List<T> result)
@@ -209,7 +209,7 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
             }
         }
 
-        public abstract void Linecast(Line line, List<T> result);
+        public abstract void Linecast(Line2 line, List<T> result);
         
         protected void RemoveCurrentNode()
         {
@@ -450,14 +450,14 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
             if (Right != null) stack.Push(Right);
         }
 
-        public override void Raycast(Ray ray, List<T> result)
+        public override void Raycast(Ray2 ray, List<T> result)
         {
             if (MathUtils.Intersection(ray, AABB) == null) return;
             Left?.Raycast(ray, result);
             Right?.Raycast(ray, result);
         }
 
-        public override void Linecast(Line line, List<T> result)
+        public override void Linecast(Line2 line, List<T> result)
         { 
             if (MathUtils.Intersection(line, AABB) == null) return;
             Left?.Linecast(line, result);
@@ -615,13 +615,13 @@ public class RectBVH2D<T> where T : RectBVH2DTransform<T>
             FindNearestFwd(position, radius, result);
         }
 
-        public override void Raycast(Ray ray, List<T> result)
+        public override void Raycast(Ray2 ray, List<T> result)
         {
             if (MathUtils.Intersection(ray, AABB) != null)
                 result.Add(_value);
         }
 
-        public override void Linecast(Line line, List<T> result)
+        public override void Linecast(Line2 line, List<T> result)
         {
             if (MathUtils.Intersection(line, AABB) != null)
                 result.Add(_value);

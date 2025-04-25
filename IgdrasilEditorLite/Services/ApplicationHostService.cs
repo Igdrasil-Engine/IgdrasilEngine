@@ -1,6 +1,4 @@
-﻿using IgdrasilEditorLite.Views.Pages;
-using IgdrasilEditorLite.Views.Windows;
-using Microsoft.Extensions.DependencyInjection;
+﻿using IgdrasilEditorLite.Views.Windows;
 using Microsoft.Extensions.Hosting;
 using Wpf.Ui;
 

@@ -1,8 +1,6 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Lines;
-using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Utils.BVH.Rect;
@@ -11,30 +9,30 @@ namespace IgdrasilEngine.Engine.Physics;
 
 public static class Physics
 {
-    private static readonly RectBVH2D<AbstractBoxCollider> Colliders = new();
-    private static readonly List<AbstractBoxCollider> Buffer = [];
+    private static readonly RectBVH2D<AbstractBoxCollider2D> Colliders = new();
+    private static readonly List<AbstractBoxCollider2D> Buffer = [];
     
     internal static void Load(List<Entity> entities)
     {
         foreach (var collider in entities.SelectMany(entity => 
-                     entity.GetComponents<AbstractBoxCollider>()))
+                     entity.GetComponents<AbstractBoxCollider2D>()))
                 Colliders.OptimizedAdd(collider);
     }
     
-    public static void AddCollider(AbstractBoxCollider collider) => Colliders.OptimizedAdd(collider);
-    public static void RemoveCollider(AbstractBoxCollider collider) => Colliders.Remove(collider);
+    public static void AddCollider(AbstractBoxCollider2D collider2D) => Colliders.OptimizedAdd(collider2D);
+    public static void RemoveCollider(AbstractBoxCollider2D collider2D) => Colliders.Remove(collider2D);
     
     internal static void Unload()
     {
         Colliders.Clear();
     }
 
-    public static RectBVH2D<AbstractBoxCollider> GetColliders()
+    public static RectBVH2D<AbstractBoxCollider2D> GetColliders()
     {
         return Colliders;
     }
 
-    public static void Raycast(Ray ray, List<Hit> hits)
+    public static void Raycast(Ray2 ray, List<Hit2D> hits)
     {
         Colliders.Raycast(ray, Buffer);
         foreach (var collider in Buffer)
@@ -48,13 +46,13 @@ public static class Physics
             var normal = MathF.Abs(dir.X) > MathF.Abs(dir.Y)
                 ? new Vector2(MathF.Sign(dir.X), 0)
                 : new Vector2(0, MathF.Sign(dir.Y));
-            hits.Add(new Hit(null, collider, p, 
+            hits.Add(new Hit2D(null, collider, p, 
                 new Vector2(collider.Transform * new Vector3(normal, 0))));
         }
 
         Buffer.Clear();
     }
-    public static void Linecast(Line line, List<Hit> hits)
+    public static void Linecast(Line2 line, List<Hit2D> hits)
     {
         Colliders.Linecast(line, Buffer);
         foreach (var collider in Buffer)
@@ -69,14 +67,14 @@ public static class Physics
                 ? new Vector2(MathF.Sign(dir.X), 0)
                 : new Vector2(0, MathF.Sign(dir.Y));
             
-            hits.Add(new Hit(null, collider, p,
+            hits.Add(new Hit2D(null, collider, p,
                 new Vector2(collider.Transform * new Vector3(normal, 0))));
         }
 
         Buffer.Clear();
     }
 
-    public static void NearestColliders(Vector2 position, float radius, List<AbstractBoxCollider> colliders)
+    public static void NearestColliders(Vector2 position, float radius, List<AbstractBoxCollider2D> colliders)
     {
         Colliders.FindNearest(position, radius, colliders);
     }

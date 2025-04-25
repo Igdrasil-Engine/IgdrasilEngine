@@ -1,13 +1,5 @@
 ﻿using System.Windows.Controls;
-using System.Windows.Data;
 using IgdrasilEditorLite.Helpers.ContextMenus.Variants;
-using IgdrasilEditorLite.Views.Dialogs;
-using IgdrasilEngineEditorUtilities.Tools.Building;
-using Wpf.Ui.Controls;
-using MenuItem = System.Windows.Controls.MenuItem;
-using MessageBox = System.Windows.MessageBox;
-using MessageBoxButton = System.Windows.MessageBoxButton;
-using TextBlock = Wpf.Ui.Controls.TextBlock;
 
 namespace IgdrasilEditorLite.Helpers.ContextMenus;
 

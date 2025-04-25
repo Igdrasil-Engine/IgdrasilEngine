@@ -1,23 +1,24 @@
 ﻿using System.IO.Compression;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.Compression;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
 public class AssetBundleCompressedSerializer(
     CompressionLevel level,
-    Compression.CompressionMethod method = Compression.CompressionMethod.Deflate
+    CompressionHelper.CompressionMethod method = CompressionHelper.CompressionMethod.Deflate
 ) : AssetBundleBinarySerializer
 {
     public CompressionLevel Level = level;
-    public Compression.CompressionMethod Method = method;
+    public CompressionHelper.CompressionMethod Method = method;
 
     public override byte[] Serialize(AssetBundle container)
     {
-        return Compression.Compress(base.Serialize(container), Level, Method);
+        return CompressionHelper.Compress(base.Serialize(container), Level, Method);
     }
 
     public override AssetBundle? Deserialize(byte[] data)
     {
-        return base.Deserialize(Compression.Decompress(data, Method));
+        return base.Deserialize(CompressionHelper.Decompress(data, Method));
     }
 }

@@ -13,7 +13,7 @@ public class Scene : Collection
     public Entity? ScreenCamera => Cameras.LastOrDefault(entity => entity.GetComponents<CameraState>().Any(state => state.Texture == null), null);
 
 
-    public readonly RectBVH2D<Transform> Transforms = new();
+    public readonly RectBVH3D<Transform> Transforms = new();
     private readonly PriorityQueue<(Entity, Renderer, RenderData), float> _renderOrder = new();
 
     private Scene() {}

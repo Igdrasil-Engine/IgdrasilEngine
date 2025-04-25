@@ -2,9 +2,7 @@
 using IgdrasilEngine.Engine.Render.UI.DocmentSystem.Elements;
 using IgdrasilEngine.Engine.Render.UI.DocmentSystem.Processing;
 using IgdrasilEngine.Engine.Render.UI.DocmentSystem.Style;
-using Silk.NET.Vulkan;
 using Image = IgdrasilEngine.Engine.Render.UI.DocmentSystem.Elements.Image;
-using Viewport = IgdrasilEngine.Engine.Graphics.Structures.Viewport;
 
 namespace EngineUnitTests;
 

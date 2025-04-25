@@ -23,20 +23,20 @@ namespace IgdrasilEditorLite.Views.Pages
         private void DebugMode_Checked(object sender, RoutedEventArgs e)
         {
             if (DebugMode.IsChecked.HasValue)
-                IgdrasilLoader.IsDebug = DebugMode.IsChecked.Value;
+                IgdrasilStaticLoader.IsDebug = DebugMode.IsChecked.Value;
         }
 
         private void ThreadCount_TextChanged(object sender, TextChangedEventArgs e)
         {
             try
             {
-                IgdrasilLoader.ThreadCount = Convert.ToInt32(ThreadCount.Text);
+                IgdrasilStaticLoader.ThreadCount = Convert.ToInt32(ThreadCount.Text);
             } catch { }
         }
 
         private void SceneName_TextChanged(object sender, TextChangedEventArgs e)
         {
-            IgdrasilLoader.StartScene = SceneName.Text;
+            IgdrasilStaticLoader.StartScene = SceneName.Text;
         }
 
         private void NewProject_Click(object sender, RoutedEventArgs e)

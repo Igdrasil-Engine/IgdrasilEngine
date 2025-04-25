@@ -28,6 +28,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\IgdrasilEngineEditorUtilities\IgdrasilEngineEditorUtilities.csproj" />
+    <ProjectReference Include="..\IgdrasilProjectBuilder\IgdrasilProjectBuilder.csproj" />
+    <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
+    <ProjectReference Include="..\IgdrasilUtilities\IgdrasilUtilities.csproj" />
   </ItemGroup>
 
   <ItemGroup>

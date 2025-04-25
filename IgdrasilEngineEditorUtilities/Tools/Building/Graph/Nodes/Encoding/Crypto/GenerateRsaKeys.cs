@@ -16,7 +16,7 @@ public class GenerateRsaKeys : BuildNode
     public byte[] PublicKey;
     
     public override void Execute() =>
-        Encryption.RsaGenerateKeys(out PrivateKey, out PublicKey, KeySize);
+        EncryptionHelper.RsaGenerateKeys(out PrivateKey, out PublicKey, KeySize);
 
 
     public override byte[] Serialize() => BitConverter.GetBytes(KeySize);

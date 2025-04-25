@@ -99,24 +99,24 @@ public class Viewport
     
     public Vector3 WorldToView(Vector3 vec)
     {
-        var tm = Matrix3x3.Expand(Transform?.ToMatrix() ?? Matrix3x3.Identity);
+        var tm = Transform?.ToMatrix() ?? Matrix4x4.Identity;
         return new Vector3((tm * _wtv) * new Vector4(vec));
     }
     public Vector3 ViewToWorld(Vector3 vec)
     {
-        var tm = Matrix3x3.Expand(Transform?.ToMatrix() ?? Matrix3x3.Identity);
+        var tm = Transform?.ToMatrix() ?? Matrix4x4.Identity;
         return new Vector3((tm * _wtv).Inverted() * new Vector4(vec));
     }
 
     public Matrix4x4 WorldToView(Matrix4x4 mtx)
     {
-        var tm = Matrix3x3.Expand(Transform?.ToMatrix() ?? Matrix3x3.Identity);
+        var tm = Transform?.ToMatrix() ?? Matrix4x4.Identity;
         return tm * _wtv * mtx;
     }
 
     public Matrix4x4 ViewToWorld(Matrix4x4 mtx)
     {
-        var tm = Matrix3x3.Expand(Transform?.ToMatrix() ?? Matrix3x3.Identity);
+        var tm = Transform?.ToMatrix() ?? Matrix4x4.Identity;
         return mtx * (tm * _wtv).Inverted();
     }
     public Vector2 ViewToScreen(Vector3 vec) =>

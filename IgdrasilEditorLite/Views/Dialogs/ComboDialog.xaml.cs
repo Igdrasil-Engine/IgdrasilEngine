@@ -1,7 +1,4 @@
-﻿using Silk.NET.Vulkan;
-using Wpf.Ui.Controls;
-
-namespace IgdrasilEditorLite.Views.Dialogs
+﻿namespace IgdrasilEditorLite.Views.Dialogs
 {
     public partial class ComboDialog
     {

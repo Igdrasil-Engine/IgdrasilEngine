@@ -1,7 +1,4 @@
-﻿using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Vectors;
-
-namespace IgdrasilEngine.Engine.Render.PathTracing;
+﻿namespace IgdrasilEngine.Engine.Render.PathTracing;
 
 // public class PathTracingRunner : IDisposable
 // {

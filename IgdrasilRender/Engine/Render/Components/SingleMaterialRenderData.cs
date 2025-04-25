@@ -16,5 +16,5 @@ public class SingleMaterialRenderData : RenderData
     protected internal override Material?[] Materials => [Material];
     public override IDrawable? GetDrawable() => Drawable;
 
-    public override Box2 GetDrawableSize() => Drawable?.GetBounds() ?? default;
+    public override Box3 GetDrawableSize() => Drawable?.GetBounds() ?? default;
 }

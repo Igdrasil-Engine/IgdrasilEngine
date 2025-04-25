@@ -5,10 +5,14 @@ namespace IgdrasilEngine.Engine.IO;
 public class AssetRegistry
 {
     [SerializableField] private readonly List<Item> _items = new();
+    [SerializableField] private readonly List<PackedAssembly> _assemblies = new();
     public IReadOnlyList<Item> Items => _items;
+    public IReadOnlyList<PackedAssembly> Assemblies => _assemblies;
     
     public void AddItem(Item item) => 
         _items.Add(item);
+    public void AddAssembly(PackedAssembly assembly) => 
+        _assemblies.Add(assembly);
     
     public class Item
     {

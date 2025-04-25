@@ -1,10 +1,6 @@
-﻿using System.Globalization;
-using System.Reflection;
-using System.Runtime.CompilerServices;
+﻿using System.Reflection;
 using Firebase.Auth;
 using Firebase.Auth.Providers;
-using Firebase.Auth.Requests;
-using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngineEditorUtilities.Tools.Firebase.CustomToken;
 

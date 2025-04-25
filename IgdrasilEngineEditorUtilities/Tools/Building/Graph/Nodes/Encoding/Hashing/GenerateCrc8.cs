@@ -13,7 +13,7 @@ public class GenerateCrc8 : BuildNode
     public byte Value;
     
     public override void Execute() =>
-        Value = Hash.GenerateCrc8(Data);
+        Value = HashHelper.GenerateCrc8(Data);
 
 
     public override byte[] Serialize() => [];

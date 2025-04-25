@@ -1,6 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Utils.Logging;
 using Silk.NET.Input;
 

@@ -1,6 +1,5 @@
 ﻿using IgdrasilAssetBundleEditor.Views.Pages;
 using IgdrasilAssetBundleEditor.Views.Windows;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Wpf.Ui;
 

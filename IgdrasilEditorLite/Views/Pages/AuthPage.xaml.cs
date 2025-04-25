@@ -114,7 +114,7 @@ public partial class AuthPage : Page
         var type = "";
         foreach (var license in licenses)
         {
-            Console.WriteLine($@"License: {license.Object.Id} Hash: {Hash.GenerateSha256(JsonUtils.Serialize(license.Object))}");
+            Console.WriteLine($@"License: {license.Object.Id} Hash: {HashHelper.GenerateSha256(JsonUtils.Serialize(license.Object))}");
             if (license.Key != license.Object.Verifier())
             {
                 Console.WriteLine($@"License {license.Object.Id} verification error!");

@@ -17,7 +17,7 @@ public class EncryptAes : BuildNode
     public byte[] EncryptedData;
     
     public override void Execute() =>
-        EncryptedData = Encryption.AesEncrypt(Data, Key, IV);
+        EncryptedData = EncryptionHelper.AesEncrypt(Data, Key, IV);
 
 
     public override byte[] Serialize() => [];

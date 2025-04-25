@@ -53,7 +53,7 @@ public class DocumentDrawer : RenderData, IAssetSerializable
 
     protected override Material?[] Materials => [RectMaterial, SpriteMaterial, TextMaterial];
     public override IDrawable GetDrawable() => _drawable;
-    public override Box2 GetDrawableSize() => _drawable.GetBounds();
+    public override Box3 GetDrawableSize() => _drawable.GetBounds();
     
     public bool TryGetEvent<T>(string name, [NotNullWhen(true)] out T? @event) where T : AbstractGameEvent
     {
@@ -81,7 +81,6 @@ public class DocumentDrawer : RenderData, IAssetSerializable
         public void Draw(Viewport viewport, RenderState state)
         {
             _processor.Viewport = viewport;
-            _processor.ZIndex = state.ZIndex;
             _processor.Materials = state.Materials;
             _processor.SourceBlend = SourceBlend;
             _processor.DestinationBlend = DestinationBlend;
@@ -94,7 +93,7 @@ public class DocumentDrawer : RenderData, IAssetSerializable
             _processor.Dispose();
         }
 
-        public Box2 GetBounds() => new(0, 0, 0, 0);
+        public Box3 GetBounds() => new(0, 0, 0, 0, 0, 0);
     }
 
     public class DocumentProcessor(DocumentDrawer drawer)
@@ -105,7 +104,6 @@ public class DocumentDrawer : RenderData, IAssetSerializable
         private IVertexBuffer<uint> Triangles;
         private IVertexAttributes Attributes;
         protected internal Viewport Viewport { get; set; }
-        protected internal float ZIndex { get; set; }
         protected internal Material?[] Materials { get; set; }
         protected internal BlendingFactor SourceBlend { get; set; }
         protected internal BlendingFactor DestinationBlend { get; set; }
@@ -144,7 +142,7 @@ public class DocumentDrawer : RenderData, IAssetSerializable
             Igdrasil.Context.SetActiveTexture(TextureUnit.Texture0);
 
             Igdrasil.Context.SetBlend(SourceBlend, DestinationBlend);
-            material.SetSystemProperties(color, ZIndex, Matrix3x3.Expand(Viewport.ScreenToViewMatrix()).Transpose);
+            material.SetSystemProperties(color, Matrix3x3.Expand(Viewport.ScreenToViewMatrix()).Transpose);
             material.Apply();
         
             Attributes.Bind();
@@ -176,7 +174,7 @@ public class DocumentDrawer : RenderData, IAssetSerializable
             Igdrasil.Context.SetActiveTexture(TextureUnit.Texture0);
 
             Igdrasil.Context.SetBlend(SourceBlend, DestinationBlend);
-            material.SetSystemProperties(color, ZIndex, Matrix3x3.Expand(Viewport.ScreenToViewMatrix()).Transpose);
+            material.SetSystemProperties(color, Matrix3x3.Expand(Viewport.ScreenToViewMatrix()).Transpose);
             material.Apply();
         
             Attributes.Bind();
@@ -212,7 +210,7 @@ public class DocumentDrawer : RenderData, IAssetSerializable
             textureBuffer[textureName].Bind();
 
             Igdrasil.Context.SetBlend(SourceBlend, DestinationBlend);
-            material.SetSystemProperties(color, ZIndex, Matrix4x4.Identity.Transpose);
+            material.SetSystemProperties(color, Matrix4x4.Identity.Transpose);
             material.Apply();
         
             Attributes.Bind();
@@ -248,7 +246,7 @@ public class DocumentDrawer : RenderData, IAssetSerializable
             textureBuffer[font.Name].Bind();
 
             Igdrasil.Context.SetBlend(SourceBlend, DestinationBlend);
-            material.SetSystemProperties(color, ZIndex, Matrix4x4.Identity.Transpose);
+            material.SetSystemProperties(color, Matrix4x4.Identity.Transpose);
             material.Apply();
         
             Attributes.Bind();

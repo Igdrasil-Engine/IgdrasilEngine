@@ -3,7 +3,6 @@ using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Utils.Logging;
-using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 

@@ -1,8 +1,9 @@
-﻿using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Engine.Math;
+using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Tilemap.Collision;
 
-public class TileCollider : ITransformable
+public class TileCollider : ITransformable2D
 {
     public Vector2 Scale { get; set; } = Vector2.One;
     public Vector2 Position { get; set; } = Vector2.Zero;

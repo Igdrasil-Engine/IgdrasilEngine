@@ -1,5 +1,4 @@
-﻿using System.Windows.Controls;
-using Wpf.Ui.Appearance;
+﻿using Wpf.Ui.Appearance;
 
 namespace IgdrasilAssetBundleEditor.Views.Dialogs
 {

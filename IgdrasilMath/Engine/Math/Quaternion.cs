@@ -4,7 +4,7 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math;
 
-public struct Quaternion
+public struct Quaternion : IEquatable<Quaternion>
 {
     [SerializableField, ShowInInspector] public float X;
     [SerializableField, ShowInInspector] public float Y;
@@ -46,6 +46,8 @@ public struct Quaternion
     }
 
     private Vector3 Vector => new(X, Y, Z);
+    public static Quaternion Identity => new(0, 0, 0, 1);
+
     public static Quaternion operator *(Quaternion a, Quaternion b)
     {
         var aVec = a.Vector;
@@ -121,5 +123,20 @@ public struct Quaternion
     public override string ToString()
     {
         return $"({X:f4}, {Y:f4}, {Z:f4}, {W:f4})";
+    }
+
+    public bool Equals(Quaternion other)
+    {
+        return X.Equals(other.X) && Y.Equals(other.Y) && Z.Equals(other.Z) && W.Equals(other.W);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is Quaternion other && Equals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(X, Y, Z, W);
     }
 }

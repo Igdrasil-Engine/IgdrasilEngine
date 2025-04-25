@@ -7,6 +7,7 @@ using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.IO.Serializables;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.Compression;
 using static System.Text.Encoding;
 using Convert = System.Convert;
 
@@ -142,7 +143,7 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
                 type.AssemblyQualifiedName ?? type.FullName ?? type.Name))),
             Guid guid => new LinkReference(guid),
             byte[] value => new StringReference(Convert.ToBase64String(
-                Compression.DeflateCompress(value, CompressionLevel.Optimal))),
+                CompressionHelper.DeflateCompress(value, CompressionLevel.Optimal))),
             IConvertible value => new StringReference(value.ToString(CultureInfo.InvariantCulture)),
             Array value => GenerateArrayReference(value, blocks),
             IList value => GenerateArrayReference(value, blocks),

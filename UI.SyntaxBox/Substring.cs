@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-
-namespace UI.SyntaxBox
+﻿namespace UI.SyntaxBox
 {
     /// <summary>
     /// A POCO object describing a matched substring.

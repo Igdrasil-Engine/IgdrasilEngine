@@ -32,7 +32,7 @@ public static class MathUtils
         var normalLength = 2 * Vector3.Dot(normal, vector) / normal.LengthSquared;
         return vector - normal * normalLength;
     }
-    public static float[]? Intersection(Line line, Vector2 size, Matrix3x3 transform)
+    public static float[]? Intersection(Line2 line, Vector2 size, Matrix3x3 transform)
     {
         var delta = line.End - line.Start;
         var rd = new Vector2(transform * new Vector3(delta, 0));
@@ -52,9 +52,9 @@ public static class MathUtils
 
         if (tN > tF || tF < 0 || tN > 1) return null;
         
-        return tN < 0 ? new[] { tF } : tF > 1 ? new []{ tN } : new[] { tN, tF };
+        return tN < 0 ? [tF] : tF > 1 ? [tN] : [tN, tF];
     }
-    public static float[]? Intersection(Line line, Box2 aabb)
+    public static float[]? Intersection(Line2 line, Box2 aabb)
     {
         var delta = line.End - line.Start;
         var ro = line.Start - aabb.Center;
@@ -75,8 +75,53 @@ public static class MathUtils
         
         return tN < 0 ? new[] { tF } : tF > 1 ? new []{ tN } : new[] { tN, tF };
     }
+    public static float[]? Intersection(Line3 line, Box3 aabb)
+    {
+        var delta = line.End - line.Start;
+        var ro = line.Start - aabb.Center;
+
+        var m = Vector3.One / delta;
+        var s = new Vector3(
+            delta.X < 0.0 ? 1 : -1,
+            delta.Y < 0.0 ? 1 : -1,
+            delta.Z < 0.0 ? 1 : -1
+        );
+        var halfSize = s * aabb.HalfSize;
+        var t1 = m * (-ro + halfSize);
+        var t2 = m * (-ro - halfSize);
+
+        var tN = MathF.Max(t1.X, MathF.Max(t1.Y, t1.Z));
+        var tF = MathF.Min(t2.X, MathF.Min(t2.Y, t2.Z));
+
+        if (tN > tF || tF < 0 || tN > 1) return null;
+        
+        return tN < 0 ? [tF] : tF > 1 ? [tN] : [tN, tF];
+    }
+    public static float[]? Intersection(Line3 line, Box3 aabb, Matrix4x4 transform)
+    {
+        var delta = line.End - line.Start;
+        var rd = new Vector3(transform * new Vector4(delta, 0));
+        var ro = new Vector3(transform * new Vector4(line.Start));
+
+        var m = Vector3.One / delta;
+        var s = new Vector3(
+            delta.X < 0.0 ? 1 : -1,
+            delta.Y < 0.0 ? 1 : -1,
+            delta.Z < 0.0 ? 1 : -1
+        );
+        var halfSize = s * aabb.HalfSize;
+        var t1 = m * (-ro + halfSize);
+        var t2 = m * (-ro - halfSize);
+
+        var tN = MathF.Max(t1.X, MathF.Max(t1.Y, t1.Z));
+        var tF = MathF.Min(t2.X, MathF.Min(t2.Y, t2.Z));
+
+        if (tN > tF || tF < 0 || tN > 1) return null;
+        
+        return tN < 0 ? [tF] : tF > 1 ? [tN] : [tN, tF];
+    }
     
-    public static float[]? Intersection(Ray ray, Vector2 size, Matrix3x3 transform)
+    public static float[]? Intersection(Ray2 ray, Vector2 size, Matrix3x3 transform)
     {
         var rd = new Vector2(transform * new Vector3(ray.Direction, 0));
         var ro = new Vector2(transform * new Vector3(ray.Origin));
@@ -97,7 +142,7 @@ public static class MathUtils
 
         return tN < 0 ? new[] { tF } : new[] { tN, tF };
     }
-    public static float[]? Intersection(Ray ray, Box2 aabb)
+    public static float[]? Intersection(Ray2 ray, Box2 aabb)
     {
         var ro = ray.Origin - aabb.Center;
 
@@ -118,6 +163,28 @@ public static class MathUtils
 
         return tN < 0 ? new[] { tF } : new[] { tN, tF };
     }
+    public static float[]? Intersection(Ray3 ray, Box3 aabb)
+    {
+        var ro = ray.Origin - aabb.Center;
+
+        var m = Vector3.One / ray.Direction;
+        var s = new Vector3(
+            ray.Direction.X < 0.0 ? 1 : -1,
+            ray.Direction.Y < 0.0 ? 1 : -1,
+            ray.Direction.Z < 0.0 ? 1 : -1
+        );
+        
+        var halfSize = s * aabb.HalfSize;
+        var t1 = m * (-ro + halfSize);
+        var t2 = m * (-ro - halfSize);
+
+        var tN = MathF.Max(t1.X, MathF.Max(t1.Y, t1.Z));
+        var tF = MathF.Min(t2.X, MathF.Min(t2.Y, t2.Z));
+
+        if (tN > tF || tF < 0) return null;
+
+        return tN < 0 ? [tF] : [tN, tF];
+    }
 
     public static Vector2? BoxCollision(Vector2 aSize, Matrix3x3 aTransform, Vector2 bSize, Matrix3x3 bTransform)
     {
@@ -128,22 +195,26 @@ public static class MathUtils
         var p4 = new Vector2(aTransform * new Vector3(half.X, -half.Y, 1));
 
         var inverted = bTransform.Inverted();
-        var t = Intersection(new Line(p1, p2), bSize, inverted);
+        var t = Intersection(new Line2(p1, p2), bSize, inverted);
         if (t != null)
             return Vector2.Lerp(p1, p2, t.Sum() / t.Length);
         
-        t = Intersection(new Line(p2, p3), bSize, inverted);
+        t = Intersection(new Line2(p2, p3), bSize, inverted);
         if (t != null)
             return Vector2.Lerp(p2, p3, t.Sum() / t.Length);
         
-        t = Intersection(new Line(p3, p4), bSize, inverted);
+        t = Intersection(new Line2(p3, p4), bSize, inverted);
         if (t != null)
             return Vector2.Lerp(p3, p4, t.Sum() / t.Length);
 
-        t = Intersection(new Line(p4, p1), bSize, inverted);
+        t = Intersection(new Line2(p4, p1), bSize, inverted);
         if (t != null)
             return Vector2.Lerp(p4, p1, t.Sum() / t.Length);
         
         return null;
+    }
+    public static Vector3? BoxCollision(Vector3 aSize, Matrix4x4 aTransform, Vector3 bSize, Matrix4x4 bTransform)
+    {
+        throw new NotImplementedException();
     }
 }

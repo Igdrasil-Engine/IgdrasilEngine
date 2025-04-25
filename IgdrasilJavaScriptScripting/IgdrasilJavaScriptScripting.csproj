@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>IgdrasilEngine.Engine.Scripting.JS</RootNamespace>
+        <Version>1.0.0</Version>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="JavaScriptEngineSwitcher.V8" Version="3.24.2" />
+        <PackageReference Include="Microsoft.ClearScript" Version="7.4.5" />
+    </ItemGroup>
+</Project>

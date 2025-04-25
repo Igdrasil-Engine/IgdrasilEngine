@@ -3,6 +3,7 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
@@ -12,13 +13,13 @@ using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
-public class Sprite : GameObject, IDrawable, ITransformable
+public class Sprite : GameObject, IDrawable, ITransformable3D
 {
     private Box2 _uv = new(0, 0, 1, 1);
-    public Vector2 Scale { get; set; } = Vector2.One;
-    public Vector2 Position { get; set; }
-    public float Rotation { get; set; }
-    public Vector2 Center { get; set; }
+    public Vector3 Scale { get; set; } = Vector3.One;
+    public Vector3 Position { get; set; }
+    public Quaternion Rotation { get; set; }
+    public Vector3 Center { get; set; }
 
 
     [SerializableField, ShowInInspector] public string? TextureName;
@@ -75,10 +76,9 @@ public class Sprite : GameObject, IDrawable, ITransformable
         textureBuffer[TextureName].Bind();
 
         Igdrasil.Context.SetBlend(SourceBlend, DestinationBlend);
-        var transform = new Matrix3x3(state.Transform);
-        ITransformable.Apply(this, ref transform);
-        material.SetSystemProperties(Color, state.ZIndex,  
-            viewport.WorldToView(Matrix3x3.Expand(transform)).Transpose);
+        var transform = new Matrix4x4(state.Transform);
+        ITransformable3D.Apply(this, ref transform);
+        material.SetSystemProperties(Color, viewport.WorldToView(transform).Transpose);
         material.Apply();
         
         _task.Attributes.Bind();
@@ -94,7 +94,7 @@ public class Sprite : GameObject, IDrawable, ITransformable
         Igdrasil.RemoveLoadingTask(_task);
     }
 
-    public Box2 GetBounds() => new(-0.5f, -0.5f, 0.5f, 0.5f);
+    public Box3 GetBounds() => new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
 
     private class SpriteLoadingTask : GraphicsLoadingTask
     {

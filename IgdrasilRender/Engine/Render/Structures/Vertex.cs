@@ -1,5 +1,4 @@
-﻿using System.Runtime.InteropServices;
-using IgdrasilEngine.Engine.Attributes;
+﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Render.Structures;

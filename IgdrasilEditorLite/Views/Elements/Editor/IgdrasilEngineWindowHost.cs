@@ -64,14 +64,18 @@ namespace IgdrasilEditorLite.Views.Elements.Editor
         protected override HandleRef BuildWindowCore(HandleRef hwndParent)
         {
             var options = WindowOptions.Default;
-            options.ShouldSwapAutomatically = false;
             // options.IsContextControlDisabled = true;
             options.WindowState = WindowState.Normal;
             options.WindowBorder = WindowBorder.Hidden;
-            IgdrasilLoader.Options = options;
-            IgdrasilLoader.StartScene = _sceneName;
-            IgdrasilLoader.IsDebug = _debug;
-            Task.Run(() => IgdrasilLoader.Run(IgdrasilLoader.LoadAssets()));
+            IgdrasilStaticLoader.Options = options;
+            IgdrasilStaticLoader.StartScene = _sceneName;
+            IgdrasilStaticLoader.IsDebug = _debug;
+            Task.Run(() =>
+            {
+                // TODO: Compilation
+                // IgdrasilLoader.LoadAssets()
+                // IgdrasilLoader.Run()
+            });
             
             INativeWindow? native;
             do {

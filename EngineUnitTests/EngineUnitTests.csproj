@@ -20,10 +20,15 @@
     <ItemGroup>
       <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
       <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
+      <ProjectReference Include="..\IgdrasilJavaScriptScripting\IgdrasilJavaScriptScripting.csproj" />
+      <ProjectReference Include="..\IgdrasilLuaScripting\IgdrasilLuaScripting.csproj" />
       <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
+      <ProjectReference Include="..\IgdrasilOpenGL\IgdrasilOpenGL.csproj" />
       <ProjectReference Include="..\IgdrasilPhysics\IgdrasilPhysics.csproj" />
       <ProjectReference Include="..\IgdrasilProjectBuilder\IgdrasilProjectBuilder.csproj" />
+      <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
       <ProjectReference Include="..\IgdrasilUtilities\IgdrasilUtilities.csproj" />
+      <ProjectReference Include="..\IgdrasilVulkan\IgdrasilVulkan.csproj" />
     </ItemGroup>
 
     <ItemGroup>

@@ -1,11 +1,9 @@
 ﻿using System.Globalization;
-using System.IO.Compression;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using CommandLine;
 using Firebase.Auth;
 using Firebase.Database.Query;
-using Firebase.Storage;
 using FirebaseAdmin;
 using FirebaseAdmin.Auth;
 using Google.Apis.Auth.OAuth2;
@@ -14,7 +12,6 @@ using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngineEditorUtilities.Tools.Engine;
 using IgdrasilEngineEditorUtilities.Tools.Firebase;
 using IgdrasilEngineEditorUtilities.Tools.Firebase.CustomToken;
-
 
 namespace IgdrasilEngineDevTools;
 

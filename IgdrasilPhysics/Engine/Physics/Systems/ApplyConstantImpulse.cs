@@ -11,7 +11,7 @@ public class ApplyConstantImpulse : ECS.System
     [SerializableField] [ShowInInspector] public Vector2 Impulse = new(0, 0);
     public override void OnUpdate(Entity entity, float deltaTime)
     {
-        var rigidbody = entity.GetComponent<RigidbodyData>();
+        var rigidbody = entity.GetComponent<RigidbodyData2D>();
         if (rigidbody == null || rigidbody.IsStatic) return;
         rigidbody.AddImpulse(Impulse);
     }

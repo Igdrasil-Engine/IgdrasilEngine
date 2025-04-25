@@ -276,6 +276,25 @@ public struct Matrix4x4
 		    0, 0, 0, 1
 	    );
     }
+    
+    public static void Rotate(ref Matrix4x4 transform, Quaternion rotation)
+    {
+	    // transform *= new Matrix4x4(
+	    //  1, 0, 0, shift.X,
+	    //  0, 1, 0, shift.Y,
+	    //  0, 0, 1, shift.Z,
+	    //  0, 0, 0, 1
+	    // );
+    }
+    public static void Rotate(ref Matrix4x4 transform, Quaternion rotation, Vector3 center)
+    {
+	    // transform *= new Matrix4x4(
+		   //  1, 0, 0, shift.X,
+		   //  0, 1, 0, shift.Y,
+		   //  0, 0, 1, shift.Z,
+		   //  0, 0, 0, 1
+	    // );
+    }
     public override string ToString()
     {
 	    return $"|{M11:f4}, {M12:f4}, {M13:f4}, {M14:f4}|\n" +

@@ -1,6 +1,4 @@
-﻿using System.ComponentModel;
-
-namespace IgdrasilEngine.Engine.Network;
+﻿namespace IgdrasilEngine.Engine.Network;
 
 public interface IMessageConverter<T> where T : GameObject
 {

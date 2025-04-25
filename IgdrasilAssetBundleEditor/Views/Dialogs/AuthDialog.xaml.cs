@@ -9,7 +9,6 @@ using IgdrasilEngineEditorUtilities.Tools.Firebase;
 using Microsoft.Web.WebView2.Wpf;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
-using Application = System.Windows.Application;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using MessageBox = System.Windows.Forms.MessageBox;
 
@@ -132,7 +131,7 @@ namespace IgdrasilAssetBundleEditor.Views.Dialogs
             foreach (var license in licenses)
             {
                 Console.WriteLine(
-                    $"License: {license.Object.Id} Hash: {Hash.GenerateSha256(JsonUtils.Serialize(license.Object))}");
+                    $"License: {license.Object.Id} Hash: {HashHelper.GenerateSha256(JsonUtils.Serialize(license.Object))}");
                 if (license.Key != license.Object.Verifier())
                 {
                     Console.WriteLine($@"License {license.Object.Id} verification error!");

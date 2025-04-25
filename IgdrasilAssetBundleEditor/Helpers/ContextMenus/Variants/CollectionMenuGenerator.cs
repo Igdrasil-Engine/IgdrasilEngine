@@ -1,16 +1,13 @@
 ﻿using System.Windows.Controls;
-using System.Windows.Data;
 using IgdrasilAssetBundleEditor.ViewModels.Pages;
 using IgdrasilAssetBundleEditor.Views.Dialogs;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Utils;
-using IgdrasilEngineEditorUtilities.Tools.Building;
 using Wpf.Ui.Controls;
 using MenuItem = Wpf.Ui.Controls.MenuItem;
 using MessageBox = System.Windows.MessageBox;
 using MessageBoxButton = System.Windows.MessageBoxButton;
-using TextBlock = Wpf.Ui.Controls.TextBlock;
 
 namespace IgdrasilAssetBundleEditor.Helpers.ContextMenus.Variants;
 

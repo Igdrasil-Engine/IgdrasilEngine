@@ -17,8 +17,8 @@ using Button = Wpf.Ui.Controls.Button;
 using Component = IgdrasilEngine.Engine.ECS.Component;
 using TextBlock = Wpf.Ui.Controls.TextBlock;
 using TextBox = Wpf.Ui.Controls.TextBox;
+using Transform = IgdrasilEngine.Engine.Transform;
 using TreeViewItem = Wpf.Ui.Controls.TreeViewItem;
-using Transform = IgdrasilEngine.Engine.Physics.Components.Transform;
 
 namespace IgdrasilEditorLite.Views.Elements.Editor
 {

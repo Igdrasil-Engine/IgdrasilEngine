@@ -16,7 +16,7 @@ public class CreateAesKey : BuildNode
     public byte[] Key;
     
     public override void Execute() =>
-        Key = Encryption.AesCreateKey(Word, KeyBytes);
+        Key = EncryptionHelper.AesCreateKey(Word, KeyBytes);
 
 
     public override byte[] Serialize()

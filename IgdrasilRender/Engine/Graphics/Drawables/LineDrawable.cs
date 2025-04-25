@@ -2,6 +2,7 @@
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
@@ -11,12 +12,12 @@ using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
-public class LineDrawable : GameObject, IDrawable, ITransformable
+public class LineDrawable : GameObject, IDrawable, ITransformable3D
 {
-    public Vector2 Scale { get; set; } = Vector2.One;
-    public Vector2 Position { get; set; }
-    public float Rotation { get; set; }
-    public Vector2 Center { get; set; }
+    public Vector3 Scale { get; set; } = Vector3.One;
+    public Vector3 Position { get; set; }
+    public Quaternion Rotation { get; set; }
+    public Vector3 Center { get; set; }
 
     private Vector2[]? _line;
 
@@ -105,10 +106,9 @@ public class LineDrawable : GameObject, IDrawable, ITransformable
             prev = curr;
         }
         
-        var transform = new Matrix3x3(state.Transform);
-        ITransformable.Apply(this, ref transform);
-        material.SetSystemProperties(Color, state.ZIndex,  
-            viewport.WorldToView(Matrix3x3.Expand(state.Transform)).Transpose);
+        var transform = new Matrix4x4(state.Transform);
+        ITransformable3D.Apply(this, ref transform);
+        material.SetSystemProperties(Color, viewport.WorldToView(transform).Transpose);
         material.Apply();
         
         _task.Attributes.Bind();
@@ -123,10 +123,7 @@ public class LineDrawable : GameObject, IDrawable, ITransformable
         Igdrasil.RemoveLoadingTask(_task);
     }
 
-    public Box2 GetBounds()
-    {
-        return new Box2(-0.5f, -0.5f, 0.5f, 0.5f);
-    }
+    public Box3 GetBounds() => new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
 
     private class CurveLoadingTask : GraphicsLoadingTask
     {

@@ -29,10 +29,10 @@ public class TilemapColliderController : ECS.System
         var data = tilemap.GetTileData(position)!;
         if (placed)
         {
-            var colliders = new Collider[tile.Colliders.Count];
+            var colliders = new Collider2D[tile.Colliders.Count];
             for (var i = 0; i < tile.Colliders.Count; i++)
             {
-                colliders[i] = new Collider(
+                colliders[i] = new Collider2D(
                     tile.Colliders[i],
                     new Vector2I(position.X, position.Y),
                     tilemap.Entity
@@ -42,7 +42,7 @@ public class TilemapColliderController : ECS.System
 
             data.Add("colliders", colliders);
         }
-        else if (data.TryGetValue("colliders", out var obj) && obj is Collider[] colliders)
+        else if (data.TryGetValue("colliders", out var obj) && obj is Collider2D[] colliders)
         {
             foreach (var collider in colliders)
                 Physics.Physics.RemoveCollider(collider);
@@ -50,7 +50,7 @@ public class TilemapColliderController : ECS.System
         else throw new NullReferenceException("Could not find colliders data!");
     }
 
-    private class Collider : AbstractBoxCollider
+    private class Collider2D : AbstractBoxCollider2D
     {
         private Entity? _entity;
     
@@ -71,7 +71,7 @@ public class TilemapColliderController : ECS.System
         private readonly Vector2I _gridPosition;
         private readonly Tilemap<TileWithColliders> _tilemap;
 
-        public Collider(TileCollider collider, Vector2I gridPosition, Entity? entity)
+        public Collider2D(TileCollider collider, Vector2I gridPosition, Entity? entity)
         {
             _gridPosition = gridPosition;
             Entity = entity;
@@ -88,10 +88,10 @@ public class TilemapColliderController : ECS.System
         {
             get
             {
-                var transform = Entity?.GetComponent<Transform>()?.ToMatrix() ?? Matrix3x3.Identity;
-                Matrix3x3.Translate(ref transform, new Vector2(_gridPosition.X, _gridPosition.Y));
-                Matrix3x3.Scale(ref transform, _tilemap.GridSize);
-                return transform;
+                var transform = Entity?.GetComponent<Transform>()?.ToMatrix() ?? Matrix4x4.Identity;
+                Matrix4x4.Translate(ref transform, new Vector3(_gridPosition.X, _gridPosition.Y, 0));
+                Matrix4x4.Scale(ref transform, new  Vector3(_tilemap.GridSize));
+                return Matrix3x3.Extract(transform);
             }
         }
 

@@ -53,8 +53,8 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     private readonly ChunkedDictionary3DI<Dictionary<string, object>> _data = new();
     
     private readonly TilemapDrawable<T> _drawable;
-    [SerializableField] private Vector2 _boxMin;
-    [SerializableField] private Vector2 _boxMax;
+    [SerializableField] private Vector3 _boxMin;
+    [SerializableField] private Vector3 _boxMax;
     
     
     [SerializableField] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
@@ -66,8 +66,8 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
 
     public Tilemap()
     {
-        _boxMin = new Vector2(0, 0);
-        _boxMax = new Vector2(0, 0);
+        _boxMin = Vector3.Zero;
+        _boxMax = Vector3.Zero;
         _drawable = new TilemapDrawable<T>(this);
     }
 
@@ -155,24 +155,25 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         return _tilemap.Keys;
     }
 
-    public Vector3I? WorldToTilemap(Vector2 worldPosition, int z)
+    public Vector3I? WorldToTilemap(Vector3 worldPosition)
     {
         var mtx = Entity?.GetComponent<Transform>()?.ToMatrix().Inverted();
         if (!mtx.HasValue) return null;
-        var pos = mtx.Value * new Vector3(worldPosition);
+        var pos = mtx.Value * new Vector4(worldPosition);
         return new Vector3I(
             (int) float.Round(pos.X / GridSize.X),
             (int) float.Round(pos.Y / GridSize.Y),
-            z
+            (int) float.Round(pos.Z)
         );
     }
     public Vector2? TilemapToWorld(Vector3I tilePosition)
     {
         var mtx = Entity?.GetComponent<Transform>()?.ToMatrix();
         if (!mtx.HasValue) return null;
-        var pos = mtx.Value * new Vector3(
+        var pos = mtx.Value * new Vector4(
             tilePosition.X * GridSize.X,
             tilePosition.Y * GridSize.Y,
+            tilePosition.Z,
             1
         );
         return new Vector2(pos.X, pos.Y);
@@ -183,7 +184,7 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
 
     public override IDrawable GetDrawable() => _drawable;
 
-    public override Box2 GetDrawableSize() => new(_boxMin, _boxMax);
+    public override Box3 GetDrawableSize() => new(_boxMin, _boxMax);
 
     void IAssetSerializable.Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
     {

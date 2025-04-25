@@ -14,7 +14,7 @@ public class GenerateSha384 : BuildNode
     
     
     public override void Execute() =>
-        Value = Hash.GenerateSha384(Data);
+        Value = HashHelper.GenerateSha384(Data);
 
 
     public override byte[] Serialize() => [];

@@ -14,7 +14,7 @@ public class WindowOptions
         Vector2I size,
         double framesPerSecond,
         double updatesPerSecond,
-        RenderEngine engine,
+        string engine,
         string title,
         WindowState windowState,
         WindowBorder windowBorder,
@@ -61,7 +61,7 @@ public class WindowOptions
         Size = new Vector2I(1280, 720);
         FramesPerSecond = 0.0;
         UpdatesPerSecond = 0.0;
-        Engine = RenderEngine.OpenGL;
+        Engine = "OpenGL";
         
         var title = "Silk.NET Window";
         try
@@ -103,9 +103,9 @@ public class WindowOptions
         {
         }
         Default = new WindowOptions(true, new Vector2I(50, 50), new Vector2I(1280, 720), 0.0, 0.0,
-            RenderEngine.OpenGL, title, WindowState.Normal, WindowBorder.Resizable, true, false, VideoMode.Default);
+            "OpenGL", title, WindowState.Normal, WindowBorder.Resizable, true, false, VideoMode.Default);
         DefaultVulkan = new WindowOptions(true, new Vector2I(50, 50), new Vector2I(1280, 720), 0.0, 0.0,
-            RenderEngine.Vulkan, title, WindowState.Normal, WindowBorder.Resizable, false, false, VideoMode.Default);
+            "Vulkan", title, WindowState.Normal, WindowBorder.Resizable, false, false, VideoMode.Default);
     }
 
     public static WindowOptions Default { get; }
@@ -179,5 +179,5 @@ public class WindowOptions
     public IGLContext? SharedContext { get; set; }
 
     public string? WindowClass { get; set; }
-    public RenderEngine Engine { get; set; }
+    public string Engine { get; set; }
 }

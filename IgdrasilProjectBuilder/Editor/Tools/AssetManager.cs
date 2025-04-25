@@ -2,6 +2,7 @@
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.Compression;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
 using SharpFont;
 using YamlDotNet.RepresentationModel;
@@ -24,7 +25,7 @@ public static class AssetManager
             var rel = ToAssetPath(file);
             string hash;
             using(var stream = File.OpenRead(file))
-                hash = Hash.GenerateSha256(stream);
+                hash = HashHelper.GenerateSha256(stream);
             
             if (Assets.TryGetValue(rel, out var value))
                 value.Hash = hash;
@@ -77,7 +78,7 @@ public static class AssetManager
     {
         string hash;
         using(var stream = File.OpenRead(path))
-            hash = Hash.GenerateSha256(stream);
+            hash = HashHelper.GenerateSha256(stream);
         Assets.Add(ToAssetPath(path), new Asset(guid, hash, GenerateProperties(path)));
     }
         
@@ -225,9 +226,9 @@ public static class AssetManager
     private static Dictionary<IAssetBundleSerializer, string> Serializers { get; } = new(){
         {new AssetBundleBinarySerializer(), "Binary"},
         {new AssetBundleCompressedSerializer(CompressionLevel.Optimal), "Compressed Deflate"},
-        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, Compression.CompressionMethod.GZip), "Compressed GZip"},
-        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, Compression.CompressionMethod.Brotli), "Compressed Brotli"},
-        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, Compression.CompressionMethod.ZLib), "Compressed ZLib"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, CompressionHelper.CompressionMethod.GZip), "Compressed GZip"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, CompressionHelper.CompressionMethod.Brotli), "Compressed Brotli"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, CompressionHelper.CompressionMethod.ZLib), "Compressed ZLib"},
         {new AssetBundleJsonSerializer(), "Json"},
         {new AssetBundlePropertySerializer(), "Property"},
         {new AssetBundleXmlSerializer(), "Xml"},

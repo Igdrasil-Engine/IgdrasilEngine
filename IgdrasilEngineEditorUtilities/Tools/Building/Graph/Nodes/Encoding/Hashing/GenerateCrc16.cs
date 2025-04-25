@@ -13,7 +13,7 @@ public class GenerateCrc16 : BuildNode
     public ushort Value;
     
     public override void Execute() =>
-        Value = Hash.GenerateCrc16(Data);
+        Value = HashHelper.GenerateCrc16(Data);
 
 
     public override byte[] Serialize() => [];

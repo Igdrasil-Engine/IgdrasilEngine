@@ -7,7 +7,8 @@ namespace IgdrasilEngine.Engine.Network.Transports;
 public class TcpTransport : ITransport
 {
     public static int BufferSize { get; set; } = 1024;
-    
+
+    private bool _running;
     private TcpClient? _client;
     private TcpListener? _listener;
     private byte[] buffer = new byte[BufferSize];
@@ -16,45 +17,52 @@ public class TcpTransport : ITransport
     public void StartServer(int port)
     {
         if (_client != null) return;
-        _listener = new TcpListener(IPAddress.Parse("127.0.0.1"), port);
+        _listener = new TcpListener(IPAddress.Any, port);
         _listener.Start();
+        _running = true;
         List<TcpClient> clients = [];
-        Action task = null;
-        task = () =>
-        {
-            clients.Add(_listener.AcceptTcpClient());
-            TaskManager.AddTask(task);
-        };
-        TaskManager.AddTask(task);
-        
-        task = null;
-        task = () =>
-        {
-            foreach (var client in clients)
-                ReceiveMessage(client);
-            TaskManager.AddTask(task);
-        };
-        TaskManager.AddTask(task);
+        new Thread(() => {
+            while (_running)
+            {
+                if (_listener.Pending())
+                    clients.Add(_listener.AcceptTcpClient());
+                foreach (var client in clients)
+                    ReceiveMessage(client, ((IPEndPoint)client.Client.RemoteEndPoint).Address.ToString());
+            }
+        }).Start();
     }
 
     public void StartClient(string address, int port)
     {
         if (_listener != null) return;
         _client = new TcpClient(address, port);
-        
-        Action task = null;
-        task = () => {
-            ReceiveMessage(_client);
-            TaskManager.AddTask(task);
-        };
-        TaskManager.AddTask(task);
+        _running = true;
+        new Thread(() => {
+            while (_running)
+                ReceiveMessage(_client, address);
+        }).Start();
     }
-    
-    private void ReceiveMessage(TcpClient client)
+
+    public void Stop()
     {
-        var size = client.GetStream().Read(buffer);
+        _running = false;
+        _client?.Close();
+        _client = null;
+        _listener?.Stop();
+        _listener = null;
+    }
+
+    private void ReceiveMessage(TcpClient client, string address)
+    {
+        var stream = client.GetStream();
+        if (!stream.DataAvailable) return;
+        var size = stream.Read(buffer);
         if (size <= 0) return;
-        OnDataReceived?.Invoke(buffer[..size], bytes => Send(client, bytes));
+        OnDataReceived?.Invoke(
+            address,
+            buffer[..size], 
+            bytes => Send(client, bytes)
+        );
     }
     public bool Send(byte[] data)
     {
@@ -78,11 +86,16 @@ public class TcpTransport : ITransport
         stream.Flush();
     }
 
-    public event Action<byte[], Action<byte[]>>? OnDataReceived;
+    public event Action<string, byte[], Action<byte[]>>? OnDataReceived;
 
     public void Dispose()
     {
+        _running = false;
         _client?.Close();
+        _client?.Dispose();
+        _client = null;
         _listener?.Stop();
+        _listener?.Dispose();
+        _listener = null;
     }
 }

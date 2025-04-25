@@ -1,6 +1,4 @@
-﻿using IgdrasilEngine.Engine.Graphics.Core;
-
-namespace IgdrasilEngine.Engine.Render.UI.DocmentSystem.Processing.Drawables;
+﻿namespace IgdrasilEngine.Engine.Render.UI.DocmentSystem.Processing.Drawables;
 
 public class DocumentMeshDrawable : IDocumentDrawable
 {

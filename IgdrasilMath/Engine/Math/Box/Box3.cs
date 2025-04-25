@@ -94,4 +94,9 @@ public struct Box3
     {
         return $"[{Min}, {Max}]";
     }
+
+    public bool Collides(Box3 aabb)
+    {
+        return ContainsInclusive(aabb.Min) || ContainsInclusive(aabb.Max);
+    }
 }

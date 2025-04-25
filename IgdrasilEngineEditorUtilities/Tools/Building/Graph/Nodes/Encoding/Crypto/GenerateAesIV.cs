@@ -14,7 +14,7 @@ public class GenerateAesIV : BuildNode
     public byte[] IV;
     
     public override void Execute() =>
-        IV = Encryption.AesGenerateIV(KeyBytes);
+        IV = EncryptionHelper.AesGenerateIV(KeyBytes);
 
 
     public override byte[] Serialize() => BitConverter.GetBytes(KeyBytes);

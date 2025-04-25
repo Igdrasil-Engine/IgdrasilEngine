@@ -2,6 +2,10 @@
 
 public class Random
 {
+    public static Random Shared { get; } = new();
+    
+    
+    
     private ulong _state0, _state1;
 
     public Random() : this((ulong) DateTime.Now.Ticks) {}

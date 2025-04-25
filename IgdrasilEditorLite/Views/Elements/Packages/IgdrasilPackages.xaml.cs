@@ -1,6 +1,4 @@
 ﻿using System.Windows.Controls;
-using System.Windows.Data;
-using IgdrasilEditorLite.Helpers;
 using IgdrasilEditorLite.Views.Dialogs;
 using IgdrasilEngineEditorUtilities.Tools.Building;
 using IgdrasilEngineEditorUtilities.Tools.Engine;

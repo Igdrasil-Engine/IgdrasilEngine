@@ -256,4 +256,10 @@ public struct Matrix3x3
 		    a13, a23, a33
 	    );
     }
+    public static Matrix3x3 Extract(Matrix4x4 mtx) =>
+	    new(
+		    mtx.M11, mtx.M12, mtx.M14,
+		    mtx.M21, mtx.M22, mtx.M24,
+		    mtx.M41, mtx.M42, mtx.M44
+	    );
 }

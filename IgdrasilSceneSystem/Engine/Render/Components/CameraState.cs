@@ -3,7 +3,6 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Render.Structures;
 
 namespace IgdrasilEngine.Engine.Render.Components;
 

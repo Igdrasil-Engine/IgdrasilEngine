@@ -2,8 +2,6 @@
 using System.Globalization;
 using System.Reflection;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Media;
 using IgdrasilAssetBundleEditor.Helpers;
 using IgdrasilAssetBundleEditor.Helpers.ContextMenus;
 using IgdrasilAssetBundleEditor.Helpers.DragDropTools;
@@ -32,7 +30,7 @@ namespace IgdrasilAssetBundleEditor.ViewModels.Pages
     public partial class EditorViewModel : ObservableObject
     {
         public static readonly List<Assembly> Assemblies = [
-            Assembly.LoadFrom("IgdrasilEngine.dll")
+            Assembly.LoadFrom("IgdrasilRender.dll")
         ];
         
         private AssetBundle? _bundle;

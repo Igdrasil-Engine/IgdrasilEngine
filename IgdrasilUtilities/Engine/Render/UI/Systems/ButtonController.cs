@@ -61,7 +61,7 @@ public class ButtonController : ECS.System
     {
         var scene = SceneManager.Current;
         if (scene is null) return;
-        var tm = Matrix3x3.Expand(transform.ToMatrix()).Inverted();
+        var tm = transform.ToMatrix().Inverted();
         var aabb = transform.BoundaryBox;
         foreach (var state in scene.Cameras.Select(camera => camera.GetComponent<CameraState>()))
         {

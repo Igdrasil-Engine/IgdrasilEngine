@@ -27,7 +27,7 @@ public class License
     [JsonProperty(Required = Required.Always)]
     public double ExpiresAfter { get; private set; }
     
-    public string Verifier() => IgdrasilEngine.Engine.Utils.Hash.GenerateSha256(JsonUtils.Serialize(this));
+    public string Verifier() => IgdrasilEngine.Engine.Utils.HashHelper.GenerateSha256(JsonUtils.Serialize(this));
 
     [JsonIgnore]
     public DateTime ActivationDate
@@ -36,5 +36,5 @@ public class License
         private set => StartTime = (long) value.Subtract(DateTime.UnixEpoch).TotalMilliseconds;
     }
     [JsonIgnore]
-    public DateTime ExpirationDate => DateTime.FromBinary(StartTime).AddDays(ExpiresAfter);
+    public DateTime ExpirationDate => DateTime.UnixEpoch.AddMilliseconds(StartTime).AddDays(ExpiresAfter);
 }

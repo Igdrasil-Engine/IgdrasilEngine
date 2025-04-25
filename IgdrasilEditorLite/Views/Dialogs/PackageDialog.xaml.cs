@@ -1,10 +1,6 @@
 ﻿using System.Windows.Controls;
-using System.Windows.Markup;
-using IgdrasilEditorLite.Views.Elements;
 using IgdrasilEditorLite.Views.Elements.Packages;
 using IgdrasilEngineEditorUtilities.Tools.Building;
-using Silk.NET.Vulkan;
-using Wpf.Ui.Controls;
 
 namespace IgdrasilEditorLite.Views.Dialogs
 {

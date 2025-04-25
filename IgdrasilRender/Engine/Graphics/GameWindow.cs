@@ -1,8 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Core;
-using IgdrasilEngine.Engine.Graphics.Core.Interfaces.OpenGL;
-using IgdrasilEngine.Engine.Graphics.Core.Interfaces.Vulkan;
 using IgdrasilEngine.Engine.Runtime.Task;
-using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using static Silk.NET.Windowing.Window;
 
@@ -11,7 +8,12 @@ namespace IgdrasilEngine.Engine.Graphics;
 
 public class GameWindow
 {
-    private RenderEngine _engine;
+    private static readonly Dictionary<string, Func<List<GraphicsLoadingTask>, IGraphicsPipeline>> Pipelines = new();
+    public static void AddRenderEngine(string name, Func<List<GraphicsLoadingTask>, IGraphicsPipeline> factory) => Pipelines.Add(name, factory);
+    public static void RemoveRenderEngine(string name) => Pipelines.Remove(name);
+    public static IReadOnlyCollection<string> RenderEngines => Pipelines.Keys;
+
+    private string _engine;
     private IGraphicsPipeline? _pipeline;
     private bool _loaded;
 
@@ -21,7 +23,7 @@ public class GameWindow
     public event Action? Closing;
     
 
-    public RenderEngine Engine
+    public string Engine
     {
         get => _engine;
         set
@@ -29,12 +31,13 @@ public class GameWindow
             Igdrasil.Logger.Info("Changing render engine...");
             _pipeline?.Cleanup();
             _engine = value;
-            _pipeline = _engine switch
+
+            if (Pipelines.TryGetValue(_engine, out var pipeline))
             {
-                RenderEngine.Vulkan => new VulkanPipeline(Igdrasil.GraphicsLoadersWritable),
-                RenderEngine.OpenGL => new GLPipeline(Igdrasil.GraphicsLoadersWritable),
-                _ => throw new ArgumentOutOfRangeException()
-            };
+                _pipeline = pipeline.Invoke(Igdrasil.GraphicsLoadersWritable);
+                Igdrasil.Logger.Info($"Render Engine: {_engine}");
+            }
+
             if (_loaded) OnLoadCall();
             Igdrasil.Logger.Info("Render engine changed!");
         }

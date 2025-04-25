@@ -2,7 +2,6 @@
 using Firebase.Auth;
 using Firebase.Auth.Providers;
 using Firebase.Auth.Repository;
-using Firebase.Auth.Requests;
 using Firebase.Database;
 using Firebase.Storage;
 

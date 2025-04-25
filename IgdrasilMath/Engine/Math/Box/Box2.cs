@@ -79,18 +79,18 @@ public struct Box2
                && point.Y > Min.Y && point.Y < Max.Y;
     }
     
-    public bool ContainsInclusive(Box2 point)
+    public bool ContainsInclusive(Box2 aabb)
     {
-        return ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
+        return ContainsInclusive(aabb.Min) && ContainsInclusive(aabb.Max);
     }
-    public bool Collides(Box2 point)
+    public bool Collides(Box2 aabb)
     {
-        return ContainsInclusive(point.Min) || ContainsInclusive(point.Max);
+        return ContainsInclusive(aabb.Min) || ContainsInclusive(aabb.Max);
     }
 
-    public bool ContainsExclusive(Box2 point)
+    public bool ContainsExclusive(Box2 aabb)
     {
-        return ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
+        return ContainsExclusive(aabb.Min) && ContainsExclusive(aabb.Max);
     }
     public override string ToString()
     {

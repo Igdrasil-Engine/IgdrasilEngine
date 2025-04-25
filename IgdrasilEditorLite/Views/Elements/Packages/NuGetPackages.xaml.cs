@@ -1,10 +1,6 @@
-﻿using System.Collections;
-using System.IO;
-using System.IO.Packaging;
+﻿using System.IO;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Data;
-using System.Windows.Threading;
 using IgdrasilEditorLite.Helpers;
 using IgdrasilEditorLite.Helpers.Converters;
 using IgdrasilEditorLite.Views.Dialogs;

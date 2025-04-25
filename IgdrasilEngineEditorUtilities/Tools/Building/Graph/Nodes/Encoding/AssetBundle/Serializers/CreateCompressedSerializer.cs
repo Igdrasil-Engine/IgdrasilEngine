@@ -3,6 +3,7 @@ using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.Compression;
 using IgdrasilEngineEditorUtilities.Tools.Building.Graph.Attributes;
 
 namespace IgdrasilEngineEditorUtilities.Tools.Building.Graph.Nodes.Encoding.AssetBundle.Serializers;
@@ -13,7 +14,7 @@ public class CreateCompressedSerializer : BuildNode
     [ShowInInspector]
     private CompressionLevel CompressionLevel = CompressionLevel.Optimal;
     [ShowInInspector]
-    private Compression.CompressionMethod CompressionMethod = Compression.CompressionMethod.Deflate;
+    private CompressionHelper.CompressionMethod CompressionMethod = CompressionHelper.CompressionMethod.Deflate;
     
     [Port(PortType.Output)]
     private IAssetBundleSerializer Serializer;
