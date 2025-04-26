@@ -275,12 +275,12 @@ public class AssetPacker
     
     
     public static void AddAssembly(string filename) => Assemblies.Add(new PackedAssembly(filename));
-    public static void PackAssemblies(string filepath)
+    public static void PackAssemblies(string filepath, CompressionLevel level = CompressionLevel.Optimal)
     {
         OrderAssemblies();
         using var stream = File.Open(filepath, FileMode.Create,  FileAccess.Write, FileShare.None);
-        
-        using var writer = new BinaryWriter(stream);
+        using var dataStream = CompressionHelper.Compress(stream, level, CompressionMethod.Brotli);
+        using var writer = new BinaryWriter(dataStream);
         writer.Write(Assemblies.Count);
         foreach (var assembly in Assemblies) 
             assembly.Save(writer);
