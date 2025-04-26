@@ -14,7 +14,7 @@ public class CreateEncryptedSerializer : BuildNode
     [ShowInInspector]
     private CompressionLevel CompressionLevel = CompressionLevel.Optimal;
     [ShowInInspector]
-    private CompressionHelper.CompressionMethod CompressionMethod = CompressionHelper.CompressionMethod.Deflate;
+    private CompressionMethod CompressionMethod = CompressionMethod.Deflate;
     [Port(PortType.Input)]
     private byte[] Key;
     [Port(PortType.Input)]

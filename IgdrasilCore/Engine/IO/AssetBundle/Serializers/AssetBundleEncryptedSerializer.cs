@@ -8,7 +8,7 @@ public class AssetBundleEncryptedSerializer(
     byte[] key,
     byte[] iv,
     CompressionLevel level,
-    CompressionHelper.CompressionMethod method = CompressionHelper.CompressionMethod.Deflate
+    CompressionMethod method = CompressionMethod.Deflate
 ) : AssetBundleCompressedSerializer(level, method)
 {
     public override byte[] Serialize(AssetBundle container)

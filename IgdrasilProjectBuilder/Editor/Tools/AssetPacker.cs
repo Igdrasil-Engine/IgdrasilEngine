@@ -217,7 +217,7 @@ public class AssetPacker
             {
                 return new AssetBundleCompressedSerializer(
                     Enum.Parse<CompressionLevel>((properties["CompressionLevel"] as YamlScalarNode)?.Value), 
-                    Enum.Parse<CompressionHelper.CompressionMethod>((properties["CompressionMethod"] as YamlScalarNode)?.Value));
+                    Enum.Parse<CompressionMethod>((properties["CompressionMethod"] as YamlScalarNode)?.Value));
             }
             catch
             {

@@ -39,7 +39,7 @@ public static class NighthoggImageCodec
     
     public static byte[] Encode(RawImage image, 
         int alphaBits = 4, int alphaMultiplierBits = 2, int colorBits = 6, 
-        int luminanceBits = 8, CompressionHelper.CompressionMethod compressionMethod = CompressionHelper.CompressionMethod.Deflate)
+        int luminanceBits = 8, CompressionMethod compressionMethod = CompressionMethod.Deflate)
     {
         var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
@@ -131,7 +131,7 @@ public static class NighthoggImageCodec
         return CompressionHelper.Compress(stream.ToArray(), CompressionLevel.Optimal, compressionMethod);
     }
 
-    public static RawImage Decode(byte[] imageData, CompressionHelper.CompressionMethod compressionMethod = CompressionHelper.CompressionMethod.Deflate)
+    public static RawImage Decode(byte[] imageData, CompressionMethod compressionMethod =CompressionMethod.Deflate)
     {
         using var stream = new MemoryStream(CompressionHelper.Decompress(imageData, compressionMethod));
         using var reader = new BinaryReader(stream);

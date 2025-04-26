@@ -4,6 +4,14 @@ namespace IgdrasilEngine.Engine.Utils.Compression;
 
 public static class CompressionHelper
 {
+    public static Stream DeflateCompress(Stream data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new DeflateStream(output, level, true))
+            data.CopyTo(deflate);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }
     public static byte[] DeflateCompress(byte[] data, CompressionLevel level)
     {
         var output = new MemoryStream();
@@ -11,12 +19,28 @@ public static class CompressionHelper
             deflate.Write(data, 0, data.Length);
         return output.ToArray();
     }
+    public static async Task<Stream> DeflateCompressAsync(Stream data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new DeflateStream(output, level, true))
+            await data.CopyToAsync(deflate);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }
     public static async Task<byte[]> DeflateCompressAsync(byte[] data, CompressionLevel level)
     {
         var output = new MemoryStream();
         await using (var deflate = new DeflateStream(output, level))
             await deflate.WriteAsync(data);
         return output.ToArray();
+    }
+    public static Stream DeflateDecompress(Stream data)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new DeflateStream(data, CompressionMode.Decompress, true))
+            deflate.CopyTo(output);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
     }
     public static byte[] DeflateDecompress(byte[] data)
     {
@@ -26,6 +50,14 @@ public static class CompressionHelper
             deflate.CopyTo(output);
         
         return output.ToArray();
+    }
+    public static async Task<Stream> DeflateDecompressAsync(Stream data)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new DeflateStream(data, CompressionMode.Decompress, true))
+            await deflate.CopyToAsync(output);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
     }
     public static async Task<byte[]> DeflateDecompressAsync(byte[] data)
     {
@@ -38,6 +70,14 @@ public static class CompressionHelper
     }
     
     
+    public static Stream GZipCompress(Stream data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new GZipStream(output, level, true))
+            data.CopyTo(deflate);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }
     public static byte[] GZipCompress(byte[] data, CompressionLevel level)
     {
         var output = new MemoryStream();
@@ -45,12 +85,28 @@ public static class CompressionHelper
             deflate.Write(data, 0, data.Length);
         return output.ToArray();
     }
+    public static async Task<Stream> GZipCompressAsync(Stream data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new GZipStream(output, level, true))
+            await deflate.CopyToAsync(data);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }
     public static async Task<byte[]> GZipCompressAsync(byte[] data, CompressionLevel level)
     {
         var output = new MemoryStream();
         await using (var deflate = new GZipStream(output, level))
             await deflate.WriteAsync(data);
         return output.ToArray();
+    }
+    public static Stream GZipDecompress(Stream data)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new GZipStream(data, CompressionMode.Decompress, true))
+            deflate.CopyTo(output);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
     }
     public static byte[] GZipDecompress(byte[] data)
     {
@@ -70,7 +126,26 @@ public static class CompressionHelper
         
         return output.ToArray();
     }
-    
+
+    public static async Task<Stream> GZipDecompressAsync(Stream data)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new GZipStream(data, CompressionMode.Decompress, true))
+            await deflate.CopyToAsync(output);
+        
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+
+    }
+
+    public static Stream BrotliCompress(Stream data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new BrotliStream(output, level, true))
+            data.CopyTo(deflate);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }  
     public static byte[] BrotliCompress(byte[] data, CompressionLevel level)
     {
         var output = new MemoryStream();
@@ -78,12 +153,28 @@ public static class CompressionHelper
             deflate.Write(data, 0, data.Length);
         return output.ToArray();
     }  
+    public static async Task<Stream> BrotliCompressAsync(Stream data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new BrotliStream(output, level, true))
+            await data.CopyToAsync(deflate);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }
     public static async Task<byte[]> BrotliCompressAsync(byte[] data, CompressionLevel level)
     {
         var output = new MemoryStream();
         await using (var deflate = new BrotliStream(output, level))
             await deflate.WriteAsync(data);
         return output.ToArray();
+    }
+    public static Stream BrotliDecompress(Stream data)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new BrotliStream(data, CompressionMode.Decompress, true))
+            deflate.CopyTo(output);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
     }
     public static byte[] BrotliDecompress(byte[] data)
     {
@@ -93,6 +184,14 @@ public static class CompressionHelper
             deflate.CopyTo(output);
         
         return output.ToArray();
+    }
+    public static async Task<Stream> BrotliDecompressAsync(Stream data)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new BrotliStream(data, CompressionMode.Decompress, true))
+            await deflate.CopyToAsync(output);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
     }
     public static async Task<byte[]> BrotliDecompressAsync(byte[] data)
     {
@@ -104,12 +203,28 @@ public static class CompressionHelper
         return output.ToArray();
     }
     
+   public static Stream ZLibCompress(Stream data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new ZLibStream(output, level, true))
+            data.CopyTo(deflate);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }  
     public static byte[] ZLibCompress(byte[] data, CompressionLevel level)
     {
         var output = new MemoryStream();
         using (var deflate = new ZLibStream(output, level))
             deflate.Write(data, 0, data.Length);
         return output.ToArray();
+    }  
+    public static async Task<Stream> ZLibCompressAsync(Stream data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new ZLibStream(output, level, true))
+            await data.CopyToAsync(deflate);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
     }
     public static async Task<byte[]> ZLibCompressAsync(byte[] data, CompressionLevel level)
     {
@@ -117,6 +232,14 @@ public static class CompressionHelper
         await using (var deflate = new ZLibStream(output, level))
             await deflate.WriteAsync(data);
         return output.ToArray();
+    }
+    public static Stream ZLibDecompress(Stream data)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new ZLibStream(data, CompressionMode.Decompress, true))
+            deflate.CopyTo(output);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
     }
     public static byte[] ZLibDecompress(byte[] data)
     {
@@ -126,6 +249,14 @@ public static class CompressionHelper
             deflate.CopyTo(output);
         
         return output.ToArray();
+    }
+    public static async Task<Stream> ZLibDecompressAsync(Stream data)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new ZLibStream(data, CompressionMode.Decompress, true))
+            await deflate.CopyToAsync(output);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
     }
     public static async Task<byte[]> ZLibDecompressAsync(byte[] data)
     {
@@ -137,15 +268,33 @@ public static class CompressionHelper
         return output.ToArray();
     }
     
+    public static Stream LzmaCompress(Stream data, CompressionLevel level) => SevenZipHelper.Compress(data, level);
     public static byte[] LzmaCompress(byte[] data, CompressionLevel level) => SevenZipHelper.Compress(data, level);
 
+    public static async Task<Stream> LzmaCompressAsync(Stream data, CompressionLevel level) => 
+        await Task.Run(() => LzmaCompress(data, level));
     public static async Task<byte[]> LzmaCompressAsync(byte[] data, CompressionLevel level) => 
         await Task.Run(() => LzmaCompress(data, level));
+    public static Stream LzmaDecompress(Stream data) => SevenZipHelper.Decompress(data);
     public static byte[] LzmaDecompress(byte[] data) => SevenZipHelper.Decompress(data);
+    public static async Task<Stream> LzmaDecompressAsync(Stream data) => 
+        await Task.Run(() => LzmaDecompress(data));
     public static async Task<byte[]> LzmaDecompressAsync(byte[] data) => 
         await Task.Run(() => LzmaDecompress(data));
     
     
+    public static Stream Compress(Stream data, CompressionLevel level, CompressionMethod method = CompressionMethod.Deflate)
+    {
+        return method switch
+        {
+            CompressionMethod.Deflate => DeflateCompress(data, level),
+            CompressionMethod.GZip => GZipCompress(data, level),
+            CompressionMethod.Brotli => BrotliCompress(data, level),
+            CompressionMethod.ZLib => ZLibCompress(data, level),
+            CompressionMethod.LZMA => LzmaCompress(data, level),
+            _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
+        };
+    }
     public static byte[] Compress(byte[] data, CompressionLevel level, CompressionMethod method = CompressionMethod.Deflate)
     {
         return method switch
@@ -155,6 +304,18 @@ public static class CompressionHelper
             CompressionMethod.Brotli => BrotliCompress(data, level),
             CompressionMethod.ZLib => ZLibCompress(data, level),
             CompressionMethod.LZMA => LzmaCompress(data, level),
+            _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
+        };
+    }
+    public static async Task<Stream> CompressAsync(Stream data, CompressionLevel level, CompressionMethod method = CompressionMethod.Deflate)
+    {
+        return method switch
+        {
+            CompressionMethod.Deflate => await DeflateCompressAsync(data, level),
+            CompressionMethod.GZip => await GZipCompressAsync(data, level),
+            CompressionMethod.Brotli => await BrotliCompressAsync(data, level),
+            CompressionMethod.ZLib => await ZLibCompressAsync(data, level),
+            CompressionMethod.LZMA => await LzmaCompressAsync(data, level),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }
@@ -170,6 +331,18 @@ public static class CompressionHelper
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }
+    public static Stream Decompress(Stream data, CompressionMethod method = CompressionMethod.Deflate)
+    {
+        return method switch
+        {
+            CompressionMethod.Deflate => DeflateDecompress(data),
+            CompressionMethod.GZip => GZipDecompress(data),
+            CompressionMethod.Brotli => BrotliDecompress(data),
+            CompressionMethod.ZLib => ZLibDecompress(data),
+            CompressionMethod.LZMA => LzmaDecompress(data),
+            _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
+        };
+    }
     public static byte[] Decompress(byte[] data, CompressionMethod method = CompressionMethod.Deflate)
     {
         return method switch
@@ -179,6 +352,18 @@ public static class CompressionHelper
             CompressionMethod.Brotli => BrotliDecompress(data),
             CompressionMethod.ZLib => ZLibDecompress(data),
             CompressionMethod.LZMA => LzmaDecompress(data),
+            _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
+        };
+    }
+    public static async Task<Stream> DecompressAsync(Stream data, CompressionMethod method = CompressionMethod.Deflate)
+    {
+        return method switch
+        {
+            CompressionMethod.Deflate => await DeflateDecompressAsync(data),
+            CompressionMethod.GZip => await GZipDecompressAsync(data),
+            CompressionMethod.Brotli => await BrotliDecompressAsync(data),
+            CompressionMethod.ZLib => await ZLibDecompressAsync(data),
+            CompressionMethod.LZMA => await LzmaDecompressAsync(data),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }
@@ -193,14 +378,5 @@ public static class CompressionHelper
             CompressionMethod.LZMA => await LzmaDecompressAsync(data),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
-    }
-
-    public enum CompressionMethod
-    {
-        Deflate,
-        GZip,
-        Brotli,
-        ZLib,
-        LZMA
     }
 }

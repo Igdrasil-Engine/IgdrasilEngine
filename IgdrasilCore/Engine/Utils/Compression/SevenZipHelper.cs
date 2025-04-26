@@ -33,6 +33,28 @@ namespace IgdrasilEngine.Engine.Utils.Compression
 		];
 
 
+		public static Stream Compress(Stream inStream)
+		{
+			var outStream = new MemoryStream();
+			var encoder = new Encoder();
+			encoder.SetCoderProperties(PropIDs, [
+				1 << 23,
+				PosStateBits,
+				LitContextBits,
+				LitPosBits,
+				Algorithm,
+				128,
+				"bt4",
+				Eos
+			]);
+			encoder.WriteCoderProperties(outStream);
+			var fileSize = inStream.Length;
+			for (var i = 0; i < 8; i++)
+				outStream.WriteByte((byte)(fileSize >> (8 * i)));
+			encoder.Code(inStream, outStream, -1, -1, null);
+			outStream.Seek(0, SeekOrigin.Begin);
+			return outStream;
+		}
 		public static byte[] Compress(byte[] inputBytes)
 		{
 			using var inStream = new MemoryStream(inputBytes);
@@ -56,6 +78,41 @@ namespace IgdrasilEngine.Engine.Utils.Compression
 			return outStream.ToArray();
 		}
 		
+		public static Stream Compress(Stream inStream, CompressionLevel level)
+		{
+			var outStream = new MemoryStream();
+			var encoder = new Encoder();
+			encoder.SetCoderProperties(PropIDs, [
+				level switch
+				{
+					CompressionLevel.NoCompression => 1 << 5,
+					CompressionLevel.Fastest => 1 << 11,
+					CompressionLevel.Optimal => 1 << 19,
+					CompressionLevel.SmallestSize => 1 << 29,
+					_ => throw new ArgumentOutOfRangeException(nameof(level), level, null)
+				},
+				PosStateBits,
+				LitContextBits,
+				LitPosBits,
+				Algorithm,
+				level switch
+				{ 
+					CompressionLevel.NoCompression => 16,
+					CompressionLevel.Fastest => 64, 
+					CompressionLevel.Optimal => 128, 
+					CompressionLevel.SmallestSize => 273, 
+					_ => throw new ArgumentOutOfRangeException(nameof(level), level, null)
+				},
+				"bt4",
+				Eos
+			]);
+			encoder.WriteCoderProperties(outStream);
+			var fileSize = inStream.Length;
+			for (var i = 0; i < 8; i++)
+				outStream.WriteByte((byte)(fileSize >> (8 * i)));
+			encoder.Code(inStream, outStream, -1, -1, null);
+			return outStream;
+		}
 		public static byte[] Compress(byte[] inputBytes, CompressionLevel level)
 		{
 			using var inStream = new MemoryStream(inputBytes);
@@ -93,6 +150,32 @@ namespace IgdrasilEngine.Engine.Utils.Compression
 			return outStream.ToArray();
 		}
 
+		public static Stream Decompress(Stream inStream)
+		{
+			var decoder = new Decoder();
+
+			inStream.Seek(0, 0);
+			var outStream = new MemoryStream();
+			
+			var properties2 = new byte[5];
+			if (inStream.Read(properties2, 0, 5) != 5)
+				throw new Exception("input .lzma is too short");
+			long outSize = 0;
+			for (var i = 0; i < 8; i++)
+			{
+				var v = inStream.ReadByte();
+				if (v < 0)
+					throw new Exception("Can't Read 1");
+				outSize |= (long)(byte)v << (8 * i);
+			}
+
+			decoder.SetDecoderProperties(properties2);
+
+			var compressedSize = inStream.Length - inStream.Position;
+			decoder.Code(inStream, outStream, compressedSize, outSize, null);
+
+			return outStream;
+		}
 		public static byte[] Decompress(byte[] inputBytes)
 		{
 			using var newInStream = new MemoryStream(inputBytes);

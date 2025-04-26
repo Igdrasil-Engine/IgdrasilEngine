@@ -226,9 +226,10 @@ public static class AssetManager
     private static Dictionary<IAssetBundleSerializer, string> Serializers { get; } = new(){
         {new AssetBundleBinarySerializer(), "Binary"},
         {new AssetBundleCompressedSerializer(CompressionLevel.Optimal), "Compressed Deflate"},
-        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, CompressionHelper.CompressionMethod.GZip), "Compressed GZip"},
-        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, CompressionHelper.CompressionMethod.Brotli), "Compressed Brotli"},
-        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, CompressionHelper.CompressionMethod.ZLib), "Compressed ZLib"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, CompressionMethod.GZip), "Compressed GZip"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, CompressionMethod.Brotli), "Compressed Brotli"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, CompressionMethod.ZLib), "Compressed ZLib"},
+        {new AssetBundleCompressedSerializer(CompressionLevel.Optimal, CompressionMethod.LZMA), "Compressed LZMA"},
         {new AssetBundleJsonSerializer(), "Json"},
         {new AssetBundlePropertySerializer(), "Property"},
         {new AssetBundleXmlSerializer(), "Xml"},

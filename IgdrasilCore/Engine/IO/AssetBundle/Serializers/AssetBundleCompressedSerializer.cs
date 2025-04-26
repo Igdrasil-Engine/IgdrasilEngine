@@ -6,11 +6,11 @@ namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
 public class AssetBundleCompressedSerializer(
     CompressionLevel level,
-    CompressionHelper.CompressionMethod method = CompressionHelper.CompressionMethod.Deflate
+    CompressionMethod method = CompressionMethod.Deflate
 ) : AssetBundleBinarySerializer
 {
     public CompressionLevel Level = level;
-    public CompressionHelper.CompressionMethod Method = method;
+    public CompressionMethod Method = method;
 
     public override byte[] Serialize(AssetBundle container)
     {

@@ -90,11 +90,11 @@ public struct AudioAsset
     {
         switch (AudioCodec)
         {
-            case Codec.NAC:
-            {
-                var nic = new NighthoggAudioCodec();
-                return nic.Decode(Data);
-            }
+            // case Codec.NAC:
+            // {
+            //     var nic = new NighthoggAudioCodec();
+            //     return nic.Decode(Data);
+            // }
             case Codec.RAW:
             {
                 using var stream = new MemoryStream(Data);

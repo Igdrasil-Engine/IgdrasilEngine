@@ -14,7 +14,7 @@ public class CreateCompressedSerializer : BuildNode
     [ShowInInspector]
     private CompressionLevel CompressionLevel = CompressionLevel.Optimal;
     [ShowInInspector]
-    private CompressionHelper.CompressionMethod CompressionMethod = CompressionHelper.CompressionMethod.Deflate;
+    private CompressionMethod CompressionMethod = CompressionMethod.Deflate;
     
     [Port(PortType.Output)]
     private IAssetBundleSerializer Serializer;

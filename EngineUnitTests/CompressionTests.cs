@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.IO.Compression;
+using IgdrasilEngine.Engine.Utils.Compression;
 using static IgdrasilEngine.Engine.Utils.Compression.CompressionHelper;
 
 namespace EngineUnitTests;
