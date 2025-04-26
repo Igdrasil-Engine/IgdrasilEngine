@@ -1,14 +1,20 @@
 ﻿using IgdrasilEngine.Engine.IO;
+using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Compression;
 
 namespace IgdrasilEngine.Engine;
 
 public static class AssemblyLoader
 {
-    public static void LoadAssemblies(string filepath)
+    public static void LoadAssemblies(string filepath, string secret)
     {
         using var stream = File.Open(filepath, FileMode.Open,  FileAccess.Read, FileShare.Read);
-        using var dataStream = CompressionHelper.Decompress(stream, CompressionMethod.Brotli);
+        using var decrypted = EncryptionHelper.AesDecrypt(
+            stream, 
+            EncryptionHelper.AesCreateKey(secret), 
+            EncryptionHelper.AesCreateIV(secret)
+        );
+        using var dataStream = CompressionHelper.Decompress(decrypted, CompressionMethod.Brotli);
         using var reader = new BinaryReader(dataStream);
         var assemblyCount = reader.ReadInt32();
         for (var i = 0; i < assemblyCount; i++)

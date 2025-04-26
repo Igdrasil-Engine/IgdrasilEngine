@@ -29,6 +29,19 @@ public static class EncryptionHelper
         aes.GenerateIV();
         return aes.IV;
     }
+    public static Stream AesEncrypt(Stream data, byte[] key, byte[] iv)
+    {
+        using var aes = Aes.Create();
+        aes.KeySize = key.Length << 3;
+        aes.BlockSize = 128;
+        aes.Padding = PaddingMode.Zeros;
+
+        aes.Key = key;
+        aes.IV = iv;
+
+        using var encryptor = aes.CreateEncryptor(aes.Key, aes.IV);
+        return PerformCryptography(data, encryptor);
+    }
     public static byte[] AesEncrypt(byte[] data, byte[] key, byte[] iv)
     {
         using var aes = Aes.Create();
@@ -43,6 +56,19 @@ public static class EncryptionHelper
         return PerformCryptography(data, encryptor);
     }
 
+    public static Stream AesDecrypt(Stream data, byte[] key, byte[] iv)
+    {
+        using var aes = Aes.Create();
+        aes.KeySize = key.Length << 3;
+        aes.BlockSize = 128;
+        aes.Padding = PaddingMode.Zeros;
+
+        aes.Key = key;
+        aes.IV = iv;
+
+        using var decryptor = aes.CreateDecryptor(aes.Key, aes.IV);
+        return PerformCryptography(data, decryptor);
+    }
     public static byte[] AesDecrypt(byte[] data, byte[] key, byte[] iv)
     {
         using var aes = Aes.Create();
@@ -84,7 +110,14 @@ public static class EncryptionHelper
         using var cryptoStream = new CryptoStream(ms, cryptoTransform, CryptoStreamMode.Write);
         cryptoStream.Write(data, 0, data.Length);
         cryptoStream.FlushFinalBlock();
-
         return ms.ToArray();
+    }
+    private static Stream PerformCryptography(Stream data, ICryptoTransform cryptoTransform)
+    {
+        var ms = new MemoryStream();
+        using var cryptoStream = new CryptoStream(ms, cryptoTransform, CryptoStreamMode.Write, true);
+        data.CopyTo(cryptoStream);
+        cryptoStream.FlushFinalBlock();
+        return ms;
     }
 }

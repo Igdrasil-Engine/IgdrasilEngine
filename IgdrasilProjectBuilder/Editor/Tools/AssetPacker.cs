@@ -275,16 +275,25 @@ public class AssetPacker
     
     
     public static void AddAssembly(string filename) => Assemblies.Add(new PackedAssembly(filename));
-    public static void PackAssemblies(string filepath, CompressionLevel level = CompressionLevel.Optimal)
+
+    public static void PackAssemblies(string filepath, string secret, CompressionLevel level = CompressionLevel.Optimal)
     {
         OrderAssemblies();
-        using var stream = File.Open(filepath, FileMode.Create,  FileAccess.Write, FileShare.None);
-        using var dataStream = CompressionHelper.Compress(stream, level, CompressionMethod.Brotli);
+        using var dataStream = new MemoryStream();
         using var writer = new BinaryWriter(dataStream);
         writer.Write(Assemblies.Count);
-        foreach (var assembly in Assemblies) 
+        foreach (var assembly in Assemblies)
             assembly.Save(writer);
         Assemblies.Clear();
+        writer.Flush();
+        using var compressed = CompressionHelper.Compress(dataStream, level, CompressionMethod.Brotli);
+        using var encrypted = EncryptionHelper.AesEncrypt(
+            compressed, 
+            EncryptionHelper.AesCreateKey(secret), 
+            EncryptionHelper.AesCreateIV(secret)
+        );
+        using var stream = File.Open(filepath, FileMode.Create, FileAccess.Write, FileShare.None);
+        encrypted.CopyTo(stream);
     }
 
     private static void OrderAssemblies()
