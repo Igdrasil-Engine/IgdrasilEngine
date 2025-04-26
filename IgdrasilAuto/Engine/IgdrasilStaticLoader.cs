@@ -39,8 +39,6 @@ public static class IgdrasilStaticLoader
     public static WindowOptions Options { get; set; } = WindowOptions.Default;
     public static int ThreadCount { get; set; } = 8;
     
-    
-
     public static void AddPackagePath(string path) => Paths.Add(path);
     public static void DeserializePackages(IAssetBundleSerializer serializer)
     {

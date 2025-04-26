@@ -25,6 +25,7 @@ public class AssetPacker
     private static readonly Dictionary<string, AssetBundle> Buffer = new();
     private static readonly SortedTree<IPackingRule> Rules = new(
         Comparer<IPackingRule>.Create((rule1, rule2) => rule2.Priority - rule1.Priority));
+    private static readonly List<PackedAssembly> Assemblies = [];
     
     public static void AddRule(IPackingRule rule) => Rules.Add(rule);
     public static void RemoveRule(IPackingRule rule) => Rules.Remove(rule);
@@ -106,7 +107,8 @@ public class AssetPacker
         name = Path.GetFileNameWithoutExtension(fsPath);
         return GetAsset(fsPath, AssetManager.GetProperties(path), false, ref name);
     }
-    protected internal static object? GetAsset(string path, YamlMappingNode properties, bool compileShaders, ref string name)
+
+    private static object? GetAsset(string path, YamlMappingNode properties, bool compileShaders, ref string name)
     {
         // TODO: Rewrite
         switch ((properties["Type"] as YamlScalarNode)?.Value?.ToLower())
@@ -135,10 +137,10 @@ public class AssetPacker
                         {
                             if (yamlNode is YamlScalarNode scalar && int.TryParse(scalar.Value, out var value))
                                 return new[] { value };
-                            return Array.Empty<int>();
+                            return [];
                         }).ToArray();
                     }
-                    return Array.Empty<int>();
+                    return [];
                 });
             }
             case "shader":
@@ -169,10 +171,10 @@ public class AssetPacker
                         {
                             if (yamlNode is YamlScalarNode scalar && int.TryParse(scalar.Value, out var value))
                                 return new[] { value };
-                            return Array.Empty<int>();
+                            return [];
                         }).ToArray();
                     }
-                    return Array.Empty<int>();
+                    return [];
                 });
             }
             case "text":
@@ -236,7 +238,6 @@ public class AssetPacker
         };
     }
     
-    
     public static Guid LoadAssets()
     {
         var obj = typeof(IgdrasilStaticLoader)
@@ -270,5 +271,24 @@ public class AssetPacker
         var registryGuid = Guid.NewGuid();
         assetBundle.Serialize(registryGuid, registry);
         return registryGuid;
+    }
+    
+    
+    public static void AddAssembly(string filename) => Assemblies.Add(new PackedAssembly(filename));
+    public static void PackAssemblies(string filepath)
+    {
+        OrderAssemblies();
+        using var stream = File.Open(filepath, FileMode.Create,  FileAccess.Write, FileShare.None);
+        
+        using var writer = new BinaryWriter(stream);
+        writer.Write(Assemblies.Count);
+        foreach (var assembly in Assemblies) 
+            assembly.Save(writer);
+        Assemblies.Clear();
+    }
+
+    private static void OrderAssemblies()
+    {
+        // Not needed
     }
 }
