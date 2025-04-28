@@ -51,20 +51,22 @@ public static class Igdrasil
     public static void InitializeWithoutWindow(int threads)
     {
         TaskManager.Initialize();
-        TaskManager.Start();
     }
 
     public static void Start(bool hideConsole = true, bool sendExceptions = true)
     {
         if (hideConsole) CLI.Hide();
-
+        
         if (sendExceptions)
         {
-            AppDomain.CurrentDomain.UnhandledException += (_, args) => HandleException((Exception) args.ExceptionObject);
-            TaskScheduler.UnobservedTaskException += (_, args) => HandleException(args.Exception);
+            AppDomain.CurrentDomain.UnhandledException += (_, args) => ReportExceptions((Exception) args.ExceptionObject);
+            TaskScheduler.UnobservedTaskException += (_, args) => ReportExceptions(args.Exception);
             Logger.Info("Exception auto reporter connected!");
         }
-
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => LogExceptionsAndExit((Exception) args.ExceptionObject);
+        TaskScheduler.UnobservedTaskException += (_, args) => LogExceptionsAndExit(args.Exception);
+        Logger.Info("Exception logger connected!");
+        
         if (Window == null)
         {
             Logger.Warning("Window not initialized!");
@@ -72,7 +74,6 @@ public static class Igdrasil
         }
         Window.Update += delta =>
         {
-            TaskManager.Update();
             // SceneManager.Current?.Update((float)delta);
             OnUpdate?.Invoke((float)delta);
             TaskManager.Wait();
@@ -83,16 +84,21 @@ public static class Igdrasil
         {
             // SceneManager.Clear();
             OnClose?.Invoke();
-            TaskManager.Stop();
             Resources.Clear();
         };
         Logger.Info("Ad astra abyssosque!");
         Window.Run();
     }
 
-
-    private static void HandleException(Exception exception)
+    private static void LogExceptionsAndExit(Exception exception)
     {
+        Logger.Error(exception.ToString());
+        Environment.Exit(-1);
+    }
+
+    private static void ReportExceptions(Exception exception)
+    {
+        
         if (exception.TargetSite?.ReflectedType?.Namespace?.StartsWith("Igdrasil") is not true) return;
 
         Console.ForegroundColor = ConsoleColor.Red;
@@ -114,7 +120,7 @@ public static class Igdrasil
         OnException?.Invoke(str);
         // str.Append("## Scene: ").AppendLine(SceneManager.CurrentName);
 
-        List<string> tags = ["bug", "autoreported"];
+        List<string> tags = ["Bug", "Auto Reported"];
         if (exception is IgdrasilException e)
         {
             e.WriteAdditionalData(str);

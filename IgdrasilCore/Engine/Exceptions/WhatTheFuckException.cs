@@ -26,5 +26,5 @@ public class WhatTheFuckException : IgdrasilException
     {
         builder.AppendLine("## WTF: " + _wtfData);
     }
-    public override string[] AdditionalTags => ["wtf"];
+    public override string[] AdditionalTags => ["WTF"];
 }

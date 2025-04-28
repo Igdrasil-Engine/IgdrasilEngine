@@ -104,4 +104,4 @@ scene.Entities.Add(entity);
 
 SceneManager.Add("test", scene);
 SceneManager.Load("test");
-Igdrasil.Start();
+Igdrasil.Start(false, false);
