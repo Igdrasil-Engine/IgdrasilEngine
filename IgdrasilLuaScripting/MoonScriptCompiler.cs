@@ -1,7 +1,4 @@
-﻿using System.Reflection;
-using KeraLua;
-
-namespace IgdrasilEngine.Engine.Scripting.Lua;
+﻿namespace IgdrasilEngine.Engine.Scripting.Lua;
 
 public static class MoonScriptCompiler
 {

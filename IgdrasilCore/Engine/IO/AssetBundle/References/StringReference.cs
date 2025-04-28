@@ -1,5 +1,4 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Compression;
 using static System.Text.Encoding;
 using Convert = System.Convert;

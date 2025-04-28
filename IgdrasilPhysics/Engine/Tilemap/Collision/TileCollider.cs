@@ -1,5 +1,4 @@
-﻿using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Tilemap.Collision;
 

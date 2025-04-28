@@ -1,5 +1,4 @@
 ﻿using System.IO.Compression;
-using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Compression;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;

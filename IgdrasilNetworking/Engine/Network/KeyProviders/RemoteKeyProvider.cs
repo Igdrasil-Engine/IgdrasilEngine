@@ -1,6 +1,4 @@
-﻿using System.Net.Sockets;
-
-namespace IgdrasilEngine.Engine.Network.KeyProviders;
+﻿namespace IgdrasilEngine.Engine.Network.KeyProviders;
 
 public class RemoteKeyProvider(string host) : IKeyProvider
 {

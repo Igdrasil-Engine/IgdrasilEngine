@@ -6,8 +6,6 @@ namespace IgdrasilEngine.Engine.Runtime.Task;
 
 public static class TaskManager
 {
-    // TODO: Worker reworking)
-    // TODO: !!! Rewrite (weak balancing) !!!
     
     private static readonly Queue<ITask> WorkerWaitlist = new();
     private static readonly Queue<ITask> RenderWaitlist = new();

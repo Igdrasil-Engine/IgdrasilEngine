@@ -1,6 +1,5 @@
 ﻿using System.Reflection;
 using IgdrasilEngine.Engine.Scripting.Lua.Modules;
-using NLua;
 
 namespace IgdrasilEngine.Engine.Scripting.Lua;
 

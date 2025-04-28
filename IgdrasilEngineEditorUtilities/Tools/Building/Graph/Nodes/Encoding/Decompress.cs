@@ -1,5 +1,4 @@
-﻿using IgdrasilEngine.Engine.Utils;
-using IgdrasilEngine.Engine.Utils.Compression;
+﻿using IgdrasilEngine.Engine.Utils.Compression;
 using IgdrasilEngineEditorUtilities.Tools.Building.Graph.Attributes;
 
 namespace IgdrasilEngineEditorUtilities.Tools.Building.Graph.Nodes.Encoding;
