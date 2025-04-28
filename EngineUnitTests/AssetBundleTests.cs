@@ -226,14 +226,14 @@ public class AssetBundleTests
             Position = new Vector3(0, 0, 0)
         };
         camera.AddComponent(t);
-        camera.AddComponent(new CameraState
+        camera.AddComponent(new Camera
         {
             Viewport = new Viewport(CameraProjections.Orthographic,
                 new Vector2I(1280, 720), 40, -10, 10)
         });
 
         collection1.Entities.Add(camera);
-        collection1.Systems.Add(new Camera());
+        collection1.Systems.Add(new CameraProcessor());
         scene.Collections["camera"] = collection1;
 
 

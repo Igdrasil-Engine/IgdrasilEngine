@@ -1,5 +1,7 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math.Matrices;
+using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime.Task;
@@ -9,12 +11,13 @@ namespace IgdrasilEngine.Engine.SceneManagement;
 
 public class Scene : Collection
 {
-    public List<Entity> Cameras { get; } = [];
-    public Entity? ScreenCamera => Cameras.LastOrDefault(entity => entity.GetComponents<CameraState>().Any(state => state.Texture == null), null);
+    internal readonly List<Entity> CameraBuffer = [];
+    internal readonly RectBVH3D<Transform> TransformBuffer = new();
+    public IReadOnlyCollection<Entity> Cameras => CameraBuffer;
+    public Entity? ScreenCamera => Cameras.LastOrDefault(entity => entity.GetComponents<Camera>().Any(state => state.Texture == null), null);
 
-
-    public readonly RectBVH3D<Transform> Transforms = new();
-    private readonly PriorityQueue<(Entity, Renderer, RenderData), float> _renderOrder = new();
+    public IReadOnlyRectBVH3D<Transform> Transforms => TransformBuffer;
+    private readonly PriorityQueue<(Entity, Renderer, RenderData), float> _renderQueue = new();
 
     private Scene() {}
 
@@ -22,11 +25,15 @@ public class Scene : Collection
 
     public void Render(Viewport viewport, float delta)
     {
-        Render(_renderOrder);
-        TaskManager.RenderUpdate();
-        while (_renderOrder.Count > 0)
+        LoadRenderQueue(transform =>
         {
-            var (entity, system, data) = _renderOrder.Dequeue();
+            var vec = viewport.WorldToView(transform.ToMatrix()) * Vector4.Ana;
+            return -vec.Z / vec.W;
+        }, _renderQueue);
+        TaskManager.RenderUpdate();
+        while (_renderQueue.Count > 0)
+        {
+            var (entity, system, data) = _renderQueue.Dequeue();
             system.OnRender(entity, data, viewport, delta);
         }
     }

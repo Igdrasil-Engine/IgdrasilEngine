@@ -7,7 +7,7 @@ using IgdrasilEngine.Engine.Math.Vectors;
 namespace IgdrasilEngine.Engine.Render.Components;
 
 [Serializable]
-public class CameraState : Component
+public class Camera : Component
 {
     public override Entity? Entity { get; protected  set; }
     [SerializableField, ShowInInspector] public Vector4 BackgroundColor = Colors.Black;

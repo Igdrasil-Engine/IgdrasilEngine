@@ -12,15 +12,33 @@ public struct Vector2
     public float LengthSquared => X * X + Y * Y;
     public float Length => MathF.Sqrt(LengthSquared);
     
+    /// <summary>
+    /// Vector (0, 0)
+    /// </summary>
     public static Vector2 Zero => new(0, 0);
-    public static Vector2 One => new(1, 1);
     
+    /// <summary>
+    /// Vector (1, 0)
+    /// </summary>
     public static Vector2 Right => new(1, 0);
+    /// <summary>
+    /// Vector (-1, 0)
+    /// </summary>
     public static Vector2 Left => new(-1, 0);
     
+    /// <summary>
+    /// Vector (0, 1)
+    /// </summary>
     public static Vector2 Up => new(0, 1);
+    /// <summary>
+    /// Vector (0, -1)
+    /// </summary>
     public static Vector2 Down => new(0, -1);
 
+    /// <summary>
+    /// Vector (1, 1)
+    /// </summary>
+    public static Vector2 One => new(1, 1);
     public Vector2(float x, float y)
     {
         X = x;

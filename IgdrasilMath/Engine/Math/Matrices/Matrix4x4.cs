@@ -199,8 +199,8 @@ public struct Matrix4x4
     {
 	    transform *= new Matrix4x4(
 		    scale.X, 0, 0, center.X * (1 - scale.X),
-		    0, scale.Y, 0, center.X * (1 - scale.Y),
-		    0, 0, scale.Z, center.X * (1 - scale.Z),
+		    0, scale.Y, 0, center.Y * (1 - scale.Y),
+		    0, 0, scale.Z, center.Z * (1 - scale.Z),
 		    0, 0, 0, 1
 	    );
     }
@@ -279,21 +279,57 @@ public struct Matrix4x4
     
     public static void Rotate(ref Matrix4x4 transform, Quaternion rotation)
     {
-	    // transform *= new Matrix4x4(
-	    //  1, 0, 0, shift.X,
-	    //  0, 1, 0, shift.Y,
-	    //  0, 0, 1, shift.Z,
-	    //  0, 0, 0, 1
-	    // );
+	    var x2 = rotation.X * rotation.X;
+	    var y2 = rotation.Y * rotation.Y;
+	    var z2 = rotation.Z * rotation.Z;
+	    var d = rotation.W * rotation.W - x2 - y2 - z2;
+
+	    var rxy = 2 * rotation.X * rotation.Y;
+	    var rxz = 2 * rotation.X * rotation.Z;
+	    var rxw = 2 * rotation.X * rotation.W;
+	    var ryz = 2 * rotation.Y * rotation.Z;
+	    var ryw = 2 * rotation.Y * rotation.W;
+	    var rzw = 2 * rotation.Z * rotation.W;
+
+	    transform *= new Matrix4x4(
+		    d + 2 * x2,	rxy - rzw,	rxz + ryw,	0,
+		    rxy + rzw,	d + 2 * y2,	ryz - rxw,	0,
+		    rxz - ryw,	ryz + rxw,	d + 2 * z2,	0,
+		    0,			0,			0,			1
+	    );
     }
     public static void Rotate(ref Matrix4x4 transform, Quaternion rotation, Vector3 center)
     {
-	    // transform *= new Matrix4x4(
-		   //  1, 0, 0, shift.X,
-		   //  0, 1, 0, shift.Y,
-		   //  0, 0, 1, shift.Z,
-		   //  0, 0, 0, 1
-	    // );
+	    var x2 = rotation.X * rotation.X;
+	    var y2 = rotation.Y * rotation.Y;
+	    var z2 = rotation.Z * rotation.Z;
+	    var d = rotation.W * rotation.W - x2 - y2 - z2;
+
+	    var rxy = 2 * rotation.X * rotation.Y;
+	    var rxz = 2 * rotation.X * rotation.Z;
+	    var rxw = 2 * rotation.X * rotation.W;
+	    var ryz = 2 * rotation.Y * rotation.Z;
+	    var ryw = 2 * rotation.Y * rotation.W;
+	    var rzw = 2 * rotation.Z * rotation.W;
+	    
+	    var m11 = d + 2 * x2;
+	    var m12 = rxy - rzw;
+	    var m13 = rxz + ryw;
+	    
+	    var m21 = rxy + rzw;
+	    var m22 = d + 2 * y2;
+	    var m23 = ryz - rxw;
+	    
+	    var m31 = rxz - ryw;
+	    var m32 = ryz + rxw;
+	    var m33 = d + 2 * z2;
+	    
+	    transform *= new Matrix4x4(
+		    m11,	m12,	m13,	center.Z * (1 - m11) - center.Y * m12 - center.Z * m13,
+		    m21,	m22,	m23,	center.Y * (1 - m22) - center.X * m21 - center.Z * m23,
+		    m31,	m32,	m33,	center.Z * (1 - m33) - center.X * m31 - center.Y * m32,
+		    0,		0,		0,		1
+	    );
     }
     public override string ToString()
     {

@@ -1,27 +1,107 @@
-﻿using System.Text;
-using IgdrasilEngine.Engine;
-using IgdrasilEngine.Engine.Network.KeyProviders;
-using IgdrasilEngine.Engine.Network.Transports;
+﻿using IgdrasilEngine.Engine;
+using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics;
+using IgdrasilEngine.Engine.Graphics.Drawables;
+using IgdrasilEngine.Engine.Graphics.Projections;
+using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.IO.Assets;
+using IgdrasilEngine.Engine.Math;
+using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Render;
+using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Render.Systems;
+using IgdrasilEngine.Engine.SceneManagement;
+using Silk.NET.OpenGL;
+using TestEnvironment;
 
-var logger = Igdrasil.GetLogger("TestRtcpOverUdpTransport");
-const int port = 22426;
-var provider = new DirectBindKeyProvider();
-var server = new RtpcEncryptedTransport(new UdpTransport(), provider);
-server.OnDataReceived += (address, data, send) =>
-{
-    logger.Info($"[Server] Msg from {address}: {Encoding.UTF8.GetString(data)}");
-    send.Invoke(data);
-};
-server.StartServer(port);
-var client = new RtpcEncryptedTransport(new UdpTransport(), provider);
-client.OnDataReceived += (address, data, send) =>
-    logger.Info($"[Client] Msg from {address}: {Encoding.UTF8.GetString(data)}");
-client.StartClient("localhost", port);
-client.Send("Hello World! "u8.ToArray());
-for (var i = 0; i < 16; i++)
-    client.Send(Encoding.UTF8.GetBytes($"Message {i}! "));
+OpenGL.Initialize();
+Igdrasil.InitializeWindow(WindowOptions.Default, 8);
+Igdrasil.LoadShader("Unlit", [
+    new ShaderScript(
+        ShaderType.VertexShader, 
+        """
+        #version 330 core
         
+        layout(location = 0) in vec3 Position;
+        layout(location = 1) in vec2 UV;
+        
+        uniform mat4 transform;
+        
+        out vec2 uv;
+        
+        void main(void)
+        {
+            uv = UV;
+        
+            vec4 pos = transform * vec4(Position, 1.0);
+            gl_Position = pos / pos.w;
+        }                                                        
+        """),
+    new ShaderScript(
+        ShaderType.FragmentShader, 
+        """
+        #version 330
+        
+        out vec4 outputColor;
+        
+        uniform vec4 color;
+        in vec2 uv;
+        
+        uniform sampler2D tex;
+        
+        void main()
+        {
+            outputColor = texture(tex, uv) * color;
+        }                                      
+        """),
+]);
+Igdrasil.LoadTexture("coin", new RawImage(File.OpenRead("Tiles/tile_0093.png")));
+Igdrasil.LoadTexture("hive", new RawImage(File.OpenRead("Tiles/tile_0094.png")));
+SceneManager.Initialize();
+var scene = new Scene();
+var cameraCollection = new Collection(false);
+cameraCollection.Systems.Add(new CameraProcessor());
+var camera = new Entity();
+camera.AddComponent(new Transform());
+camera.AddComponent(new Camera
+{
+    Viewport = new Viewport(CameraProjections.Orthographic, new Vector2I(1280, 720), 10, 0.1f, 100)
+});
+cameraCollection.Entities.Add(camera);
 
-Thread.Sleep(1_000);
-client.Stop();
-server.Stop();
+scene.Collections.Add("camera", cameraCollection);
+scene.Systems.Add(new Renderer());
+scene.Systems.Add(new Rotor());
+
+var entity = new Entity();
+entity.AddComponent(new Transform
+{
+    Position = new Vector3(0.1f, 0.1f, 0.5f)
+});
+entity.AddComponent(new SingleMaterialRenderData
+{
+    Drawable = new Sprite
+    {
+        TextureName = "coin"
+    },
+    Material = new Material("Unlit")
+});
+scene.Entities.Add(entity);
+entity = new Entity();
+entity.AddComponent(new Transform
+{
+    Position = new Vector3(2f, 2f, 1.5f)
+});
+entity.AddComponent(new SingleMaterialRenderData
+{
+    Drawable = new Sprite
+    {
+        TextureName = "hive"
+    },
+    Material = new Material("Unlit")
+});
+scene.Entities.Add(entity);
+
+SceneManager.Add("test", scene);
+SceneManager.Load("test");
+Igdrasil.Start();

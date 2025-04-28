@@ -50,7 +50,7 @@ public static class Igdrasil
 
     public static void InitializeWithoutWindow(int threads)
     {
-        TaskManager.Initialize(threads);
+        TaskManager.Initialize();
         TaskManager.Start();
     }
 

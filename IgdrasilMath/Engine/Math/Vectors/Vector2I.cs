@@ -8,6 +8,34 @@ public struct Vector2I : IEquatable<Vector2I>
 {
     [SerializableField, ShowInInspector] public int X;
     [SerializableField, ShowInInspector] public int Y;
+    
+    /// <summary>
+    /// Vector (0, 0)
+    /// </summary>
+    public static Vector2I Zero => new(0, 0);
+    
+    /// <summary>
+    /// Vector (1, 0)
+    /// </summary>
+    public static Vector2I Right => new(1, 0);
+    /// <summary>
+    /// Vector (-1, 0)
+    /// </summary>
+    public static Vector2I Left => new(-1, 0);
+    
+    /// <summary>
+    /// Vector (0, 1)
+    /// </summary>
+    public static Vector2I Up => new(0, 1);
+    /// <summary>
+    /// Vector (0, -1)
+    /// </summary>
+    public static Vector2I Down => new(0, -1);
+
+    /// <summary>
+    /// Vector (1, 1)
+    /// </summary>
+    public static Vector2I One => new(1, 1);
 
     public Vector2I(int x, int y)
     {

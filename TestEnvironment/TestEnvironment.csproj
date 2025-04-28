@@ -28,4 +28,13 @@
       <ProjectReference Include="..\IgdrasilVulkan\IgdrasilVulkan.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <None Update="Tiles\tile_0093.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="Tiles\tile_0094.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
 </Project>

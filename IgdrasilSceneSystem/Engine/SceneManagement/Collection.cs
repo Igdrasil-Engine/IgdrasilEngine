@@ -2,6 +2,8 @@
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Math.Matrices;
+using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime.Task;
@@ -44,7 +46,7 @@ public class Collection : GameObject
         foreach (var entity in Entities)
         {
             foreach (var transform in entity.GetComponents<Transform>())
-                SceneManager.Current?.Transforms.OptimizedAdd(transform);
+                SceneManager.Current?.TransformBuffer.OptimizedAdd(transform);
             entity.OnComponentAdded += AddTransformMount;
             entity.OnComponentRemoved += RemoveTransformMount;
         }
@@ -73,7 +75,7 @@ public class Collection : GameObject
             collection.Update(delta);
     }
 
-    public void Render(PriorityQueue<(Entity, Renderer, RenderData), float> renderOrder)
+    public void LoadRenderQueue(Func<Transform, float> orderingFunction,  PriorityQueue<(Entity, Renderer, RenderData), float> renderOrder)
     {
         foreach (var system in Systems)
             if (system is Renderer renderer)
@@ -83,10 +85,11 @@ public class Collection : GameObject
                         var transform = entity.GetComponent<Transform>();
                         if (transform == null) return;
                         foreach (var renderData in entity.GetComponents<RenderData>())
-                            renderOrder.Enqueue((entity, renderer, renderData), -transform.Position.Z);
+                            renderOrder.Enqueue((entity, renderer, renderData), orderingFunction(transform));
+                        
                     }), true);
         foreach (var (_, collection) in Collections)
-            collection.Render(renderOrder);
+            collection.LoadRenderQueue(orderingFunction, renderOrder);
     }
 
     public void End()
@@ -102,7 +105,7 @@ public class Collection : GameObject
             entity.OnComponentAdded -= AddTransformMount;
             entity.OnComponentRemoved -= RemoveTransformMount;
             foreach (var transform in entity.GetComponents<Transform>())
-                SceneManager.Current?.Transforms.Remove(transform);
+                SceneManager.Current?.TransformBuffer.Remove(transform);
         }
         
         foreach (var (_, collection) in Collections)
@@ -120,12 +123,12 @@ public class Collection : GameObject
     private static void AddTransformMount(Component component)
     {
         if (component is Transform transform)
-            SceneManager.Current?.Transforms.OptimizedAdd(transform);
+            SceneManager.Current?.TransformBuffer.OptimizedAdd(transform);
     }
 
     private static void RemoveTransformMount(Component component)
     {
         if (component is Transform transform)
-            SceneManager.Current?.Transforms.Remove(transform);
+            SceneManager.Current?.TransformBuffer.Remove(transform);
     }
 }

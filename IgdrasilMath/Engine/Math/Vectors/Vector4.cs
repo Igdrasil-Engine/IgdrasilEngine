@@ -16,7 +16,51 @@ public struct Vector4 : IEquatable<Vector4>
     
     public Quaternion ToQuaternion() => new(X, Y, Z, W);
 
+    /// <summary>
+    /// Vector (0, 0, 0, 0)
+    /// </summary>
     public static Vector4 Zero => new(0, 0, 0, 0);
+    
+    /// <summary>
+    /// Vector (1, 0, 0, 0)
+    /// </summary>
+    public static Vector4 Right => new(1, 0, 0, 0);
+    /// <summary>
+    /// Vector (-1, 0, 0, 0)
+    /// </summary>
+    public static Vector4 Left => new(-1, 0, 0, 0);
+    
+    /// <summary>
+    /// Vector (0, 1, 0, 0)
+    /// </summary>
+    public static Vector4 Up => new(0, 1, 0, 0);
+    /// <summary>
+    /// Vector (0, -1, 0, 0)
+    /// </summary>
+    public static Vector4 Down => new(0, -1, 0, 0);
+    
+    /// <summary>
+    /// Vector (0, 0, 1, 0)
+    /// </summary>
+    public static Vector4 Forward => new(0, 0, 1, 0);
+    /// <summary>
+    /// Vector (0, 0, -1, 0)
+    /// </summary>
+    public static Vector4 Back => new(0, 0, -1, 0);
+    
+    
+    /// <summary>
+    /// Vector (0, 0, 0, 1)
+    /// </summary>
+    public static Vector4 Ana => new(0, 0, 0, 1);
+    /// <summary>
+    /// Vector (0, 0, 0, -1)
+    /// </summary>
+    public static Vector4 Kata => new(0, 0, 0, -1);
+    
+    /// <summary>
+    /// Vector (1, 1, 1, 1)
+    /// </summary>
     public static Vector4 One => new(1, 1, 1, 1);
     
     public Vector4(float x, float y, float z, float w)

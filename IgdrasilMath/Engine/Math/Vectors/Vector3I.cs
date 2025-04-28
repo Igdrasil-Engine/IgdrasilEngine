@@ -10,6 +10,43 @@ public struct Vector3I
     [SerializableField, ShowInInspector] public int Y;
     [SerializableField, ShowInInspector] public int Z;
     
+    /// <summary>
+    /// Vector (0, 0, 0)
+    /// </summary>
+    public static Vector3I Zero => new(0, 0, 0);
+    
+    /// <summary>
+    /// Vector (1, 0, 0)
+    /// </summary>
+    public static Vector3I Right => new(1, 0, 0);
+    /// <summary>
+    /// Vector (-1, 0, 0)
+    /// </summary>
+    public static Vector3I Left => new(-1, 0, 0);
+    
+    /// <summary>
+    /// Vector (0, 1, 0)
+    /// </summary>
+    public static Vector3I Up => new(0, 1, 0);
+    /// <summary>
+    /// Vector (0, -1, 0)
+    /// </summary>
+    public static Vector3I Down => new(0, -1, 0);
+    
+    /// <summary>
+    /// Vector (0, 0, 1)
+    /// </summary>
+    public static Vector3I Forward => new(0, 0, 1);
+    /// <summary>
+    /// Vector (0, 0, -1)
+    /// </summary>
+    public static Vector3I Back => new(0, 0, -1);
+    
+    /// <summary>
+    /// Vector (1, 1, 1)
+    /// </summary>
+    public static Vector3I One => new(1, 1, 1);
+    
     public Vector3I(int x, int y, int z)
     {
         X = x;

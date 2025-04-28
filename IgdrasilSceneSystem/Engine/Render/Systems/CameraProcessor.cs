@@ -4,20 +4,20 @@ using IgdrasilEngine.Engine.SceneManagement;
 
 namespace IgdrasilEngine.Engine.Render.Systems;
 
-public class Camera : Engine.ECS.System
+public class CameraProcessor : Engine.ECS.System
 {
 
     public override void OnStart(Entity entity)
     {
-        foreach (var camera in entity.GetComponents<CameraState>())
+        foreach (var camera in entity.GetComponents<Camera>())
             camera.Viewport?.Start();
-        SceneManager.Current?.Cameras.Add(entity);
+        SceneManager.Current?.CameraBuffer.Add(entity);
     }
 
     public override void OnEnd(Entity entity)
     {
-        foreach (var camera in entity.GetComponents<CameraState>())
+        foreach (var camera in entity.GetComponents<Camera>())
             camera.Viewport?.Stop();
-        SceneManager.Current?.Cameras.Remove(entity);
+        SceneManager.Current?.CameraBuffer.Remove(entity);
     }
 }

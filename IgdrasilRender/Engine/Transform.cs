@@ -16,7 +16,7 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
     private Vector3 _position = Vector3.Zero;
     private Vector3 _scale = Vector3.One;
     
-    private Quaternion _rotation;
+    private Quaternion _rotation = Quaternion.Identity;
     private Vector3 _center = Vector3.Zero;
     
     private readonly List<Transform> _children = [];

@@ -6,6 +6,8 @@ namespace IgdrasilEngine.Engine.Runtime.Task;
 
 public static class TaskManager
 {
+    // TODO: Worker reworking)
+    // TODO: !!! Rewrite (weak balancing) !!!
     private const double MinTpsChangeRate = 0.1;
     private const double MaxTpsChangeRate = 0.5;
     private static readonly Queue<ITask> WorkerWaitlist = new();
@@ -18,12 +20,12 @@ public static class TaskManager
     private static (double rate, bool updated)[] _workerRates;
     
     
-    public static void Initialize(int workerThreads)
+    public static void Initialize()
     {
         Igdrasil.Logger.Info("Task Manager initialization started...");
-        // TODO: Worker reworking)
-        _workerPools = new ThreadPool[workerThreads];
-        _workerRates = new (double, bool)[workerThreads];
+        var threads = 16;
+        _workerPools = new ThreadPool[threads];
+        _workerRates = new (double, bool)[threads];
         for (var i = 0; i < _workerPools.Length; i++)
         {
             var rate = (double) i / (_workerPools.Length - 1);
@@ -197,6 +199,7 @@ public static class TaskManager
                     _executedTasks = 0;
                     return;
                 }
+                if (_executedTasks == 0) return;
                 Tps *= 1 - _tpsChangeRate;
                 Tps += _tpsChangeRate * _executedTasks / TimeSpan.FromTicks(DateTime.Now.Ticks - _lastRequestTime).TotalSeconds;
             }

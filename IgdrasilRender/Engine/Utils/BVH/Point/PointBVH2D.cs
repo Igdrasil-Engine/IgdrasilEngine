@@ -4,7 +4,7 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Utils.BVH.Point;
 
-public class PointBVH2D<T> where T : PointBVH2DTransform<T>
+public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransform<T>
 {
     private readonly Stack<Node> _stack = new();
     private readonly Branch _root;

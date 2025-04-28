@@ -63,7 +63,7 @@ public class ButtonController : ECS.System
         if (scene is null) return;
         var tm = transform.ToMatrix().Inverted();
         var aabb = transform.BoundaryBox;
-        foreach (var state in scene.Cameras.Select(camera => camera.GetComponent<CameraState>()))
+        foreach (var state in scene.Cameras.Select(camera => camera.GetComponent<Camera>()))
         {
             if (state?.Viewport == null) return;
             var worldPos = state.Viewport.ScreenToWorld(pos);

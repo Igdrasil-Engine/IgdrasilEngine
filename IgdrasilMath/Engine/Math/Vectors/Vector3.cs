@@ -14,17 +14,42 @@ public struct Vector3
     public float Length => MathF.Sqrt(LengthSquared);
     public Vector3 Normalized => X == 0 && Y == 0 && Z == 0 ? Zero : this / Length;
 
+    /// <summary>
+    /// Vector (0, 0, 0)
+    /// </summary>
     public static Vector3 Zero => new(0, 0, 0);
-    public static Vector3 One => new(1, 1, 1);
     
+    /// <summary>
+    /// Vector (1, 0, 0)
+    /// </summary>
     public static Vector3 Right => new(1, 0, 0);
+    /// <summary>
+    /// Vector (-1, 0, 0)
+    /// </summary>
     public static Vector3 Left => new(-1, 0, 0);
     
+    /// <summary>
+    /// Vector (0, 1, 0)
+    /// </summary>
     public static Vector3 Up => new(0, 1, 0);
+    /// <summary>
+    /// Vector (0, -1, 0)
+    /// </summary>
     public static Vector3 Down => new(0, -1, 0);
     
+    /// <summary>
+    /// Vector (0, 0, 1)
+    /// </summary>
     public static Vector3 Forward => new(0, 0, 1);
+    /// <summary>
+    /// Vector (0, 0, -1)
+    /// </summary>
     public static Vector3 Back => new(0, 0, -1);
+    
+    /// <summary>
+    /// Vector (1, 1, 1)
+    /// </summary>
+    public static Vector3 One => new(1, 1, 1);
     
     public Vector3(float x, float y, float z)
     {

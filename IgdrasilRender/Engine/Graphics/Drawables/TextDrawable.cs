@@ -17,7 +17,7 @@ public class TextDrawable : GameObject, IDrawable, ITransformable3D
 {
     public Vector3 Scale { get; set; } = Vector3.One;
     public Vector3 Position { get; set; }
-    public Quaternion Rotation { get; set; }
+    public Quaternion Rotation { get; set; } = Quaternion.Identity;
     public Vector3 Center { get; set; }
 
     private string _text = "";

@@ -18,7 +18,7 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
     private Box2 _uv = new(0, 0, 1, 1);
     public Vector3 Scale { get; set; } = Vector3.One;
     public Vector3 Position { get; set; }
-    public Quaternion Rotation { get; set; }
+    public Quaternion Rotation { get; set; } = Quaternion.Identity;
     public Vector3 Center { get; set; }
 
 

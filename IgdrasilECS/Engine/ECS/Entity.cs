@@ -42,7 +42,7 @@ public sealed class Entity : GameObject, IAssetSerializable
 
 
         component.Entity = this;
-        OnComponentAdded.Invoke(component);
+        OnComponentAdded?.Invoke(component);
 
         type = component.GetType();
         do
@@ -59,7 +59,7 @@ public sealed class Entity : GameObject, IAssetSerializable
     public void RemoveComponent(Component component)
     {
         component.Entity = null;
-        OnComponentRemoved.Invoke(component);
+        OnComponentRemoved?.Invoke(component);
         
         var type = component.GetType();
         do
@@ -140,6 +140,6 @@ public sealed class Entity : GameObject, IAssetSerializable
                 AddComponent(component);
     }
     
-    public event Action<Component> OnComponentAdded;
-    public event Action<Component> OnComponentRemoved;
+    public event Action<Component>? OnComponentAdded;
+    public event Action<Component>? OnComponentRemoved;
 }

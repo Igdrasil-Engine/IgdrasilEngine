@@ -18,7 +18,7 @@ public abstract class AbstractBoxCollider3D : RectBVH3DTransform<AbstractBoxColl
     private Vector3 _center = Vector3.Zero;
     private Vector3 _scale = Vector3.One;
     private Vector3 _position = Vector3.Zero;
-    private Quaternion _rotation;
+    private Quaternion _rotation = Quaternion.Identity;
 
     public GameEvent<Hit3D> OnCollision;
 

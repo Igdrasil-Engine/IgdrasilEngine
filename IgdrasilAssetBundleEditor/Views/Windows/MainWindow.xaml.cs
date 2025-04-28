@@ -95,10 +95,10 @@ namespace IgdrasilAssetBundleEditor.Views.Windows
             var scene = new Scene();
             scene.Systems.Add(new Renderer());
             var cameraCollection = new Collection();
-            cameraCollection.Systems.Add(new Camera());
+            cameraCollection.Systems.Add(new CameraProcessor());
             var camera = new Entity { Name = "Main Camera" };
             camera.AddComponent(new Transform());
-            camera.AddComponent(new CameraState
+            camera.AddComponent(new Camera
             {
                 Viewport = new Viewport(CameraProjections.Orthographic,
                     new Vector2I(1280, 720), 1, -10, 10)

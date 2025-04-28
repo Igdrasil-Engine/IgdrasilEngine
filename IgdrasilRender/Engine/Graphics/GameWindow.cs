@@ -37,6 +37,7 @@ public class GameWindow
                 _pipeline = pipeline.Invoke(Igdrasil.GraphicsLoadersWritable);
                 Igdrasil.Logger.Info($"Render Engine: {_engine}");
             }
+            else Igdrasil.Logger.Info($"Render Engine not found: {_engine}");
 
             if (_loaded) OnLoadCall();
             Igdrasil.Logger.Info("Render engine changed!");

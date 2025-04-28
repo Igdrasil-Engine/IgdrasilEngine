@@ -6,7 +6,7 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Utils.BVH.Rect;
 
-public class RectBVH2D<T> where T : RectBVH2DTransform<T>
+public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T>
 {
     private readonly Stack<Node> _stack = new();
     private readonly Branch _root;

@@ -19,6 +19,7 @@ public static class SceneManager
         if (Igdrasil.Window == null)
             throw new NullReferenceException("Engine not initialized!");
         Igdrasil.Window.OnRender += Render;
+        Igdrasil.OnUpdate += delta => Current?.Update(delta);
         Igdrasil.OnClose += Clear;
         _logger = Igdrasil.GetLogger("Scene Manager");
     }
@@ -31,7 +32,7 @@ public static class SceneManager
         {
             var transform = camera.GetComponent<Transform>();
             if (transform == null) return;
-            foreach (var state in camera.GetComponents<CameraState>())
+            foreach (var state in camera.GetComponents<Camera>())
             {
                 context.ClearColor(state.BackgroundColor);
                 var viewport = state.Viewport;
