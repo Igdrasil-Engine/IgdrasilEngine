@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Collections.Concurrent;
+using System.Text;
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
@@ -6,8 +7,7 @@ namespace IgdrasilEngine.Engine.Runtime.Task;
 
 public static class TaskManager
 {
-    
-    private static readonly Queue<ITask> WorkerWaitlist = new();
+    private static readonly List<ITask> TaskList = [];
     private static readonly Queue<ITask> RenderWaitlist = new();
     private static readonly List<ITask> RenderTasks = [];
     
@@ -19,7 +19,11 @@ public static class TaskManager
         Igdrasil.Logger.Info("Task Manager initialized!");
     }
 
-    public static void AddTask(ITask task) => ThreadPool.QueueUserWorkItem(RunTask, task);
+    public static void AddTask(ITask task)
+    {
+        lock (TaskList) TaskList.Add(task);
+        ThreadPool.QueueUserWorkItem(RunTask, task);
+    }
 
     private static void RunTask(object? state)
     {
@@ -32,6 +36,7 @@ public static class TaskManager
         try
         {
             task.Execute();
+            lock (TaskList) TaskList.Remove(task);
         }
         catch (Exception e)
         {
@@ -54,14 +59,24 @@ public static class TaskManager
 
     public static void WaitAll()
     {
-        while (WorkerWaitlist.Count > 0)
+        bool condition;
+        lock (TaskList) condition = TaskList.Count > 0;
+        while (condition)
+        {
             Thread.Sleep(1);
+            lock (TaskList) condition = TaskList.Count > 0;
+        }
     }
 
     public static void Wait()
     {
-        while (WorkerWaitlist.Any(task => task.NeedWait))
+        bool condition;
+        lock (TaskList) condition = TaskList.Any(task => task.NeedWait);
+        while (condition)
+        {
             Thread.Sleep(1);
+            lock (TaskList) condition = TaskList.Any(task => task.NeedWait);
+        }
     }
 
     public static void RenderUpdate()
