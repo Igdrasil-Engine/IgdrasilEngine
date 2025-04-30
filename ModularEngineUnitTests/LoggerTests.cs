@@ -15,7 +15,7 @@ public class Tests
     [Test]
     public void TestLogger()
     {
-        Igdrasil.InitializeWindow(WindowOptions.Default, 8);
+        Igdrasil.InitializeWindow(WindowOptions.Default);
         Igdrasil.Start();
     }
 }

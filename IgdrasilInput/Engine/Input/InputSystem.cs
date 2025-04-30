@@ -51,10 +51,10 @@ public class InputSystem : GameObject
             _context = Igdrasil.Window.Window.CreateInput();
             _context.ConnectionChanged += OnConnectionChanged;
         };
+        Igdrasil.OnUpdate += UpdateSystem;
         _logger = Igdrasil.GetLogger("Input System");
     }
-
-    internal static void UpdateSystem() => Update?.Invoke();
+    private static void UpdateSystem(float dt) => Update?.Invoke();
 
     private static void OnConnectionChanged(IInputDevice device, bool connected)
     {

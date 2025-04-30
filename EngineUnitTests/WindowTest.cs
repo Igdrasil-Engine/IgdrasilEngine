@@ -11,7 +11,7 @@ public class WindowTest
     public void StartGameTest()
     {  
         var scene = new Scene();
-        Igdrasil.InitializeWindow(WindowOptions.Default, 8);
+        Igdrasil.InitializeWindow(WindowOptions.Default);
         SceneManager.Initialize();
         SceneManager.Add("scene", scene);
         SceneManager.Load("scene");

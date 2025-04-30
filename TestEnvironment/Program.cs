@@ -12,7 +12,7 @@ using Silk.NET.OpenGL;
 using TestEnvironment;
 
 OpenGL.Initialize();
-Igdrasil.InitializeWindow(WindowOptions.Default, 8);
+Igdrasil.InitializeWindow(WindowOptions.Default);
 Igdrasil.LoadShader("Unlit", [
     new ShaderScript(
         ShaderType.VertexShader, 
@@ -62,18 +62,18 @@ var camera = new Entity();
 camera.AddComponent(new Transform());
 camera.AddComponent(new Camera
 {
-    Viewport = new Viewport(CameraProjections.Orthographic, new Vector2I(1280, 720), 10, 0.1f, 100)
+    Viewport = new Viewport(CameraProjections.Perspective, new Vector2I(1280, 720), 1, 0.1f, 100)
 });
 cameraCollection.Entities.Add(camera);
 
 scene.Collections.Add("camera", cameraCollection);
 scene.Systems.Add(new Renderer());
-scene.Systems.Add(new Rotor());
+// scene.Systems.Add(new Rotor());
 
 var entity = new Entity();
 entity.AddComponent(new Transform
 {
-    Position = new Vector3(0.1f, 0.1f, 0.5f)
+    Position = new Vector3(0.1f, 0.1f, 1f)
 });
 entity.AddComponent(new SingleMaterialRenderData
 {
@@ -87,7 +87,7 @@ scene.Entities.Add(entity);
 entity = new Entity();
 entity.AddComponent(new Transform
 {
-    Position = new Vector3(2f, 2f, 1.5f)
+    Position = new Vector3(2f, 2f, 2f)
 });
 entity.AddComponent(new SingleMaterialRenderData
 {

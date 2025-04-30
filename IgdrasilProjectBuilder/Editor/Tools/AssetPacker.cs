@@ -33,9 +33,9 @@ public class AssetPacker
     public static bool CompileShaders = true;
     public static bool PackCode = false;
     
-    public static Guid? PackAssets(string directory, IAssetBundleSerializer serializer)
+    public static bool PackAssets(string directory, IAssetBundleSerializer serializer)
     {
-        if (!Directory.Exists(directory)) return null;
+        if (!Directory.Exists(directory)) return false;
         Buffer.Clear();
 
         IWindow? window = null;
@@ -65,8 +65,7 @@ public class AssetPacker
                 rel.Replace(Path.GetExtension(path), ""), 
                 name));
         }
-        var registryGuid = Guid.Empty;
-        PackInBundle(registry, registryGuid);
+        PackInBundle(registry, Guid.Empty);
         foreach (var (name, bundle) in Buffer)
             File.WriteAllBytes($"{directory}/{name}.bin", serializer.Serialize(bundle));
         
@@ -76,7 +75,8 @@ public class AssetPacker
             window?.Close();
             window?.Dispose();
         }
-        return registryGuid;
+
+        return true;
     }
 
     private static void PackInBundle(object data, Guid guid)
@@ -238,7 +238,7 @@ public class AssetPacker
         };
     }
     
-    public static Guid LoadAssets()
+    public static void LoadAssets()
     {
         var obj = typeof(IgdrasilStaticLoader)
             .GetField("Bundle", MemberType.NonPublicStatic)?.GetValue(null);
@@ -268,9 +268,7 @@ public class AssetPacker
                 rel.Replace(Path.GetExtension(path), ""), 
                 name));
         }
-        var registryGuid = Guid.NewGuid();
-        assetBundle.Serialize(registryGuid, registry);
-        return registryGuid;
+        assetBundle.Serialize(Guid.Empty, registry);
     }
     
     

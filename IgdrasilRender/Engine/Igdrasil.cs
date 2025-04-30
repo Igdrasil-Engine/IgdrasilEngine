@@ -41,14 +41,14 @@ public static class Igdrasil
     
     public static ILogger GetLogger(string tag) => LoggerFactory.CreateLogger(tag, LoggingContext);
 
-    public static void InitializeWindow(WindowOptions options, int threads)
+    public static void InitializeWindow(WindowOptions options)
     {
         Window = new GameWindow(options);
-        InitializeWithoutWindow(threads);
+        InitializeWithoutWindow();
         Logger.Info("Window initialized!");
     }
 
-    public static void InitializeWithoutWindow(int threads)
+    public static void InitializeWithoutWindow()
     {
         TaskManager.Initialize();
     }

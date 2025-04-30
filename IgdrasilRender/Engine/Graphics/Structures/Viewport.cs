@@ -157,7 +157,12 @@ public class Viewport
     public void CalculateViewTransform()
     {
         if (_projection == null) return; 
-        _wtv = _projection.ComputeTransform(View);
+        _wtv = _projection.ComputeTransform(View) * new Matrix4x4(
+            1,  0,  0,  0,
+            0,  -1, 0,  0,
+            0,  0,  1,  0,
+            0,  0,  0,  1
+        );
     }
 
     public virtual void Start()

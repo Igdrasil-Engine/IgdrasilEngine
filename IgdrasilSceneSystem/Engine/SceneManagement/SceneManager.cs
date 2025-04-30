@@ -1,5 +1,6 @@
 ﻿
 using IgdrasilEngine.Engine.Graphics.Core;
+using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Utils.Logging;
@@ -13,6 +14,9 @@ public static class SceneManager
     public static string? CurrentName { get; private set; }
     private static readonly Dictionary<string, Scene> Scenes = new();
     private static readonly AssetBundle CopyBuffer = [];
+    
+    public static void AddAssetLoader() => 
+        IgdrasilStaticLoader.AddAssetLoader((AssetRegistry.Item item, Scene scene) => Add(item.Name, scene));
 
     public static void Initialize()
     {
