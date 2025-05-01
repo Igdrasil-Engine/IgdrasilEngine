@@ -9,6 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\IgdrasilAudio\IgdrasilAudio.csproj" />
       <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
       <ProjectReference Include="..\IgdrasilCompute\IgdrasilCompute.csproj" />
       <ProjectReference Include="..\IgdrasilInput\IgdrasilInput.csproj" />

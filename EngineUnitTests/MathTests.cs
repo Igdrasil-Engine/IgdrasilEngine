@@ -28,4 +28,10 @@ public class MathTests
             } 
         });
     }
+
+    [Test]
+    public void SimpleMath()
+    {
+        
+    }
 }

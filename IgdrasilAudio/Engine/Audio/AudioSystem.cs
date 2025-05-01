@@ -5,8 +5,6 @@ namespace IgdrasilEngine.Engine.Audio;
 
 internal static unsafe class AudioSystem
 {
-    // FLAC AND OGG (VORBIS AND OPUS) SUPPORT IN PRIORITY
-    // MP3 AND AAC SUCKS
     
     private static readonly AL Al;
     private static readonly ALContext Context;

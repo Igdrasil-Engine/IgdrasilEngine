@@ -76,14 +76,14 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                 var pos = queue.Dequeue();
                 for (var i = 0; i < 4; i++)
                 {
-                    var b = (i & 2) == 2;
-                    var b0 = (i & 1) == 1 ^ b;
+                    var bx = (i & 2) == 2;
+                    var by = (i & 1) == 1 ^ bx;
                     var p = new Vector3(
-                        (pos.X + (b ? 0 : 1) - 0.5f) * _tilemap.GridSize.X,
-                        (pos.Y + (b0 ? 0 : 1) - 0.5f) * _tilemap.GridSize.Y,
+                        (pos.X + (bx ? 0 : 1) - 0.5f) * _tilemap.GridSize.X,
+                        (pos.Y + (by ? 0 : 1) - 0.5f) * _tilemap.GridSize.Y,
                         pos.Z
                     );
-                    var tp = new Vector3(state.Transform * new Vector4(p.X, p.Y, p.Z + pos.Z, 1));
+                    var tp = new Vector3(state.Transform * new Vector4(p));
                     tp = viewport.WorldToView(tp);
                     if (outside
                         && viewport.View.Min.X - 1 <= tp.X
@@ -93,8 +93,8 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                     var shift = i * 4;
                     _data[shift] = p.X;
                     _data[shift + 1] = p.Y;
-                    _data[shift + 2] = b ? tile.UV.Min.X : tile.UV.Max.X;
-                    _data[shift + 3] = b0 ? tile.UV.Min.Y : tile.UV.Max.Y;
+                    _data[shift + 2] = bx ? tile.UV.Min.X : tile.UV.Max.X;
+                    _data[shift + 3] = by ? tile.UV.Min.Y : tile.UV.Max.Y;
                 }
 
                 if (outside) continue;
