@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Audio.Codecs.Writers;
+﻿namespace IgdrasilEngine.Engine.Audio.Codecs.Flac;
 
 public class FlacFileWriter : Stream
 {

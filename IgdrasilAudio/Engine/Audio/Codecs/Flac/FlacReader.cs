@@ -2,29 +2,29 @@
 using IgdrasilEngine.Engine.Utils;
 using NAudio.Wave;
 
-namespace IgdrasilEngine.Engine.Audio.Codecs.Readers;
+namespace IgdrasilEngine.Engine.Audio.Codecs.Flac;
 
-public class FlacReader : WaveStream, ISampleProvider, IWaveProvider
+public class FlacReader : WaveStream
 {
+    private readonly Stream _stream;
     private const uint Header = 0x664C6143;
     private ushort _minBlockSize;
     private ushort _maxBlockSize;
     private uint _minFrameSize;
     private uint _maxFrameSize;
-    private uint _sampleRate;
-    private byte _channels;
-    private byte _bitDepth;
-    private ulong _sampleCount;
+    private long _sampleCount;
     private byte[] _checkSum;
     private (ulong, ulong, ushort)[] _seekTable;
     private readonly Dictionary<string, string> _fields = new();
-    
+    private WaveFormat _format;
+    private FlacFrame _frame;
     public string Vendor { get; private set; } = "Unknown";
     public IReadOnlyDictionary<string, string> Fields => _fields;
-    
-    public FlacReader(Stream inStream, bool leaveOpen = true)
+
+    public FlacReader(Stream stream, bool leaveOpen = true)
     {
-        using var reader = new BinaryReaderWithEndians(inStream, Encoding.UTF8, leaveOpen);
+        _stream = stream;
+        using var reader = new BinaryReaderWithEndians(stream, Encoding.UTF8, leaveOpen);
         if (reader.ReadUInt32BE() != Header)
             throw new InvalidDataException("Stream is not a FLAC audio file!");
         uint block;
@@ -42,10 +42,11 @@ public class FlacReader : WaveStream, ISampleProvider, IWaveProvider
                     _minFrameSize = BitConverter.ToUInt32(reader.ReadBytesBE(3).Append<byte>(0).ToArray());
                     _maxFrameSize = BitConverter.ToUInt32(reader.ReadBytesBE(3).Append<byte>(0).ToArray());
                     var bits = reader.ReadUInt64BE();
-                    _sampleRate = (uint)((bits & 0xFF_FF_F0_00_00_00_00_00) >> 44);
-                    _channels = (byte)((bits & 0xE_00_00_00_00_00) >> 41);
-                    _bitDepth = (byte)((bits & 0x1_F0_00_00_00_00) >> 36);
-                    _sampleCount = bits & 0xF_FF_FF_FF_FF;
+                    var sampleRate = (int)((bits & 0xFF_FF_F0_00_00_00_00_00) >> 44);
+                    var channels = (byte)(1 + ((bits & 0xE_00_00_00_00_00) >> 41));
+                    var bitsPerSample = (byte)(1 + ((bits & 0x1_F0_00_00_00_00) >> 36));
+                    _sampleCount = (long)(bits & 0xF_FF_FF_FF_FF);
+                    _format = new WaveFormat(sampleRate, bitsPerSample, channels);
                     _checkSum = reader.ReadBytes(16);
                     break;
                 }
@@ -59,8 +60,8 @@ public class FlacReader : WaveStream, ISampleProvider, IWaveProvider
                     _seekTable = new (ulong, ulong, ushort)[len / 18];
                     for (var i = 0; i < _seekTable.Length; i++)
                         _seekTable[i] = (
-                            reader.ReadUInt64BE(), 
-                            reader.ReadUInt64BE(), 
+                            reader.ReadUInt64BE(),
+                            reader.ReadUInt64BE(),
                             reader.ReadUInt16BE()
                         );
                     break;
@@ -75,6 +76,7 @@ public class FlacReader : WaveStream, ISampleProvider, IWaveProvider
                         var idx = field.IndexOf('=');
                         _fields.Add(field[..idx], idx == -1 ? "true" : field[(idx + 1)..]);
                     }
+
                     break;
                 }
                 case 127:
@@ -91,38 +93,18 @@ public class FlacReader : WaveStream, ISampleProvider, IWaveProvider
         } while ((block & 0x80000000) == 0);
     }
 
-    private void DecodeAudioFrame(BinaryReaderWithEndians reader)
-    {
-        // Header
-        var bits = reader.ReadUInt16BE();
-        if ((bits & 0xFF_F8) != 0xFF_F8)
-            throw new FormatException("Audio frame desynchronized!");
-        var blockingStrategy = (bits & 1) == 1;
-        bits = reader.ReadByte();
-        var blockBitCount = bits & 0xF0;
-        var sampleRate = bits & 0xF;
-        bits = reader.ReadByte();
-        var stereoSide = bits & 0xF;
-        var bitDepth = bits & 0xE;
-        var mandatory = bits & 1;
-        var frameNumber = reader.ReadByte();
-        var blockSize = reader.ReadByte();
-        var frameHeader = reader.ReadByte();
-        
-    }
-    
+
     public override int Read(byte[] buffer, int offset, int count)
     {
         throw new NotImplementedException();
     }
 
-    public int Read(float[] buffer, int offset, int count)
+
+    public override WaveFormat WaveFormat => _format;
+    public override long Length => _sampleCount * _format.BlockAlign;
+    public override long Position
     {
-        throw new NotImplementedException();
+        get => 0;
+        set => throw new NotSupportedException();
     }
-
-
-    public override WaveFormat WaveFormat { get; }
-    public override long Length { get; }
-    public override long Position { get; set; }
 }

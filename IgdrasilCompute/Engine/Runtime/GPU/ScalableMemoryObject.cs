@@ -6,13 +6,13 @@ namespace IgdrasilEngine.Engine.Runtime.GPU;
 public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
 {
     public ScalableArray<T> Data { get; }
-    public nint Pointer { get; private set; }
+    private nint _pointer;
 
     public ScalableMemoryObject(ScalableArray<T> array, MemFlags flags)
     {
         Data = array;
-        Data.OnResize += () => Resize(flags);
-        Resize(flags);
+        Data.OnResize += () => Resize(flags | MemFlags.CopyHostPtr);
+        Resize(flags | MemFlags.CopyHostPtr);
     }
     public ScalableMemoryObject(int startBatch, MemFlags flags, float scalingFactor = 2)
     {
@@ -23,11 +23,11 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
 
     private unsafe void Resize(MemFlags flags)
     {
-        if (Pointer != IntPtr.Zero)
-            ComputeManager.Cl.ReleaseMemObject(Pointer);
+        if (_pointer != IntPtr.Zero)
+            ComputeManager.Cl.ReleaseMemObject(_pointer);
         fixed (void* ptr = Data.Buffer)
         {
-            Pointer = ComputeManager.Cl.CreateBuffer(
+            _pointer = ComputeManager.Cl.CreateBuffer(
                 ComputeManager.Context,
                 flags,
                 (nuint)(sizeof(T) * Data.Buffer.Length),
@@ -35,7 +35,7 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
                 null
             );
         }
-        if (Pointer == IntPtr.Zero)
+        if (_pointer == IntPtr.Zero)
             throw new Exception("Error creating memory object.");
     }
     public unsafe void Read(uint offset, uint size)
@@ -44,7 +44,7 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
         {
             var errNum = ComputeManager.Cl.EnqueueReadBuffer(
                 ComputeManager.CommandQueue, 
-                Pointer, 
+                _pointer, 
                 true, 
                 (nuint)(offset * sizeof(T)), 
                 (nuint)(size * sizeof(T)), 
@@ -66,7 +66,7 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
         {
             var errNum = ComputeManager.Cl.EnqueueWriteBuffer(
                 ComputeManager.CommandQueue, 
-                Pointer, 
+                _pointer, 
                 true, 
                 (nuint)(offset * sizeof(T)), 
                 (nuint)(size * sizeof(T)), 
@@ -77,19 +77,18 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
             );
             if (errNum != (int) ErrorCodes.Success)
                 throw new Exception("Error writing buffer.");
-            
         }
     }
     public void Write() => Write(0, (uint)Data.Buffer.Length);
     public unsafe void GetProperty<T1>(MemInfo info, out T1 value) where T1 : unmanaged => 
         ComputeManager.Cl.GetMemObjectInfo(
-            Pointer, 
+            _pointer, 
             info, 
             (nuint)sizeof(T1),
             out value, 
             out _
         );
 
-    public void Dispose() => ComputeManager.Cl.ReleaseMemObject(Pointer);
-    IntPtr IPointable<IntPtr>.GetPointer() => Pointer;
+    public void Dispose() => ComputeManager.Cl.ReleaseMemObject(_pointer);
+    IntPtr IPointable<IntPtr>.GetPointer() => _pointer;
 }

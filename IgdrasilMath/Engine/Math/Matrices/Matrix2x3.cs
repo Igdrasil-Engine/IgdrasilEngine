@@ -1,18 +1,19 @@
+using System.Runtime.InteropServices;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math.Matrices;
 
-[Serializable]
+[StructLayout(LayoutKind.Sequential)]
 public struct Matrix2x3
 {
-	[SerializableField, ShowInInspector] public readonly float M11;
-	[SerializableField, ShowInInspector] public readonly float M12;
-	[SerializableField, ShowInInspector] public readonly float M21;
-	[SerializableField, ShowInInspector] public readonly float M22;
-	[SerializableField, ShowInInspector] public readonly float M31;
-	[SerializableField, ShowInInspector] public readonly float M32;
+	[SerializableField, ShowInInspector] public float M11;
+	[SerializableField, ShowInInspector] public float M12;
+	[SerializableField, ShowInInspector] public float M21;
+	[SerializableField, ShowInInspector] public float M22;
+	[SerializableField, ShowInInspector] public float M31;
+	[SerializableField, ShowInInspector] public float M32;
 
 	public Matrix2x3(
 		float m11, float m12, 

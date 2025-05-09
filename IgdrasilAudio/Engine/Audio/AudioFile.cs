@@ -1,5 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Audio.Codecs.Readers;
+using IgdrasilEngine.Engine.Audio.Codecs.Flac;
+using IgdrasilEngine.Engine.Audio.Codecs.Opus;
 using IgdrasilEngine.Engine.Audio.Codecs.Writers;
 using NAudio.Vorbis;
 using NAudio.Wave;

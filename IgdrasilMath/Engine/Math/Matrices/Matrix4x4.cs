@@ -1,28 +1,29 @@
+using System.Runtime.InteropServices;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math.Matrices;
 
-[Serializable]
+[StructLayout(LayoutKind.Sequential)]
 public struct Matrix4x4
 {
-	[SerializableField, ShowInInspector] public readonly float M11;
-	[SerializableField, ShowInInspector] public readonly float M12;
-	[SerializableField, ShowInInspector] public readonly float M13;
-	[SerializableField, ShowInInspector] public readonly float M14;
-	[SerializableField, ShowInInspector] public readonly float M21;
-	[SerializableField, ShowInInspector] public readonly float M22;
-	[SerializableField, ShowInInspector] public readonly float M23;
-	[SerializableField, ShowInInspector] public readonly float M24;
-	[SerializableField, ShowInInspector] public readonly float M31;
-	[SerializableField, ShowInInspector] public readonly float M32;
-	[SerializableField, ShowInInspector] public readonly float M33;
-	[SerializableField, ShowInInspector] public readonly float M34;
-	[SerializableField, ShowInInspector] public readonly float M41;
-	[SerializableField, ShowInInspector] public readonly float M42;
-	[SerializableField, ShowInInspector] public readonly float M43;
-	[SerializableField, ShowInInspector] public readonly float M44;
+	[SerializableField, ShowInInspector] public float M11;
+	[SerializableField, ShowInInspector] public float M12;
+	[SerializableField, ShowInInspector] public float M13;
+	[SerializableField, ShowInInspector] public float M14;
+	[SerializableField, ShowInInspector] public float M21;
+	[SerializableField, ShowInInspector] public float M22;
+	[SerializableField, ShowInInspector] public float M23;
+	[SerializableField, ShowInInspector] public float M24;
+	[SerializableField, ShowInInspector] public float M31;
+	[SerializableField, ShowInInspector] public float M32;
+	[SerializableField, ShowInInspector] public float M33;
+	[SerializableField, ShowInInspector] public float M34;
+	[SerializableField, ShowInInspector] public float M41;
+	[SerializableField, ShowInInspector] public float M42;
+	[SerializableField, ShowInInspector] public float M43;
+	[SerializableField, ShowInInspector] public float M44;
 
 	public Matrix4x4(
 		float m11, float m12, float m13, float m14, 
@@ -373,81 +374,78 @@ public struct Matrix4x4
 		    M31, M32, M33,
 		    M41, M42, M43
 	    ).Determinant;
-	    var det = M11 * a11 + M12 * a12 + M13 * a13 + M14 * a14;
-	    
-	    a11 /= det;
-	    a12 /= det;
-	    a13 /= det;
-	    a14 /= det;
 	    
 	    var a21 = -new Matrix3x3(
 		    M12, M13, M14,
 		    M32, M33, M34,
 		    M42, M43, M44
-	    ).Determinant / det;
+	    ).Determinant;
 	    var a22 = new Matrix3x3(
 		    M11, M13, M14, 
 		    M31, M33, M34, 
 		    M41, M43, M44
-	    ).Determinant / det;
+	    ).Determinant;
 	    var a23 = -new Matrix3x3(
 		    M11, M12, M14,
 		    M31, M32, M34,
 		    M41, M42, M44
-	    ).Determinant / det;
+	    ).Determinant;
 	    var a24 = new Matrix3x3(
 		    M11, M12, M13,
 		    M31, M32, M33,
 		    M41, M42, M43
-	    ).Determinant / det;
+	    ).Determinant;
 	    
 	    var a31 = new Matrix3x3(
 		    M12, M13, M14,
 		    M22, M23, M24,
 		    M42, M43, M44
-	    ).Determinant / det;
+	    ).Determinant;
 	    var a32 = -new Matrix3x3(
 		    M11, M13, M14, 
 		    M21, M23, M24, 
 		    M41, M43, M44
-	    ).Determinant / det;
+	    ).Determinant;
 	    var a33 = new Matrix3x3(
 		    M11, M12, M14,
 		    M21, M22, M24,
 		    M41, M42, M44
-	    ).Determinant / det;
+	    ).Determinant;
 	    var a34 = -new Matrix3x3(
 		    M11, M12, M13,
 		    M21, M22, M23,
 		    M41, M42, M43
-	    ).Determinant / det;
+	    ).Determinant;
 	    
 	    var a41 = -new Matrix3x3(
 		    M12, M13, M14,
 		    M22, M23, M24,
 		    M32, M33, M34
-	    ).Determinant / det;
+	    ).Determinant;
 	    var a42 = new Matrix3x3(
 		    M11, M13, M14, 
 		    M21, M23, M24, 
 		    M31, M33, M34
-	    ).Determinant / det;
+	    ).Determinant;
 	    var a43 = -new Matrix3x3(
 		    M11, M12, M14,
 		    M21, M22, M24,
 		    M31, M32, M34
-	    ).Determinant / det;
+	    ).Determinant;
 	    var a44 = new Matrix3x3(
 		    M11, M12, M13,
 		    M21, M22, M23,
 		    M31, M32, M33
-	    ).Determinant / det;
-	    
+	    ).Determinant;
+
+	    var det = M11 * a11 + M12 * a12 + M13 * a13 + M14 * a14;
+	    if (det == 0) return new Matrix4x4();
+	    var id = 1f / det; 
 	    return new Matrix4x4(
-		    a11, a21, a31, a41,
-		    a12, a22, a32, a42,
-		    a13, a23, a33, a43,
-		    a14, a24, a34, a44
+		    a11 * id, a21 * id, a31 * id, a41 * id,
+		    a12 * id, a22 * id, a32 * id, a42 * id,
+		    a13 * id, a23 * id, a33 * id, a43 * id,
+		    a14 * id, a24 * id, a34 * id, a44 * id
 	    );
     }
 

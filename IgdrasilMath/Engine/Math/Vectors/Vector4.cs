@@ -1,10 +1,11 @@
-﻿using IgdrasilEngine.Editor.Attributes;
+﻿using System.Runtime.InteropServices;
+using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Matrices;
 
 namespace IgdrasilEngine.Engine.Math.Vectors;
 
-[Serializable]
+[StructLayout(LayoutKind.Sequential)]
 public struct Vector4 : IEquatable<Vector4>
 {
     [SerializableField, ShowInInspector] public float X;

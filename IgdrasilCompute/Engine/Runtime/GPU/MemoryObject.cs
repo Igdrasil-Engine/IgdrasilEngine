@@ -12,7 +12,7 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
         {
             Pointer = ComputeManager.Cl.CreateBuffer(
                 ComputeManager.Context,
-                flags,
+                flags | MemFlags.CopyHostPtr,
                 (nuint)(sizeof(T) * buffer.Length),
                 ptr,
                 null

@@ -1,9 +1,10 @@
-﻿using IgdrasilEngine.Editor.Attributes;
+﻿using System.Runtime.InteropServices;
+using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 
 namespace IgdrasilEngine.Engine.Math.Vectors;
 
-[Serializable]
+[StructLayout(LayoutKind.Sequential)]
 public struct Vector3I
 {
     [SerializableField, ShowInInspector] public int X;

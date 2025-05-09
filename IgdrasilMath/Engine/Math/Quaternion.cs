@@ -1,9 +1,11 @@
-﻿using IgdrasilEngine.Editor.Attributes;
+﻿using System.Runtime.InteropServices;
+using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math;
 
+[StructLayout(LayoutKind.Sequential)]
 public struct Quaternion : IEquatable<Quaternion>
 {
     [SerializableField, ShowInInspector] public float X;

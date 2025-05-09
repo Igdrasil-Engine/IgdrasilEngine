@@ -1,6 +1,6 @@
 ﻿using NAudio.Wave;
 
-namespace IgdrasilEngine.Engine.Audio.Codecs.Readers;
+namespace IgdrasilEngine.Engine.Audio.Codecs.Opus;
 
 public class OpusReader : WaveStream, ISampleProvider, IWaveProvider
 {

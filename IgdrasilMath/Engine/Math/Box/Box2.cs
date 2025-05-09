@@ -1,10 +1,11 @@
-﻿using IgdrasilEngine.Editor.Attributes;
+﻿using System.Runtime.InteropServices;
+using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math.Box;
 
-[Serializable]
+[StructLayout(LayoutKind.Sequential)]
 public struct Box2
 {
     [SerializableField, ShowInInspector] public Vector2 Min;
