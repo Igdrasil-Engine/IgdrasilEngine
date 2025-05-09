@@ -110,7 +110,8 @@ using TestEnvironment;
 // SceneManager.Load("test");
 // Igdrasil.Start(false, false);
 
-var engine = new PathTracingEngine(16, 
+var engine = new PathTracingEngine(4, 
+    new SamplingShader("", "return 10;"),
     new SamplingShader(
         """
         float3 normal = computeNormal(hitPoint, geometry);
@@ -119,8 +120,26 @@ var engine = new PathTracingEngine(16,
             (float)((seed >> 8) & 0xFF) / 0xFF - 0.5f,
             (float)((seed >> 16) & 0xFF) / 0xFF - 0.5f
         );
+        dir *= -dot(normal, dir) * dot(normal, ray.direction);
         dir = normalize(dir);
-        dir *= dot(normal, dir);
+        //printf("dir(%f %f %f)\n", dir.x, dir.y, dir.z);
+        struct Ray newRay;
+        newRay.origin = hitPoint + dir * 0.01f;
+        newRay.direction = dir;
+        return newRay;
+        """,
+        "return color * (float4)(1.0f, 0.7f, 0.0f, 1.0f);"
+    ),
+    new SamplingShader(
+        """
+        float3 normal = computeNormal(hitPoint, geometry);
+        float3 dir = (float3)(
+            (float)(seed & 0xFF) / 0xFF - 0.5f,
+            (float)((seed >> 8) & 0xFF) / 0xFF - 0.5f,
+            (float)((seed >> 16) & 0xFF) / 0xFF - 0.5f
+        );
+        dir *= -dot(normal, dir) * dot(normal, ray.direction);
+        dir = normalize(dir);
         //printf("dir(%f %f %f)\n", dir.x, dir.y, dir.z);
         struct Ray newRay;
         newRay.origin = hitPoint + dir * 0.01f;
@@ -128,33 +147,32 @@ var engine = new PathTracingEngine(16,
         return newRay;
         """,
         "return color;"
-    ),
-    new SamplingShader("", "return (float4)(10.0f, 7.0f, 0.0f, 10.0f);")
+    )
 )
 {
-    Samples = 1024,
+    Samples = 4096,
     Exposure = 1
 };
 Matrix4x4.Translate(ref engine.CameraTransform, Vector3.Back * 5);
 var scene = new RenderScene();
-scene.AddGeometry(0, 1, new Matrix4x4(
+scene.AddGeometry(0, 0, new Matrix4x4(
     1,  0,  0,  1,
     0,  1,  0,  3,
     0,  0,  1, -2,
     0,  0,  0,  1
 ), "Light");
-scene.AddGeometry(0, 0, new Matrix4x4(
-    1,  0,  0,  0,
+scene.AddGeometry(0, 1, new Matrix4x4(
     0,  1,  0,  0,
+    1,  0,  0,  0,
     0,  0,  1,  0,
     0,  0,  0,  1
 ), "Item");
-// scene.AddGeometry(0, 0, new Matrix4x4(
-//     10f,  0,  0,  0,
-//     0,  10f,  0,  0,
-//     0,  0,  10f,  0,
-//     0,  0,  0,  1
-// ), "Box");
+scene.AddGeometry(0, 2, new Matrix4x4(
+    4,  0,  0,   0,
+    0,  4,  0,   2,
+    0,  0,  4,  -2,
+    0,  0,  0,   1
+), "Box");
 scene.UpdateBuffers();
 var stream = File.OpenWrite("test.png");
 engine.Render(scene).SavePng(stream);

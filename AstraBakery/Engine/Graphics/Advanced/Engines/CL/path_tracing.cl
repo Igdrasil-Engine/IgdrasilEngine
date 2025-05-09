@@ -156,7 +156,6 @@ bool intersect(
                 t = (-b + sq) * 0.5f; 
                 if (t < 0) return false; // No intersection
             }
-
             float3 pt = rayOrigin.xyz + t * rayDirection.xyz;
             float4 wpt = mul(geometry.transform, pt, 1.0f); // Transform hit point to world space
             hitPoint[0] = wpt.xyz / wpt.w; // Transform hit point back to world space
@@ -407,22 +406,24 @@ uint tracePath(
 ) {
     for (uint i = 0; i < maxBounces; i++) {
         seed = rehash(seed, i);
-        float3 hitPoint[1];
         uint geometryIndex = -1;
         float dst = 1e5;
+        float3 minHitPoint[1];
+        float3 hitPoint[1];
         for (uint j = 0; j < geometryCount; j++)
-            if (intersect(ray, geometries[j], hitPoint) && dst < length(hitPoint[0] - ray.origin)) {
+            if (intersect(ray, geometries[j], hitPoint) && dst > length(hitPoint[0] - ray.origin)) {
                 dst = length(hitPoint[0] - ray.origin); // Update distance to hit point
                 geometryIndex = j;
+                minHitPoint[0] = hitPoint[0];
             }
 
         if (geometryIndex == -1) {
             return i; // No intersection, return number of bounces
         }
         struct Geometry geometry = geometries[geometryIndex];
-        ray = sampleRay(hitPoint[0], geometry, ray, seed);
+        ray = sampleRay(minHitPoint[0], geometry, ray, seed);
         struct HitRecord hitRecord;
-        hitRecord.point = hitPoint[0];
+        hitRecord.point = minHitPoint[0];
         hitRecord.ray = ray;
         hitRecord.geometry_id = geometryIndex;
         hitRecords[i] = hitRecord; // Store hit record

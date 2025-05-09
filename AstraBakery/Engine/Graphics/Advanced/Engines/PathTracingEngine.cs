@@ -90,6 +90,7 @@ public class PathTracingEngine : IRenderEngine
         _clearKernel.SetArgument(0, _imageData);
         _clearKernel.Run([width, height, 4], [1, 1, 1]);
         
+        _logger.Info("Rendering...");
         _renderKernel.SetArgument(0, scene.Geometry);
         _renderKernel.SetArgument(1, scene.Geometry.Data.Count);
         _renderKernel.SetArgument(2, _imageData);
@@ -98,22 +99,20 @@ public class PathTracingEngine : IRenderEngine
         _renderKernel.SetArgument(6, Samples);
         _renderKernel.SetArgument(7, BackgroundColor);
         var random = new Random(Seed);
-        var time = DateTime.Now;
         for (var i = 0; i < Samples; i++)
         {
-            if (DateTime.Now.Subtract(time).TotalMilliseconds > 500)
-            {
-                _logger.Debug("Iteration: {0}", i);
-                time = DateTime.Now;
-            }
             _renderKernel.SetArgument(3, random.NextUInt());
             _renderKernel.Run([width, height], [1, 1]);
         }
-        _logger.Debug("Iteration: {0}", Samples);
+        _renderKernel.Wait();
+        _logger.Info("Rendering completed!");
+        _logger.Info("Drawing image...");
         _drawKernel.SetArgument(0, _imageData);
         _drawKernel.SetArgument(1, _image);
         _drawKernel.SetArgument(2, Exposure);
         _drawKernel.Run([width, height], [1, 1]);
+        _drawKernel.Wait();
+        _logger.Info("Drawing completed!");
         
         _image.Read(_bytes, [0, 0, 0], [width, height, 1], width * 4, 0);
         return new RawImage(

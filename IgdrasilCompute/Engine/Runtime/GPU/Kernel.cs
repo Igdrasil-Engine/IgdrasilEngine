@@ -60,4 +60,6 @@ public class Kernel : IDisposable, IPointable<nint>
 
     public void Dispose() => ComputeManager.Cl.ReleaseContext(Pointer);
     IntPtr IPointable<IntPtr>.GetPointer() => Pointer;
+
+    public void Wait() => ComputeManager.Cl.Finish(ComputeManager.CommandQueue);
 }
