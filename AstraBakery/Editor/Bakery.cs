@@ -1,5 +1,4 @@
-﻿using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Graphics.Advanced;
+﻿using IgdrasilEngine.Engine.Graphics.Advanced;
 using IgdrasilEngine.Engine.Graphics.Structures;
 
 namespace IgdrasilEngine.Editor;

@@ -1,6 +1,7 @@
 ﻿using System.Net.Http.Headers;
 using System.Text;
 using System.Web;
+using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Core;
@@ -8,6 +9,7 @@ using IgdrasilEngine.Engine.Graphics.Loaders;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.Runtime.Task;
+using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Logging;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
@@ -37,6 +39,8 @@ public static class Igdrasil
             $"logs/{DateTime.Now:dd-MM-yyyy HH_mm_ss}.log", 
             FileMode.CreateNew, FileAccess.Write
         )));
+        ResourceHelper.Logger = Logger;
+        AbstractGameEvent.Logger = Logger;
     }
     
     public static ILogger GetLogger(string tag) => LoggerFactory.CreateLogger(tag, LoggingContext);

@@ -15,7 +15,7 @@
     </ItemGroup>
     
     <ItemGroup>
-      <EmbeddedResource Include="Engine\Graphics\Advanced\Engines\CL\photon_tracing.cl" />
+      <EmbeddedResource Include="Engine\Graphics\Advanced\Engines\CL\ray_tracing.cl" />
       <None Remove="Engine\Graphics\Advanced\Engines\CL\path_tracing.cl" />
       <EmbeddedResource Include="Engine\Graphics\Advanced\Engines\CL\path_tracing.cl" />
     </ItemGroup>

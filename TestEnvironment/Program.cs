@@ -1,19 +1,7 @@
-﻿using IgdrasilEngine.Engine;
-using IgdrasilEngine.Engine.Audio.Codecs.Flac;
-using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Graphics.Advanced;
+﻿using IgdrasilEngine.Engine.Graphics.Advanced;
 using IgdrasilEngine.Engine.Graphics.Advanced.Engines;
-using IgdrasilEngine.Engine.Graphics.Drawables;
-using IgdrasilEngine.Engine.Graphics.Projections;
-using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Render.Components;
-using IgdrasilEngine.Engine.Render.Systems;
-using IgdrasilEngine.Engine.SceneManagement;
-using Silk.NET.OpenGL;
-using TestEnvironment;
 
 // using var stream = File.OpenRead(@"D:\Projects\C#Projects\IgdrasilEngine\EngineUnitTests\TestData\Audio\vine-boom.flac");
 // using var reader = new FlacReader(stream, false);
@@ -110,8 +98,17 @@ using TestEnvironment;
 // SceneManager.Load("test");
 // Igdrasil.Start(false, false);
 
-var engine = new PathTracingEngine(4, 
-    new SamplingShader("", "return 10;"),
+var engine = new RayTracingEngine(4, 
+    new SamplingShader(
+        "", 
+        """
+        return (float4)(
+            properties[geometry.property_shift],
+            properties[geometry.property_shift + 1],
+            properties[geometry.property_shift + 2],
+            properties[geometry.property_shift + 3]
+        );
+        """),
     new SamplingShader(
         """
         float3 normal = computeNormal(hitPoint, geometry);
@@ -128,51 +125,43 @@ var engine = new PathTracingEngine(4,
         newRay.direction = dir;
         return newRay;
         """,
-        "return color * (float4)(1.0f, 0.7f, 0.0f, 1.0f);"
-    ),
-    new SamplingShader(
         """
-        float3 normal = computeNormal(hitPoint, geometry);
-        float3 dir = (float3)(
-            (float)(seed & 0xFF) / 0xFF - 0.5f,
-            (float)((seed >> 8) & 0xFF) / 0xFF - 0.5f,
-            (float)((seed >> 16) & 0xFF) / 0xFF - 0.5f
+        float4 matColor = (float4)(
+            properties[geometry.property_shift],
+            properties[geometry.property_shift + 1],
+            properties[geometry.property_shift + 2],
+            properties[geometry.property_shift + 3]
         );
-        dir *= -dot(normal, dir) * dot(normal, ray.direction);
-        dir = normalize(dir);
-        //printf("dir(%f %f %f)\n", dir.x, dir.y, dir.z);
-        struct Ray newRay;
-        newRay.origin = hitPoint + dir * 0.01f;
-        newRay.direction = dir;
-        return newRay;
-        """,
-        "return color;"
+        return color * matColor * 0.97f;
+        """
     )
 )
 {
-    Samples = 4096,
-    Exposure = 1
+    Samples = 1024,
+    Exposure = 3
 };
 Matrix4x4.Translate(ref engine.CameraTransform, Vector3.Back * 5);
 var scene = new RenderScene();
-scene.AddGeometry(0, 0, new Matrix4x4(
+scene.MarkAsLight(scene.AddGeometry(0, 0, 0, new Matrix4x4(
     1,  0,  0,  1,
     0,  1,  0,  3,
     0,  0,  1, -2,
     0,  0,  0,  1
-), "Light");
-scene.AddGeometry(0, 1, new Matrix4x4(
+), "Light"));
+scene.AddGeometry(0, 1, 4, new Matrix4x4(
     0,  1,  0,  0,
     1,  0,  0,  0,
     0,  0,  1,  0,
     0,  0,  0,  1
 ), "Item");
-scene.AddGeometry(0, 2, new Matrix4x4(
+scene.AddGeometry(0, 1, 0, new Matrix4x4(
     4,  0,  0,   0,
     0,  4,  0,   2,
     0,  0,  4,  -2,
     0,  0,  0,   1
 ), "Box");
+scene.AddProperties(1, 1, 1, 1);
+scene.AddProperties(1, 0.7f, 0, 1);
 scene.UpdateBuffers();
 var stream = File.OpenWrite("test.png");
 engine.Render(scene).SavePng(stream);

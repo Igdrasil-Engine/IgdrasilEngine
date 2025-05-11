@@ -22,7 +22,7 @@ public class ComputeImage<T> : IDisposable, IPointable<nint> where T : unmanaged
         fixed (T* ptr = data)
         {
             Pointer = ComputeManager.Cl.CreateImage(ComputeManager.Context,
-                flags,
+                flags | MemFlags.CopyHostPtr,
                 format,
                 description,
                 ptr,

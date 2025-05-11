@@ -125,7 +125,7 @@ public class AssetPacker
             }
             case "audio":
             {
-                var image = new AudioFile(path);
+                var image = AudioFile.Decode(path);
                 var codec = Enum.Parse<AudioAsset.Codec>((properties["Codec"] as YamlScalarNode)?.Value!);
                 
                 return new AudioAsset(image, codec, codec =>

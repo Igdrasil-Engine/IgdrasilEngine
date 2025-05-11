@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.Math.Vectors;
+﻿using FFMpegCore;
+using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenAL;
 
 namespace IgdrasilEngine.Engine.Audio;
@@ -19,6 +20,11 @@ internal static unsafe class AudioSystem
     {
         Al = AL.GetApi();
         Context = ALContext.GetApi();
+        GlobalFFOptions.Configure(new FFOptions
+        {
+            BinaryFolder = $"{Directory.GetCurrentDirectory()}/libs",
+            WorkingDirectory = Directory.GetCurrentDirectory()
+        });
     }
 
     // Device management

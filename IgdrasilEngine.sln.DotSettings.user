@@ -288,14 +288,23 @@
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\silk.net.opencl\2.21.0\lib\net5.0\Silk.NET.OpenCL.dll" /&gt;&#xD;
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\moonsharp.debugger\2.0.0\lib\net40-client\MoonSharp.RemoteDebugger.dll" /&gt;&#xD;
 &lt;/AssemblyExplorer&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=45dfb58f_002D30f5_002D4ab8_002D9e89_002D82aa0ed012c2/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CompressionTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+	
+	
+	
+	
+	
+	
+	
+	
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=90353958_002Da2c9_002D43c5_002D86af_002D285d3e888ba2/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="ImageCodecTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.CompressionTests&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.MathTests.QuaternionTest&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.MathTests.SimpleMath&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.AudioCodecTests.FlacReaderTest&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.ImageCodecTests&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	
+	
+	
+	
 	
 	
 	

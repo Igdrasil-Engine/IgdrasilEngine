@@ -11,9 +11,11 @@
 
     <ItemGroup>
       <Folder Include="Engine\Exceptions\" />
+      <Folder Include="libs\ffmpeg\" />
     </ItemGroup>
     
     <ItemGroup>
+        <PackageReference Include="FFMpegCore" Version="5.2.0" />
         <PackageReference Include="NAudio" Version="2.2.1" />
         <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
         <PackageReference Include="Silk.NET.OpenAL" Version="2.21.0" />
@@ -21,6 +23,18 @@
     
     <ItemGroup>
         <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+    </ItemGroup>
+    
+    <ItemGroup>
+      <None Update="libs\ffmpeg\ffmpeg.exe">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="libs\ffmpeg\ffplay.exe">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="libs\ffmpeg\ffprobe.exe">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
     </ItemGroup>
 
 </Project>

@@ -1,8 +1,6 @@
-﻿using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Audio.Codecs.Flac;
-using IgdrasilEngine.Engine.Audio.Codecs.Opus;
-using IgdrasilEngine.Engine.Audio.Codecs.Writers;
-using NAudio.Vorbis;
+﻿using FFMpegCore;
+using FFMpegCore.Pipes;
+using IgdrasilEngine.Engine.Attributes;
 using NAudio.Wave;
 using Silk.NET.OpenAL;
 
@@ -10,11 +8,18 @@ namespace IgdrasilEngine.Engine.Audio;
 
 public struct AudioFile
 {
-    // TODO:
-    // FLAC AND OGG (VORBIS AND OPUS) SUPPORT IN PRIORITY
-    // MP3 AND AAC SUCKS
-
-    public static AudioFile? DecodeWav(Stream data)
+    private static MemoryStream ConvertAudio(Stream input, string codec)
+    {
+        var output = new  MemoryStream();
+        FFMpegArguments
+            .FromPipeInput(new StreamPipeSource(input))
+            .OutputToPipe(
+                new StreamPipeSink(output),
+                options => options.WithAudioCodec(codec)
+            );
+        return output;
+    }
+    public static AudioFile DecodeWav(Stream data)
     {
         using var reader = new WaveFileReader(data);
         var bytes = new byte[reader.Length];
@@ -31,73 +36,15 @@ public struct AudioFile
             reader.WaveFormat.Encoding
         );
     }
-    public static AudioFile? DecodeVorbis(Stream data)
+    public static AudioFile Decode(Stream data)
     {
-        using var reader = new VorbisWaveReader(data);
-        var bytes = new byte[reader.Length];
-        reader.ReadExactly(bytes, 0, bytes.Length);
-        return new AudioFile(
-            bytes, 
-            reader.WaveFormat.SampleRate,
-            reader.WaveFormat.Channels switch
-            {
-                1 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Mono8 : BufferFormat.Mono16,
-                2 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Stereo8 : BufferFormat.Stereo16,
-                _ => throw new FormatException("Audio format is not supported!")
-            }, 
-            reader.WaveFormat.Encoding
-        );
+        using var stream = ConvertAudio(data, "pcm_s16le");
+        return DecodeWav(stream);
     }
-    public static AudioFile? DecodeOpus(Stream data)
+    public static AudioFile Decode(string filepath)
     {
-         using var reader = new OpusReader(data);
-        var bytes = new byte[reader.Length];
-        reader.ReadExactly(bytes, 0, bytes.Length);
-        return new AudioFile(
-            bytes, 
-            reader.WaveFormat.SampleRate,
-            reader.WaveFormat.Channels switch
-            {
-                1 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Mono8 : BufferFormat.Mono16,
-                2 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Stereo8 : BufferFormat.Stereo16,
-                _ => throw new FormatException("Audio format is not supported!")
-            }, 
-            reader.WaveFormat.Encoding
-        );
-    }
-    public static AudioFile? DecodeFlac(Stream data)
-    { 
-        using var reader = new FlacReader(data);
-        var bytes = new byte[reader.Length];
-        reader.ReadExactly(bytes, 0, bytes.Length);
-        return new AudioFile(
-            bytes, 
-            reader.WaveFormat.SampleRate,
-            reader.WaveFormat.Channels switch
-            {
-                1 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Mono8 : BufferFormat.Mono16,
-                2 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Stereo8 : BufferFormat.Stereo16,
-                _ => throw new FormatException("Audio format is not supported!")
-            }, 
-            reader.WaveFormat.Encoding
-        );
-    }
-    public static AudioFile? DecodeMp3(Stream data)
-    {
-        var reader = new Mp3FileReader(data);
-        var bytes = new byte[reader.Length];
-        reader.ReadExactly(bytes, 0, bytes.Length);
-        return new AudioFile(
-            bytes, 
-            reader.WaveFormat.SampleRate,
-            reader.WaveFormat.Channels switch
-            {
-                1 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Mono8 : BufferFormat.Mono16,
-                2 => reader.WaveFormat.BitsPerSample == 8 ? BufferFormat.Stereo8 : BufferFormat.Stereo16,
-                _ => throw new FormatException("Audio format is not supported!")
-            }, 
-            reader.WaveFormat.Encoding
-        );
+        using var stream = File.OpenRead(filepath);
+        return Decode(stream);
     }
     
     [SerializableField] public BufferFormat Format { get; set; }
@@ -112,10 +59,10 @@ public struct AudioFile
         Format = format;
         Encoding = encoding;
     }
-
-    public AudioFile(string filename)
+    private byte[] ConvertAudio(string codec)
     {
-        throw new NotImplementedException();
+        using var input = new MemoryStream(EncodeWav());
+        return ConvertAudio(input, codec).ToArray();
     }
     
     public byte[] EncodeWav()
@@ -126,27 +73,11 @@ public struct AudioFile
         writer.Flush();
         return stream.ToArray();
     }
-    public byte[] EncodeVorbis()
-    {
-        throw new NotImplementedException();
-    }
-    public byte[] EncodeOpus()
-    {
-        throw new NotImplementedException();
-    }
-    public byte[] EncodeFlac()
-    {
-        throw new NotImplementedException();
-    }
+    public byte[] EncodeVorbis() => ConvertAudio("libvorbis");
+    public byte[] EncodeOpus() => ConvertAudio("libopus");
+    public byte[] EncodeFlac() => ConvertAudio("flac");
 
-    public byte[] EncodeMp3()
-    {
-        using var stream = new MemoryStream();
-        using var writer = new Mp3FileWriter();
-        writer.Write(Data);
-        writer.Flush();
-        return stream.ToArray();
-    }
+    public byte[] EncodeMp3() => ConvertAudio("mp3");
 
     private WaveFormat GetWaveFormat()
     {

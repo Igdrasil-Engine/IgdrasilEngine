@@ -2,35 +2,38 @@
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Utils;
+using IgdrasilEngine.Engine.Utils.Logging;
 
 namespace IgdrasilEngine.Engine.ECS;
 
 public class AbstractGameEvent : GameObject
 {
+    public static ILogger? Logger;
+    
     [SerializableField("Events"), ShowInInspector]
-    protected readonly List<EventAction> _events = [];
+    protected readonly List<EventAction> Events = [];
 
-    protected void Invoke(params object?[]? values) => _events.ForEach(action => action.Invoke(values));
+    protected void Invoke(params object?[]? values) => Events.ForEach(action => action.Invoke(values));
     protected void Add(GameObject host, MethodInfo info) => 
-        _events.Add(new EventAction(host, info.Name, GetMethodArgumentsTypes(info)));
+        Events.Add(new EventAction(host, info.Name, GetMethodArgumentsTypes(info)));
 
     protected void Add(object? host, MethodInfo info)
     {
         if (host is not GameObject obj)
         {
-            Debug.LogError("Action target is not a game object!");
+            Logger?.Error("Action target is not a game object!");
             return;
         }
         Add(obj, info);
     }
     protected void Remove(GameObject host, MethodInfo info) => 
-        _events.RemoveAll(action => action.Equals(host, info.Name, GetMethodArgumentsTypes(info)));
+        Events.RemoveAll(action => action.Equals(host, info.Name, GetMethodArgumentsTypes(info)));
 
     protected void Remove(object? host, MethodInfo info)
     {
         if (host is not GameObject obj)
         {
-            Debug.LogError("Action target is not a game object!");
+            Logger?.Error("Action target is not a game object!");
             return;
         }
         Remove(obj, info);
@@ -65,13 +68,13 @@ public class AbstractGameEvent : GameObject
             {
                 if (values == null || _types.Length > values.Length)
                 {
-                    Debug.LogError("Values not match to method arguments!");
+                    Logger?.Error("Values not match to method arguments!");
                     return;
                 }
                 for (var i = 0; i < _types.Length; i++)
                     if (values[i] != null && values[i]?.GetType() != _types[i])
                     {
-                        Debug.LogError("Values not match to method arguments!");
+                        Logger?.Error("Values not match to method arguments!");
                         return;
                     }
                 info = _host.GetType().GetMethod(_methodName, _types);
@@ -82,7 +85,7 @@ public class AbstractGameEvent : GameObject
                 info = _host.GetType().GetMethod(_methodName);
             }
             if (info != null) info.Invoke(_host, values);
-            else Debug.LogError($"Method {_methodName} of {_host} not found!");
+            else Logger?.Error($"Method {_methodName} of {_host} not found!");
         }
         public bool Equals(GameObject host, string methodName, Type[]? types)
         {

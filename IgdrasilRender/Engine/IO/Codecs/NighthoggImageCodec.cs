@@ -9,7 +9,7 @@ namespace IgdrasilEngine.Engine.IO.Codecs;
 public static class NighthoggImageCodec
 {
     public const string FormatName = "nhi";
-    private static readonly byte[] Verifier = UTF8.GetBytes(FormatName).ToArray();
+    private static readonly byte[] Verifier = UTF8.GetBytes(FormatName);
     private const int PatternCount = 15;
     private static readonly int PatternBits = (int) MathF.Ceiling(
         MathF.Log2(PatternCount));
@@ -37,16 +37,17 @@ public static class NighthoggImageCodec
     public static ILogger? Logger = Igdrasil.Logger;
     
     public static byte[] Encode(RawImage image, 
-        int alphaBits = 4, int alphaMultiplierBits = 2, int colorBits = 6, 
-        int luminanceBits = 8, CompressionMethod compressionMethod = CompressionMethod.Deflate)
+        byte colorBits = 6, byte luminanceBits = 8, 
+        byte alphaBits = 4, byte alphaMultiplierBits = 2, 
+        CompressionMethod compressionMethod = CompressionMethod.Deflate)
     {
         var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
         writer.Write(Verifier);
-        writer.Write((byte)alphaBits);
-        writer.Write((byte)alphaMultiplierBits);
-        writer.Write((byte)colorBits);
-        writer.Write((byte)luminanceBits);
+        writer.Write(alphaBits);
+        writer.Write(alphaMultiplierBits);
+        writer.Write(colorBits);
+        writer.Write(luminanceBits);
         writer.Write(image.Width);
         writer.Write(image.Height);
 

@@ -20,8 +20,14 @@
     </ItemGroup>
     
     <ItemGroup>
+        <ProjectReference Include="..\IgdrasilCompute\IgdrasilCompute.csproj" />
         <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
         <ProjectReference Include="..\IgdrasilMath\IgdrasilMath.csproj" />
+    </ItemGroup>
+    
+    <ItemGroup>
+      <None Remove="Engine\IO\Codecs\CL\matrix.cl" />
+      <EmbeddedResource Include="Engine\IO\Codecs\CL\lora.cl" />
     </ItemGroup>
 
 </Project>

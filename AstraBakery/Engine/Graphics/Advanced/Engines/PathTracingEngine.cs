@@ -3,7 +3,6 @@ using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render;
 using IgdrasilEngine.Engine.Runtime.GPU;
-using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Logging;
 using Silk.NET.OpenCL;
 using Random = IgdrasilEngine.Engine.Utils.Random;
@@ -93,15 +92,16 @@ public class PathTracingEngine : IRenderEngine
         _logger.Info("Rendering...");
         _renderKernel.SetArgument(0, scene.Geometry);
         _renderKernel.SetArgument(1, scene.Geometry.Data.Count);
-        _renderKernel.SetArgument(2, _imageData);
-        _renderKernel.SetArgument(4, CameraTransform);
-        _renderKernel.SetArgument(5, MathF.PI * Fov / 180);
-        _renderKernel.SetArgument(6, Samples);
-        _renderKernel.SetArgument(7, BackgroundColor);
+        _renderKernel.SetArgument(2, scene.Properties);
+        _renderKernel.SetArgument(3, _imageData);
+        _renderKernel.SetArgument(5, CameraTransform);
+        _renderKernel.SetArgument(6, MathF.PI * Fov / 180);
+        _renderKernel.SetArgument(7, Samples);
+        _renderKernel.SetArgument(8, BackgroundColor);
         var random = new Random(Seed);
         for (var i = 0; i < Samples; i++)
         {
-            _renderKernel.SetArgument(3, random.NextUInt());
+            _renderKernel.SetArgument(4, random.NextUInt());
             _renderKernel.Run([width, height], [1, 1]);
         }
         _renderKernel.Wait();

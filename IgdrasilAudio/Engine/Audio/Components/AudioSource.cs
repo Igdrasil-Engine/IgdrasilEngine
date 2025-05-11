@@ -8,28 +8,64 @@ public class AudioSource : Component
 {
     public override Entity? Entity { get; protected set; }
     [SerializableField] public bool PlayOnLoad { get; set; } = false;
-    [SerializableField] public List<AudioClip> Clips { get; } = new();
-
+    [SerializableField] public List<AudioClip> Clips { get; } = [];
     
+
+    [SerializableField("Volume")] private float _volume = 1;
+    public float Volume
+    {
+        get => _volume;
+        set
+        {
+            _volume = value;
+            AudioSystem.SetSourceProperty(Id, SourceFloat.Gain, _volume);
+        }
+    }
+    
+    [SerializableField("Pitch")] private float _pitch = 1;
+    public float Pitch
+    {
+        get => _pitch;
+        set
+        {
+            _pitch = value;
+            AudioSystem.SetSourceProperty(Id, SourceFloat.Pitch, _pitch);
+        }
+    }
+
+
+    [SerializableField("Mixer")] private AudioMixer? _mixer;
+    public AudioMixer? Mixer
+    {
+        get => _mixer;
+        set
+        {
+            if (_mixer != null) _mixer.OnChanged -= OnChanged;
+            _mixer = value;
+            if (_mixer != null) _mixer.OnChanged += OnChanged;
+        }
+    }
+
+    private void OnChanged()
+    {
+        if (_mixer == null) return;
+        Volume = _mixer.Volume;
+        Pitch = _mixer.Pitch;
+    }
+
     protected internal uint Id;
-    protected internal bool IsPropertiesChanged = true;
 
     public void Play()
     {
-        if (IsPropertiesChanged)
-        {
-            // TODO: Update Properties
-            
-        }
         switch (Clips.Count)
         {
             case 0:
                 return;
             case 1:
-                AudioSystem.SetSourceProperty(Id, SourceInteger.Buffer, Clips[0].ID);
+                AudioSystem.SetSourceProperty(Id, SourceInteger.Buffer, Clips[0].GetPointer());
                 break;
             default:
-                AudioSystem.SourceQueueBuffers(Id, Clips.Select(clip => clip.ID).ToArray());
+                AudioSystem.SourceQueueBuffers(Id, Clips.Select(clip => clip.GetPointer()).ToArray());
                 break;
         }
         AudioSystem.Play(Id);

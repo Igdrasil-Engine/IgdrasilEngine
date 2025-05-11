@@ -6,6 +6,7 @@
 struct HitRecord {
     float3 point;
     uint geometry_id;
+    float force;
     struct Ray ray;
 };
 
@@ -13,7 +14,8 @@ struct Geometry {
     float16 transform; // 4x4 matrix for transformation
     uint type; // Geometry type (0: sphere, 1: cube, 2: plane, 3: triangle, 4: cylinder)
     uint material_id; // ID of the materialD
-    char name[56]; // Name of geometry and padding to 64 bytes
+    uint property_shift; // Property shift for material properties
+    char name[52]; // Name of geometry and padding to 64 bytes
 };
 
 float determinant(float m00, float m01, float m02,
@@ -375,7 +377,8 @@ struct Ray sampleRay(
     float3 hitPoint,
     struct Geometry geometry,
     struct Ray ray,
-    uint seed
+    uint seed,
+    float* properties
 ) { 
     // Injection point for ray sampling logic
     // SAMPLE_RAY
@@ -389,18 +392,32 @@ float4 sampleColor(
     struct HitRecord hitRecord,
     struct Geometry geometry,
     float4 color,
-    uint seed
+    uint seed,
+    float* properties
 ) {
     // Injection point for color sampling logic
     // SAMPLE_COLOR
     return color; // Placeholder for actual shading logic
 }
 
-uint tracePath(
+const int maxBounces = 8/* MAX_BOUNCE*/; // Maximum number of bounces for path tracing
+
+const float D_AMP = 4 / (3 * M_PI); // Distribution amplitude constant
+
+float distribution(float3 rayDir, float3 lightDir) {
+    float3 n = normalize(rayDir);
+    float3 l = normalize(lightDir);
+    float d = (dot(n, l) + 1.0f) * 0.5f; // Lambertian distribution
+    return d * d * D_AMP; // Square of the distribution for more intensity
+}
+
+uint traceRay(
     struct Ray ray,
     struct Geometry* geometries,
     uint geometryCount,
-    uint maxBounces,
+    uint* lights,
+    uint lightCount,
+    float* properties,
     uint seed,
     struct HitRecord* hitRecords
 ) {
@@ -421,21 +438,47 @@ uint tracePath(
             return i; // No intersection, return number of bounces
         }
         struct Geometry geometry = geometries[geometryIndex];
-        ray = sampleRay(minHitPoint[0], geometry, ray, seed);
+        float prob, r;
+        struct Ray prev;
+        struct Ray newRay;
+        newRay.direction = (float3)(0.0f, 0.0f, 0.0f);
+        int probes = 0;
+        do {
+            prev = newRay;
+            newRay = sampleRay(minHitPoint[0], geometry, ray, seed, properties);
+            prob = 0;
+            for (uint j = 0; j < lightCount; j++) {
+                float3 lightPos = (float3)(
+                    geometries[lights[j]].transform[3],
+                    geometries[lights[j]].transform[7],
+                    geometries[lights[j]].transform[11]
+                );
+                prob += distribution(newRay.direction, lightPos - newRay.origin);
+            }
+            prob /= lightCount; // Average distribution over all lights
+            seed = rehash(seed, probes);
+            r = (float)(seed & 0xFFFF) / 0xFFFF;
+            seed = rehash(seed, 0x7FEB82D0C);
+            if (probes++ > 10) break; // Break if too many probes
+            if (distance(prev.direction, newRay.direction) < 1e-5) break; // Break if direction is too similar
+        } while (r > prob); // Resample ray if random number is greater than probability
+        ray = newRay; // Update ray for next iteration
         struct HitRecord hitRecord;
         hitRecord.point = minHitPoint[0];
         hitRecord.ray = ray;
         hitRecord.geometry_id = geometryIndex;
+        hitRecord.force = 2.0f / probes;
         hitRecords[i] = hitRecord; // Store hit record
     }
     return maxBounces; // Return max bounces if all intersections are valid
 }
 
-const int maxBounces = 8/* MAX_BOUNCE*/; // Maximum number of bounces for path tracing
-
 __kernel void render(
     __global struct Geometry* geometries,
     uint geometryCount,
+    __global uint* lights,
+    uint lightCount,
+    __global float* properties,
     __global float* image,
     uint seed,
 
@@ -447,12 +490,14 @@ __kernel void render(
     int2 pixel = (int2)(get_global_id(0), get_global_id(1));
     seed = rehash(seed, pixel.x);
     seed = rehash(seed, pixel.y);
-
     float size = min(get_global_size(0), get_global_size(1));
     float2 uv = (float2)(
-        ((float)pixel.x - 0.5f * get_global_size(0)) / size,
-        ((float)pixel.y - 0.5f * get_global_size(1)) / size
+        ((float)pixel.x + (float)(seed & 0xFF) / 0xFF - 0.5f * (1 + get_global_size(0))) / size,
+        ((float)pixel.y + (float)((seed >> 8) & 0xFF) / 0xFF - 0.5f * (1 + get_global_size(1))) / size
     );
+    seed = rehash(seed, get_global_size(0));
+    seed = rehash(seed, get_global_size(1));
+
     float3 rayDirection = (float3)(
         sin(uv.x * fov) * cos(uv.y * fov),
         sin(uv.y * fov),
@@ -468,7 +513,7 @@ __kernel void render(
     ); // Camera position
     ray.direction = rayDirection; // Ray direction
     __local struct HitRecord hitRecords[maxBounces]; // Array to store hit records
-    uint bounces = tracePath(ray, geometries, geometryCount, maxBounces, seed, hitRecords); // Trace path
+    uint bounces = traceRay(ray, geometries, geometryCount, lights, lightCount, properties, seed, hitRecords); // Trace path
 
     seed = rehash(seed, bounces);
     float4 color = backgroundColor;
@@ -476,8 +521,9 @@ __kernel void render(
         color = sampleColor(
             hitRecords[i], 
             geometries[hitRecords[i].geometry_id], 
-            color,
-            rehash(seed, i)
+            (float4)(color.xyz * hitRecords[i].force, color.w),
+            rehash(seed, i),
+            properties
         );
     color /= samples;
     int pixelIndex = (pixel.x + pixel.y * get_global_size(0)) * 4;

@@ -14,77 +14,45 @@ public struct AudioAsset
         AudioCodec = codec;
         
         Parameters = parameterSelector.Invoke(codec);
-        switch (codec)
+        Data = codec switch
         {
-            // case Codec.NAC:
-            // {
-            //     var nac = new NighthoggAudioCodec();
-            //     Data = nac.Encode(file);
-            //     break;
-            // }
-            case Codec.WAV:
-            {
-                Data = file.EncodeWav();
-                break;
-            }
-            case Codec.MP3:
-            {
-                Data = file.EncodeMp3();
-                break;
-            }
-            case Codec.VORBIS:
-            {
-                Data = file.EncodeVorbis();
-                break;
-            }
-            case Codec.OPUS:
-            {
-                Data = file.EncodeVorbis();
-                break;
-            }
-            case Codec.FLAC:
-            {
-                Data = file.EncodeFlac();
-                break;
-            }
-            default:
-                throw new ArgumentOutOfRangeException(nameof(codec), codec, null);
-        }
+            Codec.WAV => file.EncodeWav(),
+            Codec.MP3 => file.EncodeMp3(),
+            Codec.VORBIS => file.EncodeVorbis(),
+            Codec.OPUS => file.EncodeOpus(),
+            Codec.FLAC => file.EncodeFlac(),
+            _ => throw new ArgumentOutOfRangeException(nameof(codec), codec, null)
+        };
     }
 
     public AudioFile Decode()
     {
         switch (AudioCodec)
         {
-            // case Codec.NAC:
-            // {
-            //     var nic = new NighthoggAudioCodec();
-            //     return nic.Decode(Data);
-            // }
             case Codec.WAV:
             {
                 using var stream = new MemoryStream(Data);
-                return AudioFile.DecodeWav(stream) ?? throw new FormatException("Wrong codec!");
+                return AudioFile.DecodeWav(stream);
             }
             case Codec.VORBIS:
             {
                 using var stream = new MemoryStream(Data);
-                return AudioFile.DecodeVorbis(stream) ?? throw new FormatException("Wrong codec!");
+                return AudioFile.Decode(stream);
             }
             case Codec.OPUS:
             {
                 using var stream = new MemoryStream(Data);
-                return AudioFile.DecodeOpus(stream) ?? throw new FormatException("Wrong codec!");
+                return AudioFile.Decode(stream);
             }
             case Codec.FLAC:
             {
                 using var stream = new MemoryStream(Data);
-                return AudioFile.DecodeFlac(stream) ?? throw new FormatException("Wrong codec!");
+                return AudioFile.Decode(stream);
             }
             case Codec.MP3:
             {
                 using var stream = new MemoryStream(Data);
-                return AudioFile.DecodeMp3(stream) ?? throw new FormatException("Wrong codec!");
+                return AudioFile.Decode(stream);
             }
             default:
                 throw new ArgumentOutOfRangeException(nameof(AudioCodec), AudioCodec, null);

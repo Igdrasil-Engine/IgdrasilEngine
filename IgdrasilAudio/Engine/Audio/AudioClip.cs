@@ -2,10 +2,10 @@
 
 namespace IgdrasilEngine.Engine.Audio;
 
-public class AudioClip
+public class AudioClip : IPointable<uint>, IDisposable
 {
     [SerializableField] private AudioFile _audioFile;
-    public uint ID { get; }
+    private uint Id { get; }
 
     public AudioFile AudioFile
     {
@@ -13,17 +13,21 @@ public class AudioClip
         set
         {
             _audioFile = value;
-            AudioSystem.BufferData(ID, _audioFile.Format, _audioFile.Data, _audioFile.SampleRate);
+            AudioSystem.BufferData(Id, _audioFile.Format, _audioFile.Data, _audioFile.SampleRate);
         }
     }
 
     private AudioClip()
     {
-        ID = AudioSystem.CreateBuffer();
+        Id = AudioSystem.CreateBuffer();
     }
     public AudioClip(AudioFile audioFile)
     {
-        ID = AudioSystem.CreateBuffer();
+        Id = AudioSystem.CreateBuffer();
         AudioFile = audioFile;
     }
+
+    public uint GetPointer() => Id;
+
+    public void Dispose() => AudioSystem.DestroyBuffer(Id);
 }

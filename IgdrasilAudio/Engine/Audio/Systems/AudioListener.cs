@@ -1,6 +1,4 @@
-﻿using IgdrasilEngine.Engine.Audio.Components;
-using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Engine.ECS;
 using Silk.NET.OpenAL;
 
 namespace IgdrasilEngine.Engine.Audio.Systems;
@@ -9,19 +7,7 @@ public class AudioListener : ECS.System
 {
     public override void OnUpdate(Entity entity, float deltaTime)
     {
-        var listener = entity.GetComponent<AudioListenerData>();
-        if (listener == null) return;
-        
-        var transform = entity.GetComponent<Transform>();
-        if (transform != null)
-        {
-            AudioSystem.SetListenerProperty(ListenerVector3.Position, new Vector3(
-                transform.Position.X,
-                transform.Position.Y,
-                listener.ZIndex
-            ));
-        }
-        
-        // TODO: Physics engine velocity handling
+        if (entity.TryGetComponent<Transform>(out var transform))
+            AudioSystem.SetListenerProperty(ListenerVector3.Position, transform.Position);
     }
 }

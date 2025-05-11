@@ -1,6 +1,8 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.Codecs;
+using IgdrasilEngine.Engine.Utils.Compression;
+using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.IO.Assets;
 
@@ -18,8 +20,8 @@ public struct ImageAsset
         {
             case Codec.NIC:
                 Data = NighthoggImageCodec.Encode(image, 
-                    Parameters[0], Parameters[1], 
-                    Parameters[2], Parameters[3]);
+                    (byte)Parameters[0], (byte)Parameters[1], 
+                    (byte)Parameters[2], (byte)Parameters[3]);
                 break;
             case Codec.RAW:
             {
@@ -66,6 +68,13 @@ public struct ImageAsset
                 Data = stream.ToArray();
                 break;
             }
+            case Codec.LRC:
+                Data = LoraCrunchImageCodec.Encode(image, 
+                    Random.Shared, (uint)Parameters[0],
+                    (uint)Parameters[2],
+                    (float)Parameters[3] / 10_000,
+                    (byte) Parameters[4]);
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(codec), codec, null);
         }
@@ -94,6 +103,8 @@ public struct ImageAsset
                 using var stream = new MemoryStream(Data);
                 return new RawImage(stream);
             }
+            case Codec.LRC:
+                return LoraCrunchImageCodec.Decode(Data);
             default:
                 throw new ArgumentOutOfRangeException(nameof(ImageCodec), ImageCodec, null);
         }
@@ -107,6 +118,7 @@ public struct ImageAsset
         JPEG = 3,
         BMP = 4,
         HDR = 5,
-        TGA = 6
+        TGA = 6,
+        LRC = 7,
     }
 }

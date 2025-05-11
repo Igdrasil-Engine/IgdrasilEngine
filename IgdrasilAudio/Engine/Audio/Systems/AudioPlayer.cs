@@ -1,5 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Audio.Components;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Math.Vectors;
+using Silk.NET.OpenAL;
 
 namespace IgdrasilEngine.Engine.Audio.Systems;
 
@@ -7,10 +9,16 @@ public class AudioPlayer : ECS.System
 {
     public override void OnStart(Entity entity)
     {
-        var data = entity.GetComponent<AudioSource>();
-        if (data == null) return;
-        data.Id = AudioSystem.CreateSource();
-        if (data.PlayOnLoad) data.Play();
+        if (!entity.TryGetComponent<AudioSource>(out var audioSource)) return;
+        audioSource.Id = AudioSystem.CreateSource();
+        if (audioSource.PlayOnLoad) audioSource.Play();
+    }
+
+    public override void OnUpdate(Entity entity, float deltaTime)
+    {
+        if (!entity.TryGetComponent<AudioSource>(out var audioSource)) return;
+        if (entity.TryGetComponent<Transform>(out var transform))
+            AudioSystem.SetSourceProperty(audioSource.Id, SourceVector3.Position, transform.Position);
     }
 
     public override void OnEnd(Entity entity)
