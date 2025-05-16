@@ -32,7 +32,7 @@ public class Kernel : IDisposable, IPointable<nint>
     }
     public unsafe void SetArgument(uint index, IPointable<nint> objects)
     {
-        var errNum = ComputeManager.Cl.SetKernelArg(Pointer, index, (nuint)sizeof(nint), objects.GetPointer());
+        var errNum = ComputeManager.Cl.SetKernelArg(Pointer, index, (nuint)sizeof(nint), objects.Pointer);
         if (errNum != (int)ErrorCodes.Success)
             throw new Exception("Error setting kernel argument.");
     }
@@ -59,7 +59,7 @@ public class Kernel : IDisposable, IPointable<nint>
     }
 
     public void Dispose() => ComputeManager.Cl.ReleaseContext(Pointer);
-    IntPtr IPointable<IntPtr>.GetPointer() => Pointer;
+    IntPtr IPointable<IntPtr>.Pointer => Pointer;
 
     public void Wait() => ComputeManager.Cl.Finish(ComputeManager.CommandQueue);
 }

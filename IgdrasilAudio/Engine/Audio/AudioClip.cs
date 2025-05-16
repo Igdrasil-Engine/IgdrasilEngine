@@ -27,7 +27,7 @@ public class AudioClip : IPointable<uint>, IDisposable
         AudioFile = audioFile;
     }
 
-    public uint GetPointer() => Id;
+    public uint Pointer => Id;
 
     public void Dispose() => AudioSystem.DestroyBuffer(Id);
 }

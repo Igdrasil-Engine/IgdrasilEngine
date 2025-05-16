@@ -43,5 +43,5 @@ internal struct GLTexture : ITexture
         _gl.DeleteTexture(_id);
     }
 
-    uint IPointable<uint>.GetPointer() => _id;
+    uint IPointable<uint>.Pointer => _id;
 }

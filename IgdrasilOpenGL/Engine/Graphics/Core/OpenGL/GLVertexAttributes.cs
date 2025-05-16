@@ -53,5 +53,5 @@ internal class GLVertexAttributes : IVertexAttributes
         _gl.DeleteVertexArray(_array);
     }
 
-    public uint GetPointer() => _array;
+    public uint Pointer => _array;
 }

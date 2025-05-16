@@ -50,7 +50,7 @@ public static class IgdrasilStaticLoader
             foreach (var (name, type) in bundle.Types) 
                 Bundle.Types.Add(name, type);
             
-            foreach (var guid in bundle.GUIDs) 
+            foreach (var guid in bundle.Guids) 
                 Bundle.Add(bundle[guid]);
         }
         Paths.Clear();

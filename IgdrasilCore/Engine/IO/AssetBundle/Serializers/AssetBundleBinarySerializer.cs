@@ -17,7 +17,7 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
             }
             
             writer.Write(container.Length);
-            foreach (var guid in container.GUIDs)
+            foreach (var guid in container.Guids)
             {
                 var block = container[guid];
                 writer.Write(block.GUID.ToString());

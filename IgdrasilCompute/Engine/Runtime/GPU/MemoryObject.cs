@@ -85,5 +85,5 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
         );
 
     public void Dispose() => ComputeManager.Cl.ReleaseMemObject(Pointer);
-    IntPtr IPointable<IntPtr>.GetPointer() => Pointer;
+    IntPtr IPointable<IntPtr>.Pointer => Pointer;
 }

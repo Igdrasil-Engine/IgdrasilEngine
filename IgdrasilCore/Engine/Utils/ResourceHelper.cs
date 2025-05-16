@@ -15,12 +15,9 @@ public static class ResourceHelper
     /// <param name="resourcePath">The resource path</param>
     /// <param name="assembly">If null, then use calling assembly to find the resource</param>
     /// <returns></returns>
-    public static Uri GetLocationUri(string resourcePath, Assembly assembly = null)
+    public static Uri GetLocationUri(string resourcePath, Assembly? assembly = null)
     {
-        if (assembly == null)
-        {
-            assembly = Assembly.GetCallingAssembly();
-        }
+        if (assembly == null) assembly = Assembly.GetCallingAssembly();
 
         resourcePath = resourcePath.Replace('\\', '/');
 
@@ -36,58 +33,45 @@ public static class ResourceHelper
     /// <param name="uri"></param>
     /// <param name="asm"></param>
     /// <returns></returns>
-    public static Stream LoadResourceFromUri(Uri uri, Assembly asm = null)
+    public static Stream? LoadResourceFromUri(Uri uri, Assembly? asm = null)
     {
-        Stream stream = null;
+        Stream? stream = null;
+        if (!uri.Authority.StartsWith("application") || uri.Scheme != "pack") return stream;
+        var localPath = uri.GetComponents(UriComponents.Path, UriFormat.UriEscaped);
 
-        if (uri.Authority.StartsWith("application") && uri.Scheme == "pack")
+        var indexLocalPathWithoutAssembly = localPath.IndexOf(";component/", StringComparison.Ordinal);
+        if (indexLocalPathWithoutAssembly == -1)
+            indexLocalPathWithoutAssembly = 0;
+        else
+            indexLocalPathWithoutAssembly += 11;
+        
+
+        if (asm != null) // Take the provided assembly, do not check for the asm in the uri.
+            stream = GetAssemblyResourceStream(asm, localPath[indexLocalPathWithoutAssembly..]);
+        else
         {
-            string localPath = uri.GetComponents(UriComponents.Path, UriFormat.UriEscaped);
-
-            int indexLocalPathWithoutAssembly = localPath.IndexOf(";component/");
-            if (indexLocalPathWithoutAssembly == -1)
+            if (uri.Segments.Length > 1)
             {
-                indexLocalPathWithoutAssembly = 0;
-            }
-            else
-            {
-                indexLocalPathWithoutAssembly += 11;
-            }
-
-            if (asm != null) // Take the provided assembly, do not check for the asm in the uri.
-            {
-                stream = GetAssemblyResourceStream(asm, localPath.Substring(indexLocalPathWithoutAssembly));
-            }
-            else
-            {
-                if (uri.Segments.Length > 1)
+                if (uri.Segments[0] == "/" && uri.Segments[1].EndsWith(";component/"))
                 {
-                    if (uri.Segments[0] == "/" && uri.Segments[1].EndsWith(";component/"))
+                    var index = uri.Segments[1].IndexOf(';');
+                    if (index > 0)
                     {
-                        int index = uri.Segments[1].IndexOf(";");
-                        if (index > 0)
-                        {
-                            string assemblyName = uri.Segments[1].Substring(0, index);
+                        var assemblyName = uri.Segments[1].Substring(0, index);
 
-                            foreach (Assembly asmIter in AppDomain.CurrentDomain.GetAssemblies())
-                            {
-                                if (asmIter.GetName().Name == assemblyName)
-                                {
-                                    stream = GetAssemblyResourceStream(asmIter,
-                                        localPath.Substring(indexLocalPathWithoutAssembly));
-                                    break;
-                                }
-                            }
+                        foreach (var asmIter in AppDomain.CurrentDomain.GetAssemblies())
+                        {
+                            if (asmIter.GetName().Name != assemblyName) continue;
+                            stream = GetAssemblyResourceStream(asmIter, localPath[indexLocalPathWithoutAssembly..]);
+                            break;
                         }
                     }
                 }
-
-                if (stream == null)
-                {
-                    asm = Assembly.GetCallingAssembly();
-                    stream = GetAssemblyResourceStream(asm, localPath.Substring(indexLocalPathWithoutAssembly));
-                }
             }
+
+            if (stream != null) return stream;
+            asm = Assembly.GetCallingAssembly();
+            stream = GetAssemblyResourceStream(asm, localPath.Substring(indexLocalPathWithoutAssembly));
         }
 
         return stream;

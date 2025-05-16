@@ -28,14 +28,14 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
     public void Clear() => _blocks.Clear();
     public BundleDataBlock this[Guid guid] => _blocks[guid];
     public int Length => _blocks.Count;
-    public IEnumerable<Guid> GUIDs => _blocks.Keys;
+    public IEnumerable<Guid> Guids => _blocks.Keys;
 
     public void Serialize<T>(T value) where T : GameObject => Serialize(value.GUID, value);
 
     public void Serialize<T>(Guid guid, T value)
     {
         var blocks = new Dictionary<object, BundleDataBlock>();
-        Serialize(typeof(T), guid, value, blocks);
+        if (value != null) Serialize(typeof(T), guid, value, blocks);
         blocks.Clear();
     }
     public void Serialize(Guid guid, object value)

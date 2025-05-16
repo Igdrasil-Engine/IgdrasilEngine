@@ -96,7 +96,7 @@ public class AssetPacker
             foreach (var (key, type) in bundle.Types)
                 selected.Types.Add(key, type);
             
-            foreach (var g in bundle.GUIDs)
+            foreach (var g in bundle.Guids)
                 selected.Add(bundle[g]);
         }
     }
@@ -260,7 +260,7 @@ public class AssetPacker
                 foreach (var (key, type) in bundle.Types)
                     assetBundle.Types.Add(key, type);
             
-                foreach (var g in bundle.GUIDs)
+                foreach (var g in bundle.Guids)
                     assetBundle.Add(bundle[g]);
             }
             registry.AddItem(new AssetRegistry.Item(

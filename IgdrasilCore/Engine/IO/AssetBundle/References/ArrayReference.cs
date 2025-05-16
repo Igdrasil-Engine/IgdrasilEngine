@@ -42,6 +42,7 @@ public class ArrayReference : IReference
             {
                 var obj = reference.Get(t, deserialize);
                 var key = obj?.GetType().GetField("key", MemberType.AllInstance)?.GetValue(obj);
+                if (key == null) return;
                 var value = obj?.GetType().GetField("value", MemberType.AllInstance)?.GetValue(obj);
                 dictionary?.Add(key, value);
             });

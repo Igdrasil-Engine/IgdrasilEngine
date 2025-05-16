@@ -64,5 +64,5 @@ internal class GLVertexBuffer<T> : IVertexBuffer<T> where T : unmanaged
         _gl.DeleteBuffer(_buffer);
     }
 
-    public uint GetPointer() => _index;
+    public uint Pointer => _index;
 }

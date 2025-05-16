@@ -6,25 +6,25 @@ public class ComputeImage<T> : IDisposable, IPointable<nint> where T : unmanaged
 {
     private nint Pointer { get; }
     
-    public unsafe ComputeImage(MemFlags flags, ImageFormat format, ImageDesc description)
+    public unsafe ComputeImage(MemFlags flags, in ImageFormat format, in ImageDesc description)
     {
         Pointer = ComputeManager.Cl.CreateImage(ComputeManager.Context, 
             flags, 
-            format, 
-            description, 
+            in format, 
+            in description, 
             null,
             null);
         if (Pointer == IntPtr.Zero)
             throw new Exception("Compute image creation error.");
     }
-    public unsafe ComputeImage(T[] data, MemFlags flags, ImageFormat format, ImageDesc description)
+    public unsafe ComputeImage(T[] data, MemFlags flags,  in ImageFormat format, in ImageDesc description)
     {
         fixed (T* ptr = data)
         {
             Pointer = ComputeManager.Cl.CreateImage(ComputeManager.Context,
                 flags | MemFlags.CopyHostPtr,
-                format,
-                description,
+                in format,
+                in description,
                 ptr,
                 null);
         }
@@ -101,5 +101,5 @@ public class ComputeImage<T> : IDisposable, IPointable<nint> where T : unmanaged
             out _
         );
     public void Dispose() => ComputeManager.Cl.ReleaseMemObject(Pointer);
-    nint IPointable<IntPtr>.GetPointer() => Pointer;
+    IntPtr IPointable<IntPtr>.Pointer => Pointer;
 }

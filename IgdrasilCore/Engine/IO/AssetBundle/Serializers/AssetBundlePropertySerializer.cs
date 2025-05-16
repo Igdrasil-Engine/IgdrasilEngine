@@ -16,7 +16,7 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
             foreach (var (key, value) in container.Types)
                 writer.WriteLine($"types.{key}={value.AssemblyQualifiedName ?? value.FullName ?? value.Name}");
             
-            foreach (var guid in container.GUIDs)
+            foreach (var guid in container.Guids)
             {
                 var block = container[guid];
                 writer.WriteLine($"blocks.{guid}.type={block.Type}");

@@ -16,7 +16,7 @@ public class AssetBundleJsonSerializer(bool prettyPrint = false) : IAssetBundleS
                 type.Value.AssemblyQualifiedName ?? type.Value.FullName ?? type.Value.Name);
         
         var blockNode = new JsonObject();
-        foreach (var guid in container.GUIDs)
+        foreach (var guid in container.Guids)
         {
             var block = container[guid];
             var referencesNode = new JsonObject();

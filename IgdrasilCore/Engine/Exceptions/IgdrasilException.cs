@@ -9,6 +9,7 @@ public class IgdrasilException : Exception
     {
     }
 
+    [Obsolete("Obsolete")]
     protected IgdrasilException(SerializationInfo info, StreamingContext context) : base(info, context)
     {
     }

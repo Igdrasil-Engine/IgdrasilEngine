@@ -33,5 +33,5 @@ public class Program : IDisposable, IPointable<nint>
 
     public Kernel CreateKernel(string kernelName) => new(this, kernelName);
     public void Dispose() => ComputeManager.Cl.ReleaseProgram(Pointer);
-    IntPtr IPointable<IntPtr>.GetPointer() => Pointer;
+    IntPtr IPointable<IntPtr>.Pointer => Pointer;
 }

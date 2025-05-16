@@ -90,5 +90,5 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
         );
 
     public void Dispose() => ComputeManager.Cl.ReleaseMemObject(_pointer);
-    IntPtr IPointable<IntPtr>.GetPointer() => _pointer;
+    IntPtr IPointable<IntPtr>.Pointer => _pointer;
 }

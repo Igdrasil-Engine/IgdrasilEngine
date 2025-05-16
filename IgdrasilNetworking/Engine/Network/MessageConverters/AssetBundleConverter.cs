@@ -18,6 +18,6 @@ public class AssetBundleConverter<T> : IMessageConverter<T> where T : GameObject
     public T Decode(byte[] data)
     {
         var bundle = _serializer.Deserialize(data);
-        return (T) bundle.Deserialize(bundle.GUIDs.First());
+        return (T) bundle.Deserialize(bundle.Guids.First());
     }
 }

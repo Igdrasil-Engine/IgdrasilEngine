@@ -62,10 +62,10 @@ public class AudioSource : Component
             case 0:
                 return;
             case 1:
-                AudioSystem.SetSourceProperty(Id, SourceInteger.Buffer, Clips[0].GetPointer());
+                AudioSystem.SetSourceProperty(Id, SourceInteger.Buffer, Clips[0].Pointer);
                 break;
             default:
-                AudioSystem.SourceQueueBuffers(Id, Clips.Select(clip => clip.GetPointer()).ToArray());
+                AudioSystem.SourceQueueBuffers(Id, Clips.Select(clip => clip.Pointer).ToArray());
                 break;
         }
         AudioSystem.Play(Id);

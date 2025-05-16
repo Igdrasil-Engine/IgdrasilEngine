@@ -15,7 +15,7 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
         foreach (var (key, value) in container.Types)
             typesYaml.Add(key, value.AssemblyQualifiedName ?? value.FullName ?? value.Name);
         
-        foreach (var guid in container.GUIDs)
+        foreach (var guid in container.Guids)
         {
             var block = container[guid];
             

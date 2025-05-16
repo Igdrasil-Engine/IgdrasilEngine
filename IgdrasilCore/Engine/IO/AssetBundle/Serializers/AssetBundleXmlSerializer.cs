@@ -29,7 +29,7 @@ public class AssetBundleXmlSerializer(SaveOptions options = SaveOptions.None) : 
 
 
 
-        foreach (var guid in container.GUIDs)
+        foreach (var guid in container.Guids)
         {
             var block = container[guid];
             var blockXml = new XElement("block");

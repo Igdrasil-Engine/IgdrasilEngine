@@ -123,5 +123,5 @@ internal class GLShader : IShader
     public void SetUniform(string name, Matrix4x4 mtx, bool transpose) => 
         _gl.UniformMatrix4(GetUniformLocation(name), 1, transpose, mtx);
 
-    uint IPointable<uint>.GetPointer() => _program;
+    uint IPointable<uint>.Pointer => _program;
 }
