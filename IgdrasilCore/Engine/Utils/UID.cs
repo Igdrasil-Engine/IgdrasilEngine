@@ -2,9 +2,9 @@
 
 public static class UID
 {
-    private static readonly Random Random = new(Convert.ToUInt64(DateTime.Now.Ticks));
-    private static readonly HashSet<long> LongExclude = new();
-    private static readonly HashSet<int> IntExclude = new();
+    private static readonly Random Random = new(Random.Shared.NextULong());
+    private static readonly HashSet<long> LongExclude = [];
+    private static readonly HashSet<int> IntExclude = [];
 
     public static long GenerateLong(ICollection<long> exclude)
     {

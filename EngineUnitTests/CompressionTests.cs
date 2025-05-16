@@ -414,4 +414,86 @@ public class CompressionTests
         
         Assert.That(uncompressed, Is.EqualTo(data));
     }
+    
+    [Test]
+    public void LzhamNoCompression()
+    {
+       var data = File.ReadAllBytes(Path);
+        Console.WriteLine("Data Length: {0}", data.Length);
+        
+        var sw = Stopwatch.StartNew();
+        var compressed = Compress(data, CompressionLevel.NoCompression, CompressionMethod.LZHAM);
+        sw.Stop();
+        Console.WriteLine("Compressed Length: {0}", compressed.Length);
+        Console.WriteLine("Compression Rate: {0:f2}", (float) data.Length / compressed.Length);
+        Console.WriteLine("Compression Time: {0:c}", sw.Elapsed);
+        
+        sw.Restart();
+        var uncompressed = Decompress(compressed, CompressionMethod.LZHAM);
+        sw.Stop();
+        Console.WriteLine("Decompression Time: {0:c}", sw.Elapsed);
+        
+        Assert.That(uncompressed, Is.EqualTo(data));
+    }
+    [Test]
+    public void LzhamFastest()
+    {
+       var data = File.ReadAllBytes(Path);
+        Console.WriteLine("Data Length: {0}", data.Length);
+        
+        var sw = Stopwatch.StartNew();
+        var compressed = Compress(data, CompressionLevel.Fastest, CompressionMethod.LZHAM);
+        sw.Stop();
+        Console.WriteLine("Compressed Length: {0}", compressed.Length);
+        Console.WriteLine("Compression Rate: {0:f2}", (float) data.Length / compressed.Length);
+        Console.WriteLine("Compression Time: {0:c}", sw.Elapsed);
+        
+        sw.Restart();
+        var uncompressed = Decompress(compressed, CompressionMethod.LZHAM);
+        sw.Stop();
+        Console.WriteLine("Decompression Time: {0:c}", sw.Elapsed);
+        
+        Assert.That(uncompressed, Is.EqualTo(data));
+    }
+    [Test]
+    public void LzhamOptimal()
+    {
+       var data = File.ReadAllBytes(Path);
+        Console.WriteLine("Data Length: {0}", data.Length);
+        
+        var sw = Stopwatch.StartNew();
+        var compressed = Compress(data, CompressionLevel.Optimal, CompressionMethod.LZHAM);
+        sw.Stop();
+        Console.WriteLine("Compressed Length: {0}", compressed.Length);
+        Console.WriteLine("Compression Rate: {0:f2}", (float) data.Length / compressed.Length);
+        Console.WriteLine("Compression Time: {0:c}", sw.Elapsed);
+        
+        sw.Restart();
+        var uncompressed = Decompress(compressed, CompressionMethod.LZHAM);
+        sw.Stop();
+        Console.WriteLine("Decompression Time: {0:c}", sw.Elapsed);
+        
+        Assert.That(uncompressed, Is.EqualTo(data));
+    }
+    [Test]
+    public void LzhamSmallestSize()
+    {
+       var data = File.ReadAllBytes(Path);
+        Console.WriteLine("Data Length: {0}", data.Length);
+        
+        var sw = Stopwatch.StartNew();
+        var compressed = Compress(data, CompressionLevel.SmallestSize, CompressionMethod.LZHAM);
+        sw.Stop();
+        Console.WriteLine("Compressed Length: {0}", compressed.Length);
+        Console.WriteLine("Compression Rate: {0:f2}", (float) data.Length / compressed.Length);
+        Console.WriteLine("Compression Time: {0:c}", sw.Elapsed);
+        
+        sw.Restart();
+        var uncompressed = Decompress(compressed, CompressionMethod.LZHAM);
+        sw.Stop();
+        Console.WriteLine("Decompression Time: {0:c}", sw.Elapsed);
+        
+        Assert.That(uncompressed, Is.EqualTo(data));
+    }
+    
 }

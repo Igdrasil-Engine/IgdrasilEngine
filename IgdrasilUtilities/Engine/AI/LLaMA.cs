@@ -1,5 +1,6 @@
 ﻿using LLama;
 using LLama.Common;
+using LLama.Native;
 
 namespace IgdrasilEngine.Engine.AI;
 
@@ -12,7 +13,8 @@ public static class LLaMA
         var parameters = new ModelParams(modelPath)
         {
             ContextSize = 1024,
-            GpuLayerCount = 5
+            GpuLayerCount = 5,
+            AttentionType = LLamaAttentionType.NonCausal
         };
         var model = LLamaWeights.LoadFromFile(parameters);
         var context = model.CreateContext(parameters);

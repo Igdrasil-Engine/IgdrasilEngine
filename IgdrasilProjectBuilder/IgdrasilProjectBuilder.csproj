@@ -6,6 +6,8 @@
         <Nullable>enable</Nullable>
         <RootNamespace>IgdrasilEngine</RootNamespace>
         <Version>0.5.0</Version>
+        <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+        <ProduceReferenceAssemblyInOutDir>true</ProduceReferenceAssemblyInOutDir>
     </PropertyGroup>
 
     <ItemGroup>

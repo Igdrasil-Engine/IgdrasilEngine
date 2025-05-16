@@ -8,5 +8,6 @@ public enum CompressionMethod
     GZip,
     Brotli,
     ZLib,
-    LZMA
+    LZMA,
+    LZHAM
 }

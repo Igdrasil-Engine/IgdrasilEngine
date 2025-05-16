@@ -8,7 +8,7 @@ using SevenZip.Compression.LZMA;
 
 namespace IgdrasilEngine.Engine.Utils.Compression
 {
-	public static class SevenZipHelper
+	public static class LzmaHelper
 	{
 		private const int PosStateBits = 2;
 		

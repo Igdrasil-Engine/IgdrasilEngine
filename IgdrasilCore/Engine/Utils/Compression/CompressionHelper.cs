@@ -1,4 +1,7 @@
 ﻿using System.IO.Compression;
+using LzhamWrapper;
+using LzhamWrapper.Enums;
+using CompressionLevel = System.IO.Compression.CompressionLevel;
 
 namespace IgdrasilEngine.Engine.Utils.Compression;
 
@@ -268,19 +271,103 @@ public static class CompressionHelper
         return output.ToArray();
     }
     
-    public static Stream LzmaCompress(Stream data, CompressionLevel level) => SevenZipHelper.Compress(data, level);
-    public static byte[] LzmaCompress(byte[] data, CompressionLevel level) => SevenZipHelper.Compress(data, level);
-
+    public static Stream LzmaCompress(Stream data, CompressionLevel level) => LzmaHelper.Compress(data, level);
+    public static byte[] LzmaCompress(byte[] data, CompressionLevel level) => LzmaHelper.Compress(data, level);
     public static async Task<Stream> LzmaCompressAsync(Stream data, CompressionLevel level) => 
         await Task.Run(() => LzmaCompress(data, level));
     public static async Task<byte[]> LzmaCompressAsync(byte[] data, CompressionLevel level) => 
         await Task.Run(() => LzmaCompress(data, level));
-    public static Stream LzmaDecompress(Stream data) => SevenZipHelper.Decompress(data);
-    public static byte[] LzmaDecompress(byte[] data) => SevenZipHelper.Decompress(data);
+    public static Stream LzmaDecompress(Stream data) => LzmaHelper.Decompress(data);
+    public static byte[] LzmaDecompress(byte[] data) => LzmaHelper.Decompress(data);
     public static async Task<Stream> LzmaDecompressAsync(Stream data) => 
         await Task.Run(() => LzmaDecompress(data));
     public static async Task<byte[]> LzmaDecompressAsync(byte[] data) => 
         await Task.Run(() => LzmaDecompress(data));
+
+    private static CompressionParameters GetCompressionParameters(CompressionLevel level) => new()
+    {
+        HelperThreads = 8,
+        DictionarySize = 26,
+        UpdateRate = TableUpdateRate.Default,
+        Level = level switch
+        {
+            CompressionLevel.Optimal => LzhamWrapper.Enums.CompressionLevel.Default,
+            CompressionLevel.Fastest => LzhamWrapper.Enums.CompressionLevel.Faster,
+            CompressionLevel.NoCompression => LzhamWrapper.Enums.CompressionLevel.Fastest,
+            CompressionLevel.SmallestSize => LzhamWrapper.Enums.CompressionLevel.Uber,
+            _ => throw new ArgumentOutOfRangeException(nameof(level), level, null)
+        },
+        
+    };
+    private static DecompressionParameters DecompressionParameters => new()
+    {
+        DictionarySize = 26,
+        UpdateRate = TableUpdateRate.Default
+    };
+    public static Stream LzhamCompress(Stream data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new LzhamStream(output, GetCompressionParameters(level), true))
+            data.CopyTo(deflate);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }  
+    public static byte[] LzhamCompress(byte[] data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new LzhamStream(output, GetCompressionParameters(level)))
+            deflate.Write(data, 0, data.Length);
+        return output.ToArray();
+    }  
+    public static async Task<Stream> LzhamCompressAsync(Stream data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new LzhamStream(output, GetCompressionParameters(level), true))
+            await data.CopyToAsync(deflate);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }
+    public static async Task<byte[]> LzhamCompressAsync(byte[] data, CompressionLevel level)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new LzhamStream(output, GetCompressionParameters(level)))
+            await deflate.WriteAsync(data);
+        return output.ToArray();
+    }
+    public static Stream LzhamDecompress(Stream data)
+    {
+        var output = new MemoryStream();
+        using (var deflate = new LzhamStream(data, DecompressionParameters, true))
+            deflate.CopyTo(output);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }
+    public static byte[] LzhamDecompress(byte[] data)
+    {
+        var input = new MemoryStream(data);
+        var output = new MemoryStream();
+        using (var deflate = new LzhamStream(input, DecompressionParameters))
+            deflate.CopyTo(output);
+        
+        return output.ToArray();
+    }
+    public static async Task<Stream> LzhamDecompressAsync(Stream data)
+    {
+        var output = new MemoryStream();
+        await using (var deflate = new LzhamStream(data, DecompressionParameters, true))
+            await deflate.CopyToAsync(output);
+        output.Seek(0, SeekOrigin.Begin);
+        return output;
+    }
+    public static async Task<byte[]> LzhamDecompressAsync(byte[] data)
+    {
+        var input = new MemoryStream(data);
+        var output = new MemoryStream();
+        await using (var deflate = new LzhamStream(input, DecompressionParameters))
+            await deflate.CopyToAsync(output);
+        
+        return output.ToArray();
+    }
     
     
     public static Stream Compress(Stream data, CompressionLevel level, CompressionMethod method = CompressionMethod.Deflate)
@@ -292,6 +379,7 @@ public static class CompressionHelper
             CompressionMethod.Brotli => BrotliCompress(data, level),
             CompressionMethod.ZLib => ZLibCompress(data, level),
             CompressionMethod.LZMA => LzmaCompress(data, level),
+            CompressionMethod.LZHAM => LzhamCompress(data, level),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }
@@ -304,6 +392,7 @@ public static class CompressionHelper
             CompressionMethod.Brotli => BrotliCompress(data, level),
             CompressionMethod.ZLib => ZLibCompress(data, level),
             CompressionMethod.LZMA => LzmaCompress(data, level),
+            CompressionMethod.LZHAM => LzhamCompress(data, level),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }
@@ -316,6 +405,7 @@ public static class CompressionHelper
             CompressionMethod.Brotli => await BrotliCompressAsync(data, level),
             CompressionMethod.ZLib => await ZLibCompressAsync(data, level),
             CompressionMethod.LZMA => await LzmaCompressAsync(data, level),
+            CompressionMethod.LZHAM => await LzhamCompressAsync(data, level),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }
@@ -328,6 +418,7 @@ public static class CompressionHelper
             CompressionMethod.Brotli => await BrotliCompressAsync(data, level),
             CompressionMethod.ZLib => await ZLibCompressAsync(data, level),
             CompressionMethod.LZMA => await LzmaCompressAsync(data, level),
+            CompressionMethod.LZHAM => await LzhamCompressAsync(data, level),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }
@@ -340,6 +431,7 @@ public static class CompressionHelper
             CompressionMethod.Brotli => BrotliDecompress(data),
             CompressionMethod.ZLib => ZLibDecompress(data),
             CompressionMethod.LZMA => LzmaDecompress(data),
+            CompressionMethod.LZHAM => LzhamDecompress(data),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }
@@ -352,6 +444,7 @@ public static class CompressionHelper
             CompressionMethod.Brotli => BrotliDecompress(data),
             CompressionMethod.ZLib => ZLibDecompress(data),
             CompressionMethod.LZMA => LzmaDecompress(data),
+            CompressionMethod.LZHAM => LzhamDecompress(data),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }
@@ -364,6 +457,7 @@ public static class CompressionHelper
             CompressionMethod.Brotli => await BrotliDecompressAsync(data),
             CompressionMethod.ZLib => await ZLibDecompressAsync(data),
             CompressionMethod.LZMA => await LzmaDecompressAsync(data),
+            CompressionMethod.LZHAM => await LzhamDecompressAsync(data),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }
@@ -376,6 +470,7 @@ public static class CompressionHelper
             CompressionMethod.Brotli => await BrotliDecompressAsync(data),
             CompressionMethod.ZLib => await ZLibDecompressAsync(data),
             CompressionMethod.LZMA => await LzmaDecompressAsync(data),
+            CompressionMethod.LZHAM => await LzhamDecompressAsync(data),
             _ => throw new ArgumentOutOfRangeException(nameof(method), method, null)
         };
     }

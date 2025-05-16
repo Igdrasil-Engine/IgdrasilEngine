@@ -7,6 +7,8 @@
         <RootNamespace>IgdrasilEngine</RootNamespace>
         <Version>0.9.5</Version>
         <LangVersion>latest</LangVersion>
+        <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+        <ProduceReferenceAssemblyInOutDir>true</ProduceReferenceAssemblyInOutDir>
     </PropertyGroup>
 
     <ItemGroup>
