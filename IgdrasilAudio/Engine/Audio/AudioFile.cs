@@ -1,6 +1,7 @@
 ﻿using FFMpegCore;
 using FFMpegCore.Pipes;
 using IgdrasilEngine.Engine.Attributes;
+using IgdrasilEngine.Engine.IO.Audio;
 using NAudio.Wave;
 using Silk.NET.OpenAL;
 
@@ -8,20 +9,26 @@ namespace IgdrasilEngine.Engine.Audio;
 
 public struct AudioFile
 {
-    private static MemoryStream ConvertAudio(Stream input, string codec)
+    private static MemoryStream ConvertAudio(Stream input,
+        Action<FFMpegArgumentOptions>? outOptions = null)
     {
-        var output = new  MemoryStream();
+        var output = new MemoryStream();
         FFMpegArguments
             .FromPipeInput(new StreamPipeSource(input))
-            .OutputToPipe(
-                new StreamPipeSink(output),
-                options => options.WithAudioCodec(codec)
-            );
+            .OutputToPipe(new StreamPipeSink(output), outOptions)
+            .NotifyOnError(AudioSystem.Logger.Error)
+            .NotifyOnProgress(line => AudioSystem.Logger.Debug("Progress: {0:G}", line))
+            .ProcessSynchronously();
+        
+        if (output.Length == 0)
+            throw new InvalidOperationException("FFmpeg did not output any data.");
+        
+        output.Seek(0, SeekOrigin.Begin);
         return output;
     }
     public static AudioFile DecodeWav(Stream data)
     {
-        using var reader = new WaveFileReader(data);
+        using var reader = new FixedWaveReader(data);
         var bytes = new byte[reader.Length];
         reader.ReadExactly(bytes, 0, bytes.Length);
         return new AudioFile(
@@ -38,7 +45,12 @@ public struct AudioFile
     }
     public static AudioFile Decode(Stream data)
     {
-        using var stream = ConvertAudio(data, "pcm_s16le");
+        using var stream = ConvertAudio(
+            data, 
+            outOptions: options => options
+                .WithAudioCodec("pcm_s16le")
+                .ForceFormat("wav")
+        );
         return DecodeWav(stream);
     }
     public static AudioFile Decode(string filepath)
@@ -59,10 +71,10 @@ public struct AudioFile
         Format = format;
         Encoding = encoding;
     }
-    private byte[] ConvertAudio(string codec)
+    private byte[] ConvertAudio(Action<FFMpegArgumentOptions>? outOptions = null)
     {
         using var input = new MemoryStream(EncodeWav());
-        return ConvertAudio(input, codec).ToArray();
+        return ConvertAudio(input, outOptions).ToArray();
     }
     
     public byte[] EncodeWav()
@@ -73,11 +85,27 @@ public struct AudioFile
         writer.Flush();
         return stream.ToArray();
     }
-    public byte[] EncodeVorbis() => ConvertAudio("libvorbis");
-    public byte[] EncodeOpus() => ConvertAudio("libopus");
-    public byte[] EncodeFlac() => ConvertAudio("flac");
+    public byte[] EncodeVorbis() => ConvertAudio(
+        outOptions: options => options
+            .WithAudioCodec("libvorbis")
+            .ForceFormat("vorbis")
+    );
+    public byte[] EncodeOpus() => ConvertAudio(
+        outOptions: options => options
+            .WithAudioCodec("libopus")
+            .ForceFormat("opus")
+    );
+    public byte[] EncodeFlac() => ConvertAudio(
+        outOptions: options => options
+            .WithAudioCodec("flac")
+            .ForceFormat("flac")
+    );
 
-    public byte[] EncodeMp3() => ConvertAudio("mp3");
+    public byte[] EncodeMp3() => ConvertAudio(
+        outOptions: options => options
+            .WithAudioCodec("mp3")
+            .ForceFormat("mp3")
+    );
 
     private WaveFormat GetWaveFormat()
     {

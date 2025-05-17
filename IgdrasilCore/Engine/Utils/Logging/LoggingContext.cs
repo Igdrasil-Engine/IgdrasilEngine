@@ -3,6 +3,7 @@
 public class LoggingContext(params TextWriter[] writers) : IDisposable
 {
     private readonly List<TextWriter> _writers = [..writers];
+    public LoggingLevel Level { get; set; } = LoggingLevel.Default;
     
     public void AddWriter(TextWriter writer) => _writers.Add(writer);
     public void WriteLine(string message)
