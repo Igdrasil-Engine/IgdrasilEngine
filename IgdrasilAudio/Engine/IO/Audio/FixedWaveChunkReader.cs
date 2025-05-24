@@ -1,4 +1,5 @@
-﻿using NAudio.FileFormats.Wav;
+﻿using IgdrasilEngine.Engine.Audio;
+using NAudio.FileFormats.Wav;
 using NAudio.Utils;
 using NAudio.Wave;
 
@@ -44,10 +45,14 @@ public class FixedWaveChunkReader
       if (chunkIdentifier == int321)
       {
         _dataChunkPosition = stream.Position;
-        var min = System.Math.Min(num2,  num1 - _dataChunkPosition);
+        if (num2 is 0 or uint.MaxValue)
+        { 
+          num2 = (uint)(num1 - _dataChunkPosition);
+          AudioSystem.Logger.Warning("Audio file without data chunk size!");
+        }
         if (!_isRf64)
-          _dataChunkLength = min;
-        stream.Position += min;
+          _dataChunkLength = num2;
+        stream.Position += num2;
       }
       else if (chunkIdentifier == int322)
       {

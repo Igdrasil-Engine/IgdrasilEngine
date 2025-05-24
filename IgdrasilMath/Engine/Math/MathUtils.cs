@@ -217,4 +217,29 @@ public static class MathUtils
     {
         throw new NotImplementedException();
     }
+    
+    public static float ReflectionCoefficientSPolarized(Vector3 dir, Vector3 refraction, Vector3 normal, float n1, float n2) {
+        var dot = Vector3.Dot(normal, normal);
+        var cosDir = Vector3.Dot(dir, normal) / dot;
+        var cosRef = Vector3.Dot(refraction, normal) / dot;
+        
+        return (n1 * cosDir - n2 * cosRef) / (n1 * cosDir + n2 * cosRef);
+    }
+    public static float ReflectionCoefficientPPolarized(Vector3 dir, Vector3 refraction, Vector3 normal, float n1, float n2) {
+        var dot = Vector3.Dot(normal, normal);
+        var cosDir = Vector3.Dot(dir, normal) / dot;
+        var cosRef = Vector3.Dot(refraction, normal) / dot;
+
+        return (n2 * cosDir - n1 * cosRef) / (n2 * cosDir + n1 * cosRef);
+    }
+    public static float ReflectionCoefficientCombined(Vector3 dir, Vector3 refraction, Vector3 normal, float n1, float n2) {
+        var dot = Vector3.Dot(normal, normal);
+        var cosDir = Vector3.Dot(dir, normal) / dot;
+        var cosRef = Vector3.Dot(refraction, normal) / dot;
+
+        var rs = (n1 * cosDir - n2 * cosRef) / (n1 * cosDir + n2 * cosRef);
+        var rp = (n2 * cosDir - n1 * cosRef) / (n2 * cosDir + n1 * cosRef);
+
+        return MathF.Sqrt(rs * rs + rp * rp);
+    }
 }

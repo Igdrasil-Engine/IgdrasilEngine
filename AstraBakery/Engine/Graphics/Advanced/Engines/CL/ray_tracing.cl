@@ -334,10 +334,64 @@ float3 refract(
     float n2
 ) { // Vector Snell's law (https://ru.wikipedia.org/wiki/Закон_Снеллиуса)
     float d = dot(incident, normal);
-    float factor = sqrt((n2 * n2 - n1 * n1) / (d * d) + 1.0f);
+    float factor = (n2 * n2 - n1 * n1) / (d * d) + 1.0f;
     if (factor < 0.0f) 
         return reflect(incident, normal); // Total internal reflection
-    return incident + (factor * d) * normal; // Refract vector calculation
+    factor = sqrt(factor) - 1;
+    return normalize(incident + (factor * d) * normal); // Refract vector calculation
+}
+float reflectionCoefficientSPolarized(
+    float3 incident,
+    float3 normal,
+    float3 refraction,
+    float n1,
+    float n2
+) {
+    float cosDir = dot(incident, normal);
+    float cosRef = dot(refraction, normal);
+    
+    return (n1 * cosDir - n2 * cosRef) / (n1 * cosDir + n2 * cosRef);
+}
+float reflectionCoefficientPPolarized(
+    float3 incident,
+    float3 normal,
+    float3 refraction,
+    float n1,
+    float n2
+) {
+    float cosDir = dot(incident, normal);
+    float cosRef = dot(refraction, normal);
+           
+    return (n2 * cosDir - n1 * cosRef) / (n2 * cosDir + n1 * cosRef);
+}
+float reflectionCoefficientCombined(
+    float3 incident,
+    float3 normal,
+    float3 refraction,
+    float n1,
+    float n2
+) {
+    float cosDir = dot(incident, normal);
+    float cosRef = dot(refraction, normal);
+    
+    float rs = (n1 * cosDir - n2 * cosRef) / (n1 * cosDir + n2 * cosRef);
+    float rp = (n2 * cosDir - n1 * cosRef) / (n2 * cosDir + n1 * cosRef);
+    
+    return sqrt(rs * rs + rp * rp);
+}
+
+float shlikApprox(
+    float3 incident,
+    float3 normal,
+    float n1,
+    float n2
+) {
+    float cosDir = dot(incident, normal);
+    float r0 = (n1 - n2) / (n1 + n2);
+    r0 *= r0;
+    float t = 1 - cosDir;
+    float t2 = t * t;
+    return r0 + (1 - r0) * t2 * t2 * t;
 }
 
 uint rotl(

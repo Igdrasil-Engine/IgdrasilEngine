@@ -31,6 +31,12 @@ public static class Igdrasil
         new StringWriter(LogBuffer)
     );
     internal static readonly ILogger Logger = GetLogger("Igdrasil Engine");
+
+    public static LoggingLevel Level
+    {
+        get => LoggingContext.Level;
+        set => LoggingContext.Level = value;
+    }
     static Igdrasil()
     {
         Thread.CurrentThread.Name = "Engine Init Worker";

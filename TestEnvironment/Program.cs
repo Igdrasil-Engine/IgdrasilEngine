@@ -98,8 +98,8 @@ using IgdrasilEngine.Engine.Math.Vectors;
 // SceneManager.Load("test");
 // Igdrasil.Start(false, false);
 
-var engine = new RayTracingEngine(4, 
-    new SamplingShader(
+var engine = new PathTracingEngine(16, 
+    new SamplingShader( // Emit
         "", 
         """
         return (float4)(
@@ -109,7 +109,7 @@ var engine = new RayTracingEngine(4,
             properties[geometry.property_shift + 3]
         );
         """),
-    new SamplingShader(
+    new SamplingShader( // Diffuse
         """
         float3 normal = computeNormal(hitPoint, geometry);
         float3 dir = (float3)(
@@ -121,7 +121,7 @@ var engine = new RayTracingEngine(4,
         dir = normalize(dir);
         //printf("dir(%f %f %f)\n", dir.x, dir.y, dir.z);
         struct Ray newRay;
-        newRay.origin = hitPoint + dir * 0.01f;
+        newRay.origin = hitPoint + dir * 1e-5f;
         newRay.direction = dir;
         return newRay;
         """,
@@ -131,6 +131,41 @@ var engine = new RayTracingEngine(4,
             properties[geometry.property_shift + 1],
             properties[geometry.property_shift + 2],
             properties[geometry.property_shift + 3]
+        );
+        return color * matColor * 0.97f;
+        """
+    ),
+    new SamplingShader( // Refraction
+        """
+        float3 normal = computeNormal(hitPoint, geometry);
+        float n1 = 1, n2 = 1;
+        if (dot(normal, ray.direction) > 0)
+            n2 = properties[geometry.property_shift];
+        else
+            n1 = properties[geometry.property_shift];
+            
+        float3 refracted = refract(ray.direction, normal, n1, n2);
+        float3 dir = refracted;
+        float coef = reflectionCoefficientCombined(
+            ray.direction,
+            normal,
+            refracted,
+            n1, n2
+        );
+        if ((seed & 0xFFF) < coef * 0xFFF)
+            dir = reflect(ray.direction, normal);
+        
+        struct Ray newRay;
+        newRay.origin = hitPoint + dir * 1e-5f;
+        newRay.direction = dir;
+        return newRay;
+        """,
+        """
+        float4 matColor = (float4)(
+            properties[geometry.property_shift + 1],
+            properties[geometry.property_shift + 2],
+            properties[geometry.property_shift + 3],
+            properties[geometry.property_shift + 4]
         );
         return color * matColor * 0.97f;
         """
@@ -149,12 +184,18 @@ scene.MarkAsLight(scene.AddGeometry(0, 0, 0, new Matrix4x4(
     0,  0,  0,  1
 ), "Light"));
 scene.AddGeometry(0, 1, 4, new Matrix4x4(
-    0,  1,  0,  0,
-    1,  0,  0,  0,
-    0,  0,  1,  0,
-    0,  0,  0,  1
-), "Item");
-scene.AddGeometry(0, 1, 0, new Matrix4x4(
+    1f,     0,      0,     .5f,
+    0,      1f,     0,     .5f,
+    0,      0,      1f,    0,
+    0,      0,      0,     1
+), "Diffuse");
+scene.AddGeometry(0, 2, 8, new Matrix4x4(
+    .5f,    0,      0,      0,
+    0,      .5f,    0,      0,
+    0,      0,      .1f,    -2f,
+    0,      0,      0,      1
+), "Refract");
+scene.AddGeometry(1, 1, 0, new Matrix4x4(
     4,  0,  0,   0,
     0,  4,  0,   2,
     0,  0,  4,  -2,
@@ -162,6 +203,7 @@ scene.AddGeometry(0, 1, 0, new Matrix4x4(
 ), "Box");
 scene.AddProperties(1, 1, 1, 1);
 scene.AddProperties(1, 0.7f, 0, 1);
+scene.AddProperties(1.4f, 0.7f, 1, 0.7f, 1);
 scene.UpdateBuffers();
 var stream = File.OpenWrite("test.png");
 engine.Render(scene).SavePng(stream);

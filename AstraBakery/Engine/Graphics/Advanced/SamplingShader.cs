@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Graphics.Advanced.Engines;
+﻿namespace IgdrasilEngine.Engine.Graphics.Advanced;
 
 public class SamplingShader(string raySamplingShader, string colorSamplingShader)
 {

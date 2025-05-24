@@ -13,5 +13,6 @@ public enum LoggingLevel
     None = 0,
     OnlyErrors = Error | Fatal,
     OnlyCritical =  Warning | OnlyErrors,
-    Default = Info | Wtf | OnlyCritical
+    Default = Info | Wtf | OnlyCritical,
+    All = Debug | Default
 }

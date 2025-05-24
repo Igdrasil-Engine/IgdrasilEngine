@@ -1,10 +1,18 @@
-﻿using IgdrasilEngine.Engine.Audio;
+﻿using IgdrasilEngine.Engine;
+using IgdrasilEngine.Engine.Audio;
+using IgdrasilEngine.Engine.Utils.Logging;
 
 namespace EngineUnitTests;
 
 [TestFixture]
 public class AudioTests
 {
+    [SetUp]
+    public void Setup()
+    {
+        Igdrasil.Level = LoggingLevel.All;
+    }
+    
     [Test]
     public void Mp3ToWav()
     {

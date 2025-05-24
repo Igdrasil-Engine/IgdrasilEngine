@@ -31,6 +31,23 @@ public struct AudioFile
         using var reader = new FixedWaveReader(data);
         var bytes = new byte[reader.Length];
         reader.ReadExactly(bytes, 0, bytes.Length);
+        var list = reader.ExtraChunks.Find(chunk => chunk.Identifier == 1414744396);
+        if (list != null)
+        {
+            var listData = reader.GetChunkData(list);
+            var type = System.Text.Encoding.ASCII.GetString(listData[..4]);
+            switch (type)
+            {
+                case "INFO":
+                    
+                    break;
+                default:
+                    AudioSystem.Logger.Error("Unknown type: {0}", type);
+                    break;
+            }
+        }
+
+
         return new AudioFile(
             bytes, 
             reader.WaveFormat.SampleRate,
