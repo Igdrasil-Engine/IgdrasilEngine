@@ -2,7 +2,7 @@
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Runtime.GPU;
 using IgdrasilEngine.Engine.Utils.Compression;
-using IgdrasilEngine.Engine.Utils.Logging;
+using IgdrasilLogging.Engine.Logging;
 using Silk.NET.OpenCL;
 using static System.Text.Encoding;
 using Random = IgdrasilEngine.Engine.Utils.Random;

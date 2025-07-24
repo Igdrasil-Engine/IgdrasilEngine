@@ -1,6 +1,6 @@
 ﻿using FFMpegCore;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Utils.Logging;
+using IgdrasilLogging.Engine.Logging;
 using Silk.NET.OpenAL;
 
 namespace IgdrasilEngine.Engine.Audio;

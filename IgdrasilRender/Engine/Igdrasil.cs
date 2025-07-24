@@ -10,8 +10,8 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.Utils;
-using IgdrasilEngine.Engine.Utils.Logging;
 using IgdrasilEngine.Engine.Utils.ResourceTree;
+using IgdrasilLogging.Engine.Logging;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
 namespace IgdrasilEngine.Engine;
@@ -42,7 +42,7 @@ public static class Igdrasil
         Thread.CurrentThread.Name = "Engine Init Worker";
         Directory.CreateDirectory("logs");
         LoggingContext.AddWriter(new StreamWriter(new FileStream(
-            $"logs/{DateTime.Now:dd-MM-yyyy HH_mm_ss}.log", 
+            $"logs/{DateTime.Now:dd-MM-yyyy HHmmss}.log", 
             FileMode.CreateNew, FileAccess.Write
         )));
         ResourceHelper.Logger = Logger;

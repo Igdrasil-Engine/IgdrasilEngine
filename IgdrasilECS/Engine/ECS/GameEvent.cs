@@ -2,7 +2,7 @@
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Utils;
-using IgdrasilEngine.Engine.Utils.Logging;
+using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.ECS;
 

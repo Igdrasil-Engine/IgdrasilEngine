@@ -1,7 +1,7 @@
 ﻿using System.IO.Compression;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Utils.Compression;
-using IgdrasilEngine.Engine.Utils.Logging;
+using IgdrasilLogging.Engine.Logging;
 using static System.Text.Encoding;
 
 namespace IgdrasilEngine.Engine.IO.Codecs;

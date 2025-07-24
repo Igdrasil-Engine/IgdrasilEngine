@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.Codecs;
-using IgdrasilEngine.Engine.Utils.Logging;
+using IgdrasilLogging.Engine.Logging;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace EngineUnitTests;

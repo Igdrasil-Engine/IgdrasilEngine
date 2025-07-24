@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render;
 using IgdrasilEngine.Engine.Runtime.GPU;
-using IgdrasilEngine.Engine.Utils.Logging;
+using IgdrasilLogging.Engine.Logging;
 using Silk.NET.OpenCL;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 

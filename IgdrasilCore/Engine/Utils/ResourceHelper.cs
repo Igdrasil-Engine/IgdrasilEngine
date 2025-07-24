@@ -1,6 +1,6 @@
 ﻿using System.Collections;
 using System.Reflection;
-using IgdrasilEngine.Engine.Utils.Logging;
+using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.Utils;
 

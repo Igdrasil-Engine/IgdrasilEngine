@@ -16,7 +16,10 @@
         <PackageReference Include="LZMA-SDK" Version="22.1.1" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
         <PackageReference Include="YamlDotNet" Version="16.1.2" />
-        <PackageReference Include="Pastel" Version="6.0.1" />
         <PackageReference Include="ZstdNet" Version="1.4.5" />
+    </ItemGroup>
+    
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilLogging\IgdrasilLogging.csproj" />
     </ItemGroup>
 </Project>

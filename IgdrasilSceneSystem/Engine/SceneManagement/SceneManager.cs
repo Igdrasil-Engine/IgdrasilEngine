@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.Render.Components;
-using IgdrasilEngine.Engine.Utils.Logging;
+using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 

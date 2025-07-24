@@ -1,5 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Network.Transports;
-using IgdrasilEngine.Engine.Utils.Logging;
+using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.Network;
 

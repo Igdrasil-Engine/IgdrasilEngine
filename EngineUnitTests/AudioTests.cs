@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Audio;
-using IgdrasilEngine.Engine.Utils.Logging;
+using IgdrasilLogging.Engine.Logging;
 
 namespace EngineUnitTests;
 
