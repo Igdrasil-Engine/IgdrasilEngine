@@ -1,12 +1,11 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using IgdrasilEngine.Engine.Scripting.JS.Modules;
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.JavaScript;
 using Microsoft.ClearScript.V8;
 
 namespace IgdrasilEngine.Engine.Scripting.JS;
 
-public class JavaScriptEngine : IScriptEngine<object, JavaScriptModule>
+public class JavaScriptEngine : IScriptEngine<object, JavaScriptModuleInterface>
 {
     private readonly V8ScriptEngine _engine;
     public bool IsDebug { get; }
@@ -67,13 +66,19 @@ public class JavaScriptEngine : IScriptEngine<object, JavaScriptModule>
     public void Execute(string script) => _engine.Execute(script);
     public void Execute(DocumentInfo info, string script) => _engine.Execute(info, script);
 
-    public void RegisterModule(string name, JavaScriptModule module) =>
-        _engine.DocumentSettings.AddSystemDocument(
-            name, 
-            ModuleCategory.Standard, 
-            module.Code,
-            module.Data.Invoke
+    public void RegisterModule(Module<JavaScriptModuleInterface> module)
+    {
+        var moduleInterface = new JavaScriptModuleInterface(
+            type => type.ToHostType(_engine)
         );
+        module.Initialize(moduleInterface);
+        _engine.DocumentSettings.AddSystemDocument(
+            module.Name,
+            ModuleCategory.Standard,
+            moduleInterface.Generator,
+            moduleInterface.Context
+        );
+    }
 
 
     public void SetValue<T>(string name, T value) => _engine.Global[name] = value;

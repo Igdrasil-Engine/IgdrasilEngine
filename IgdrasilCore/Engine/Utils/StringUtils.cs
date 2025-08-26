@@ -31,6 +31,18 @@ public static partial class StringUtils
         return string.Join(separator, words);
     }
     
+    public static int ComputeFirstDifferenceIndex(this string str, string other)
+    {
+        ArgumentNullException.ThrowIfNull(str);
+        ArgumentNullException.ThrowIfNull(other);
+
+        var minLength = Math.Min(str.Length, other.Length);
+        for (var i = 0; i < minLength; i++)
+            if (str[i] != other[i]) 
+                return i;
+        return str.Length == other.Length ? -1 : minLength;
+    }
+    
     [GeneratedRegex("([A-Z]+(?![a-z])|[A-Z][a-z]+|[0-9]+|[a-z]+)")]
     private static partial Regex CamelCaseRegex();
 }

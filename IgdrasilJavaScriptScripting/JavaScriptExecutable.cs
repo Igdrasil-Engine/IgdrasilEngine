@@ -23,7 +23,7 @@ internal class JavaScriptExecutable : IScript<object>
     public void Execute() => _engine.Execute(_script);
     public object Evaluate() => _engine.Evaluate(_script);
 
-    public void RegisterModule(string moduleName, IModule module)
+    public void RegisterModule(string moduleName, IModuleInterface moduleInterface)
     {
         throw new NotImplementedException();
     }

@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace IgdrasilEngine.Engine.Utils;
+namespace IgdrasilEngine.Engine.IO;
 
 public class BinaryReaderWithEndians : BinaryReader
 {

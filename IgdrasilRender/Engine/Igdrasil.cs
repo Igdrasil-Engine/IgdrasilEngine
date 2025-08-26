@@ -138,7 +138,7 @@ public static class Igdrasil
         }
         str.AppendLine("# Log:").AppendLine(LogBuffer.ToString());
         
-        
+        // TODO: [CRITICAL] REPLACE WITH BETTER SOLUTION!!!
         HttpClient client = new();
         client.DefaultRequestHeaders.Accept.ParseAdd("*/*");
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Igdrasil Engine/1.0.0");

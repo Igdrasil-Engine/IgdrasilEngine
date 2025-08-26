@@ -1,19 +1,22 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using IgdrasilEngine.Engine.Scripting.Lua.Modules;
 
 namespace IgdrasilEngine.Engine.Scripting.Lua;
 
-public class LuaEngine : IScriptEngine<object[], LuaModule>
+public class LuaEngine : IScriptEngine<object[], LuaModuleInterface>
 {
     private readonly NLua.Lua _lua = new();
+    private readonly ResourceRequire _require = new();
+
+    public LuaEngine() => _require.Register(_lua);
 
     public object[] Evaluate(string script) => _lua.DoString(script);
     public void Execute(string script) => Evaluate(script);
 
-    public void RegisterModule(string name, LuaModule module)
-    {
-        throw new NotImplementedException();
-    }
+    public void RegisterModule(Module<LuaModuleInterface> module) => 
+        _require.RegisterModule(_lua, module);
+
+    public void UnregisterModule(Module<LuaModuleInterface> module) =>
+        _require.UnregisterModule(_lua, module);
 
     public void SetValue<T>(string name, T value) => _lua[name] = value;
 

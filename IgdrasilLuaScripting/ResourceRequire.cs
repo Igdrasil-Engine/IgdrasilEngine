@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using IgdrasilEngine.Engine.Scripting.Lua.Modules;
 
 namespace IgdrasilEngine.Engine.Scripting.Lua;
 
@@ -10,10 +9,23 @@ public class ResourceRequire(params string[] paths)
 
     private readonly Dictionary<string, object> _modules = new();
 
-    public void RegisterModule(string moduleName, LuaModule module)
+    public void RegisterModule(NLua.Lua lua, Module<LuaModuleInterface> module)
     {
-        _modules.Add(moduleName, module);
+        var moduleInterface = new LuaModuleInterface();
+        module.Initialize(moduleInterface);
+        _modules.Add(module.Name, module);
+        // Load into cache
+        var table = lua.GetTable("__cs_require_cache");
+        table[module.Name] = moduleInterface.Module;
     }
+
+    public void UnregisterModule(NLua.Lua lua, Module<LuaModuleInterface> module)
+    {
+        _modules.Remove(module.Name);
+        var table = lua.GetTable("__cs_require_cache");
+        table[module.Name] = null;
+    }
+    
     
     public static string LoadEmbeddedResource(string name, params string[] paths)
     {
@@ -70,6 +82,8 @@ public class ResourceRequire(params string[] paths)
     public void ReloadModules(NLua.Lua lua)
     {
         var table = lua.GetTable("__cs_require_cache");
+        foreach (var key in table.Keys) 
+            table[key] = null;
         foreach (var (key, value) in _modules) 
             table[key] = value;
     }
