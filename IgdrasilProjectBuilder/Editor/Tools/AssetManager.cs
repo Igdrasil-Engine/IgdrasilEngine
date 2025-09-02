@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Compression;
-using IgdrasilEngine.Engine.Utils.ResourceTree;
+using IgdrasilEngine.Engine.Utils.Trees;
 using SharpFont;
 using YamlDotNet.RepresentationModel;
 
@@ -13,7 +13,10 @@ public static class AssetManager
 {
     public static string AssetDir = Directory.GetCurrentDirectory();
     
-    internal static readonly ResourceTree<Asset> Assets = new();
+    internal static readonly Tree<string, Asset> Assets = new(
+        path => path.Split(Path.DirectorySeparatorChar),
+        frags => string.Join(Path.DirectorySeparatorChar, frags)
+    );
     
     public static void UpdateAssetRegistry(Func<IEnumerable<string>, int> conflictResolver)
     {
@@ -123,7 +126,7 @@ public static class AssetManager
         }
     }
     
-    public static IReadOnlyResourceTree<Asset> GetAssets() => Assets;
+    public static IReadOnlyTree<string, Asset> GetAssets() => Assets;
     
     private static YamlMappingNode GenerateProperties(string path)
     {

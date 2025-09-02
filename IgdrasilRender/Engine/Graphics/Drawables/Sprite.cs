@@ -90,6 +90,7 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
 
     public void Dispose()
     {
+        if (_task == null) return;
         _task.Unload();
         Igdrasil.RemoveLoadingTask(_task);
     }
@@ -130,5 +131,7 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
             Triangles.Dispose();
             Attributes.Dispose();
         }
+
+        public override string ToString() => "SpriteLoadingTask";
     }
 }

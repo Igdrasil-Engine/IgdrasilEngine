@@ -9,13 +9,15 @@ public class Renderer : Engine.ECS.System
 {
     public override void OnStart(Entity entity)
     {
-        var renderers = entity.GetComponents<RenderData>();
-        if (renderers == null) return;
-        TaskManager.AddRenderTask(() =>
+        var renderers = entity.GetComponents<RenderData>().ToArray();
+        if (renderers.Length == 0) return;
+        TaskManager.AddRenderTask(CreateDrawables);
+        return;
+        void CreateDrawables()
         {
             foreach (var renderer in renderers)
                 renderer.GetDrawable()?.Create();
-        });
+        }
     }
 
     public void OnRender(Entity entity, RenderData data, Viewport viewport, float delta)
@@ -31,12 +33,14 @@ public class Renderer : Engine.ECS.System
 
     public override void OnEnd(Entity entity)
     {
-        var renderers = entity.GetComponents<RenderData>();
-        if (renderers == null) return;
-        TaskManager.AddRenderTask(() =>
+        var renderers = entity.GetComponents<RenderData>().ToArray();
+        if (renderers.Length == 0) return;
+        TaskManager.AddRenderTask(DisposeDrawables);
+        return;
+        void DisposeDrawables()
         {
             foreach (var renderer in renderers)
                 renderer.GetDrawable()?.Dispose();
-        });
+        }
     }
 }

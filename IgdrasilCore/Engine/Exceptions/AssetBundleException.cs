@@ -32,5 +32,5 @@ public class AssetBundleException : IgdrasilException
         builder.AppendLine("```");
     }
 
-    public override string[] AdditionalTags => ["IO", "Asset Bundle"];
+    public override string[] AdditionalTags => [ExceptionTags.IO, ExceptionTags.AssetBundle];
 }

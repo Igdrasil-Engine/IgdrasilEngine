@@ -1,6 +1,6 @@
 ﻿namespace IgdrasilEngine.Engine.Render.UI.DocumentSystem;
 
-public class Document
+public class Document : Element
 {
     
 }

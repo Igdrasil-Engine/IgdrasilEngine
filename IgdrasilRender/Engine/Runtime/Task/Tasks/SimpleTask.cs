@@ -1,20 +1,13 @@
 ﻿namespace IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
-public class SimpleTask : ITask
+public class SimpleTask(Action task, Func<bool> condition, Func<bool> expires, bool needWait)
+    : ITask
 {
-    private readonly Action _task;
-    private readonly Func<bool> _condition;
-    private readonly Func<bool> _expires;
+    private readonly Action _task = task;
+    private readonly Func<bool> _condition = condition;
+    private readonly Func<bool> _expires = expires;
 
-    public SimpleTask(Action task, Func<bool> condition, Func<bool> expires, bool needWait)
-    {
-        _task = task;
-        _condition = condition;
-        _expires = expires;
-        NeedWait = needWait;
-    }
-
-    public bool NeedWait { get; set; }
+    public bool NeedWait { get; set; } = needWait;
 
     public void Execute()
     {
@@ -40,8 +33,7 @@ public class SimpleTask : ITask
     {
         if (ReferenceEquals(null, obj)) return false;
         if (ReferenceEquals(this, obj)) return true;
-        if (obj.GetType() != GetType()) return false;
-        return Equals((SimpleTask)obj);
+        return obj.GetType() == GetType() && Equals((SimpleTask)obj);
     }
 
     public override int GetHashCode()

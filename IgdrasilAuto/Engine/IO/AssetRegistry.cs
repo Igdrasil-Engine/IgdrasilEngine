@@ -10,17 +10,11 @@ public class AssetRegistry
     public void AddItem(Item item) => 
         _items.Add(item);
     
-    public class Item
+    public class Item(Guid guid, string assetPath, string name, string? bundle = null)
     {
-        [SerializableField] public Guid Guid { get; private set; }
-        [SerializableField] public string Path { get; private set; }
-        [SerializableField] public string Name { get; private set; }
-
-        public Item(Guid guid, string path, string name)
-        {
-            Guid = guid;
-            Name = name;
-            Path = path;
-        }
+        [SerializableField] public Guid Guid { get; private set; } = guid;
+        [SerializableField] public string AssetPath { get; private set; } = assetPath;
+        [SerializableField] public string Name { get; private set; } = name;
+        [SerializableField] public string? Bundle { get; private set; } = bundle;
     }
 }

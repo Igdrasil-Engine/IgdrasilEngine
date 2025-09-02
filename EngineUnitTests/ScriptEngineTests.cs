@@ -1,6 +1,8 @@
 ﻿using IgdrasilEngine.Engine.Scripting;
 using IgdrasilEngine.Engine.Scripting.JS;
 using IgdrasilEngine.Engine.Scripting.Lua;
+using IgdrasilEngine.Engine.Scripting.Modules;
+using IgdrasilLogging.Engine.Logging;
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.JavaScript;
 
@@ -36,13 +38,28 @@ public class ScriptEngineTests
     [Test]
     public void LuaModuleTest()
     {
+        var writer = new StringWriter();
+        var logger = LoggerFactory.CreateLogger("TEST", new LoggingContext(
+            Console.Out,
+            writer
+        ));
         var engine = new LuaEngine();
         engine.RegisterModule(new HelloWorldModule<LuaModuleInterface>());
-        var result = (string)engine.Evaluate("""
-                                             local greet = require("HelloWorld")
-                                             greet.greetFun()
-                                             return greet.greet
-                                             """)[0];
+        engine.RegisterModule(new LoggingModule<LuaModuleInterface>(logger));
+        var result = (string)engine.Evaluate(
+            """
+            local greet = require("HelloWorld")
+            local logger = require("logging")
+            greet.greetFun()
+            logger.info("This is an info message.")
+            logger.error("This is an error message.")
+            logger.debug("This is a debug message.")
+            logger.warning("This is a warning message.")
+            logger.fatal("This is a fatal message.")
+            logger.wtf("This is a wtf message.")
+            return greet.greet
+            """
+        )[0];
         Console.WriteLine(result);
         Assert.That(result, Is.EqualTo("[TEXT] Hello, World!"));
     }
@@ -50,13 +67,26 @@ public class ScriptEngineTests
     [Test]
     public void JavaScriptModuleTest()
     {
+        var writer = new StringWriter();
+        var logger = LoggerFactory.CreateLogger("TEST", new LoggingContext(
+            Console.Out,
+            writer
+        ));
         var engine = new JavaScriptEngine("TestEngine");
         engine.RegisterModule(new HelloWorldModule<JavaScriptModuleInterface>());
+        engine.RegisterModule(new LoggingModule<JavaScriptModuleInterface>(logger));
         var result = (string)engine.Evaluate(
-            new DocumentInfo{ Category = ModuleCategory.Standard },
+            new DocumentInfo { Category = ModuleCategory.Standard },
             """
             import greet from "HelloWorld"
+            import logger from "logging"
             greet.greetFun()
+            logger.info("This is an info message.")
+            logger.error("This is an error message.")
+            logger.debug("This is a debug message.")
+            logger.warning("This is a warning message.")
+            logger.fatal("This is a fatal message.")
+            logger.wtf("This is a wtf message.")
             greet.greet
             """
         );
@@ -69,8 +99,8 @@ public class ScriptEngineTests
         public override string Name => "HelloWorld";
         public override void Initialize(T moduleInterface)
         {
-            moduleInterface.AddExternalValue("greet", "[TEXT] Hello, World!");
-            moduleInterface.AddExternalFunction("greetFun", () => Console.WriteLine("[FUNCTION] Hello, World!"));
+            moduleInterface.RegisterValue("greet", "[TEXT] Hello, World!");
+            moduleInterface.RegisterFunction("greetFun", () => Console.WriteLine("[FUNCTION] Hello, World!"));
         }
     }
 }

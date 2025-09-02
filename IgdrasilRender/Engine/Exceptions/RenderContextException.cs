@@ -14,5 +14,5 @@ public class RenderContextException : IgdrasilException
         builder.AppendLine("Render Context Exists: False");
 
 
-    public virtual string[] AdditionalTags => ["render"];
+    public override string[] AdditionalTags => [ExceptionTags.Render];
 }

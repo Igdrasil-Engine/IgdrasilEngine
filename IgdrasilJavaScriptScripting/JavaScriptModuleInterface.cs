@@ -21,16 +21,16 @@ public class JavaScriptModuleInterface(Func<Type, object> toHostTypeConverter) :
     internal PropertyBagTree Context(DocumentInfo info) => _objects;
     
 
-    public bool AddExternalFunction(string path, Delegate function) =>
+    public bool RegisterFunction(string path, Delegate function) =>
         _objects.TryAdd(path, function);
 
-    public bool AddExternalValue<T>(string path, T value) =>
+    public bool RegisterValue<T>(string path, T value) =>
         _objects.TryAdd(path, value);
 
-    public bool AddExternalClass(string path, Type @class) =>
+    public bool RegisterClass(string path, Type @class) =>
         _objects.TryAdd(path, toHostTypeConverter(@class));
 
-    public bool Remove(string path) => 
+    public bool Unregister(string path) => 
         _objects.Remove(path);
 
     public bool Has(string path) =>

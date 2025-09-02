@@ -37,13 +37,13 @@ public class RenderScene
     /// <param name="transform"> transformation matrix</param>
     /// <param name="name">Name of geometry</param>
     /// <returns>ID of geometry</returns>
-    public uint AddGeometry(uint type, uint materialId, uint propertyStartIndex, Matrix4x4 transform, string name = "Unnamed")
+    public uint AddGeometry(GeometryShape shape, uint materialId, uint propertyStartIndex, Matrix4x4 transform, string name = "Unnamed")
     {
         var geometry = new Geometry
         {
             Transform = transform,
             MaterialId = materialId,
-            Type = type,
+            Type = (uint)shape,
             PropertyStartIndex = propertyStartIndex
         };
         

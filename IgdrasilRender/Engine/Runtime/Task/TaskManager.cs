@@ -6,8 +6,8 @@ namespace IgdrasilEngine.Engine.Runtime.Task;
 
 public static class TaskManager
 {
-    private static readonly List<ITask> TaskList = [];
-    private static readonly Queue<ITask> RenderWaitlist = new();
+    private static readonly HashSet<ITask> TaskList = [];
+    private static readonly Queue<ITask> RenderWaitlist = [];
     private static readonly List<ITask> RenderTasks = [];
     
     
@@ -51,7 +51,11 @@ public static class TaskManager
 
     public static void AddTask(Action task, bool needWait = false) => 
         AddTask(new SimpleTask(task, () => true, () => false, needWait));
-    public static void AddRenderTask(ITask task) => RenderWaitlist.Enqueue(task);
+
+    public static void AddRenderTask(ITask task)
+    {
+        lock (RenderWaitlist) RenderWaitlist.Enqueue(task);
+    }
 
     public static void AddRenderTask(Action task) => 
         AddRenderTask(new SimpleTask(task, () => true, () => false, false));
@@ -80,44 +84,50 @@ public static class TaskManager
 
     public static void RenderUpdate()
     {
-        while (RenderWaitlist.TryDequeue(out var task))
+        lock (RenderWaitlist)
         {
-            if (task == null || task.IsExpired()) continue;
-            if (task.CanExecute())
+            while (RenderWaitlist.TryDequeue(out var task))
             {
-                try
+                if (task == null)
+                    throw new EngineTaskException(null, true, "No task to render");
+                if (task.IsExpired()) continue;
+                if (task.CanExecute())
                 {
-                    task.Execute();
+                    try
+                    {
+                        task.Execute();
+                    }
+                    catch (Exception e)
+                    {
+                        throw new EngineTaskException(task, true, "Exception in Render Thread", e);
+                    }
                 }
-                catch (Exception e)
-                {
-                    throw new EngineTaskException(task, true, "Exception in Render Thread", e);
-                }
+                else RenderTasks.Add(task);
             }
-            else RenderTasks.Add(task);
+
+            RenderTasks.ForEach(task => RenderWaitlist.Enqueue(task));
+            RenderTasks.Clear();
         }
-        RenderTasks.ForEach(task => RenderWaitlist.Enqueue(task));
-        RenderTasks.Clear();
     }
 
     private class EngineTaskException : IgdrasilException
     {
-        private readonly ITask _task;
+        private readonly ITask? _task;
         private readonly bool _inRenderThread;
 
-        public EngineTaskException(ITask task, bool inRenderThread)
+        public EngineTaskException(ITask? task, bool inRenderThread)
         {
             _task = task;
             _inRenderThread = inRenderThread;
         }
 
-        public EngineTaskException(ITask task, bool inRenderThread, string? message) : base(message)
+        public EngineTaskException(ITask? task, bool inRenderThread, string? message) : base(message)
         {
             _task = task;
             _inRenderThread = inRenderThread;
         }
 
-        public EngineTaskException(ITask task, bool inRenderThread, string? message, Exception? innerException) : base(message, innerException)
+        public EngineTaskException(ITask? task, bool inRenderThread, string? message, Exception? innerException) : base(message, innerException)
         {
             _task = task;
             _inRenderThread = inRenderThread;
@@ -131,20 +141,21 @@ public static class TaskManager
                 builder.AppendLine($"### Thread Count: {ThreadPool.ThreadCount}");
                 builder.AppendLine($"### Queued Tasks: {ThreadPool.PendingWorkItemCount}");
                 builder.AppendLine($"### Completed Tasks: {ThreadPool.CompletedWorkItemCount}");
-                builder.AppendLine("### Task:");
-                builder.AppendLine($"#### Type: {_task.GetType().AssemblyQualifiedName}");
-                builder.AppendLine($"#### Need Wait: {_task.NeedWait}");
             }
             else
             {
-                builder.AppendLine("## Exception Render Thread:");
-                builder.AppendLine($"### Waitlist Count: {RenderWaitlist.Count}");
-                builder.AppendLine($"### Skipped Count: {RenderTasks.Count}");
-                builder.AppendLine("### Task:");
-                builder.AppendLine($"#### Type: {_task.GetType().AssemblyQualifiedName}");
-                builder.AppendLine($"#### Need Wait: {_task.NeedWait}");
-                
+                lock (RenderWaitlist)
+                {
+                    builder.AppendLine("## Exception Render Thread:");
+                    builder.AppendLine($"### Waitlist Count: {RenderWaitlist.Count}");
+                    builder.AppendLine($"### Skipped Count: {RenderTasks.Count}");
+                }
             }
+
+            if (_task == null) return;
+            builder.AppendLine("### Task:");
+            builder.AppendLine($"#### Type: {_task.GetType().AssemblyQualifiedName}");
+            builder.AppendLine($"#### Need Wait: {_task.NeedWait}");
         }
 
         public override string[] AdditionalTags => ["Task System"];

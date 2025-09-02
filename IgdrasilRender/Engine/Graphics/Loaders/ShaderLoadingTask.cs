@@ -6,6 +6,7 @@ public class ShaderLoadingTask : GraphicsLoadingTask
 {
     private readonly string _name;
     private readonly IReadOnlyList<ShaderScript> _shaders;
+    public string Name => _name;
 
     public ShaderLoadingTask(string name, IReadOnlyList<ShaderScript> shaders)
     {
@@ -27,4 +28,6 @@ public class ShaderLoadingTask : GraphicsLoadingTask
         buffer.Remove(_name);
         Igdrasil.Logger.Info("Shader {0} unloaded!", _name);
     }
+
+    public override string ToString() => $"ShaderLoadingTask for '{_name}'";
 }

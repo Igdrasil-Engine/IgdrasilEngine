@@ -167,5 +167,6 @@ public class TextDrawable : GameObject, IDrawable, ITransformable3D
             Attributes.Dispose();
             Loaded = false;
         }
+        public override string ToString() => $"TextLoading task for '{Text}' with font '{Font?.Name}'";
     }
 }

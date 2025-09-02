@@ -6,6 +6,7 @@ public class RawShaderLoadingTask : GraphicsLoadingTask
 {
     private readonly string _name;
     private readonly CompiledShaderProgram _shaders;
+    public string Name => _name;
 
     public RawShaderLoadingTask(string name, CompiledShaderProgram shaderProgram)
     {
@@ -27,4 +28,5 @@ public class RawShaderLoadingTask : GraphicsLoadingTask
         buffer.Remove(_name);
         Igdrasil.Logger.Info("Compiled shader {0} unloaded!", _name);
     }
+    public override string ToString() => $"RawShaderLoadingTask for '{_name}'";
 }

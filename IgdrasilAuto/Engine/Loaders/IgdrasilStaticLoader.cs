@@ -2,6 +2,7 @@
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.Assets;
+using IgdrasilEngine.Engine.Runtime.ResourceManagement;
 using static IgdrasilEngine.Engine.Igdrasil;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
@@ -11,27 +12,6 @@ public static class IgdrasilStaticLoader
 {
     private static readonly List<string> Paths = [];
     private static readonly AssetBundle Bundle = [];
-    private static readonly Dictionary<Type, object> AssetLoaders = new();
-
-    static IgdrasilStaticLoader()
-    {
-        AddAssetLoader((AssetRegistry.Item item, BinaryAsset asset) => 
-            Resources.Add(item.Path, asset.Data));
-        AddAssetLoader((AssetRegistry.Item item, ImageAsset asset) =>
-        {
-            var img = asset.Decode();
-            LoadTexture(item.Name, img);
-            // Resources.Add(item.Path, img);
-        });
-        AddAssetLoader((AssetRegistry.Item item, ShaderProgram asset) => 
-            LoadShader(item.Name, asset.Scripts));
-        AddAssetLoader((AssetRegistry.Item item, TextAsset asset) => 
-            Resources.Add(item.Path, asset.Text));
-        AddAssetLoader((AssetRegistry.Item item, FontAsset asset) => 
-            Resources.Add(item.Path, new Font(item.Name, asset.Data, asset.Size, asset.Target)));
-        AddAssetLoader((AssetRegistry.Item item, BinaryAsset asset) => 
-            Resources.Add(item.Path, asset.Data));
-    }
     public static bool IsDebug { get; set; }
 
     public static bool SendExceptions { get; set; } = true;
@@ -57,23 +37,18 @@ public static class IgdrasilStaticLoader
     }
     public static void Unpack()
     {
+        var logger = GetLogger("Static Resource Loader");
+        ChangeAssetManager(new DynamicAssetManager());
         if (Bundle.Deserialize(Guid.Empty) is not AssetRegistry registry)
             throw new NullReferenceException("Failed to load asset registry!");
 
         foreach (var item in registry.Items)
         {
+            logger.Info($"Loading asset {item.AssetPath}...");
             if (!Bundle.TryDeserialize(item.Guid, out var obj)) continue;
-            if (obj == null || !AssetLoaders.ContainsKey(obj.GetType()))
-                Resources.Add(item.Path, obj);
-            else
-            {
-                var loader = AssetLoaders[obj.GetType()];
-                loader.GetType().GetMethod("Invoke")?.Invoke(loader, [item, obj]);
-            }
+            if (obj == null) continue;
+            AssetManager.LoadAsset(item.AssetPath, obj);
         }
         Bundle.Clear();
     }
-
-    public static void AddAssetLoader<T>(Action<AssetRegistry.Item, T> assetLoader) => 
-        AssetLoaders[typeof(T)] = assetLoader;
 }

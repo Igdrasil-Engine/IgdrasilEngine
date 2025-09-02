@@ -161,6 +161,18 @@ public class Tree<TKey, TValue>(
     public bool ContainsKey(TKey key) => ContainsKey(pathSplitter(key).ToArray());
     public bool Remove(TKey key) => Remove(pathSplitter(key).ToArray());
 
+    public void Remove(Predicate<TKey> removeIf) => Execute(pair => { 
+        if (removeIf(pair.Key)) Remove(pair.Key); 
+    });
+
+    public void Execute(Action<KeyValuePair<TKey, TValue?>> action) => Execute([], action);
+    private void Execute(TKey[] path, Action<KeyValuePair<TKey, TValue?>> action)
+    {
+        action(new KeyValuePair<TKey, TValue?>(pathCombiner(path), Value));
+        foreach (var branch in _branches)
+            branch.Value.Execute(path.Append(branch.Key).ToArray(), action);
+    }
+
     public int Count => _branches.Count;
     public bool IsReadOnly => false;
     public void Add(TKey key, TValue value)
@@ -187,4 +199,5 @@ public class Tree<TKey, TValue>(
     public ICollection<TValue> Values => Parent != null 
         ? Parent.Values 
         : GetLocalEnumerable([], (_, value) => value).ToList();
+
 }

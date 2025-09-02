@@ -91,6 +91,7 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             OnChangeInvoker();
         }
     }
+
     public override Box3 AABB
     {
         get
@@ -104,7 +105,7 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             var p6 = new Vector3(transform * new Vector4(BoundaryBox.Min.X, BoundaryBox.Max.Y, BoundaryBox.Min.Z, 1));
             var p7 = new Vector3(transform * new Vector4(BoundaryBox.Max.X, BoundaryBox.Min.Y, BoundaryBox.Min.Z, 1));
             var p8 = new Vector3(transform * new Vector4(BoundaryBox.Min.X, BoundaryBox.Min.Y, BoundaryBox.Min.Z, 1));
-            
+
             return new Box3(
                 Vector3.ComponentMin(
                     Vector3.ComponentMin(
@@ -128,7 +129,10 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
                 )
             );
         }
-        protected set => throw new NotImplementedException();
+        protected set
+        {
+            // Do on demand
+        }
     }
 
     private Transform() { }

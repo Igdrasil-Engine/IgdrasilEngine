@@ -2,6 +2,7 @@
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime.Task;
@@ -73,21 +74,36 @@ public class Collection : GameObject
             collection.Update(delta);
     }
 
-    public void LoadRenderQueue(Func<Transform, float> orderingFunction,  PriorityQueue<(Entity, Renderer, RenderData), float> renderOrder)
+    public void LoadRenderQueue(
+        Func<Transform, float> orderingFunction,  
+        Queue<(Entity, Renderer, RenderData)> defaultRenderOrder,
+        PriorityQueue<(Entity, Renderer, RenderData), float> transparencyRenderOrder
+    )
     {
         foreach (var system in Systems)
             if (system is Renderer renderer)
                 ExecuteForAllEntities(
-                    entity => TaskManager.AddRenderTask(() =>
-                    {
+                    entity => TaskManager.AddRenderTask(() => {
                         var transform = entity.GetComponent<Transform>();
                         if (transform == null) return;
                         foreach (var renderData in entity.GetComponents<RenderData>())
-                            renderOrder.Enqueue((entity, renderer, renderData), orderingFunction(transform));
-                        
+                        {
+                            var entityRenderData = (entity, renderer, renderData);
+                            switch (renderData.Layer)
+                            {
+                                case RenderLayer.Transparent:
+                                    transparencyRenderOrder.Enqueue(entityRenderData, orderingFunction(transform));
+                                    break;
+                                case RenderLayer.Default:
+                                default:
+                                    defaultRenderOrder.Enqueue(entityRenderData);
+                                    break;
+                            }
+                        }
+
                     }), true);
         foreach (var (_, collection) in Collections)
-            collection.LoadRenderQueue(orderingFunction, renderOrder);
+            collection.LoadRenderQueue(orderingFunction, defaultRenderOrder, transparencyRenderOrder);
     }
 
     public void End()

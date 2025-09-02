@@ -2,7 +2,7 @@
 
 public interface ITask
 {
-    public bool NeedWait { get; protected set; }
+    public bool NeedWait { get; }
     public void Execute();
     public bool CanExecute();
     public bool IsExpired();

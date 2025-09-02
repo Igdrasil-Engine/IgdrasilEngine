@@ -1,6 +1,4 @@
-﻿using IgdrasilEngine.Engine.Utils.Compilation;
-
-namespace IgdrasilEngine.Engine.Render.UI.DocumentSystem.Referencing;
+﻿ namespace IgdrasilEngine.Engine.Render.UI.DocumentSystem.Referencing;
 
 public class DataProcessor<T>
 {

@@ -149,5 +149,6 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
             Triangles.Dispose();
             Attributes.Dispose();
         }
+        public override string ToString() => "CurveLoadingTask";
     }
 }

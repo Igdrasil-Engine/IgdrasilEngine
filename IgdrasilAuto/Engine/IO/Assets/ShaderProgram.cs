@@ -8,7 +8,7 @@ namespace IgdrasilEngine.Engine.IO.Assets;
 
 public struct ShaderProgram : IEquatable<ShaderProgram>
 {
-    [SerializableField("Scripts")] private List<ShaderScript> _scripts;
+    [SerializableField("Scripts")] private readonly List<ShaderScript> _scripts;
     public IReadOnlyList<ShaderScript> Scripts => _scripts;
     public string? Name { get; set; }
 

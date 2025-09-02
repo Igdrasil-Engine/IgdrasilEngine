@@ -7,11 +7,14 @@ public class ResourceLoader<T> : ECS.System
     public override void OnStart(Entity entity)
     {
         if (!entity.TryGetComponent<ResourceLoaderData<T>>(out var data)) return;
-        
-        if (Igdrasil.Resources[data.ResourcePath] is T resource) 
-            data.OnLoad.Invoke(resource);
-        
-        if (data.DestroyAfterLoad) 
-            entity.RemoveComponent(data);
+        Igdrasil.AssetManager.RequestAsset<T>(
+            data.ResourcePath,
+            resource =>
+            {
+                data.OnLoad.Invoke(resource);
+                if (data.DestroyAfterLoad)
+                    entity.RemoveComponent(data);
+            }
+        );
     }
 }

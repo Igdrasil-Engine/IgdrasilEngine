@@ -1,5 +1,4 @@
-﻿using System.Net.Http.Headers;
-using System.Text;
+﻿using System.Text;
 using System.Web;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Exceptions;
@@ -8,9 +7,9 @@ using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Loaders;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO;
+using IgdrasilEngine.Engine.Runtime.ResourceManagement;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.Utils;
-using IgdrasilEngine.Engine.Utils.ResourceTree;
 using IgdrasilLogging.Engine.Logging;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
@@ -18,11 +17,11 @@ namespace IgdrasilEngine.Engine;
 
 public static class Igdrasil
 {
-    public static ResourceTree<object> Resources { get; } = new();
+    public static IAssetManager AssetManager { get; private set; } = new StaticAssetManager();
     public static GameWindow? Window { get; private set; }
     public static IRenderContext? Context => Window?.Context;
     
-    internal static List<GraphicsLoadingTask> GraphicsLoadersWritable { get; } = [];
+    internal static readonly List<GraphicsLoadingTask> GraphicsLoadersWritable = [];
     public static IReadOnlyList<GraphicsLoadingTask> GraphicsLoaders => GraphicsLoadersWritable;
 
     private static readonly StringBuilder LogBuffer = new();
@@ -58,9 +57,12 @@ public static class Igdrasil
         Logger.Info("Window initialized!");
     }
 
-    public static void InitializeWithoutWindow()
+    public static void InitializeWithoutWindow() => TaskManager.Initialize();
+
+    public static void ChangeAssetManager(IAssetManager assetManager)
     {
-        TaskManager.Initialize();
+        AssetManager = assetManager;
+        Logger.Info("Asset manager changed to {0}!", assetManager.GetType().Name);
     }
 
     public static void Start(bool hideConsole = true, bool sendExceptions = true)
@@ -94,7 +96,7 @@ public static class Igdrasil
         {
             // SceneManager.Clear();
             OnClose?.Invoke();
-            Resources.Clear();
+            AssetManager.Clear();
         };
         Logger.Info("Ad astra abyssosque!");
         Window.Run();
@@ -108,7 +110,6 @@ public static class Igdrasil
 
     private static void ReportExceptions(Exception exception)
     {
-        
         if (exception.TargetSite?.ReflectedType?.Namespace?.StartsWith("Igdrasil") is not true) return;
 
         Console.ForegroundColor = ConsoleColor.Red;
@@ -121,14 +122,16 @@ public static class Igdrasil
         
         str.AppendLine("# Engine State:");
         str.Append("## Engine Initialized: ").AppendLine(Window != null ? "True" : "False");
-        str.Append("## Render Engine: ").AppendLine(Window?.Engine.ToString());
+        str.Append("## Render Engine: ").AppendLine(Window?.Engine);
+        
+        str.AppendLine("# Asset Manager:");
+        AssetManager.CreateExceptionDump(str);
         
         str.AppendLine("## Loaders: ");
         foreach (var loader in GraphicsLoadersWritable)
             str.Append("* ").Append(loader.GetType().FullName ?? loader.GetType().Name)
                 .Append(" - ").AppendLine(loader.Loaded ? "Loaded" : "Not Loaded");
         OnException?.Invoke(str);
-        // str.Append("## Scene: ").AppendLine(SceneManager.CurrentName);
 
         List<string> tags = ["Bug", "Auto Reported"];
         if (exception is IgdrasilException e)
@@ -138,17 +141,11 @@ public static class Igdrasil
         }
         str.AppendLine("# Log:").AppendLine(LogBuffer.ToString());
         
-        // TODO: [CRITICAL] REPLACE WITH BETTER SOLUTION!!!
         HttpClient client = new();
         client.DefaultRequestHeaders.Accept.ParseAdd("*/*");
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Igdrasil Engine/1.0.0");
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-            "Bearer",
-            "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"
-        );
-        client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
         var post = client.PostAsync(
-            "https://api.github.com/repos/Igdrasil-Engine/IgdrasilEngine/issues",
+            "https://engine.igdrasil-project.ru/issues/send",
             new StringContent(
                 $$"""
                   {
@@ -175,32 +172,46 @@ public static class Igdrasil
     }
 
 
-    public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders)
-    {
+    // TODO: Support loading pipeline for assets from asset manager
+    public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders) => 
         AddLoadingTask(new ShaderLoadingTask(name, shaders));
-        Logger.Info("Loading task of shader with name {0} added!", name);
-    }
-    public static void LoadShader(string name, CompiledShaderProgram shader)
-    {
+    public static void LoadShader(string name, CompiledShaderProgram shader) => 
         AddLoadingTask(new RawShaderLoadingTask(name, shader));
-        Logger.Info("Loading task of shader with name {0} added!", name);
-    }
-
-    public static void LoadTexture(string name, RawImage image)
+    public static void UnloadShader(string name)
     {
+        var loadingTask = GraphicsLoadersWritable.FirstOrDefault(loader =>
+            (loader is ShaderLoadingTask shaderLoadingTask && shaderLoadingTask.Name == name)
+            || (loader is RawShaderLoadingTask rawShaderLoadingTask && rawShaderLoadingTask.Name == name)
+        );
+        if (loadingTask == null)
+            Logger.Warning("Shader {0} not found!", name);
+        else RemoveLoadingTask(loadingTask);
+    }
+    
+    public static void LoadTexture(string name, RawImage image) => 
         AddLoadingTask(new TextureLoadingTask(name, image));
-        Logger.Info("Loading task of texture with name {0} added!", name);
+
+    public static void UnloadTexture(string name)
+    {
+        var loadingTask = GraphicsLoadersWritable.FirstOrDefault(loader =>
+            loader is TextureLoadingTask textureLoadingTask && textureLoadingTask.Name == name
+        );
+        if (loadingTask == null)
+            Logger.Warning("Texture {0} not found!", name);
+        else RemoveLoadingTask(loadingTask);
     }
 
     public static void AddLoadingTask(GraphicsLoadingTask task)
     {
+        Logger.Info("Loading task {0} added!", task);
         GraphicsLoadersWritable.Add(task);
-        if (Context != null)
-            task.Load();
+        if (Context != null) task.Load();
     }
     public static void RemoveLoadingTask(GraphicsLoadingTask task)
     {
+        if (Context != null) task.Unload();
         GraphicsLoadersWritable.Remove(task);
+        Logger.Info("Loading task {0} removed!", task);
     }
     
     public static event Action<float>? OnUpdate; 

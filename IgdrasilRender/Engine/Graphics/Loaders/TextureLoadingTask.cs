@@ -6,6 +6,7 @@ public class TextureLoadingTask : GraphicsLoadingTask
 {
     private readonly string _name;
     private readonly RawImage _image;
+    public string Name => _name;
 
     public TextureLoadingTask(string name, RawImage image)
     {
@@ -27,4 +28,5 @@ public class TextureLoadingTask : GraphicsLoadingTask
         buffer.Remove(_name);
         Igdrasil.Logger.Info("Texture {0} unloaded!", _name);
     }
+    public override string ToString() => $"TextureLoadingTask for '{_name}'";
 }

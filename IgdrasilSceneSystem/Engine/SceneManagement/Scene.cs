@@ -16,7 +16,8 @@ public class Scene : Collection
     public Entity? ScreenCamera => Cameras.LastOrDefault(entity => entity.GetComponents<Camera>().Any(state => state.Texture == null), null);
 
     public IReadOnlyRectBVH3D<Transform> Transforms => TransformBuffer;
-    private readonly PriorityQueue<(Entity, Renderer, RenderData), float> _renderQueue = new();
+    private readonly Queue<(Entity, Renderer, RenderData)> _defaultRenderQueue = new();
+    private readonly PriorityQueue<(Entity, Renderer, RenderData), float> _transparencyRenderQueue = new();
 
     private Scene() {}
 
@@ -24,15 +25,21 @@ public class Scene : Collection
 
     public void Render(Viewport viewport, float delta)
     {
-        LoadRenderQueue(transform =>
-        {
+        LoadRenderQueue(transform => {
             var vec = viewport.WorldToView(transform.ToMatrix()) * Vector4.Ana;
             return -vec.Z / vec.W;
-        }, _renderQueue);
+        }, _defaultRenderQueue, _transparencyRenderQueue);
         TaskManager.RenderUpdate();
-        while (_renderQueue.Count > 0)
+        // First render opaque objects
+        while (_defaultRenderQueue.Count > 0)
         {
-            var (entity, system, data) = _renderQueue.Dequeue();
+            var (entity, system, data) = _defaultRenderQueue.Dequeue();
+            system.OnRender(entity, data, viewport, delta);
+        }
+        // Then render transparent objects
+        while (_transparencyRenderQueue.Count > 0)
+        {
+            var (entity, system, data) = _transparencyRenderQueue.Dequeue();
             system.OnRender(entity, data, viewport, delta);
         }
     }
