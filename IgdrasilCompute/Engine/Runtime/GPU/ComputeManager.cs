@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Runtime.GPU;
 
-internal static class ComputeManager
+public static class ComputeManager
 {
     internal static readonly CL Cl;
     internal static nint Context;
@@ -11,7 +11,23 @@ internal static class ComputeManager
     static ComputeManager()
     {
         Cl = CL.GetApi();
-        CreateContext();
+        Initialize();
+    }
+
+    public static void Initialize(DeviceType preferredType = DeviceType.Gpu, DeviceType secondaryType = DeviceType.Cpu)
+    {
+        if (Context != IntPtr.Zero)
+        {
+            Cl.ReleaseContext(Context);
+            Context = IntPtr.Zero;
+        }
+
+        if (CommandQueue != IntPtr.Zero)
+        {
+            Cl.ReleaseCommandQueue(CommandQueue);
+            CommandQueue = IntPtr.Zero;
+        }
+        CreateContext(preferredType, secondaryType);
         if (Context == IntPtr.Zero)
             throw new Exception("Failed to create OpenCL context.");
         
@@ -20,7 +36,7 @@ internal static class ComputeManager
             throw new Exception("Failed to create OpenCL command queue.");
     }
 
-    private static unsafe void CreateContext()
+    private static unsafe void CreateContext(DeviceType preferredType = DeviceType.Gpu, DeviceType secondaryType = DeviceType.Cpu)
     {
         var errNum = Cl.GetPlatformIDs(1, out nint firstPlatformId, out uint numPlatforms);
         if (errNum != (int) ErrorCodes.Success || numPlatforms <= 0)
@@ -40,16 +56,16 @@ internal static class ComputeManager
 
         fixed (nint* p = contextProperties)
         {
-            var context = Cl.CreateContextFromType(p, DeviceType.Gpu, null, null, out errNum);
+            var context = Cl.CreateContextFromType(p, preferredType, null, null, out errNum);
             if (errNum != (int) ErrorCodes.Success)
             {
-                Console.WriteLine("Could not create GPU context, trying CPU...");
+                Console.WriteLine($"Could not create preferred type context(code: {(ErrorCodes) errNum}), trying secondary type...");
 
-                context = Cl.CreateContextFromType(p, DeviceType.Cpu, null, null, out errNum);
+                context = Cl.CreateContextFromType(p, secondaryType, null, null, out errNum);
 
                 if (errNum != (int) ErrorCodes.Success)
                 {
-                    Console.WriteLine("Failed to create an OpenCL GPU or CPU context.");
+                    Console.WriteLine($"Failed to create an OpenCL preferred or secondary type context. Code: {(ErrorCodes) errNum}");
                     Context = IntPtr.Zero;
                 }
 
@@ -65,7 +81,7 @@ internal static class ComputeManager
         int errNum = Cl.GetContextInfo(Context, ContextInfo.Devices, 0, null, out nuint deviceBufferSize);
         if (errNum != (int) ErrorCodes.Success)
         {
-            Console.WriteLine("Failed call to clGetContextInfo(...,GL_CONTEXT_DEVICES,...)");
+            Console.WriteLine($"Failed call to clGetContextInfo(...,GL_CONTEXT_DEVICES,...) Code: {(ErrorCodes) errNum}");
             CommandQueue = IntPtr.Zero;
         }
 
@@ -78,13 +94,12 @@ internal static class ComputeManager
         nint[] devices = new nint[deviceBufferSize / (nuint) sizeof(nuint)];
         fixed (void* pValue = devices)
         {
-            int er = Cl.GetContextInfo(Context, ContextInfo.Devices, deviceBufferSize, pValue, null);
-
+            errNum = Cl.GetContextInfo(Context, ContextInfo.Devices, deviceBufferSize, pValue, null);
         }
         if (errNum != (int) ErrorCodes.Success)
         {
             devices = null;
-            Console.WriteLine("Failed to get device IDs");
+            Console.WriteLine($"Failed to get device IDs. Code: {(ErrorCodes) errNum}");
             CommandQueue =  IntPtr.Zero;
         }
 
@@ -94,7 +109,7 @@ internal static class ComputeManager
         var commandQueue = Cl.CreateCommandQueue(Context, devices[0], CommandQueueProperties.None, null);
         if (commandQueue == IntPtr.Zero)
         {
-            Console.WriteLine("Failed to create commandQueue for device 0");
+            Console.WriteLine("Failed to create commandQueue for device 0.");
             CommandQueue =  IntPtr.Zero;
         }
 

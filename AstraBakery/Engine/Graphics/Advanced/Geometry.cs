@@ -11,5 +11,6 @@ public struct Geometry
     public uint Type; 
     public uint MaterialId;
     public uint PropertyStartIndex;
-    public unsafe fixed byte Name[52];
+    public uint PhaseId;
+    public unsafe fixed byte Name[48];
 }

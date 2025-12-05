@@ -56,7 +56,11 @@ public class PathTracingEngine : IRenderEngine
     public ulong Seed = (ulong)DateTime.Now.Ticks;
     private readonly ILogger _logger;
 
-    public PathTracingEngine(int maxBounces = 8, params SamplingShader[] shaders)
+    public PathTracingEngine(
+        SamplingShader[] shaders, 
+        SamplingShader[] phaseShaders,
+        int maxBounces = 8
+    )
     {
         _logger = Igdrasil.GetLogger("Path Tracing Engine");
         ImageSize = new Vector2I(1280, 720);
@@ -71,6 +75,12 @@ public class PathTracingEngine : IRenderEngine
         );
         code = code.Replace("// SAMPLE_COLOR",
             $"switch (geometry.material_id) {{\n{string.Join("\n",shaders.Select((shader, i) => $"case {i}: {{\n{shader.ColorSamplingShader}\n}}"))}\n}}"
+        );
+        code = code.Replace("// SAMPLE_PHASE_RAY",
+            $"switch (ray.phase_id) {{\n{string.Join("\n",phaseShaders.Select((shader, i) => $"case {i}: {{\n{shader.RaySamplingShader}\n}}"))}\n}}"
+        );
+        code = code.Replace("// SAMPLE_PHASE_COLOR",
+            $"switch (hitRecord.ray.phase_id) {{\n{string.Join("\n",phaseShaders.Select((shader, i) => $"case {i}: {{\n{shader.ColorSamplingShader}\n}}"))}\n}}"
         );
         
         var program = new Program(code);

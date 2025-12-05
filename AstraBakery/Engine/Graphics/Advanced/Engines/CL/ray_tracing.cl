@@ -1,13 +1,17 @@
 ﻿struct Ray {
     float3 origin;
     float3 direction;
+    uint prev_phase_id;
+    uint phase_id;
+    uint property_shift;
 };
 
 struct HitRecord {
+    struct Ray ray;
+    bool hit; // Indicates if the ray hit something
     float3 point;
     uint geometry_id;
     float force;
-    struct Ray ray;
 };
 
 struct Geometry {
@@ -15,7 +19,8 @@ struct Geometry {
     uint type; // Geometry type (0: sphere, 1: cube, 2: plane, 3: triangle, 4: cylinder)
     uint material_id; // ID of the materialD
     uint property_shift; // Property shift for material properties
-    char name[52]; // Name of geometry and padding to 64 bytes
+    uint phase_id; // Phase ID for volumetric effects
+    char name[48]; // Name of geometry and padding to 64 bytes
 };
 
 float determinant(float m00, float m01, float m02,

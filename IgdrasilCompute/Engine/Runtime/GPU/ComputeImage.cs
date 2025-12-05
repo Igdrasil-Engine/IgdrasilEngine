@@ -49,7 +49,7 @@ public class ComputeImage<T> : IDisposable, IPointable<nint> where T : unmanaged
                 (Span<IntPtr>)null
             );
             if (errNum != (int) ErrorCodes.Success)
-                throw new Exception("Error reading image.");
+                throw new Exception("Error reading image. Code: " + (ErrorCodes)errNum);
             
         }
     }

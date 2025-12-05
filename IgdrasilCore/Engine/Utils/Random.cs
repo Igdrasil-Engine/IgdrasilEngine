@@ -142,4 +142,9 @@ public class Random
     {
         return from + NextHalf(to - from);
     }
+
+    public bool NextBool()
+    {
+        return (NextULong() & 1) == 1;
+    }
 }

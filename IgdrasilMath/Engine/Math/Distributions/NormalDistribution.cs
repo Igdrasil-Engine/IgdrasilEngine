@@ -7,37 +7,42 @@ namespace IgdrasilEngine.Engine.Math.Distributions;
 public class NormalDistribution : IDistribution
 {
     [SerializableField, ShowInInspector] public float Mean { get; }
-    [SerializableField, ShowInInspector] public float StandardDeviation { get; }
-    private readonly float _dispersion2;
+    [SerializableField, ShowInInspector] public float StandardDeviation { get; } = 1;
     private readonly float _const;
+    private readonly float _inv;
     private const float ApproxConst = 1.1785113f;
 
     private NormalDistribution()
     {
-        _dispersion2 = 2 * StandardDeviation * StandardDeviation;
-        _const = 1f / MathF.Sqrt(MathF.PI * _dispersion2);
+        _inv = StandardDeviation * MathF.Sqrt(MathF.PI);
+        _const = 1f / _inv;
     }
     public NormalDistribution(float mean, float standardDeviation)
     {
         Mean = mean;
         StandardDeviation = standardDeviation;
-        _dispersion2 = 2 * standardDeviation * standardDeviation;
-        _const = 1f / MathF.Sqrt(MathF.PI * _dispersion2);
+        _inv = StandardDeviation * MathF.Sqrt(MathF.PI);
+        _const = 1f / _inv;
     }
 
     public float Compute(float x)
     {
-        var sx = x - Mean;
-        return _const * MathF.Exp(-(sx * sx) / _dispersion2);
+        var sx = (x - Mean) / StandardDeviation;
+        return _const * MathF.Exp(-sx * sx);
     }
 
     public float RandomValue(Random random)
     {
-        return Approx(random.NextFloat());
+        return Exact(random.NextFloat(), random.NextBool());
     }
 
     private float Approx(float y)
     {
         return StandardDeviation * ApproxConst * MathF.Atanh(2 * y - 1) + Mean;
+    }
+    private float Exact(float y, bool negative)
+    {
+        var value = StandardDeviation * MathF.Sqrt(-MathF.Log(y * _inv));
+        return (negative ? -value : value) - Mean;
     }
 }

@@ -15,4 +15,8 @@
       <Folder Include="Engine\Render\" />
     </ItemGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\SynLex\SynLex.csproj" />
+    </ItemGroup>
+
 </Project>

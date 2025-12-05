@@ -6,9 +6,10 @@ public class Program : IDisposable, IPointable<nint>
 {
     internal nint Pointer { get; }
 
-    public unsafe Program(string code)
+    public unsafe Program(string code) : this([code]) { }
+    public unsafe Program(string[] code)
     {
-        Pointer = ComputeManager.Cl.CreateProgramWithSource(ComputeManager.Context, 1, [code], null, null);
+        Pointer = ComputeManager.Cl.CreateProgramWithSource(ComputeManager.Context, (uint)code.Length, code, null, null);
         if (Pointer == IntPtr.Zero)
             throw new Exception("Failed to create ComputeManager.Cl program from source.");
 

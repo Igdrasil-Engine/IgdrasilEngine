@@ -13,7 +13,6 @@ using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
-using IgdrasilEngine.Engine.Render.Structures;
 using IgdrasilEngine.Engine.Render.UI_Old.DocmentSystem;
 using IgdrasilEngine.Engine.Render.UI_Old.DocmentSystem.Style;
 using Silk.NET.OpenGL;

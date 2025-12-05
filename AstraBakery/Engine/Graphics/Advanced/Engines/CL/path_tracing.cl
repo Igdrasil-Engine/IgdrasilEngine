@@ -1,12 +1,16 @@
 ﻿struct Ray {
     float3 origin;
     float3 direction;
+    uint prev_phase_id;
+    uint phase_id;
+    uint property_shift;
 };
 
 struct HitRecord {
+    struct Ray ray;
+    bool hit; // Indicates if the ray hit something
     float3 point;
     uint geometry_id;
-    struct Ray ray;
 };
 
 struct Geometry {
@@ -14,7 +18,8 @@ struct Geometry {
     uint type; // Geometry type (0: sphere, 1: cube, 2: plane, 3: triangle, 4: cylinder)
     uint material_id; // ID of the materialD
     uint property_shift; // Property shift for material properties
-    char name[52]; // Name of geometry and padding to 64 bytes
+    uint phase_id; // Phase ID for volumetric effects
+    char name[48]; // Name of geometry and padding to 64 bytes
 };
 
 float determinant(float m00, float m01, float m02,
@@ -439,9 +444,9 @@ struct Ray sampleRay(
     struct Ray newRay;
     newRay.origin = hitPoint + ray.direction * 0.01f;
     newRay.direction = ray.direction;
+    newRay.phase_id = ray.phase_id;
     return newRay; // Placeholder for actual ray generation logic
 }
-
 float4 sampleColor(
     struct HitRecord hitRecord,
     struct Geometry geometry,
@@ -451,6 +456,31 @@ float4 sampleColor(
 ) {
     // Injection point for color sampling logic
     // SAMPLE_COLOR
+    return color; // Placeholder for actual shading logic
+}
+
+struct Ray samplePhaseRay(
+    float3 hitPoint,
+    struct Ray ray,
+    uint seed,
+    float* properties
+) { 
+    // Injection point for phase sampling logic
+    // SAMPLE_PHASE_RAY
+    struct Ray newRay;
+    newRay.origin = ray.origin;
+    newRay.direction = ray.direction;
+    newRay.phase_id = ray.phase_id;
+    return newRay; // Placeholder for actual ray generation logic
+}
+float4 samplePhaseColor(
+    struct HitRecord hitRecord,
+    float4 color,
+    uint seed,
+    float* properties
+) {
+    // Injection point for phase color sampling logic
+    // SAMPLE_PHASE_COLOR
     return color; // Placeholder for actual shading logic
 }
 
@@ -477,16 +507,32 @@ uint tracePath(
                 minHitPoint[0] = hitPoint[0];
             }
 
-        if (geometryIndex == -1) {
-            return i; // No intersection, return number of bounces
+        struct Ray phaseRay = samplePhaseRay(minHitPoint[0], ray, seed, properties);
+        if ( 
+            phaseRay.phase_id != ray.phase_id
+            || distance(phaseRay.origin, ray.origin) > 0.001 
+            || distance(phaseRay.direction, ray.direction) > 0.001  
+        ) {
+            ray = phaseRay; // Update ray if ray has changed due to phase function
+            struct HitRecord hitRecord;
+            hitRecord.hit = false;
+            hitRecord.point = ray.origin;
+            hitRecord.ray = ray;
+            hitRecords[i] = hitRecord;
         }
-        struct Geometry geometry = geometries[geometryIndex];
-        ray = sampleRay(minHitPoint[0], geometry, ray, seed, properties);
-        struct HitRecord hitRecord;
-        hitRecord.point = minHitPoint[0];
-        hitRecord.ray = ray;
-        hitRecord.geometry_id = geometryIndex;
-        hitRecords[i] = hitRecord; // Store hit record
+        else {
+            if (geometryIndex == -1) {
+                return i; // No intersection, return number of bounces
+            }
+            struct Geometry geometry = geometries[geometryIndex];
+            ray = sampleRay(minHitPoint[0], geometry, ray, seed, properties);
+            struct HitRecord hitRecord;
+            hitRecord.hit = true;
+            hitRecord.point = minHitPoint[0];
+            hitRecord.ray = ray;
+            hitRecord.geometry_id = geometryIndex;
+            hitRecords[i] = hitRecord;
+        }
     }
     return maxBounces; // Return max bounces if all intersections are valid
 }
@@ -528,19 +574,35 @@ __kernel void render(
         transform[11]
     ); // Camera position
     ray.direction = rayDirection; // Ray direction
+    ray.phase_id = 0;
+    ray.property_shift = 0;
     __local struct HitRecord hitRecords[maxBounces]; // Array to store hit records
     uint bounces = tracePath(ray, geometries, geometryCount, properties, seed, hitRecords); // Trace path
 
     seed = rehash(seed, bounces);
     float4 color = backgroundColor;
     for (int i = bounces - 1; i >= 0; i--)
-        color = sampleColor(
-            hitRecords[i], 
-            geometries[hitRecords[i].geometry_id], 
-            color,
-            rehash(seed, i),
-            properties
-        );
+        if (hitRecords[i].hit)
+            color = sampleColor(
+                hitRecords[i], 
+                geometries[hitRecords[i].geometry_id], 
+                color,
+                rehash(seed, i),
+                properties
+            );
+        else 
+            color = samplePhaseColor(
+                hitRecords[i], 
+                color,
+                rehash(seed, i),
+                properties
+            );
+    // color = (float4)(
+    //     (float)bounces / maxBounces,
+    //     0.0f,
+    //     1.0f - (float)bounces / maxBounces,
+    //     1.0f
+    // );
     color /= samples;
     int pixelIndex = (pixel.x + pixel.y * get_global_size(0)) * 4;
     image[pixelIndex] += color.x;

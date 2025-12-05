@@ -19,7 +19,7 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
             );
         }
         if (Pointer == IntPtr.Zero)
-            throw new Exception("Error creating memory objects.");
+            throw new Exception("Error creating memory object.");
         
     }
     public unsafe MemoryObject(uint size, MemFlags flags)
@@ -32,7 +32,7 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
             null
         );
         if (Pointer == IntPtr.Zero)
-            throw new Exception("Error creating memory objects.");
+            throw new Exception("Error creating memory object.");
     }
 
     public unsafe void Read(uint offset, T[] buffer)
@@ -51,7 +51,7 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
                 null
             );
             if (errNum != (int) ErrorCodes.Success)
-                throw new Exception("Error reading buffer.");
+                throw new Exception("Error reading buffer. Code: " + (ErrorCodes)errNum);
             
         }
     }
@@ -71,7 +71,7 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
                 null
             );
             if (errNum != (int) ErrorCodes.Success)
-                throw new Exception("Error writing buffer.");
+                throw new Exception("Error writing buffer. Code: " + (ErrorCodes)errNum);
             
         }
     }

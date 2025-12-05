@@ -37,23 +37,24 @@ public class RenderScene
     /// <param name="transform"> transformation matrix</param>
     /// <param name="name">Name of geometry</param>
     /// <returns>ID of geometry</returns>
-    public uint AddGeometry(GeometryShape shape, uint materialId, uint propertyStartIndex, Matrix4x4 transform, string name = "Unnamed")
+    public uint AddGeometry(GeometryShape shape, uint materialId, uint phaseMaterialId, uint propertyStartIndex, Matrix4x4 transform, string name = "Unnamed")
     {
         var geometry = new Geometry
         {
             Transform = transform,
             MaterialId = materialId,
             Type = (uint)shape,
-            PropertyStartIndex = propertyStartIndex
+            PropertyStartIndex = propertyStartIndex,
+            PhaseId = phaseMaterialId
         };
         
         unsafe
         {
             var bytes = Encoding.ASCII.GetBytes(name);
-            var min = int.Min(bytes.Length, 55);
+            var min = int.Min(bytes.Length, 47);
             for (var i = 0; i < min; i++)
                 geometry.Name[i] = bytes[i];
-            for (var i = min; i < 56; i++)
+            for (var i = min; i < 48; i++)
                 geometry.Name[i] = 0;
         }
         _geometry.Add(geometry);

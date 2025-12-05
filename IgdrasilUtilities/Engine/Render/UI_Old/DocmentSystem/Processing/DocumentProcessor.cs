@@ -4,7 +4,6 @@ using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Box;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Render.Structures;
 using IgdrasilEngine.Engine.Render.UI_Old.Components;
 using IgdrasilEngine.Engine.Render.UI_Old.DocmentSystem.Processing.Drawables;
 using Silk.NET.OpenGL;

@@ -17,14 +17,17 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
     public ScalableMemoryObject(int startBatch, MemFlags flags, float scalingFactor = 2)
     {
         Data = new ScalableArray<T>(startBatch, scalingFactor);
-        Data.OnResize += () => Resize(flags);
-        Resize(flags);
+        Data.OnResize += () => Resize(flags | MemFlags.CopyHostPtr);
+        Resize(flags | MemFlags.CopyHostPtr);
     }
 
     private unsafe void Resize(MemFlags flags)
     {
         if (_pointer != IntPtr.Zero)
+        {
+            ComputeManager.Cl.Finish(ComputeManager.CommandQueue);
             ComputeManager.Cl.ReleaseMemObject(_pointer);
+        }
         fixed (void* ptr = Data.Buffer)
         {
             _pointer = ComputeManager.Cl.CreateBuffer(
@@ -42,7 +45,7 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
     {
         fixed (void* ptr = Data.Buffer)
         {
-            var errNum = ComputeManager.Cl.EnqueueReadBuffer(
+            var code = ComputeManager.Cl.EnqueueReadBuffer(
                 ComputeManager.CommandQueue, 
                 _pointer, 
                 true, 
@@ -53,8 +56,8 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
                 null, 
                 null
             );
-            if (errNum != (int) ErrorCodes.Success)
-                throw new Exception("Error reading buffer.");
+            if (code != (int) ErrorCodes.Success)
+                throw new Exception("Error reading buffer. Code: " + (ErrorCodes)code);
             
         }
     }
@@ -64,7 +67,7 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
     {
         fixed (void* ptr = Data.Buffer)
         {
-            var errNum = ComputeManager.Cl.EnqueueWriteBuffer(
+            var code = ComputeManager.Cl.EnqueueWriteBuffer(
                 ComputeManager.CommandQueue, 
                 _pointer, 
                 true, 
@@ -75,19 +78,23 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
                 null, 
                 null
             );
-            if (errNum != (int) ErrorCodes.Success)
-                throw new Exception("Error writing buffer.");
+            if (code != (int) ErrorCodes.Success)
+                throw new Exception("Error writing buffer. Code: " + (ErrorCodes)code);
         }
     }
     public void Write() => Write(0, (uint)Data.Buffer.Length);
-    public unsafe void GetProperty<T1>(MemInfo info, out T1 value) where T1 : unmanaged => 
-        ComputeManager.Cl.GetMemObjectInfo(
-            _pointer, 
-            info, 
+    public unsafe void GetProperty<T1>(MemInfo info, out T1 value) where T1 : unmanaged
+    {
+        var code = ComputeManager.Cl.GetMemObjectInfo(
+            _pointer,
+            info,
             (nuint)sizeof(T1),
-            out value, 
+            out value,
             out _
         );
+        if (code != (int) ErrorCodes.Success)
+            throw new Exception("Error getting memory object info. Code: " + code);
+    }
 
     public void Dispose() => ComputeManager.Cl.ReleaseMemObject(_pointer);
     IntPtr IPointable<IntPtr>.Pointer => _pointer;

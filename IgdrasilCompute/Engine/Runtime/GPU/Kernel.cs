@@ -18,7 +18,7 @@ public class Kernel : IDisposable, IPointable<nint>
     {
         var errNum = ComputeManager.Cl.SetKernelArg(Pointer, index, (nuint)sizeof(T), argument);
         if (errNum != (int)ErrorCodes.Success)
-            throw new Exception("Error setting kernel argument.");
+            throw new Exception("Error setting kernel argument. Code: " + (ErrorCodes)errNum);
     }
     public unsafe void SetArgument<T>(uint index, T[] argument) where T : unmanaged
     {
@@ -27,14 +27,14 @@ public class Kernel : IDisposable, IPointable<nint>
             var errNum = ComputeManager.Cl.SetKernelArg(Pointer, index, 
                 (nuint)(sizeof(T) * argument.Length), ptr);
             if (errNum != (int)ErrorCodes.Success)
-                throw new Exception("Error setting kernel argument.");
+                throw new Exception("Error setting kernel argument. Code: " + (ErrorCodes)errNum);
         }
     }
     public unsafe void SetArgument(uint index, IPointable<nint> objects)
     {
         var errNum = ComputeManager.Cl.SetKernelArg(Pointer, index, (nuint)sizeof(nint), objects.Pointer);
         if (errNum != (int)ErrorCodes.Success)
-            throw new Exception("Error setting kernel argument.");
+            throw new Exception("Error setting kernel argument. Code: " + (ErrorCodes)errNum);
     }
 
     public unsafe void Run(nuint[] globalSize, nuint[] localSize)
@@ -55,11 +55,20 @@ public class Kernel : IDisposable, IPointable<nint>
         );
         
         if (errNum != (int) ErrorCodes.Success)
-            throw new Exception("Error queuing kernel for execution.");
+            throw new Exception("Error queuing kernel for execution. Code: " + (ErrorCodes)errNum);
     }
 
     public void Dispose() => ComputeManager.Cl.ReleaseContext(Pointer);
     IntPtr IPointable<IntPtr>.Pointer => Pointer;
 
-    public void Wait() => ComputeManager.Cl.Finish(ComputeManager.CommandQueue);
+    public void Wait()
+    {
+        if (ComputeManager.CommandQueue != IntPtr.Zero)
+        {
+            var errNum = ComputeManager.Cl.Finish(ComputeManager.CommandQueue); 
+            if (errNum != (int) ErrorCodes.Success)
+                throw new Exception("Error finishing kernels. Code: " + (ErrorCodes)errNum);
+        }
+        else throw new Exception("CommandQueue is null or invalid");
+    }
 }
