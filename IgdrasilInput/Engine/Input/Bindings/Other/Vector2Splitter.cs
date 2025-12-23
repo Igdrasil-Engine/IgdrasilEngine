@@ -5,10 +5,10 @@ namespace IgdrasilEngine.Engine.Input.Bindings.Other;
 
 public class Vector2Splitter : IBinding<float>
 {
-    private IBinding<Vector2>? _vectorBinding;
+    private IBinding<FVector2>? _vectorBinding;
     public SelectorType Type { get; set; }
     
-    public IBinding<Vector2>? VectorBinding
+    public IBinding<FVector2>? VectorBinding
     {
         get => _vectorBinding;
         set
@@ -19,7 +19,7 @@ public class Vector2Splitter : IBinding<float>
         }
     }
     
-    private void ChangeValue(IInputDevice? device, Vector2 value)
+    private void ChangeValue(IInputDevice? device, FVector2 value)
     {
         switch (Type)
         {

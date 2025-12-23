@@ -7,7 +7,7 @@ namespace IgdrasilEngine.Engine.Graphics.Advanced;
 [StructLayout(LayoutKind.Sequential)]
 public struct Geometry
 {
-    public Matrix4x4 Transform;
+    public FMatrix4x4 Transform;
     public uint Type; 
     public uint MaterialId;
     public uint PropertyStartIndex;

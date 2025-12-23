@@ -12,11 +12,11 @@ public class LabCommand : ICommand
         var b = float.Parse(engine.Pop());
         var a = float.Parse(engine.Pop());
         var l = float.Parse(engine.Pop());
-        var rgba = XYZToRGB(LabToXYZ(new Vector4(l, a, b, alpha)));
+        var rgba = XYZToRGB(LabToXYZ(new FVector4(l, a, b, alpha)));
         engine.Push($"#{Convert.ToHexString([(byte)rgba.X, (byte)rgba.Y, (byte)rgba.Z, (byte)rgba.W])}");
     }
 
-    public static Vector4 LabToXYZ(Vector4 color)
+    public static FVector4 LabToXYZ(FVector4 color)
     {
         var xyz = new float[3];
 
@@ -37,10 +37,10 @@ public class LabCommand : ICommand
         xyz[1] *= 100.0f;
         xyz[2] *= 108.883f;
 
-        return new Vector4(xyz[0], xyz[1], xyz[2], color.W);
+        return new FVector4(xyz[0], xyz[1], xyz[2], color.W);
     }
 
-    public static Vector4 XYZToRGB(Vector4 color)
+    public static FVector4 XYZToRGB(FVector4 color)
     {
         var rgb = new float[3];
         var xyz = new float[3];
@@ -64,6 +64,6 @@ public class LabCommand : ICommand
 
 
 
-        return new Vector4(rgb[0], rgb[1], rgb[2], color.W);
+        return new FVector4(rgb[0], rgb[1], rgb[2], color.W);
     }
 }

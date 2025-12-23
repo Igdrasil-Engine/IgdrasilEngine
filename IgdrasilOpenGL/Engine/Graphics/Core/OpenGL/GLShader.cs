@@ -78,49 +78,49 @@ internal class GLShader : IShader
 
     public void SetUniform(string name, double val) => _gl.Uniform1(GetUniformLocation(name), val);
 
-    public void SetUniform(string name, Vector2 vec) => 
+    public void SetUniform(string name, FVector2 vec) => 
         _gl.Uniform2(GetUniformLocation(name), vec.X, vec.Y);
 
-    public void SetUniform(string name, Vector2I vec) => 
+    public void SetUniform(string name, IVector2 vec) => 
         _gl.Uniform2(GetUniformLocation(name), vec.X, vec.Y);
 
-    public void SetUniform(string name, Vector3 vec) => 
+    public void SetUniform(string name, FVector3 vec) => 
         _gl.Uniform3(GetUniformLocation(name), vec.X, vec.Y, vec.Z);
 
-    public void SetUniform(string name, Vector3I vec) => 
+    public void SetUniform(string name, IVector3 vec) => 
         _gl.Uniform3(GetUniformLocation(name), vec.X, vec.Y, vec.Z);
 
-    public void SetUniform(string name, Vector4 vec) => 
+    public void SetUniform(string name, FVector4 vec) => 
         _gl.Uniform4(GetUniformLocation(name), vec.X, vec.Y, vec.Z, vec.W);
 
-    public void SetUniform(string name, Vector4I vec) => 
+    public void SetUniform(string name, IVector4 vec) => 
         _gl.Uniform4(GetUniformLocation(name), vec.X, vec.Y, vec.Z, vec.W);
 
-    public void SetUniform(string name, Matrix2x2 mtx, bool transpose) => 
+    public void SetUniform(string name, FMatrix2x2 mtx, bool transpose) => 
         _gl.UniformMatrix2(GetUniformLocation(name), 1, transpose, mtx);
 
-    public void SetUniform(string name, Matrix2x3 mtx, bool transpose) => 
+    public void SetUniform(string name, FMatrix2x3 mtx, bool transpose) => 
         _gl.UniformMatrix2x3(GetUniformLocation(name), 1, transpose, mtx);
 
-    public void SetUniform(string name, Matrix2x4 mtx, bool transpose) => 
+    public void SetUniform(string name, FMatrix2x4 mtx, bool transpose) => 
         _gl.UniformMatrix2x4(GetUniformLocation(name), 1, transpose, mtx);
 
-    public void SetUniform(string name, Matrix3x2 mtx, bool transpose) => 
+    public void SetUniform(string name, FMatrix3x2 mtx, bool transpose) => 
         _gl.UniformMatrix3x2(GetUniformLocation(name), 1, transpose, mtx);
 
-    public void SetUniform(string name, Matrix3x3 mtx, bool transpose) => 
+    public void SetUniform(string name, FMatrix3x3 mtx, bool transpose) => 
         _gl.UniformMatrix3(GetUniformLocation(name), 1, transpose, mtx);
 
-    public void SetUniform(string name, Matrix3x4 mtx, bool transpose) => 
+    public void SetUniform(string name, FMatrix3x4 mtx, bool transpose) => 
         _gl.UniformMatrix3x4(GetUniformLocation(name), 1, transpose, mtx);
 
-    public void SetUniform(string name, Matrix4x2 mtx, bool transpose) => 
+    public void SetUniform(string name, FMatrix4x2 mtx, bool transpose) => 
         _gl.UniformMatrix4x2(GetUniformLocation(name), 1, transpose, mtx);
 
-    public void SetUniform(string name, Matrix4x3 mtx, bool transpose) => 
+    public void SetUniform(string name, FMatrix4x3 mtx, bool transpose) => 
         _gl.UniformMatrix4x3(GetUniformLocation(name), 1, transpose, mtx);
 
-    public void SetUniform(string name, Matrix4x4 mtx, bool transpose) => 
+    public void SetUniform(string name, FMatrix4x4 mtx, bool transpose) => 
         _gl.UniformMatrix4(GetUniformLocation(name), 1, transpose, mtx);
 
     uint IPointable<uint>.Pointer => _program;

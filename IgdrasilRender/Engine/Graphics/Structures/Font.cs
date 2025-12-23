@@ -1,4 +1,4 @@
-﻿using IgdrasilEngine.Engine.Math.Box;
+﻿using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Utils;
 using SharpFont;
@@ -9,7 +9,7 @@ public class Font
 {
     private static readonly Library Library = new();
     public string Name { get; private set; }
-    private Dictionary<char, Box2> Characters { get; set; } = new();
+    private Dictionary<char, FBox2> Characters { get; set; } = new();
     private float _scale;
 
     public Font(string name, string path, float size = 26.6f, LoadTarget target = LoadTarget.Normal, int atlasMargin = 1)
@@ -29,7 +29,7 @@ public class Font
         File.Delete("temp.bin");
     }
 
-    public Vector2? GetStringSize(string text, float size)
+    public FVector2? GetStringSize(string text, float size)
     {
         var x = 0f;
         var y = 0f;
@@ -38,7 +38,7 @@ public class Font
             x += charSize.X;
             y = MathF.Max(y, charSize.Y);
         }
-        return new Vector2(x, y);
+        return new FVector2(x, y);
     }
 
     private void ParseFont(LoadTarget target, float size, Face face, int atlasMargin)
@@ -79,6 +79,6 @@ public class Font
         Igdrasil.LoadTexture(Name, atlas);
     }
 
-    public Box2 GetCharacterUV(char c) => Characters.GetValueOrDefault(c);
-    public Vector2 GetCharacterSize(char c) => GetCharacterUV(c).Size * _scale;
+    public FBox2 GetCharacterUV(char c) => Characters.GetValueOrDefault(c);
+    public FVector2 GetCharacterSize(char c) => GetCharacterUV(c).Size * _scale;
 }

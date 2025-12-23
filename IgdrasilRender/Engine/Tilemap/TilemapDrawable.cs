@@ -2,7 +2,7 @@
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
 
@@ -12,7 +12,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
 {
     private readonly Tilemap<T> _tilemap;
     
-    private readonly Dictionary<int, Queue<Vector3I>> _generator = new();
+    private readonly Dictionary<int, Queue<IVector3>> _generator = new();
     private readonly uint[] _triangles = new uint[6];
     private readonly float[] _data = new float[16];
 
@@ -53,7 +53,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         {
             var id = _tilemap.GetTileID(position);
             if (!_generator.ContainsKey(id))
-                _generator.Add(id, new Queue<Vector3I>());
+                _generator.Add(id, new Queue<IVector3>());
             _generator[id].Enqueue(position);
         }
 
@@ -78,12 +78,12 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                 {
                     var bx = (i & 2) == 2;
                     var by = (i & 1) == 1 ^ bx;
-                    var p = new Vector3(
+                    var p = new FVector3(
                         (pos.X + (bx ? 0 : 1) - 0.5f) * _tilemap.GridSize.X,
                         (pos.Y + (by ? 0 : 1) - 0.5f) * _tilemap.GridSize.Y,
                         pos.Z
                     );
-                    var tp = new Vector3(state.Transform * new Vector4(p));
+                    var tp = new FVector3(state.Transform * new FVector4(p));
                     tp = viewport.WorldToView(tp);
                     if (outside
                         && viewport.View.Min.X - 1 <= tp.X
@@ -112,7 +112,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             }
 
             Igdrasil.Context.SetBlend(_tilemap.SourceBlend, _tilemap.DestinationBlend);
-            material.SetSystemProperties(Vector4.One, viewport.WorldToView(state.Transform).Transpose);
+            material.SetSystemProperties(FVector4.One, viewport.WorldToView(state.Transform).Transpose);
             material.Apply();
 
 
@@ -148,7 +148,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         Igdrasil.RemoveLoadingTask(_task);
     }
 
-    public Box3 GetBounds() => _tilemap.GetDrawableSize();
+    public FBox3 GetBounds() => _tilemap.GetDrawableSize();
 
     private class TilemapLoadingTask : GraphicsLoadingTask
     {

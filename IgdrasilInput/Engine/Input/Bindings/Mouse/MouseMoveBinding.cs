@@ -3,7 +3,7 @@ using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Mouse;
 
-public class MouseMoveBinding : IBinding<Vector2>
+public class MouseMoveBinding : IBinding<FVector2>
 {
     public MouseMoveBinding()
     {
@@ -25,8 +25,8 @@ public class MouseMoveBinding : IBinding<Vector2>
             sizeX = 1280;
             sizeY = 720;
         }
-        Changed?.Invoke(mouse, new Vector2(pos.X / sizeX, pos.Y / sizeY));
+        Changed?.Invoke(mouse, new FVector2(pos.X / sizeX, pos.Y / sizeY));
     }
 
-    public event Action<IInputDevice, Vector2>? Changed;
+    public event Action<IInputDevice, FVector2>? Changed;
 }

@@ -3,7 +3,7 @@ using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Other;
 
-public class Vector2Combinator : IBinding<Vector2>
+public class Vector2Combinator : IBinding<FVector2>
 {  
     private float _xState;
     private float _yState;
@@ -38,15 +38,15 @@ public class Vector2Combinator : IBinding<Vector2>
     {
         _xState = state;
         Changed?.Invoke(device, Normalize 
-            ? new Vector2(_xState, _yState).Normalized 
-            : new Vector2(_xState, _yState));
+            ? new FVector2(_xState, _yState).Normalized 
+            : new FVector2(_xState, _yState));
     }
     private void SetY(IInputDevice device, float state)
     {
         _yState = state;
         Changed?.Invoke(device, Normalize 
-            ? new Vector2(_xState, _yState).Normalized 
-            : new Vector2(_xState, _yState));
+            ? new FVector2(_xState, _yState).Normalized 
+            : new FVector2(_xState, _yState));
     }
 
 
@@ -58,5 +58,5 @@ public class Vector2Combinator : IBinding<Vector2>
     }
     
     
-    public event Action<IInputDevice, Vector2>? Changed;
+    public event Action<IInputDevice, FVector2>? Changed;
 }

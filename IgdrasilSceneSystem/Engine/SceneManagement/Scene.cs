@@ -26,7 +26,7 @@ public class Scene : Collection
     public void Render(Viewport viewport, float delta)
     {
         LoadRenderQueue(transform => {
-            var vec = viewport.WorldToView(transform.ToMatrix()) * Vector4.Ana;
+            var vec = viewport.WorldToView(transform.ToMatrix()) * FVector4.Ana;
             return -vec.Z / vec.W;
         }, _defaultRenderQueue, _transparencyRenderQueue);
         TaskManager.RenderUpdate();

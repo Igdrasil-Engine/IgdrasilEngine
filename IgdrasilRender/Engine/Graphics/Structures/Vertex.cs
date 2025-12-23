@@ -3,12 +3,12 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
 
-public struct Vertex(Vector3 position, Vector2 uv, int material = 0)
+public struct Vertex(FVector3 position, FVector2 uv, int material = 0)
 {
-    [SerializableField] public Vector3 Position = position;
-    [SerializableField] public Vector2 UV = uv;
+    [SerializableField] public FVector3 Position = position;
+    [SerializableField] public FVector2 UV = uv;
     [SerializableField] public int Material = material;
-    public Vertex() : this(Vector3.Zero, Vector2.Zero) { }
+    public Vertex() : this(FVector3.Zero, FVector2.Zero) { }
 
     public void Load(float[] data, int position)
     {

@@ -49,18 +49,18 @@ public class Button : UIElement
     private void AddCall(InputSystem? system)
     {
         if (system == null || Action == null) return;
-        if (system.TryGet<Vector2>(Action, out var action))
+        if (system.TryGet<FVector2>(Action, out var action))
             action.Performed += Click;
     }
 
     private void RemoveCall(InputSystem? system)
     {
         if (system == null || Action == null) return;
-        if (system.TryGet<Vector2>(Action, out var action))
+        if (system.TryGet<FVector2>(Action, out var action))
             action.Performed -= Click;
     }
 
-    private void Click(IInputDevice? device, Vector2 pos)
+    private void Click(IInputDevice? device, FVector2 pos)
     {
         var box = BoundaryBox;
         if (pos.X < box.Min.X) return;

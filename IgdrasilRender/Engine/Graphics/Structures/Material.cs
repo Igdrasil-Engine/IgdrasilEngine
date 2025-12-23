@@ -47,59 +47,59 @@ public class Material
                     shader.SetUniform(property.Name, value);
                     break;
                 
-                case Vector2 value:
+                case FVector2 value:
                     shader.SetUniform(property.Name, value);
                     break;
-                case Vector2I value:
+                case IVector2 value:
                     shader.SetUniform(property.Name, value);
                     break;
-                case Vector3 value:
+                case FVector3 value:
                     shader.SetUniform(property.Name, value);
                     break;
-                case Vector3I value:
+                case IVector3 value:
                     shader.SetUniform(property.Name, value);
                     break;
-                case Vector4 value:
+                case FVector4 value:
                     shader.SetUniform(property.Name, value);
                     break;
-                case Vector4I value:
+                case IVector4 value:
                     shader.SetUniform(property.Name, value);
                     break;
                 
-                case Matrix2x2 value:
+                case FMatrix2x2 value:
                     shader.SetUniform(property.Name, value, property.Transpose);
                     break;
-                case Matrix2x3 value:
+                case FMatrix2x3 value:
                     shader.SetUniform(property.Name, value, property.Transpose);
                     break;
-                case Matrix2x4 value:
-                    shader.SetUniform(property.Name, value, property.Transpose);
-                    break;
-                
-                case Matrix3x2 value:
-                    shader.SetUniform(property.Name, value, property.Transpose);
-                    break;
-                case Matrix3x3 value:
-                    shader.SetUniform(property.Name, value, property.Transpose);
-                    break;
-                case Matrix3x4 value:
+                case FMatrix2x4 value:
                     shader.SetUniform(property.Name, value, property.Transpose);
                     break;
                 
-                case Matrix4x2 value:
+                case FMatrix3x2 value:
                     shader.SetUniform(property.Name, value, property.Transpose);
                     break;
-                case Matrix4x3 value:
+                case FMatrix3x3 value:
                     shader.SetUniform(property.Name, value, property.Transpose);
                     break;
-                case Matrix4x4 value:
+                case FMatrix3x4 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                
+                case FMatrix4x2 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                case FMatrix4x3 value:
+                    shader.SetUniform(property.Name, value, property.Transpose);
+                    break;
+                case FMatrix4x4 value:
                     shader.SetUniform(property.Name, value, property.Transpose);
                     break;
             }
         return true;
     }
 
-    public virtual void SetSystemProperties(Vector4 color, Matrix4x4 transform)
+    public virtual void SetSystemProperties(FVector4 color, FMatrix4x4 transform)
     {
         Properties.RemoveAll(property => property.Name == "color");
         Properties.RemoveAll(property => property.Name == "transform");
@@ -131,63 +131,63 @@ public class Material
     {
         Properties.Add(new Property(name, val));
     }
-    public void SetValue(string name, Vector2 vec)
+    public void SetValue(string name, FVector2 vec)
     {
         Properties.Add(new Property(name, vec));
     }
-    public void SetValue(string name, Vector2I vec)
+    public void SetValue(string name, IVector2 vec)
     {
         Properties.Add(new Property(name, vec));
     }
-    public void SetValue(string name, Vector3 vec)
+    public void SetValue(string name, FVector3 vec)
     {
         Properties.Add(new Property(name, vec));
     }
-    public void SetValue(string name, Vector3I vec)
+    public void SetValue(string name, IVector3 vec)
     {
         Properties.Add(new Property(name, vec));
     }
-    public void SetValue(string name, Vector4 vec)
+    public void SetValue(string name, FVector4 vec)
     {
         Properties.Add(new Property(name, vec));
     }
-    public void SetValue(string name, Vector4I vec)
+    public void SetValue(string name, IVector4 vec)
     {
         Properties.Add(new Property(name, vec));
     }
-    public void SetValue(string name, Matrix2x2 mtx, bool transpose)
+    public void SetValue(string name, FMatrix2x2 mtx, bool transpose)
     {
         Properties.Add(new Property(name, mtx, transpose));
     }
-    public void SetValue(string name, Matrix2x3 mtx, bool transpose)
+    public void SetValue(string name, FMatrix2x3 mtx, bool transpose)
     {
         Properties.Add(new Property(name, mtx, transpose));
     }
-    public void SetValue(string name, Matrix2x4 mtx, bool transpose)
+    public void SetValue(string name, FMatrix2x4 mtx, bool transpose)
     {
         Properties.Add(new Property(name, mtx, transpose));
     }
-    public void SetValue(string name, Matrix3x2 mtx, bool transpose)
+    public void SetValue(string name, FMatrix3x2 mtx, bool transpose)
     {
         Properties.Add(new Property(name, mtx, transpose));
     }
-    public void SetValue(string name, Matrix3x3 mtx, bool transpose)
+    public void SetValue(string name, FMatrix3x3 mtx, bool transpose)
     {
         Properties.Add(new Property(name, mtx, transpose));
     }
-    public void SetValue(string name, Matrix3x4 mtx, bool transpose)
+    public void SetValue(string name, FMatrix3x4 mtx, bool transpose)
     {
         Properties.Add(new Property(name, mtx, transpose));
     }
-    public void SetValue(string name, Matrix4x2 mtx, bool transpose)
+    public void SetValue(string name, FMatrix4x2 mtx, bool transpose)
     {
         Properties.Add(new Property(name, mtx, transpose));
     }
-    public void SetValue(string name, Matrix4x3 mtx, bool transpose)
+    public void SetValue(string name, FMatrix4x3 mtx, bool transpose)
     {
         Properties.Add(new Property(name, mtx, transpose));
     }
-    public void SetValue(string name, Matrix4x4 mtx, bool transpose)
+    public void SetValue(string name, FMatrix4x4 mtx, bool transpose)
     {
         Properties.Add(new Property(name, mtx, transpose));
     }

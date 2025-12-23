@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Attributes;
 
 namespace IgdrasilEngine.Engine.Math.Curves;
 
-public abstract class Curve<TOut, TPoint>
+public abstract class Curve<TOut, TPoint, TTime>
 {
     [SerializableField, ShowInInspector] protected readonly List<TPoint> Points;
 
@@ -33,5 +33,5 @@ public abstract class Curve<TOut, TPoint>
     {
         Points.RemoveAt(index);
     }
-    public abstract TOut Compute(float t);
+    public abstract TOut Compute(TTime t);
 }

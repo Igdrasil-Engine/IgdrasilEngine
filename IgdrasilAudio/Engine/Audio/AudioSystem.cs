@@ -119,7 +119,7 @@ internal static unsafe class AudioSystem
     {
         Al.SetSourceProperty(sourceId, property, value);
     }
-    public static void SetSourceProperty(uint sourceId, SourceVector3 property, Vector3 value)
+    public static void SetSourceProperty(uint sourceId, SourceVector3 property, FVector3 value)
     {
         Al.SetSourceProperty(sourceId, property, value.X, value.Y, value.Z);
     }
@@ -158,7 +158,7 @@ internal static unsafe class AudioSystem
         fixed (float* ptr = value)
             Al.SetListenerProperty(property, ptr);
     }
-    public static void SetListenerProperty(ListenerVector3 property, Vector3 value)
+    public static void SetListenerProperty(ListenerVector3 property, FVector3 value)
     {
         Al.SetListenerProperty(property, value.X, value.Y, value.Z);
     }

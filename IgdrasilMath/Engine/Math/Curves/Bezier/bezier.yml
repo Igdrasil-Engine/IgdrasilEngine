@@ -1,0 +1,114 @@
+﻿
+version: 1.0.0
+
+config:
+
+  namespace: IgdrasilEngine.Engine.Math.Curves.Bezier
+variants:
+  FBezier1:
+    type: float
+    time_type: float
+    math: MathUtils
+  FBezier2:
+    type: FVector2
+    time_type: float
+    math: FVector2
+    using:
+      - IgdrasilEngine.Engine.Math.Vectors
+  FBezier3:
+    type: FVector3
+    time_type: float
+    math: FVector3
+    using:
+      - IgdrasilEngine.Engine.Math.Vectors
+  DBezier1:
+    type: double
+    time_type: double
+    math: MathUtils
+  DBezier2:
+    type: DVector2
+    time_type: double
+    math: DVector2
+    using:
+      - IgdrasilEngine.Engine.Math.Vectors
+  DBezier3:
+    type: DVector3
+    time_type: double
+    math: DVector3
+    using:
+      - IgdrasilEngine.Engine.Math.Vectors
+
+template: |
+  {% for u in using %}
+    using {{ u }};
+    {% endfor %}
+
+    namespace {{ namespace }};
+
+    /// <summary>
+    /// Catmull-Rom spline curve implementation for {{ type }}.
+    /// </summary>
+    public class {{ variant }} : Curve<{{ type }}, {{ variant }}.Point, {{ time_type }}> {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ variant }}"/> struct.
+        /// </summary>
+        public {{ variant }}()
+        {
+        }
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ variant }}"/> struct with control points.
+        /// </summary>
+        public {{ variant }}(IEnumerable<Point> points) : base(points)
+        {
+        }
+        public override {{ type }} Compute({{ time_type }} t)
+        {
+            switch (t)
+            {
+                case < 0:
+                {
+                    var point = this[0];
+                    var prev = point.Position - point.WeightBack;
+                    return {{ math }}.Lerp(prev, point.Position, t);
+                }
+                case > 1:
+                {
+                    var point = this[Count - 1];
+                    var next = point.Position + point.WeightForward;
+                    return {{ math }}.Lerp(point.Position, next, t - 1);
+                }
+            }
+            var pos = t * (Count - 1);
+            var i = (int)pos;
+            t = pos - i;
+            return Bezier(this[i], this[i + 1], t);
+        }
+  
+        private static {{ type }} Bezier(Point p0, Point p1, {{ time_type }} t)
+        {
+            var p0w = p0.Position + p0.WeightForward;
+            var p1w = p1.Position - p1.WeightBack;
+  
+            var l0 = {{ math }}.Lerp(p0.Position, p0w, t);
+            var l1 = {{ math }}.Lerp(p0w, p1w, t);
+            var l2 = {{ math }}.Lerp(p1w, p1.Position, t);
+            var l01 = {{ math }}.Lerp(l0, l1, t);
+            var l12 = {{ math }}.Lerp(l1, l2, t);
+            return {{ math }}.Lerp(l01, l12, t);
+        }
+  
+  
+        public struct Point
+        {
+            public {{ type }} Position;
+            public {{ type }} WeightForward;
+            public {{ type }} WeightBack;
+  
+            public Point({{ type }} position, {{ type }} weightForward, {{ type }} weightBack)
+            {
+                Position = position;
+                WeightForward = weightForward;
+                WeightBack = weightBack;
+            }
+        }
+    }

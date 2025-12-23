@@ -3,7 +3,7 @@ using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Gamepad;
 
-public class GamepadThumbstickBinding : IBinding<Vector2>
+public class GamepadThumbstickBinding : IBinding<FVector2>
 {
     public int ThumbstickIndex;
     public float ThumbstickThreshold = 1e-5f;
@@ -20,9 +20,9 @@ public class GamepadThumbstickBinding : IBinding<Vector2>
     {
         if (thumbstick.Index != ThumbstickIndex) return;
         if (thumbstick.Position < ThumbstickThreshold) 
-            Changed?.Invoke(gamepad, Vector2.Zero);
-        Changed?.Invoke(gamepad, new Vector2(thumbstick.X, thumbstick.Y));
+            Changed?.Invoke(gamepad, FVector2.Zero);
+        Changed?.Invoke(gamepad, new FVector2(thumbstick.X, thumbstick.Y));
     }
 
-    public event Action<IInputDevice, Vector2>? Changed;
+    public event Action<IInputDevice, FVector2>? Changed;
 }

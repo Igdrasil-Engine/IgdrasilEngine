@@ -10,7 +10,7 @@ namespace IgdrasilEngine.Engine.Render.UI_Old.Systems;
 
 public class ButtonController : ECS.System
 {
-    private readonly Dictionary<Guid, (Action<IInputDevice?, Vector2> call, Action<InputSystem?> connect, Action<InputSystem?> disconnect)> _actions = new();
+    private readonly Dictionary<Guid, (Action<IInputDevice?, FVector2> call, Action<InputSystem?> connect, Action<InputSystem?> disconnect)> _actions = new();
     public override void OnStart(Entity entity)
     {
         var transform = entity.GetComponent<Transform>();
@@ -18,7 +18,7 @@ public class ButtonController : ECS.System
         if (button == null) return;
         if (transform == null) return;
         
-        var call = new Action<IInputDevice?, Vector2>((_, o) => CreateCall(o, transform, button));
+        var call = new Action<IInputDevice?, FVector2>((_, o) => CreateCall(o, transform, button));
         var connect = new Action<InputSystem?>(_ => ConnectToInputSystem(button, call));
         var disconnect = new Action<InputSystem?>(_ => DisconnectFromInputSystem(button, call));
         
@@ -42,31 +42,31 @@ public class ButtonController : ECS.System
     }
 
 
-    private static void ConnectToInputSystem(Button button, Action<IInputDevice?, Vector2> action)
+    private static void ConnectToInputSystem(Button button, Action<IInputDevice?, FVector2> action)
     {
         if (InputSystem.ActiveInputSystem == null) return;
-        if (InputSystem.ActiveInputSystem.TryGet<Vector2>(
+        if (InputSystem.ActiveInputSystem.TryGet<FVector2>(
                 button.ActionName, out var act))
             act.Performed += action;
     }
-    private static void DisconnectFromInputSystem(Button button, Action<IInputDevice?, Vector2> action)
+    private static void DisconnectFromInputSystem(Button button, Action<IInputDevice?, FVector2> action)
     {
         if (InputSystem.ActiveInputSystem == null) return;
-        if (InputSystem.ActiveInputSystem.TryGet<Vector2>(
+        if (InputSystem.ActiveInputSystem.TryGet<FVector2>(
                 button.ActionName, out var act))
             act.Performed -= action;
     }
-    private static void CreateCall(Vector2 pos, Transform transform, Button button)
+    private static void CreateCall(FVector2 pos, Transform transform, Button button)
     {
         var scene = SceneManager.Current;
         if (scene is null) return;
-        var tm = transform.ToMatrix().Inverted();
+        var tm = transform.ToMatrix().Inverse;
         var aabb = transform.BoundaryBox;
         foreach (var state in scene.Cameras.Select(camera => camera.GetComponent<Camera>()))
         {
             if (state?.Viewport == null) return;
             var worldPos = state.Viewport.ScreenToWorld(pos);
-            var localPos = tm * new Vector4(worldPos);
+            var localPos = tm * new FVector4(worldPos);
             if (localPos.X < aabb.Min.X) continue;
             if (localPos.X > aabb.Max.X) continue;
             if (localPos.Y < aabb.Min.Y) continue;

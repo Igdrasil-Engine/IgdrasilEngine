@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Lines;
 using IgdrasilEngine.Engine.Math.Vectors;
 
@@ -65,13 +65,13 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
                 
             _root.Left = null;
             _root.Right = null;
-            _root.AABB = new Box2(Vector2.Zero, Vector2.Zero);
+            _root.AABB = new FBox2(FVector2.Zero, FVector2.Zero);
                 
             Monitor.Exit(_root);
         }
     }
 
-    public void FindNearest(Vector2 position, float radius, List<T> result)
+    public void FindNearest(FVector2 position, float radius, List<T> result)
     {
         lock (_root)
         {
@@ -83,7 +83,7 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
 
-    public void Raycast(Ray2 ray, List<T> result)
+    public void Raycast(FRay2 ray, List<T> result)
     {
         lock (_root)
         {
@@ -95,7 +95,7 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
 
-    public void Linecast(Line2 line, List<T> result)
+    public void Linecast(FLine2 line, List<T> result)
     {
         lock (_root)
         {
@@ -107,7 +107,7 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
     
-    public List<T> FindNearest(Vector2 position, float radius)
+    public List<T> FindNearest(FVector2 position, float radius)
     {
         var result = new List<T>();
         FindNearest(position, radius, result);
@@ -126,7 +126,7 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             Monitor.Exit(_root);
         }
     }
-    public void Collisions(Box2 aabb, List<T> result)
+    public void Collisions(FBox2 aabb, List<T> result)
     {
         lock (_root)
         {
@@ -137,23 +137,23 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             Monitor.Exit(_root);
         }
     }
-    public List<T> Collisions(Box2 aabb)
+    public List<T> Collisions(FBox2 aabb)
     {
         var result = new List<T>();
         Collisions(aabb, result);
         return result;
     }
 
-    public Box2 GetBoundaryBox() => _root.AABB;
+    public FBox2 GetBoundaryBox() => _root.AABB;
 
 
     public abstract class Node
     {
         protected internal Branch Root;
         protected internal Branch? Parent;
-        protected internal Box2 AABB;
+        protected internal FBox2 AABB;
 
-        protected Node(Box2 aabb, Branch? parent, Branch root)
+        protected Node(FBox2 aabb, Branch? parent, Branch root)
         {
             AABB = aabb;
             Parent = parent;
@@ -168,12 +168,12 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         public abstract void OptimizedAdd(T value, Stack<Node> stack);
         public abstract void Remove(T value);
         public abstract void Remove(T value, Stack<Node> stack);
-        public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result);
-        public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack);
-        public abstract void Raycast(Ray2 ray, List<T> result);
+        public abstract void FindNearestFwd(FVector2 position, float radius, List<T> result);
+        public abstract void FindNearestFwd(FVector2 position, float radius, List<T> result, Stack<Node> stack);
+        public abstract void Raycast(FRay2 ray, List<T> result);
         public abstract void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles);
         
-        public void FindNearestBwd(Vector2 position, float radius, List<T> result)
+        public void FindNearestBwd(FVector2 position, float radius, List<T> result)
         {
             lock (Root)
             {
@@ -190,9 +190,9 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             }
         }
 
-        public abstract void CollisionsFwd(Box2 aabb, List<T> result);
+        public abstract void CollisionsFwd(FBox2 aabb, List<T> result);
 
-        public void CollisionsBwd(Box2 aabb, List<T> result)
+        public void CollisionsBwd(FBox2 aabb, List<T> result)
         {
             lock (Root)
             {
@@ -209,7 +209,7 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             }
         }
 
-        public abstract void Linecast(Line2 line, List<T> result);
+        public abstract void Linecast(FLine2 line, List<T> result);
         
         protected void RemoveCurrentNode()
         {
@@ -250,7 +250,7 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         protected internal Node? Left;
         protected internal Node? Right;
         
-        public Branch(Branch? parent, Branch root) : base(new Box2(Vector2.Zero, Vector2.Zero), parent, root) { }
+        public Branch(Branch? parent, Branch root) : base(new FBox2(FVector2.Zero, FVector2.Zero), parent, root) { }
         public override uint Depth()
         {
             var left = Left?.Depth() ?? 0;
@@ -260,8 +260,8 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
 
         public override void Add(T value)
         {
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.AABB);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.AABB);
+            var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.AABB);
+            var right = Right == null ? 0 : FBox2.Distance(Right.AABB, value.AABB);
 
             if (left < right)
             {
@@ -280,8 +280,8 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
 
         public override void Add(T value, Stack<Node> stack)
         {
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.AABB);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.AABB);
+            var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.AABB);
+            var right = Right == null ? 0 : FBox2.Distance(Right.AABB, value.AABB);
 
             if (left < right)
             {
@@ -299,8 +299,8 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
 
         public override void OptimizedAdd(T value)
         {
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.AABB);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.AABB);
+            var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.AABB);
+            var right = Right == null ? 0 : FBox2.Distance(Right.AABB, value.AABB);
 
             if (left < right)
             {
@@ -349,8 +349,8 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
 
         public override void OptimizedAdd(T value, Stack<Node> stack)
         { 
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.AABB);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.AABB);
+            var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.AABB);
+            var right = Right == null ? 0 : FBox2.Distance(Right.AABB, value.AABB);
 
             if (left < right)
             {
@@ -436,28 +436,28 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             if (Right != null) stack.Push(Right);
         }
 
-        public override void FindNearestFwd(Vector2 position, float radius, List<T> result)
+        public override void FindNearestFwd(FVector2 position, float radius, List<T> result)
         {
-            if (!Box2.SphereIntersection(AABB, position, radius)) return;
+            if (!FBox2.SphereIntersection(AABB, position, radius)) return;
             Left?.FindNearestFwd(position, radius, result);
             Right?.FindNearestFwd(position, radius, result);
         }
 
-        public override void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack)
+        public override void FindNearestFwd(FVector2 position, float radius, List<T> result, Stack<Node> stack)
         {
-            if (!Box2.SphereIntersection(AABB, position, radius)) return;
+            if (!FBox2.SphereIntersection(AABB, position, radius)) return;
             if (Left != null) stack.Push(Left);
             if (Right != null) stack.Push(Right);
         }
 
-        public override void Raycast(Ray2 ray, List<T> result)
+        public override void Raycast(FRay2 ray, List<T> result)
         {
             if (MathUtils.Intersection(ray, AABB) == null) return;
             Left?.Raycast(ray, result);
             Right?.Raycast(ray, result);
         }
 
-        public override void Linecast(Line2 line, List<T> result)
+        public override void Linecast(FLine2 line, List<T> result)
         { 
             if (MathUtils.Intersection(line, AABB) == null) return;
             Left?.Linecast(line, result);
@@ -469,7 +469,7 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             if (Left == null && Right == null) return;
             var left = Left?.AABB ?? Right!.AABB;
             var right = Right?.AABB ?? Left!.AABB;
-            AABB = Box2.Union(left, right);
+            AABB = FBox2.Union(left, right);
         }
 
         public void Relocate(T value)
@@ -508,7 +508,7 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             });
         }
 
-        public override void CollisionsFwd(Box2 aabb, List<T> result)
+        public override void CollisionsFwd(FBox2 aabb, List<T> result)
         {
             if (!AABB.Collides(aabb)) return;
             Left?.CollisionsFwd(aabb, result);
@@ -604,24 +604,24 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             Remove(value);
         }
 
-        public override void FindNearestFwd(Vector2 position, float radius, List<T> result)
+        public override void FindNearestFwd(FVector2 position, float radius, List<T> result)
         {
-            if (Box2.Distance(_value.AABB, position) > radius) return;
+            if (FBox2.Distance(_value.AABB, position) > radius) return;
             result.Add(_value);
         }
 
-        public override void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack)
+        public override void FindNearestFwd(FVector2 position, float radius, List<T> result, Stack<Node> stack)
         {
             FindNearestFwd(position, radius, result);
         }
 
-        public override void Raycast(Ray2 ray, List<T> result)
+        public override void Raycast(FRay2 ray, List<T> result)
         {
             if (MathUtils.Intersection(ray, AABB) != null)
                 result.Add(_value);
         }
 
-        public override void Linecast(Line2 line, List<T> result)
+        public override void Linecast(FLine2 line, List<T> result)
         {
             if (MathUtils.Intersection(line, AABB) != null)
                 result.Add(_value);
@@ -644,7 +644,7 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             });
         }
 
-        public override void CollisionsFwd(Box2 aabb, List<T> result)
+        public override void CollisionsFwd(FBox2 aabb, List<T> result)
         {
             if (AABB.Collides(aabb))
                 result.Add(_value);

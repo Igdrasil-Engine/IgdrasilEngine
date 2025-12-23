@@ -7,13 +7,13 @@ namespace IgdrasilEngine.Engine.Graphics.Structures;
 
 public class RenderTexture : ITexture
 {
-    [SerializableField, ShowInInspector] private readonly Vector2I? _textureSizeIfNoteExists;
+    [SerializableField, ShowInInspector] private readonly IVector2? _textureSizeIfNoteExists;
     [SerializableField, ShowInInspector] public string TextureName { get; private set; }
     
     public uint Width { get; private set; }
     public uint Height { get; private set; }
     
-    public RenderTexture(string textureName, Vector2I? textureSizeIfNoteExists = null)
+    public RenderTexture(string textureName, IVector2? textureSizeIfNoteExists = null)
     {
         TextureName = textureName;
         _textureSizeIfNoteExists = textureSizeIfNoteExists;

@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 
 namespace IgdrasilEngine.Engine.Render.Components;
 
@@ -16,5 +16,5 @@ public class SingleMaterialRenderData : RenderData
     protected internal override Material?[] Materials => [Material];
     public override IDrawable? GetDrawable() => Drawable;
 
-    public override Box3 GetDrawableSize() => Drawable?.GetBounds() ?? default;
+    public override FBox3 GetDrawableSize() => Drawable?.GetBounds() ?? default;
 }

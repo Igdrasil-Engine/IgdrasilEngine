@@ -9,14 +9,12 @@ using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.IO.Serializables;
 using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Physics.Components;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap;
-using IgdrasilEngine.Engine.Tilemap.Collision;
 
 namespace EngineUnitTests;
 
@@ -209,27 +207,27 @@ public class AssetBundleTests
         scene.Systems.Add(new Renderer());
 
         var collection1 = new Collection();
-        var transform = AddComponent(collection1, "bottle", new Vector3(0, 0, 0), null);
+        var transform = AddComponent(collection1, "bottle", new FVector3(0, 0, 0), null);
         scene.Collections["next1"] = collection1;
         var collection2 = new Collection();
-        AddComponent(collection2, "coin", new Vector3(2, 2, 0), null);
+        AddComponent(collection2, "coin", new FVector3(2, 2, 0), null);
         collection1.Collections["next"] = collection2;
 
         collection1 = new Collection();
-        AddComponent(collection1, "coin", new Vector3(0, 4, 0), transform);
+        AddComponent(collection1, "coin", new FVector3(0, 4, 0), transform);
         scene.Collections["next2"] = collection1;
         
         collection1 = new Collection();
         var camera = new Entity();
         var t = new Transform
         {
-            Position = new Vector3(0, 0, 0)
+            Position = new FVector3(0, 0, 0)
         };
         camera.AddComponent(t);
         camera.AddComponent(new Camera
         {
             Viewport = new Viewport(CameraProjections.Orthographic,
-                new Vector2I(1280, 720), 40, -10, 10)
+                new IVector2(1280, 720), 40, -10, 10)
         });
 
         collection1.Entities.Add(camera);
@@ -244,29 +242,21 @@ public class AssetBundleTests
         var tilemapEntity = new Entity();
         tilemapEntity.AddComponent(new Transform
         {
-            Scale = new Vector3(2, 2, 1)
+            Scale = new FVector3(2, 2, 1)
         });
-        var tilemap = new Tilemap<TileWithColliders>
+        var tilemap = new Tilemap<Tile>
         {
             Material = material,
-            GridSize = new Vector2(1, 1)
+            GridSize = new FVector2(1, 1)
         };
-        tilemap.AddTileToTilemap("coin", new TileWithColliders("coin",
-            new Box2(0.2f, 0.2f, 0.8f, 0.8f), new[]
-            {
-                new TileCollider()
-            }));
-        tilemap.AddTileToTilemap("bottle", new TileWithColliders("bottle",
-            new Box2(0.2f, 0.2f, 0.8f, 0.8f), new[]
-            {
-                new TileCollider()
-            }));
+        tilemap.AddTileToTilemap("coin", new Tile("coin"));
+        tilemap.AddTileToTilemap("bottle", new Tile("bottle"));
         for (var y = -3; y <= 3; y++)
         for (var x = -3; x <= 3; x++)
-            tilemap.SetTile(new Vector3I(x, y, 0), (x + y) % 2 == 0 ? "coin" : "bottle");
+            tilemap.SetTile(new IVector3(x, y, 0), (x + y) % 2 == 0 ? "coin" : "bottle");
         tilemapEntity.AddComponent(tilemap);
         collection1.Entities.Add(tilemapEntity);
-        collection1.Systems.Add(new TilemapColliderController());
+        // collection1.Systems.Add(new TilemapColliderController());
 
         scene.Collections["tilemap"] = collection1;
 
@@ -280,33 +270,32 @@ public class AssetBundleTests
         Assert.That(scene.Equals(deserialized));
     }
 
-    private Transform AddComponent(Collection s, string tex, Vector3 pos, Transform? parent)
+    private Transform AddComponent(Collection s, string tex, FVector3 pos, Transform? parent)
     {
         var entity = new Entity();
 
         var t = new Transform(parent)
         {
             Position = pos,
-            Rotation = Quaternion.Identity,
-            Scale = new Vector3(1.3f, 1.3f, 1),
-            Center = new Vector3(0, 0, 0)
+            Rotation = FQuaternion.Identity,
+            Scale = new FVector3(1.3f, 1.3f, 1)
         };
         entity.AddComponent(t);
 
         var drawable = new Sprite
         {
             TextureName = tex,
-            UV = new Box2(0.2f, 0.2f, 0.8f, 0.8f)
+            UV = new FBox2(0.2f, 0.2f, 0.8f, 0.8f)
         };
         entity.AddComponent(new SingleMaterialRenderData()
         {
             Drawable = drawable
         });
-        var boxCollider = new BoxCollider2D()
-        {
-            // Scale = new Vector2(0.6f, 0.6f)
-        };
-        entity.AddComponent(boxCollider);
+        // var boxCollider = new FBoxCollider2D()
+        // {
+        //     // Scale = new Vector2(0.6f, 0.6f)
+        // };
+        // entity.AddComponent(boxCollider);
         return t;
     }
 }

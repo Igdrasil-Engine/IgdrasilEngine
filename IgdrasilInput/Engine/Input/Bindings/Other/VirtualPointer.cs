@@ -1,13 +1,13 @@
-﻿using IgdrasilEngine.Engine.Math.Box;
+﻿using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Other;
 
-public class VirtualPointer : ECS.System, IBinding<Vector2>
+public class VirtualPointer : ECS.System, IBinding<FVector2>
 {
-    private  IBinding<Vector2>? _positionBinding; 
-    public IBinding<Vector2>? PositionBinding
+    private  IBinding<FVector2>? _positionBinding; 
+    public IBinding<FVector2>? PositionBinding
     {
         get => _positionBinding;
         set
@@ -18,14 +18,14 @@ public class VirtualPointer : ECS.System, IBinding<Vector2>
         }
     }
 
-    private void ChangePosition(IInputDevice? device, Vector2 value)
+    private void ChangePosition(IInputDevice? device, FVector2 value)
     {
         _position = value;
         PositionCheck();
     }
 
-    private  IBinding<Vector2>? _directionBinding;
-    public IBinding<Vector2>? DirectionBinding
+    private  IBinding<FVector2>? _directionBinding;
+    public IBinding<FVector2>? DirectionBinding
     {
         get => _directionBinding;
         set
@@ -36,27 +36,27 @@ public class VirtualPointer : ECS.System, IBinding<Vector2>
         }
     }
 
-    private void ChangeDirection(IInputDevice? device, Vector2 value) => _direction = value;
+    private void ChangeDirection(IInputDevice? device, FVector2 value) => _direction = value;
 
     public float Speed = 1;
     public bool ResetChanges = true;
-    public Box2 Borders = new(new Vector2(0, 0), new Vector2(1, 1));
+    public FBox2 Borders = new(new FVector2(0, 0), new FVector2(1, 1));
     
-    private Vector2 _direction = Vector2.Zero;
-    private Vector2 _position;
+    private FVector2 _direction = FVector2.Zero;
+    private FVector2 _position;
 
     public override void OnUpdateScene(float deltaTime)
     {
         _position += _direction * (Speed * deltaTime);
         PositionCheck();
-        if (ResetChanges) _direction = Vector2.Zero;
+        if (ResetChanges) _direction = FVector2.Zero;
     }
 
     private void PositionCheck()
     {
-        _position = Vector2.ComponentMax(
+        _position = FVector2.ComponentMax(
             Borders.Min,
-            Vector2.ComponentMin(
+            FVector2.ComponentMin(
                 Borders.Max,
                 _position
             )
@@ -65,5 +65,5 @@ public class VirtualPointer : ECS.System, IBinding<Vector2>
     }
 
 
-    public event Action<IInputDevice?, Vector2>? Changed;
+    public event Action<IInputDevice?, FVector2>? Changed;
 }

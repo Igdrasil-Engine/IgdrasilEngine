@@ -10,8 +10,8 @@ public class WindowOptions
 {
     public WindowOptions(
         bool isVisible,
-        Vector2I position,
-        Vector2I size,
+        IVector2 position,
+        IVector2 size,
         double framesPerSecond,
         double updatesPerSecond,
         string engine,
@@ -22,7 +22,7 @@ public class WindowOptions
         bool shouldSwapAutomatically,
         VideoMode videoMode, int? preferredDepthBufferBits = null,
         int? preferredStencilBufferBits = null,
-        Vector4I? preferredBitDepth = null,
+        IVector4? preferredBitDepth = null,
         bool transparentFramebuffer = false,
         bool topMost = false,
         bool isEventDriven = false,
@@ -57,8 +57,8 @@ public class WindowOptions
     public WindowOptions()
     {
         IsVisible = true;
-        Position = new Vector2I(50, 50);
-        Size = new Vector2I(1280, 720);
+        Position = new IVector2(50, 50);
+        Size = new IVector2(1280, 720);
         FramesPerSecond = 0.0;
         UpdatesPerSecond = 0.0;
         Engine = "OpenGL";
@@ -102,9 +102,9 @@ public class WindowOptions
         catch
         {
         }
-        Default = new WindowOptions(true, new Vector2I(50, 50), new Vector2I(1280, 720), 0.0, 0.0,
+        Default = new WindowOptions(true, new IVector2(50, 50), new IVector2(1280, 720), 0.0, 0.0,
             "OpenGL", title, WindowState.Normal, WindowBorder.Resizable, true, false, VideoMode.Default);
-        DefaultVulkan = new WindowOptions(true, new Vector2I(50, 50), new Vector2I(1280, 720), 0.0, 0.0,
+        DefaultVulkan = new WindowOptions(true, new IVector2(50, 50), new IVector2(1280, 720), 0.0, 0.0,
             "Vulkan", title, WindowState.Normal, WindowBorder.Resizable, false, false, VideoMode.Default);
     }
 
@@ -152,13 +152,13 @@ public class WindowOptions
 
     public int? PreferredStencilBufferBits { get; set; }
 
-    public Vector4I? PreferredBitDepth { get; set; }
+    public IVector4? PreferredBitDepth { get; set; }
 
     public int? Samples { get; set; }
 
-    public Vector2I Position { get; set; }
+    public IVector2 Position { get; set; }
 
-    public Vector2I Size { get; set; }
+    public IVector2 Size { get; set; }
 
     public double FramesPerSecond { get; set; }
 

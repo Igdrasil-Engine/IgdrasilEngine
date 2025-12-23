@@ -19,9 +19,9 @@ public interface IRenderContext
     public IShader CreateShader(IReadOnlyList<ShaderScript> shaders);
     public IShader CreateShader(CompiledShaderProgram shaderProgram);
     public void Clear(ClearBufferMask mask);
-    public void ClearColor(Vector4 color);
+    public void ClearColor(FVector4 color);
     public void DrawArrays(PrimitiveType primitiveType, int shift, uint size);
     public void DrawElements(PrimitiveType primitiveType, int shift, uint size, DrawElementsType type);
     public IFramebuffer CreateFramebuffer(string textureName);
-    public IFramebuffer CreateFramebuffer(uint id, Func<Vector2I> viewportSize);
+    public IFramebuffer CreateFramebuffer(uint id, Func<IVector2> viewportSize);
 }

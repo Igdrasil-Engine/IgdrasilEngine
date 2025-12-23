@@ -19,8 +19,8 @@ public class PathTracingEngine : IRenderEngine
     private ComputeImage<byte>? _image;
     private byte[] _bytes;
 
-    private Vector2I _imageSize;
-    public Vector2I ImageSize
+    private IVector2 _imageSize;
+    public IVector2 ImageSize
     {
         get => _imageSize;
         set
@@ -48,11 +48,11 @@ public class PathTracingEngine : IRenderEngine
     }
 
 
-    public Matrix4x4 CameraTransform = Matrix4x4.Identity;
+    public FMatrix4x4 CameraTransform = FMatrix4x4.Identity;
     public float Fov = 60;
     public int Samples = 256;
     public float Exposure = 1;
-    public Vector4 BackgroundColor = Colors.Black;
+    public FVector4 BackgroundColor = Colors.Black;
     public ulong Seed = (ulong)DateTime.Now.Ticks;
     private readonly ILogger _logger;
 
@@ -63,7 +63,7 @@ public class PathTracingEngine : IRenderEngine
     )
     {
         _logger = Igdrasil.GetLogger("Path Tracing Engine");
-        ImageSize = new Vector2I(1280, 720);
+        ImageSize = new IVector2(1280, 720);
         using var stream = typeof(PathTracingEngine).Assembly.GetManifestResourceStream(
             "IgdrasilEngine.Engine.Graphics.Advanced.Engines.CL.path_tracing.cl"
         );
@@ -132,12 +132,12 @@ public class PathTracingEngine : IRenderEngine
         );
     }
 
-    private struct CameraSettings(Matrix4x4 transform, float fov, int maxBounces, int samples, Vector4 backgroundColor)
+    private struct CameraSettings(FMatrix4x4 transform, float fov, int maxBounces, int samples, FVector4 backgroundColor)
     {
-        public Matrix4x4 Transform = transform;
+        public FMatrix4x4 Transform = transform;
         public float Fov = fov;
         public int MaxBounces = maxBounces;
         public int Samples = samples;
-        public Vector4 BackgroundColor = backgroundColor;
+        public FVector4 BackgroundColor = backgroundColor;
     }
 }

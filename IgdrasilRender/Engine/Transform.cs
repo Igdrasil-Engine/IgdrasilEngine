@@ -1,8 +1,7 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Utils.BVH.Rect;
@@ -13,11 +12,10 @@ namespace IgdrasilEngine.Engine;
 public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
 {
     private Transform? _parent;
-    private Vector3 _position = Vector3.Zero;
-    private Vector3 _scale = Vector3.One;
+    private FVector3 _position = FVector3.Zero;
+    private FVector3 _scale = FVector3.One;
     
-    private Quaternion _rotation = Quaternion.Identity;
-    private Vector3 _center = Vector3.Zero;
+    private FQuaternion _rotation = FQuaternion.Identity;
     
     private readonly List<Transform> _children = [];
     
@@ -43,7 +41,7 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
     }
     [SerializableField, ShowInInspector] public override Entity? Entity { get; protected set; }
 
-    [SerializableField, ShowInInspector] public Vector3 Position
+    [SerializableField, ShowInInspector] public FVector3 Position
     {
         get => _position;
         set
@@ -52,7 +50,7 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             OnChangeInvoker();
         }
     }
-    [SerializableField, ShowInInspector] public Vector3 Scale
+    [SerializableField, ShowInInspector] public FVector3 Scale
     {
         get => _scale;
         set
@@ -61,7 +59,7 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             OnChangeInvoker();
         }
     }
-    [SerializableField, ShowInInspector] public Quaternion Rotation
+    [SerializableField, ShowInInspector] public FQuaternion Rotation
     {
         get => _rotation;
         set
@@ -71,18 +69,9 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             OnChangeInvoker();
         }
     }
-    [SerializableField, ShowInInspector] public Vector3 Center
-    {
-        get => _center;
-        set
-        {
-            _center = value;
-            OnChangeInvoker();
-        }
-    }
 
-    private Box3 _boundaryBox = new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
-    [SerializableField, ShowInInspector] public Box3 BoundaryBox
+    private FBox3 _boundaryBox = new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
+    [SerializableField, ShowInInspector] public FBox3 BoundaryBox
     {
         get => _boundaryBox;
         set
@@ -92,39 +81,39 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
         }
     }
 
-    public override Box3 AABB
+    public override FBox3 AABB
     {
         get
         {
             var transform = ToMatrix();
-            var p1 = new Vector3(transform * new Vector4(BoundaryBox.Max.X, BoundaryBox.Max.Y, BoundaryBox.Max.Z, 1));
-            var p2 = new Vector3(transform * new Vector4(BoundaryBox.Min.X, BoundaryBox.Max.Y, BoundaryBox.Max.Z, 1));
-            var p3 = new Vector3(transform * new Vector4(BoundaryBox.Max.X, BoundaryBox.Min.Y, BoundaryBox.Max.Z, 1));
-            var p4 = new Vector3(transform * new Vector4(BoundaryBox.Min.X, BoundaryBox.Min.Y, BoundaryBox.Max.Z, 1));
-            var p5 = new Vector3(transform * new Vector4(BoundaryBox.Max.X, BoundaryBox.Max.Y, BoundaryBox.Min.Z, 1));
-            var p6 = new Vector3(transform * new Vector4(BoundaryBox.Min.X, BoundaryBox.Max.Y, BoundaryBox.Min.Z, 1));
-            var p7 = new Vector3(transform * new Vector4(BoundaryBox.Max.X, BoundaryBox.Min.Y, BoundaryBox.Min.Z, 1));
-            var p8 = new Vector3(transform * new Vector4(BoundaryBox.Min.X, BoundaryBox.Min.Y, BoundaryBox.Min.Z, 1));
+            var p1 = new FVector3(transform * new FVector4(BoundaryBox.Max.X, BoundaryBox.Max.Y, BoundaryBox.Max.Z, 1));
+            var p2 = new FVector3(transform * new FVector4(BoundaryBox.Min.X, BoundaryBox.Max.Y, BoundaryBox.Max.Z, 1));
+            var p3 = new FVector3(transform * new FVector4(BoundaryBox.Max.X, BoundaryBox.Min.Y, BoundaryBox.Max.Z, 1));
+            var p4 = new FVector3(transform * new FVector4(BoundaryBox.Min.X, BoundaryBox.Min.Y, BoundaryBox.Max.Z, 1));
+            var p5 = new FVector3(transform * new FVector4(BoundaryBox.Max.X, BoundaryBox.Max.Y, BoundaryBox.Min.Z, 1));
+            var p6 = new FVector3(transform * new FVector4(BoundaryBox.Min.X, BoundaryBox.Max.Y, BoundaryBox.Min.Z, 1));
+            var p7 = new FVector3(transform * new FVector4(BoundaryBox.Max.X, BoundaryBox.Min.Y, BoundaryBox.Min.Z, 1));
+            var p8 = new FVector3(transform * new FVector4(BoundaryBox.Min.X, BoundaryBox.Min.Y, BoundaryBox.Min.Z, 1));
 
-            return new Box3(
-                Vector3.ComponentMin(
-                    Vector3.ComponentMin(
-                        Vector3.ComponentMin(p1, p2),
-                        Vector3.ComponentMin(p3, p4)
+            return new FBox3(
+                FVector3.ComponentMin(
+                    FVector3.ComponentMin(
+                        FVector3.ComponentMin(p1, p2),
+                        FVector3.ComponentMin(p3, p4)
                     ),
-                    Vector3.ComponentMin(
-                        Vector3.ComponentMin(p5, p6),
-                        Vector3.ComponentMin(p7, p8)
+                    FVector3.ComponentMin(
+                        FVector3.ComponentMin(p5, p6),
+                        FVector3.ComponentMin(p7, p8)
                     )
                 ),
-                Vector3.ComponentMax(
-                    Vector3.ComponentMax(
-                        Vector3.ComponentMax(p1, p2),
-                        Vector3.ComponentMax(p3, p4)
+                FVector3.ComponentMax(
+                    FVector3.ComponentMax(
+                        FVector3.ComponentMax(p1, p2),
+                        FVector3.ComponentMax(p3, p4)
                     ),
-                    Vector3.ComponentMax(
-                        Vector3.ComponentMax(p5, p6),
-                        Vector3.ComponentMax(p7, p8)
+                    FVector3.ComponentMax(
+                        FVector3.ComponentMax(p5, p6),
+                        FVector3.ComponentMax(p7, p8)
                     )
                 )
             );
@@ -148,7 +137,7 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
         return _children[index];
     }
 
-    // [ShowInInspector(false)] public Vector3 GlobalPosition
+    // [ShowInInspector(false)] public FVector3 GlobalPosition
     // {
     //     get
     //     {
@@ -156,7 +145,7 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
     //         return _parent.GlobalPosition + _position;
     //     }
     // }
-    // [ShowInInspector(false)] public Vector3 GlobalScale
+    // [ShowInInspector(false)] public FVector3 GlobalScale
     // {
     //     get
     //     {
@@ -164,7 +153,7 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
     //         return _parent.GlobalScale + _scale;
     //     }
     // }
-    // [ShowInInspector(false)] public Quaternion GlobalRotation
+    // [ShowInInspector(false)] public FQuaternion GlobalRotation
     // {
     //     get
     //     {
@@ -173,17 +162,17 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
     //     }
     // }
 
-    public void Apply(ref Matrix4x4 transform)
+    public void Apply(ref FMatrix4x4 transform)
     { 
         _parent?.Apply(ref transform);
-        Matrix4x4.Translate(ref transform, Position);
-        Matrix4x4.Rotate(ref transform, Rotation, Center);
-        Matrix4x4.Scale(ref transform, Scale, Center);
+        FMatrix4x4.Translate(ref transform, Position);
+        FMatrix4x4.Rotate(ref transform, Rotation);
+        FMatrix4x4.Scale(ref transform, Scale);
     }
 
-    public Matrix4x4 ToMatrix()
+    public FMatrix4x4 ToMatrix()
     {
-        var matrix = Matrix4x4.Identity;
+        var matrix = FMatrix4x4.Identity;
         Apply(ref matrix);
         return matrix;
     }

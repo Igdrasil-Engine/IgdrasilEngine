@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Lines;
 using IgdrasilEngine.Engine.Math.Vectors;
 
@@ -65,13 +65,13 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
                 
             _root.Left = null;
             _root.Right = null;
-            _root.AABB = new Box3(Vector3.Zero, Vector3.Zero);
+            _root.AABB = new FBox3(FVector3.Zero, FVector3.Zero);
                 
             Monitor.Exit(_root);
         }
     }
 
-    public void FindNearest(Vector3 position, float radius, List<T> result)
+    public void FindNearest(FVector3 position, float radius, List<T> result)
     {
         lock (_root)
         {
@@ -83,7 +83,7 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
         }
     }
 
-    public void Raycast(Ray3 ray, List<T> result)
+    public void Raycast(FRay3 ray, List<T> result)
     {
         lock (_root)
         {
@@ -95,7 +95,7 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
         }
     }
 
-    public void Linecast(Line3 line, List<T> result)
+    public void Linecast(FLine3 line, List<T> result)
     {
         lock (_root)
         {
@@ -107,7 +107,7 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
         }
     }
     
-    public List<T> FindNearest(Vector3 position, float radius)
+    public List<T> FindNearest(FVector3 position, float radius)
     {
         var result = new List<T>();
         FindNearest(position, radius, result);
@@ -126,7 +126,7 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
             Monitor.Exit(_root);
         }
     }
-    public void Collisions(Box3 aabb, List<T> result)
+    public void Collisions(FBox3 aabb, List<T> result)
     {
         lock (_root)
         {
@@ -137,23 +137,23 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
             Monitor.Exit(_root);
         }
     }
-    public List<T> Collisions(Box3 aabb)
+    public List<T> Collisions(FBox3 aabb)
     {
         var result = new List<T>();
         Collisions(aabb, result);
         return result;
     }
 
-    public Box3 GetBoundaryBox() => _root.AABB;
+    public FBox3 GetBoundaryBox() => _root.AABB;
 
 
     public abstract class Node
     {
         protected internal Branch Root;
         protected internal Branch? Parent;
-        protected internal Box3 AABB;
+        protected internal FBox3 AABB;
 
-        protected Node(Box3 aabb, Branch? parent, Branch root)
+        protected Node(FBox3 aabb, Branch? parent, Branch root)
         {
             AABB = aabb;
             Parent = parent;
@@ -168,12 +168,12 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
         public abstract void OptimizedAdd(T value, Stack<Node> stack);
         public abstract void Remove(T value);
         public abstract void Remove(T value, Stack<Node> stack);
-        public abstract void FindNearestFwd(Vector3 position, float radius, List<T> result);
-        public abstract void FindNearestFwd(Vector3 position, float radius, List<T> result, Stack<Node> stack);
-        public abstract void Raycast(Ray3 ray, List<T> result);
+        public abstract void FindNearestFwd(FVector3 position, float radius, List<T> result);
+        public abstract void FindNearestFwd(FVector3 position, float radius, List<T> result, Stack<Node> stack);
+        public abstract void Raycast(FRay3 ray, List<T> result);
         public abstract void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles);
         
-        public void FindNearestBwd(Vector3 position, float radius, List<T> result)
+        public void FindNearestBwd(FVector3 position, float radius, List<T> result)
         {
             lock (Root)
             {
@@ -190,9 +190,9 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
             }
         }
 
-        public abstract void CollisionsFwd(Box3 aabb, List<T> result);
+        public abstract void CollisionsFwd(FBox3 aabb, List<T> result);
 
-        public void CollisionsBwd(Box3 aabb, List<T> result)
+        public void CollisionsBwd(FBox3 aabb, List<T> result)
         {
             lock (Root)
             {
@@ -209,7 +209,7 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
             }
         }
 
-        public abstract void Linecast(Line3 line, List<T> result);
+        public abstract void Linecast(FLine3 line, List<T> result);
         
         protected void RemoveCurrentNode()
         {
@@ -250,7 +250,7 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
         protected internal Node? Left;
         protected internal Node? Right;
         
-        public Branch(Branch? parent, Branch root) : base(new Box3(Vector3.Zero, Vector3.Zero), parent, root) { }
+        public Branch(Branch? parent, Branch root) : base(new FBox3(FVector3.Zero, FVector3.Zero), parent, root) { }
         public override uint Depth()
         {
             var left = Left?.Depth() ?? 0;
@@ -260,8 +260,8 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
 
         public override void Add(T value)
         {
-            var left = Left == null ? 0 : Box3.Distance(Left.AABB, value.AABB);
-            var right = Right == null ? 0 : Box3.Distance(Right.AABB, value.AABB);
+            var left = Left == null ? 0 : FBox3.Distance(Left.AABB, value.AABB);
+            var right = Right == null ? 0 : FBox3.Distance(Right.AABB, value.AABB);
 
             if (left < right)
             {
@@ -280,8 +280,8 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
 
         public override void Add(T value, Stack<Node> stack)
         {
-            var left = Left == null ? 0 : Box3.Distance(Left.AABB, value.AABB);
-            var right = Right == null ? 0 : Box3.Distance(Right.AABB, value.AABB);
+            var left = Left == null ? 0 : FBox3.Distance(Left.AABB, value.AABB);
+            var right = Right == null ? 0 : FBox3.Distance(Right.AABB, value.AABB);
 
             if (left < right)
             {
@@ -299,8 +299,8 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
 
         public override void OptimizedAdd(T value)
         {
-            var left = Left == null ? 0 : Box3.Distance(Left.AABB, value.AABB);
-            var right = Right == null ? 0 : Box3.Distance(Right.AABB, value.AABB);
+            var left = Left == null ? 0 : FBox3.Distance(Left.AABB, value.AABB);
+            var right = Right == null ? 0 : FBox3.Distance(Right.AABB, value.AABB);
 
             if (left < right)
             {
@@ -349,8 +349,8 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
 
         public override void OptimizedAdd(T value, Stack<Node> stack)
         { 
-            var left = Left == null ? 0 : Box3.Distance(Left.AABB, value.AABB);
-            var right = Right == null ? 0 : Box3.Distance(Right.AABB, value.AABB);
+            var left = Left == null ? 0 : FBox3.Distance(Left.AABB, value.AABB);
+            var right = Right == null ? 0 : FBox3.Distance(Right.AABB, value.AABB);
 
             if (left < right)
             {
@@ -436,28 +436,28 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
             if (Right != null) stack.Push(Right);
         }
 
-        public override void FindNearestFwd(Vector3 position, float radius, List<T> result)
+        public override void FindNearestFwd(FVector3 position, float radius, List<T> result)
         {
-            if (!Box3.SphereIntersection(AABB, position, radius)) return;
+            if (!FBox3.SphereIntersection(AABB, position, radius)) return;
             Left?.FindNearestFwd(position, radius, result);
             Right?.FindNearestFwd(position, radius, result);
         }
 
-        public override void FindNearestFwd(Vector3 position, float radius, List<T> result, Stack<Node> stack)
+        public override void FindNearestFwd(FVector3 position, float radius, List<T> result, Stack<Node> stack)
         {
-            if (!Box3.SphereIntersection(AABB, position, radius)) return;
+            if (!FBox3.SphereIntersection(AABB, position, radius)) return;
             if (Left != null) stack.Push(Left);
             if (Right != null) stack.Push(Right);
         }
 
-        public override void Raycast(Ray3 ray, List<T> result)
+        public override void Raycast(FRay3 ray, List<T> result)
         {
             if (MathUtils.Intersection(ray, AABB) == null) return;
             Left?.Raycast(ray, result);
             Right?.Raycast(ray, result);
         }
 
-        public override void Linecast(Line3 line, List<T> result)
+        public override void Linecast(FLine3 line, List<T> result)
         { 
             if (MathUtils.Intersection(line, AABB) == null) return;
             Left?.Linecast(line, result);
@@ -469,7 +469,7 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
             if (Left == null && Right == null) return;
             var left = Left?.AABB ?? Right!.AABB;
             var right = Right?.AABB ?? Left!.AABB;
-            AABB = Box3.Union(left, right);
+            AABB = FBox3.Union(left, right);
         }
 
         public void Relocate(T value)
@@ -508,7 +508,7 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
             });
         }
 
-        public override void CollisionsFwd(Box3 aabb, List<T> result)
+        public override void CollisionsFwd(FBox3 aabb, List<T> result)
         {
             if (!AABB.Collides(aabb)) return;
             Left?.CollisionsFwd(aabb, result);
@@ -604,24 +604,24 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
             Remove(value);
         }
 
-        public override void FindNearestFwd(Vector3 position, float radius, List<T> result)
+        public override void FindNearestFwd(FVector3 position, float radius, List<T> result)
         {
-            if (Box3.Distance(_value.AABB, position) > radius) return;
+            if (FBox3.Distance(_value.AABB, position) > radius) return;
             result.Add(_value);
         }
 
-        public override void FindNearestFwd(Vector3 position, float radius, List<T> result, Stack<Node> stack)
+        public override void FindNearestFwd(FVector3 position, float radius, List<T> result, Stack<Node> stack)
         {
             FindNearestFwd(position, radius, result);
         }
 
-        public override void Raycast(Ray3 ray, List<T> result)
+        public override void Raycast(FRay3 ray, List<T> result)
         {
             if (MathUtils.Intersection(ray, AABB) != null)
                 result.Add(_value);
         }
 
-        public override void Linecast(Line3 line, List<T> result)
+        public override void Linecast(FLine3 line, List<T> result)
         {
             if (MathUtils.Intersection(line, AABB) != null)
                 result.Add(_value);
@@ -644,7 +644,7 @@ public class RectBVH3D<T> : IReadOnlyRectBVH3D<T> where T : RectBVH3DTransform<T
             });
         }
 
-        public override void CollisionsFwd(Box3 aabb, List<T> result)
+        public override void CollisionsFwd(FBox3 aabb, List<T> result)
         {
             if (AABB.Collides(aabb))
                 result.Add(_value);

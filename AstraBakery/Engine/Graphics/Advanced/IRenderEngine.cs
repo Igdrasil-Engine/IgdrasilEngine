@@ -5,6 +5,6 @@ namespace IgdrasilEngine.Engine.Graphics.Advanced;
 
 public interface IRenderEngine
 {
-    public Vector2I ImageSize { get; set; }
+    public IVector2 ImageSize { get; set; }
     public RawImage Render(RenderScene scene);
 }

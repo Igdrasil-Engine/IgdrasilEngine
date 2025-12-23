@@ -2,7 +2,7 @@
 
 namespace IgdrasilEngine.Engine.Math.Curves.Bezier;
 
-public class AnimationCurve : Curve<float, AnimationCurve.Point>
+public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
 {
     public AnimationCurve()
     {
@@ -23,7 +23,7 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
         var point = this[0];
         if (t < point.Position.X)
         {
-            var prev = point.Position - new Vector2(
+            var prev = point.Position - new FVector2(
                 MathF.Cos(point.Angle),
                 MathF.Sin(point.Angle)
             ) * point.WeightBack;
@@ -34,7 +34,7 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
         point = this[Count - 1];
         if (t > point.Position.X)
         {
-            var next = point.Position + new Vector2(
+            var next = point.Position + new FVector2(
                 MathF.Cos(point.Angle),
                 MathF.Sin(point.Angle)
             ) * point.WeightForward;
@@ -356,32 +356,32 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
     }
     
     
-    public Vector2 GetPoint(float t)
+    public FVector2 GetPoint(float t)
     {
         switch (t)
         {
             case < 0:
             {
                 var point = this[0];
-                var prev = point.Position - new Vector2(
+                var prev = point.Position - new FVector2(
                     MathF.Cos(point.Angle),
                     MathF.Sin(point.Angle)
                 ) * point.WeightBack;
-                return Vector2.Lerp(prev, this[0].Position, t);
+                return FVector2.Lerp(prev, this[0].Position, t);
             }
             case > 1:
             {
                 var point = this[Count - 1];
-                var next = point.Position + new Vector2(
+                var next = point.Position + new FVector2(
                     MathF.Cos(point.Angle),
                     MathF.Sin(point.Angle)
                 ) * point.WeightForward;
-                return Vector2.Lerp(point.Position, next, t - 1);
+                return FVector2.Lerp(point.Position, next, t - 1);
             }
         }
         return GetPointRaw(t);
     }
-    private Vector2 GetPointRaw(float t)
+    private FVector2 GetPointRaw(float t)
     {
         var pos = t * (Count - 1);
         var i = (int)pos;
@@ -390,30 +390,30 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
     }
 
 
-    private static Vector2 Bezier(Point p0, Point p1, float t)
+    private static FVector2 Bezier(Point p0, Point p1, float t)
     {
-        var delta = Vector2.Abs(p0.Position - p1.Position);
-        var p0w = p0.Position + new Vector2(
+        var delta = FVector2.Abs(p0.Position - p1.Position);
+        var p0w = p0.Position + new FVector2(
                 MathF.Cos(p0.Angle),
                 MathF.Sin(p0.Angle)
             ) * delta * p0.WeightForward;
-        var p1w = p1.Position - new Vector2(
+        var p1w = p1.Position - new FVector2(
             MathF.Cos(p1.Angle),
             MathF.Sin(p1.Angle)
         ) * delta * p1.WeightBack;
 
-        var l0 = Vector2.Lerp(p0.Position, p0w, t);
-        var l1 = Vector2.Lerp(p0w, p1w, t);
-        var l2 = Vector2.Lerp(p1w, p1.Position, t);
-        var l01 = Vector2.Lerp(l0, l1, t);
-        var l12 = Vector2.Lerp(l1, l2, t);
-        return Vector2.Lerp(l01, l12, t);
+        var l0 = FVector2.Lerp(p0.Position, p0w, t);
+        var l1 = FVector2.Lerp(p0w, p1w, t);
+        var l2 = FVector2.Lerp(p1w, p1.Position, t);
+        var l01 = FVector2.Lerp(l0, l1, t);
+        var l12 = FVector2.Lerp(l1, l2, t);
+        return FVector2.Lerp(l01, l12, t);
     }
     
     
     public struct Point
     {
-        public Vector2 Position;
+        public FVector2 Position;
         public float Angle;
         private float _weightForward;
         private float _weightBack;
@@ -429,7 +429,7 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point>
             set => _weightBack = MathF.Min(1, MathF.Max(-1, value));
         }
 
-        public Point(Vector2 position, float angle, float weightForward, float weightBack)
+        public Point(FVector2 position, float angle, float weightForward, float weightBack)
         {
             Position = position;
             Angle = angle;

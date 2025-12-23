@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilLogging.Engine.Logging;
 
@@ -18,10 +18,10 @@ public static class AtlasGenerator
         }
         Logger?.Info("Generating atlas...");
 
-        var size = new Vector2I(0, 0);
-        var positions = new Vector2I[images.Count];
+        var size = new IVector2(0, 0);
+        var positions = new IVector2[images.Count];
         var queue = new PriorityQueue<(RawImage, int), int>(images.Select((img, i) => ((img, i), -(int)((img.Width + 2 * margin) * (img.Height + 2 * margin)))));
-        var spaces = new List<Box2>();
+        var spaces = new List<FBox2>();
         while (queue.Count > 0)
         {
             var (image, index) = queue.Dequeue();
@@ -50,53 +50,53 @@ public static class AtlasGenerator
 
                 if (score1 <= score2)
                 {
-                    positions[index] = new Vector2I(size.X, 0);
+                    positions[index] = new IVector2(size.X, 0);
 
                     if (maxY == size.Y)
                     {
-                        var box = new Box2(size.X, h, size.X + w, size.Y);
+                        var box = new FBox2(size.X, h, size.X + w, size.Y);
                         if (box.Size.X != 0 && box.Size.Y != 0) 
                             spaces.Add(box);
                     }
                     else
                     {
-                        var box = new Box2(0, size.Y, size.X, h);
+                        var box = new FBox2(0, size.Y, size.X, h);
                         if (box.Size.X != 0 && box.Size.Y != 0) 
                             spaces.Add(box);
                     }
-                    size = new Vector2I(size.X + (int) w, maxY);
+                    size = new IVector2(size.X + (int) w, maxY);
                 }
                 else
                 {
-                    positions[index] = new Vector2I(0, size.Y);
+                    positions[index] = new IVector2(0, size.Y);
                     if (maxX == size.X)
                     {
-                        var box = new Box2(w, size.Y, size.X, size.Y + h);
+                        var box = new FBox2(w, size.Y, size.X, size.Y + h);
                         if (box.Size.X != 0 && box.Size.Y != 0) 
                             spaces.Add(box);
                     }
                     else
                     {
-                        var box = new Box2(size.X, 0, w, size.Y);
+                        var box = new FBox2(size.X, 0, w, size.Y);
                         if (box.Size.X != 0 && box.Size.Y != 0) 
                             spaces.Add(box);
                     }
-                    size = new Vector2I(maxX, size.Y + (int) h);
+                    size = new IVector2(maxX, size.Y + (int) h);
                 }
             }
             else
             {
                 var space = spaces[selected];
                 spaces.RemoveAt(selected);
-                positions[index] = new Vector2I((int) space.Min.X, (int) space.Min.Y);
+                positions[index] = new IVector2((int) space.Min.X, (int) space.Min.Y);
                 
-                var center = space.Min + new Vector2(w, h);
-                var a1 = new Box2(center.X, space.Min.Y, space.Max.X, center.Y);
-                var a2 = new Box2(space.Min.X, center.Y, space.Max.X, space.Max.Y);
+                var center = space.Min + new FVector2(w, h);
+                var a1 = new FBox2(center.X, space.Min.Y, space.Max.X, center.Y);
+                var a2 = new FBox2(space.Min.X, center.Y, space.Max.X, space.Max.Y);
                 var scoreA = (a1.Size.X + a1.Size.Y) * a1.Size.X * a1.Size.Y
                              + (a2.Size.X + a2.Size.Y) * a2.Size.X * a2.Size.Y;
-                var b1 = new Box2(center.X, space.Min.Y, space.Max.X, space.Max.Y);
-                var b2 = new Box2(space.Min.X, center.Y, center.X, space.Max.Y);
+                var b1 = new FBox2(center.X, space.Min.Y, space.Max.X, space.Max.Y);
+                var b2 = new FBox2(space.Min.X, center.Y, center.X, space.Max.Y);
                 var scoreB = (b1.Size.X + b1.Size.Y) * b1.Size.X * b1.Size.Y
                              + (b2.Size.X + b2.Size.Y) * b2.Size.X * b2.Size.Y;
 
@@ -122,7 +122,7 @@ public static class AtlasGenerator
             var bits = image.ColorBits;
             var px = pos.X + margin;
             var py = pos.Y + margin;
-            buffer[i] = new Remapper(new Box2(
+            buffer[i] = new Remapper(new FBox2(
                 (float) px / size.X,
                 (float) py / size.Y,
                 (float) (px + image.Width) / size.X,
@@ -160,19 +160,19 @@ public static class AtlasGenerator
 
     public class Remapper
     {
-        private readonly Box2 _globalSpace;
+        private readonly FBox2 _globalSpace;
 
-        protected internal Remapper(Box2 globalSpace)
+        protected internal Remapper(FBox2 globalSpace)
         {
             _globalSpace = globalSpace;
         }
 
-        public Vector2 Remap(Vector2 uv) =>
+        public FVector2 Remap(FVector2 uv) =>
             new(
                 MathUtils.Lerp(_globalSpace.Min.X, _globalSpace.Max.X, uv.X),
                 MathUtils.Lerp(_globalSpace.Min.Y, _globalSpace.Max.Y, uv.Y)
             );
         
-        public Box2 UV => _globalSpace;
+        public FBox2 UV => _globalSpace;
     }
 }

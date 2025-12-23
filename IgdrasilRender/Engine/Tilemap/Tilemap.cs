@@ -6,7 +6,8 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.IO.Serializables;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Utils;
@@ -19,10 +20,10 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
 {
     [SerializableField] public override Entity? Entity { get; protected set; }
 
-    private Vector2 _gridSize = Vector2.One;
+    private FVector2 _gridSize = FVector2.One;
     [SerializableField]
     [ShowInInspector]
-    public Vector2 GridSize
+    public FVector2 GridSize
     {
         get => _gridSize;
         set {
@@ -31,10 +32,10 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         }
     }
     
-    private Vector3I _chunkSize = new(64, 64, 64);
+    private IVector3 _chunkSize = new(64, 64, 64);
     [SerializableField]
     [ShowInInspector]
-    public Vector3I ChunkSize
+    public IVector3 ChunkSize
     {
         get => _chunkSize;
         set {
@@ -53,21 +54,21 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     private readonly ChunkedDictionary3DI<Dictionary<string, object>> _data = new();
     
     private readonly TilemapDrawable<T> _drawable;
-    [SerializableField] private Vector3 _boxMin;
-    [SerializableField] private Vector3 _boxMax;
+    [SerializableField] private FVector3 _boxMin;
+    [SerializableField] private FVector3 _boxMax;
     
     
     [SerializableField] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
     [SerializableField] public BlendingFactor DestinationBlend = BlendingFactor.OneMinusSrcAlpha;
     
-    public event Action<Tilemap<T>, Vector3I, bool>? OnTileChanged;
+    public event Action<Tilemap<T>, IVector3, bool>? OnTileChanged;
     public event Action? OnGridResize;
     public event Action? OnChunkResize;
 
     public Tilemap()
     {
-        _boxMin = Vector3.Zero;
-        _boxMax = Vector3.Zero;
+        _boxMin = FVector3.Zero;
+        _boxMax = FVector3.Zero;
         _drawable = new TilemapDrawable<T>(this);
     }
 
@@ -94,7 +95,7 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     }
     public string? GetTileName(int tileId) => 
         _tileMasks.TryGetValue(tileId, out var tileName) ? tileName : null;
-    public string? GetTileName(Vector3I pos) => 
+    public string? GetTileName(IVector3 pos) => 
         _tileMasks.TryGetValue(GetTileID(pos), out var tileName) ? tileName : null;
 
     public T? GetTile(string tileName)
@@ -106,14 +107,14 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         return _tiles.GetValueOrDefault(id);
     }
 
-    public void SetTile(Vector3I position, string tileName)
+    public void SetTile(IVector3 position, string tileName)
     {
         if (!_tileNames.TryGetValue(tileName, out var value)) return;
         SetTile(position, value);
         
     }
 
-    public void SetTile(Vector3I position, int id)
+    public void SetTile(IVector3 position, int id)
     {
         if (_tilemap.ContainsKey(position))
             RemoveTile(position);
@@ -122,7 +123,7 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         _data.Add(position, new Dictionary<string, object>());
         OnTileChanged?.Invoke(this, position, true);
 
-        var pos = new Vector2(
+        var pos = new FVector2(
             GridSize.X * (position.X - 0.5f),
             GridSize.Y * (position.Y - 0.5f)
         );
@@ -133,50 +134,50 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         _boxMax.Y = MathF.Max(_boxMax.Y, pos.Y + GridSize.Y);
     }
 
-    public void RemoveTile(Vector3I position)
+    public void RemoveTile(IVector3 position)
     {
         OnTileChanged?.Invoke(this, position, false);
         _tilemap.Remove(position);
         _data.Remove(position);
     }
 
-    public bool HasTile(Vector3I position) => _tilemap.ContainsKey(position);
-    public int GetTileID(Vector3I position) => _tilemap.GetValueOrDefault(position);
+    public bool HasTile(IVector3 position) => _tilemap.ContainsKey(position);
+    public int GetTileID(IVector3 position) => _tilemap.GetValueOrDefault(position);
 
-    public T? GetTile(Vector3I position) => _tiles.GetValueOrDefault(GetTileID(position));
+    public T? GetTile(IVector3 position) => _tiles.GetValueOrDefault(GetTileID(position));
 
-    public Dictionary<string, object>? GetTileData(Vector3I position) => _data.TryGetValue(position, out var data) ? data : null;
+    public Dictionary<string, object>? GetTileData(IVector3 position) => _data.TryGetValue(position, out var data) ? data : null;
 
-    public IEnumerable<Vector3I> GetTakenPositions() => _tilemap.Keys;
+    public IEnumerable<IVector3> GetTakenPositions() => _tilemap.Keys;
 
-    public IEnumerable<Vector3I> GetTakenPositions(Box3 view)
+    public IEnumerable<IVector3> GetTakenPositions(FBox3 view)
     {
           
         return _tilemap.Keys;
     }
 
-    public Vector3I? WorldToTilemap(Vector3 worldPosition)
+    public IVector3? WorldToTilemap(FVector3 worldPosition)
     {
-        var mtx = Entity?.GetComponent<Transform>()?.ToMatrix().Inverted();
+        var mtx = Entity?.GetComponent<Transform>()?.ToMatrix().Inverse;
         if (!mtx.HasValue) return null;
-        var pos = mtx.Value * new Vector4(worldPosition);
-        return new Vector3I(
+        var pos = mtx.Value * new FVector4(worldPosition);
+        return new IVector3(
             (int) float.Round(pos.X / GridSize.X),
             (int) float.Round(pos.Y / GridSize.Y),
             (int) float.Round(pos.Z)
         );
     }
-    public Vector2? TilemapToWorld(Vector3I tilePosition)
+    public FVector2? TilemapToWorld(IVector3 tilePosition)
     {
         var mtx = Entity?.GetComponent<Transform>()?.ToMatrix();
         if (!mtx.HasValue) return null;
-        var pos = mtx.Value * new Vector4(
+        var pos = mtx.Value * new FVector4(
             tilePosition.X * GridSize.X,
             tilePosition.Y * GridSize.Y,
             tilePosition.Z,
             1
         );
-        return new Vector2(pos.X, pos.Y);
+        return new FVector2(pos.X, pos.Y);
     }
 
 
@@ -184,18 +185,18 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
 
     public override IDrawable GetDrawable() => _drawable;
 
-    public override Box3 GetDrawableSize() => new(_boxMin, _boxMax);
+    public override FBox3 GetDrawableSize() => new(_boxMin, _boxMax);
 
     void IAssetSerializable.Serialize(BundleDataBlock block, AssetBundle bundle, IDictionary<object, BundleDataBlock> blocks)
     {
         block.References.Add("Data", new ArrayReference(_data.Select(pair => bundle.GenerateReference(
-            new KeyValuePair<Vector3I, TileData>(pair.Key, new TileData(pair.Value)), blocks)).ToList()));
+            new KeyValuePair<IVector3, TileData>(pair.Key, new TileData(pair.Value)), blocks)).ToList()));
     }
 
     void IAssetSerializable.Deserialize(BundleDataBlock block, AssetBundle bundle, IDictionary<Guid, object> objects)
     {
-        var dictionary = block.References["Data"].Get(typeof(Dictionary<Vector3I, TileData>), 
-            guid => bundle.Deserialize(guid, objects)) as Dictionary<Vector3I, TileData>;
+        var dictionary = block.References["Data"].Get(typeof(Dictionary<IVector3, TileData>), 
+            guid => bundle.Deserialize(guid, objects)) as Dictionary<IVector3, TileData>;
         foreach (var (key, tileData) in dictionary)
             _data[key] = tileData.Data;
         foreach (var (key, value) in _tileNames)

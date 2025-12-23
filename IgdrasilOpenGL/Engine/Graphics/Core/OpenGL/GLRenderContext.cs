@@ -20,7 +20,7 @@ internal class GLRenderContext : IRenderContext
 
     public void Clear(ClearBufferMask mask) => _gl.Clear(mask);
 
-    public void ClearColor(Vector4 color) => 
+    public void ClearColor(FVector4 color) => 
         _gl.ClearColor(color.X, color.Y, color.Z, color.W);
 
     public Buffer<IShader> GetShaderBuffer() => _shaderBuffer;
@@ -68,10 +68,10 @@ internal class GLRenderContext : IRenderContext
         texture.Bind();
         return new GLFramebuffer(_gl, 
             (GLTexture)texture, 
-            () => new Vector2I((int) texture.Width, (int) texture.Height),
+            () => new IVector2((int) texture.Width, (int) texture.Height),
             id);
     }
 
-    public IFramebuffer CreateFramebuffer(uint id, Func<Vector2I> viewportSize) => 
+    public IFramebuffer CreateFramebuffer(uint id, Func<IVector2> viewportSize) => 
         new GLFramebuffer(_gl, null, viewportSize, id);
 }

@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
@@ -14,15 +14,14 @@ namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
 public class LineDrawable : GameObject, IDrawable, ITransformable3D
 {
-    public Vector3 Scale { get; set; } = Vector3.One;
-    public Vector3 Position { get; set; }
-    public Quaternion Rotation { get; set; } = Quaternion.Identity;
-    public Vector3 Center { get; set; }
+    public FVector3 Scale { get; set; } = FVector3.One;
+    public FVector3 Position { get; set; }
+    public FQuaternion Rotation { get; set; } = FQuaternion.Identity;
 
-    private Vector2[]? _line;
+    private FVector2[]? _line;
 
     [SerializableField]
-    public Vector2[]? Line
+    public FVector2[]? Line
     {
         get => _line;
         set
@@ -39,7 +38,7 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
     private readonly uint[] _triangles = new uint[6];
     private readonly float[] _data = new float[4];
 
-    [SerializableField] public Vector4 Color = Vector4.One;
+    [SerializableField] public FVector4 Color = FVector4.One;
 
     private CurveLoadingTask _task;
     public void Create()
@@ -70,7 +69,7 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
         uint index = 0;
         var prev = Line[0];
         var curr = Line[1];
-        var normal = new Vector2(
+        var normal = new FVector2(
             curr.Y - prev.Y,
             prev.X - curr.X
         ).Normalized * Thickness;
@@ -83,7 +82,7 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
         {
             index += 2;
             curr = Line[i];
-            normal = new Vector2(
+            normal = new FVector2(
                 curr.Y - prev.Y,
                 prev.X - curr.X
             ).Normalized * Thickness;
@@ -106,7 +105,7 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
             prev = curr;
         }
         
-        var transform = new Matrix4x4(state.Transform);
+        var transform = new FMatrix4x4(state.Transform);
         ITransformable3D.Apply(this, ref transform);
         material.SetSystemProperties(Color, viewport.WorldToView(transform).Transpose);
         material.Apply();
@@ -123,7 +122,7 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
         Igdrasil.RemoveLoadingTask(_task);
     }
 
-    public Box3 GetBounds() => new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
+    public FBox3 GetBounds() => new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
 
     private class CurveLoadingTask : GraphicsLoadingTask
     {

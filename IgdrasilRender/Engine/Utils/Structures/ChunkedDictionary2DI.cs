@@ -6,12 +6,12 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Utils.Structures;
 
-public class ChunkedDictionary2DI<T> : ChunkedDictionary<Vector2I, Vector2I, Vector2I, T>
+public class ChunkedDictionary2DI<T> : ChunkedDictionary<IVector2, IVector2, IVector2, T>
 {
-    private Vector2I _gridSize = new(1, 1);
+    private IVector2 _gridSize = new(1, 1);
 
     [SerializableField, ShowInInspector]
-    public Vector2I GridSize
+    public IVector2 GridSize
     {
         get => _gridSize;
         set
@@ -23,19 +23,19 @@ public class ChunkedDictionary2DI<T> : ChunkedDictionary<Vector2I, Vector2I, Vec
         }
     }
     
-    protected override Vector2I Merge(Vector2I global, Vector2I local) =>
+    protected override IVector2 Merge(IVector2 global, IVector2 local) =>
         new(
             global.X * GridSize.X + local.X,
             global.Y * GridSize.Y + local.Y
         );
 
-    protected override (Vector2I global, Vector2I local) Split(Vector2I key) =>
+    protected override (IVector2 global, IVector2 local) Split(IVector2 key) =>
     (
-        new Vector2I(
+        new IVector2(
             key.X / GridSize.X, 
             key.Y / GridSize.Y
         ),
-        new Vector2I(
+        new IVector2(
             key.X % GridSize.X,
             key.Y % GridSize.Y
         )

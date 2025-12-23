@@ -10,7 +10,7 @@ namespace IgdrasilEngine.Engine.Render.Components;
 public class Camera : Component
 {
     public override Entity? Entity { get; protected  set; }
-    [SerializableField, ShowInInspector] public Vector4 BackgroundColor = Colors.Black;
+    [SerializableField, ShowInInspector] public FVector4 BackgroundColor = Colors.Black;
     [SerializableField, ShowInInspector] public Viewport? Viewport;
     [SerializableField, ShowInInspector] public RenderTexture? Texture;
 }

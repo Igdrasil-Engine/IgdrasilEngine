@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 using System.Xml.Serialization;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.UI_Old.Components;
 using IgdrasilEngine.Engine.Render.UI_Old.DocmentSystem.Attributes;
@@ -61,7 +61,7 @@ public abstract class UIElement : ICloneable
     public string? BorderWidthString { get; set; }
 
     [XmlIgnore]
-    public Vector4 Background {
+    public FVector4 Background {
         get => Converters.ParseColor(BackgroundString, Colors.Transparent);
         set => BackgroundString = Converters.EncodeColor(value, Colors.Transparent);
     }
@@ -69,7 +69,7 @@ public abstract class UIElement : ICloneable
     public string? BackgroundString { get; set; }
     
     [XmlIgnore]
-    public Vector4 Foreground {
+    public FVector4 Foreground {
         get => Converters.ParseColor(ForegroundString, Colors.White);
         set => ForegroundString = Converters.EncodeColor(value, Colors.White);
     }
@@ -77,7 +77,7 @@ public abstract class UIElement : ICloneable
     public string? ForegroundString { get; set; }
     
     [XmlIgnore]
-    public Vector4 BorderColor {
+    public FVector4 BorderColor {
         get => Converters.ParseColor(BorderColorString, Colors.Transparent);
         set => BorderColorString = Converters.EncodeColor(value, Colors.Transparent);
     }
@@ -89,11 +89,11 @@ public abstract class UIElement : ICloneable
     protected virtual float PointWidth => Parent?.PointWidth ?? 1e-3f;
     protected virtual float PointHeight => Parent?.PointHeight ?? 1e-3f;
     
-    protected virtual Box2 BoundaryBox
+    protected virtual FBox2 BoundaryBox
     {
         get
         {
-            if (Parent == null) return new Box2(0, 0, 1, 1);
+            if (Parent == null) return new FBox2(0, 0, 1, 1);
             var box = Parent.ContentBox;
             var x0 = box.Min.X + Margin.Left * PointWidth;
             var y0 = box.Min.Y + Margin.Top * PointWidth;
@@ -101,11 +101,11 @@ public abstract class UIElement : ICloneable
             var y1 = box.Max.Y - Margin.Bottom * PointWidth;
             if (x0 > x1) x0 = x1 = (x0 + x1) * 0.5f;
             if (y0 > y1) y0 = y1 = (y0 + y1) * 0.5f;
-            return new Box2(x0, y0, x1, y1);
+            return new FBox2(x0, y0, x1, y1);
         }
     }
     
-    protected virtual Box2 ContentBox
+    protected virtual FBox2 ContentBox
     {
         get
         {
@@ -116,7 +116,7 @@ public abstract class UIElement : ICloneable
             var y1 = box.Max.Y - (BorderWidth + Padding.Bottom) * PointWidth;
             if (x0 > x1) x0 = x1 = (x0 + x1) * 0.5f;
             if (y0 > y1) y0 = y1 = (y0 + y1) * 0.5f;
-            return new Box2(x0, y0, x1, y1);
+            return new FBox2(x0, y0, x1, y1);
         }
     }
 

@@ -7,13 +7,13 @@ namespace IgdrasilEngine.Engine.Math.Distributions;
 
 public class CurveDistribution : IDistribution
 {
-    [SerializableField, ShowInInspector] public Vector2 StartPoint;
+    [SerializableField, ShowInInspector] public FVector2 StartPoint;
     [SerializableField, ShowInInspector] public float StartWeight;
     
-    [SerializableField, ShowInInspector] public Vector2 EndPoint;
+    [SerializableField, ShowInInspector] public FVector2 EndPoint;
     [SerializableField, ShowInInspector] public float EndWeight;
 
-    public CurveDistribution(Vector2 startPoint, float startWeight, Vector2 endPoint, float endWeight)
+    public CurveDistribution(FVector2 startPoint, float startWeight, FVector2 endPoint, float endWeight)
     {
         StartPoint = startPoint;
         StartWeight = startWeight;

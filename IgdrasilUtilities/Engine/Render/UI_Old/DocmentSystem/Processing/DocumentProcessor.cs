@@ -2,7 +2,7 @@
 using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.UI_Old.Components;
 using IgdrasilEngine.Engine.Render.UI_Old.DocmentSystem.Processing.Drawables;
@@ -36,22 +36,22 @@ namespace IgdrasilEngine.Engine.Render.UI_Old.DocmentSystem.Processing;
         
         public bool AddEvent<T>(string name, T @event) where T : AbstractGameEvent => drawer.Events.TryAdd(name, @event);
 
-        public void DrawMesh(Mesh mesh, Vector4 color)
+        public void DrawMesh(Mesh mesh, FVector4 color)
         {
             if (!_isInitialized) return;  
             
         }
-        public void DrawRect(Box2 rect, Vector4 color)
+        public void DrawRect(FBox2 rect, FVector4 color)
         {
             if (!_isInitialized) return;
             
         }
-        public void DrawImage(Box2 rect, string textureName, Vector4 color)
+        public void DrawImage(FBox2 rect, string textureName, FVector4 color)
         {
             if (!_isInitialized) return;
             
         }
-        public void DrawString(Vector2 position, string text, Font font, float size, Vector4 color)
+        public void DrawString(FVector2 position, string text, Font font, float size, FVector4 color)
         {
             if (!_isInitialized) return;
             

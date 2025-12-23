@@ -1,5 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Core;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Utils.BVH.Point;
@@ -44,7 +44,7 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
         }
     }
 
-    public void FindNearest(Vector2 position, float radius, List<T> result)
+    public void FindNearest(FVector2 position, float radius, List<T> result)
     {
         lock (_root)
         {
@@ -52,7 +52,7 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
         }
     }
 
-    public List<T> FindNearest(Vector2 position, float radius)
+    public List<T> FindNearest(FVector2 position, float radius)
     {
         var result = new List<T>();
         FindNearest(position, radius, result);
@@ -72,11 +72,11 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
         {
             _root.Left = null;
             _root.Right = null;
-            _root.AABB = new Box2(Vector2.Zero, Vector2.Zero);
+            _root.AABB = new FBox2(FVector2.Zero, FVector2.Zero);
         }
     }
 
-    public Box2 GetBoundaryBox()
+    public FBox2 GetBoundaryBox()
     {
         return _root.AABB;
     }
@@ -85,9 +85,9 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
     {
         protected internal Branch Root;
         protected internal Branch? Parent;
-        protected internal Box2 AABB;
+        protected internal FBox2 AABB;
 
-        protected Node(Box2 aabb, Branch? parent, Branch root)
+        protected Node(FBox2 aabb, Branch? parent, Branch root)
         {
             AABB = aabb;
             Parent = parent;
@@ -102,11 +102,11 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
         public abstract void OptimizedAdd(T value, Stack<Node> stack);
         public abstract void Remove(T value);
         public abstract void Remove(T value, Stack<Node> stack);
-        public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result);
-        public abstract void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack);
+        public abstract void FindNearestFwd(FVector2 position, float radius, List<T> result);
+        public abstract void FindNearestFwd(FVector2 position, float radius, List<T> result, Stack<Node> stack);
         public abstract void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles);
 
-        public void FindNearestBwd(Vector2 position, float radius, List<T> result)
+        public void FindNearestBwd(FVector2 position, float radius, List<T> result)
         {
             lock (Root)
             {
@@ -159,7 +159,7 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
         protected internal Node? Left;
         protected internal Node? Right;
 
-        public Branch(Branch? parent, Branch root) : base(new Box2(Vector2.Zero, Vector2.Zero), parent, root)
+        public Branch(Branch? parent, Branch root) : base(new FBox2(FVector2.Zero, FVector2.Zero), parent, root)
         {
         }
 
@@ -172,8 +172,8 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
 
         public override void Add(T value)
         {
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+            var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.TreePosition);
+            var right = Right == null ? 0 : FBox2.Distance(Right.AABB, value.TreePosition);
 
             if (left < right)
             {
@@ -193,8 +193,8 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
 
         public override void Add(T value, Stack<Node> stack)
         {
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+            var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.TreePosition);
+            var right = Right == null ? 0 : FBox2.Distance(Right.AABB, value.TreePosition);
 
             if (left < right)
             {
@@ -212,8 +212,8 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
 
         public override void OptimizedAdd(T value)
         {
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+            var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.TreePosition);
+            var right = Right == null ? 0 : FBox2.Distance(Right.AABB, value.TreePosition);
 
             if (left < right)
             {
@@ -263,8 +263,8 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
 
         public override void OptimizedAdd(T value, Stack<Node> stack)
         {
-            var left = Left == null ? 0 : Box2.Distance(Left.AABB, value.TreePosition);
-            var right = Right == null ? 0 : Box2.Distance(Right.AABB, value.TreePosition);
+            var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.TreePosition);
+            var right = Right == null ? 0 : FBox2.Distance(Right.AABB, value.TreePosition);
 
             if (left < right)
             {
@@ -354,16 +354,16 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
             if (Right != null) stack.Push(Right);
         }
 
-        public override void FindNearestFwd(Vector2 position, float radius, List<T> result)
+        public override void FindNearestFwd(FVector2 position, float radius, List<T> result)
         {
-            if (!Box2.SphereIntersection(AABB, position, radius)) return;
+            if (!FBox2.SphereIntersection(AABB, position, radius)) return;
             Left?.FindNearestFwd(position, radius, result);
             Right?.FindNearestFwd(position, radius, result);
         }
 
-        public override void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack)
+        public override void FindNearestFwd(FVector2 position, float radius, List<T> result, Stack<Node> stack)
         {
-            if (!Box2.SphereIntersection(AABB, position, radius)) return;
+            if (!FBox2.SphereIntersection(AABB, position, radius)) return;
             if (Left != null) stack.Push(Left);
             if (Right != null) stack.Push(Right);
         }
@@ -392,7 +392,7 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
             if (Left == null && Right == null) return;
             var left = Left?.AABB ?? Right!.AABB;
             var right = Right?.AABB ?? Left!.AABB;
-            AABB = Box2.Union(left, right);
+            AABB = FBox2.Union(left, right);
         }
 
         public void Relocate(T value)
@@ -421,7 +421,7 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
     {
         private readonly T _value;
 
-        public Leaf(Branch? parent, Branch root, T value) : base(new Box2(value.TreePosition, value.TreePosition),
+        public Leaf(Branch? parent, Branch root, T value) : base(new FBox2(value.TreePosition, value.TreePosition),
             parent, root)
         {
             _value = value;
@@ -504,13 +504,13 @@ public class PointBVH2D<T> : IReadOnlyPointBVH2D<T> where T : PointBVH2DTransfor
             Remove(value);
         }
 
-        public override void FindNearestFwd(Vector2 position, float radius, List<T> result)
+        public override void FindNearestFwd(FVector2 position, float radius, List<T> result)
         {
-            if (Vector2.Distance(position, _value.TreePosition) > radius) return;
+            if (FVector2.Distance(position, _value.TreePosition) > radius) return;
             result.Add(_value);
         }
 
-        public override void FindNearestFwd(Vector2 position, float radius, List<T> result, Stack<Node> stack)
+        public override void FindNearestFwd(FVector2 position, float radius, List<T> result, Stack<Node> stack)
         {
             FindNearestFwd(position, radius, result);
         }

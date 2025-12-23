@@ -10,7 +10,7 @@ public interface IFramebuffer : IDisposable, IPointable<uint>
         get
         {
             return Igdrasil.Context?.CreateFramebuffer(0, () => 
-                new Vector2I(Igdrasil.Window.Window.Size.X, Igdrasil.Window.Window.Size.Y));
+                new IVector2(Igdrasil.Window.Window.Size.X, Igdrasil.Window.Window.Size.Y));
         }
     }
 

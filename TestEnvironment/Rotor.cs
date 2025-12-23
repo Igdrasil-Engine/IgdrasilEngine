@@ -10,6 +10,6 @@ public class Rotor : IgdrasilEngine.Engine.ECS.System
     public override void OnUpdate(Entity entity, float deltaTime)
     {
         if (!entity.TryGetComponent<Transform>(out var transform)) return;
-        transform.Rotation *= new Quaternion(Vector3.Forward, deltaTime * 3);
+        transform.Rotation *= new FQuaternion(FVector3.Forward, deltaTime * 3);
     }
 }

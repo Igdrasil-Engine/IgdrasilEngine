@@ -1,11 +1,11 @@
 ﻿using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 
 namespace IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 public abstract class RectBVH3DTransform<T> : Component where T : RectBVH3DTransform<T>
 {
-    public abstract Box3 AABB { get; protected set; }
+    public abstract FBox3 AABB { get; protected set; }
     public RectBVH3D<T>.Leaf? Location { get; protected internal set; }
 
     public void FindNearest(float radius, List<T> result)

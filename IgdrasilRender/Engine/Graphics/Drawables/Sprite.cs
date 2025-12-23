@@ -3,9 +3,9 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Box;
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Matrices;
+using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
 
@@ -15,15 +15,15 @@ namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
 public class Sprite : GameObject, IDrawable, ITransformable3D
 {
-    private Box2 _uv = new(0, 0, 1, 1);
-    public Vector3 Scale { get; set; } = Vector3.One;
-    public Vector3 Position { get; set; }
-    public Quaternion Rotation { get; set; } = Quaternion.Identity;
-    public Vector3 Center { get; set; }
+    private FBox2 _uv = new(0, 0, 1, 1);
+    public FVector3 Scale { get; set; } = FVector3.One;
+    public FVector3 Position { get; set; }
+    public FQuaternion Rotation { get; set; } = FQuaternion.Identity;
+    public FVector3 Center { get; set; }
 
 
     [SerializableField, ShowInInspector] public string? TextureName;
-    [SerializableField, ShowInInspector] public Box2 UV
+    [SerializableField, ShowInInspector] public FBox2 UV
     {
         get => _uv;
         set
@@ -36,7 +36,7 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
         }
     }
 
-    [SerializableField, ShowInInspector] public Vector4 Color = Vector4.One;
+    [SerializableField, ShowInInspector] public FVector4 Color = FVector4.One;
     
     [SerializableField, ShowInInspector] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
     [SerializableField, ShowInInspector] public BlendingFactor DestinationBlend = BlendingFactor.OneMinusSrcAlpha;
@@ -76,7 +76,7 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
         textureBuffer[TextureName].Bind();
 
         Igdrasil.Context.SetBlend(SourceBlend, DestinationBlend);
-        var transform = new Matrix4x4(state.Transform);
+        var transform = new FMatrix4x4(state.Transform);
         ITransformable3D.Apply(this, ref transform);
         material.SetSystemProperties(Color, viewport.WorldToView(transform).Transpose);
         material.Apply();
@@ -95,14 +95,14 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
         Igdrasil.RemoveLoadingTask(_task);
     }
 
-    public Box3 GetBounds() => new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
+    public FBox3 GetBounds() => new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
 
     private class SpriteLoadingTask : GraphicsLoadingTask
     {
         public IVertexBuffer<float> Vertices;
         public IVertexBuffer<uint> Triangles;
         public IVertexAttributes Attributes;
-        public Box2 UV;
+        public FBox2 UV;
 
         protected override void OnLoad()
         {

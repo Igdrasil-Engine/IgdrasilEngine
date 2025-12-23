@@ -1,0 +1,179 @@
+﻿version: 1.0.0
+
+config:
+  using:
+    - System.Runtime.InteropServices
+    - IgdrasilEngine.Editor.Attributes
+    - IgdrasilEngine.Engine.Attributes
+    - IgdrasilEngine.Engine.Math.Vectors
+
+  namespace: IgdrasilEngine.Engine.Math.Boxes
+  attributes:
+    - StructLayout(LayoutKind.Sequential)
+variants:
+  FBox2:
+    dims: [X, Y]
+    type: float
+    len_type: float
+    type_code: F
+    math:
+      float: MathF
+  
+  FBox3:
+    dims: [X, Y, Z]
+    type: float
+    len_type: float
+    type_code: F
+    math:
+      float: MathF
+  
+  DBox2:
+    dims: [X, Y]
+    type: double
+    len_type: double
+    type_code: D
+    math:
+      float: System.Math
+
+  DBox3:
+    dims: [X, Y, Z]
+    type: double
+    len_type: double
+    type_code: D
+    math:
+      float: System.Math
+  
+  IBox2:
+    dims: [X, Y]
+    type: int
+    len_type: float
+    type_code: I
+    math:
+      float: MathF
+
+  IBox3:
+    dims: [X, Y, Z]
+    type: int
+    len_type: float
+    type_code: I
+    math:
+      float: MathF
+  
+  LBox2:
+    dims: [X, Y]
+    type: long
+    len_type: double
+    type_code: L
+    math:
+      float: System.Math
+
+  LBox3:
+    dims: [X, Y, Z]
+    type: long
+    len_type: double
+    type_code: L
+    math:
+      float: System.Math
+
+template: |
+  {% for u in using %}
+  using {{ u }};
+  {% endfor %}
+  
+  namespace {{ namespace }};
+  
+  /// <summary>
+  /// Represents a {{ dims | length }}D box defined by minimum and maximum corners.
+  /// </summary>
+  [{{ attributes | join(", ") }}]
+  public struct {{ variant }} 
+  {
+        /// <summary>
+        /// The minimum corner of the box.
+        /// </summary>
+        [SerializableField, ShowInInspector] public {{ type_code }}Vector{{ dims | length }} Min;
+        /// <summary>
+        /// The maximum corner of the box.
+        /// </summary>
+        [SerializableField, ShowInInspector] public {{ type_code }}Vector{{ dims | length }} Max;
+        /// <summary>
+        /// The center point of the box.
+        /// </summary>
+        public {{ type_code }}Vector{{ dims | length  }} Center => (Min + Max) / 2;
+        /// <summary>
+        /// The size of the box along each dimension.
+        /// </summary>
+        public {{ type_code }}Vector{{ dims | length }} Size => Max - Min;
+        /// <summary>
+        /// Half the size of the box along each dimension.
+        /// </summary>
+        public {{ type_code }}Vector{{ dims | length }} HalfSize => Size / 2;
+        public {{ variant }}({{ type_code }}Vector{{ dims | length }} min, {{ type_code }}Vector{{ dims | length }} max)
+        {
+            Min = min;
+            Max = max;
+        }
+        public {{ variant }}(
+            {%- for dim in dims -%}
+            {{ type }} min{{ dim }},
+            {%- endfor -%}
+            {%- for dim in dims -%}
+            {{ type }} max{{ dim }}{% if not loop.last %},{% endif %}
+            {%- endfor -%}
+        )
+        {
+            Min = new {{ type_code }}Vector{{ dims | length }}(
+            {%- for dim in dims -%}
+            min{{ dim }}{% if not loop.last %}, {% endif %}
+            {%- endfor -%}
+            );
+            Max = new {{ type_code }}Vector{{ dims | length }}(
+            {%- for dim in dims -%}
+            max{{ dim }}{% if not loop.last %}, {% endif %}
+            {%- endfor -%}
+            );
+        }
+        public {{ variant }}({{ variant }} original) : this(original.Min, original.Max) { }
+      
+        public static {{ variant }} Union({{ variant }} a, {{ variant }} b)
+        {
+            return new {{ variant }}(
+                {{ type_code }}Vector{{ dims | length }}.ComponentMin(a.Min, b.Min),
+                {{ type_code }}Vector{{ dims | length }}.ComponentMax(a.Max, b.Max)
+            );
+        }
+        public static {{ variant }} Intersection({{ variant }} a, {{ variant }} b)
+        {
+            return new {{ variant }}(
+                {{ type_code }}Vector{{ dims | length }}.ComponentMax(a.Min, b.Min),
+                {{ type_code }}Vector{{ dims | length }}.ComponentMin(a.Max, b.Max)
+            );
+        }
+        public static bool SphereIntersection({{ variant }} box, {{ type_code }}Vector{{ dims | length }} origin, {{ type }} radius)
+        {
+            var closest = {{ type_code }}Vector{{ dims | length }}.ComponentMax(box.Min, {{ type_code }}Vector{{ dims | length }}.ComponentMin(origin, box.Max));
+            return {{ type_code }}Vector{{ dims | length }}.DistanceSquared(origin, closest) < radius * radius;
+        } 
+        public static {{ len_type }} Distance({{ variant }} box, {{ type_code }}Vector{{ dims | length }} point) =>
+            {{ type_code }}Vector{{ dims | length }}.ComponentMax({{ type_code }}Vector{{ dims | length }}.Abs(point - box.Center) - box.HalfSize, {{ type_code }}Vector{{ dims | length }}.Zero).Length;
+        public static {{ len_type }} Distance({{ variant }} a, {{ variant }} b)
+        {
+            var u = {{ type_code }}Vector{{ dims | length }}.ComponentMax({{ type_code }}Vector{{ dims | length }}.Zero, a.Min - b.Max);
+            var v = {{ type_code }}Vector{{ dims | length }}.ComponentMax({{ type_code }}Vector{{ dims | length }}.Zero, b.Min - a.Max);
+            return {{math.float}}.Sqrt(u.LengthSquared + v.LengthSquared);
+        }
+    
+        public bool ContainsInclusive({{ type_code }}Vector{{ dims | length }} point) => {% for dim in dims -%} 
+            point.{{ dim }} >= Min.{{ dim }} && point.{{ dim }} <= Max.{{ dim }} {%- if not loop.last %} && {% endif -%}
+            {%- endfor -%};
+  
+        public bool ContainsExclusive({{ type_code }}Vector{{ dims | length }} point) => {% for dim in dims -%} 
+            point.{{ dim }} > Min.{{ dim }} && point.{{ dim }} < Max.{{ dim }} {%- if not loop.last %} && {% endif -%}
+            {%- endfor -%};
+        public bool ContainsInclusive({{ variant }} point) => ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
+        public bool ContainsExclusive({{ variant }} point) => ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
+        
+        public override string ToString() => $"[{Min}, {Max}]";
+    
+        public bool Collides({{ variant }} aabb) => ContainsInclusive(aabb.Min) || ContainsInclusive(aabb.Max);
+  }

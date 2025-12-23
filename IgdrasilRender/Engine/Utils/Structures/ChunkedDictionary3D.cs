@@ -6,12 +6,12 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Utils.Structures;
 
-public class ChunkedDictionary3D<T> : ChunkedDictionary<Vector3, Vector3I, Vector3, T>
+public class ChunkedDictionary3D<T> : ChunkedDictionary<FVector3, IVector3, FVector3, T>
 {
-    private Vector3 _gridSize = new(1, 1, 1);
+    private FVector3 _gridSize = new(1, 1, 1);
 
     [SerializableField, ShowInInspector]
-    public Vector3 GridSize
+    public FVector3 GridSize
     {
         get => _gridSize;
         set
@@ -23,14 +23,14 @@ public class ChunkedDictionary3D<T> : ChunkedDictionary<Vector3, Vector3I, Vecto
         }
     }
     
-    protected override Vector3 Merge(Vector3I global, Vector3 local) =>
+    protected override FVector3 Merge(IVector3 global, FVector3 local) =>
         new(
             (global.X + local.X) * GridSize.X,
             (global.Y + local.Y) * GridSize.Y,
             (global.Z + local.Z) * GridSize.Z
         );
 
-    protected override (Vector3I global, Vector3 local) Split(Vector3 key)
+    protected override (IVector3 global, FVector3 local) Split(FVector3 key)
     {
         var x = key.X / GridSize.X;
         var y = key.Y / GridSize.Y;
@@ -39,8 +39,8 @@ public class ChunkedDictionary3D<T> : ChunkedDictionary<Vector3, Vector3I, Vecto
         var cy = (int)y;
         var cz = (int)z;
         return (
-            new Vector3I(cx, cy, cz),
-            new Vector3(x - cx, y - cy, z - cz)
+            new IVector3(cx, cy, cz),
+            new FVector3(x - cx, y - cy, z - cz)
         );
     }
 }

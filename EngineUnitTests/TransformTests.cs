@@ -10,9 +10,9 @@ public class TransformTests
 {
     private const int Size = 10_000;
 
-    private static Vector2 Func(float x)
+    private static FVector2 Func(float x)
     {
-        return new Vector2(
+        return new FVector2(
             7 * MathF.Sin(2f * MathF.PI * x)
             + MathF.Cos(5f * MathF.PI * x)
             + 3 * MathF.Cos(13f * MathF.PI * x),
@@ -24,7 +24,7 @@ public class TransformTests
     public void TestFFT()
     {
         var transform = new FastFourierTransform();
-        var wave = new Vector2[Size];
+        var wave = new FVector2[Size];
         for (var i = 0; i < wave.Length; i++)
             wave[i] = Func((float)i / wave.Length);
         
@@ -49,7 +49,7 @@ public class TransformTests
     public void TestFFT2()
     {
         var transform = new FastFourierTransformRadix2();
-        var wave = new Vector2[Size];
+        var wave = new FVector2[Size];
         for (var i = 0; i < wave.Length; i++)
             wave[i] = Func((float)i / wave.Length);
         
@@ -74,7 +74,7 @@ public class TransformTests
     public void TestDFT()
     {
         var transform = new DiscreteFourierTransform();
-        var wave = new Vector2[Size];
+        var wave = new FVector2[Size];
         for (var i = 0; i < wave.Length; i++)
             wave[i] = Func((float)i / wave.Length);
         

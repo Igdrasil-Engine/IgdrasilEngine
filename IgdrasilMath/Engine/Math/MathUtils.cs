@@ -1,4 +1,4 @@
-﻿using IgdrasilEngine.Engine.Math.Box;
+﻿using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Lines;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
@@ -11,7 +11,17 @@ public static class MathUtils
     {
         return a + (b - a) * t;
     }
+    public static double Lerp(double a, double b, double t)
+    {
+        return a + (b - a) * t;
+    }
     public static float InverseLerp(float a, float b, float x)
+    {
+        var dst = b - a;
+        if (dst == 0) return 0;
+        return (x - a) / dst;
+    }
+    public static double InverseLerp(double a, double b, double x)
     {
         var dst = b - a;
         if (dst == 0) return 0;
@@ -21,25 +31,29 @@ public static class MathUtils
     {
         return MathF.Min(max, MathF.Max(min, value));
     }
+    public static double Clamp(this double value, double min, double max)
+    {
+        return System.Math.Min(max, System.Math.Max(min, value));
+    }
 
-    public static Vector2 Reflect(this Vector2 vector, Vector2 normal)
+    public static FVector2 Reflect(this FVector2 vector, FVector2 normal)
     {
-        var normalLength = 2 * Vector2.Dot(normal, vector) / normal.LengthSquared;
+        var normalLength = 2 * FVector2.Dot(normal, vector) / normal.LengthSquared;
         return vector - normal * normalLength;
     }
-    public static Vector3 Reflect(this Vector3 vector, Vector3 normal)
+    public static FVector3 Reflect(this FVector3 vector, FVector3 normal)
     {
-        var normalLength = 2 * Vector3.Dot(normal, vector) / normal.LengthSquared;
+        var normalLength = 2 * FVector3.Dot(normal, vector) / normal.LengthSquared;
         return vector - normal * normalLength;
     }
-    public static float[]? Intersection(Line2 line, Vector2 size, Matrix3x3 transform)
+    public static float[]? Intersection(FLine2 line, FVector2 size, FMatrix3x3 transform)
     {
         var delta = line.End - line.Start;
-        var rd = new Vector2(transform * new Vector3(delta, 0));
-        var ro = new Vector2(transform * new Vector3(line.Start));
+        var rd = new FVector2(transform * new FVector3(delta, 0));
+        var ro = new FVector2(transform * new FVector3(line.Start));
 
-        var m = Vector2.One / rd;
-        var s = new Vector2(
+        var m = FVector2.One / rd;
+        var s = new FVector2(
             rd.X < 0.0 ? 1 : -1,
             rd.Y < 0.0 ? 1 : -1
         );
@@ -54,13 +68,13 @@ public static class MathUtils
         
         return tN < 0 ? [tF] : tF > 1 ? [tN] : [tN, tF];
     }
-    public static float[]? Intersection(Line2 line, Box2 aabb)
+    public static float[]? Intersection(FLine2 line, FBox2 aabb)
     {
         var delta = line.End - line.Start;
         var ro = line.Start - aabb.Center;
 
-        var m = Vector2.One / delta;
-        var s = new Vector2(
+        var m = FVector2.One / delta;
+        var s = new FVector2(
             delta.X < 0.0 ? 1 : -1,
             delta.Y < 0.0 ? 1 : -1
         );
@@ -75,13 +89,13 @@ public static class MathUtils
         
         return tN < 0 ? new[] { tF } : tF > 1 ? new []{ tN } : new[] { tN, tF };
     }
-    public static float[]? Intersection(Line3 line, Box3 aabb)
+    public static float[]? Intersection(FLine3 line, FBox3 aabb)
     {
         var delta = line.End - line.Start;
         var ro = line.Start - aabb.Center;
 
-        var m = Vector3.One / delta;
-        var s = new Vector3(
+        var m = FVector3.One / delta;
+        var s = new FVector3(
             delta.X < 0.0 ? 1 : -1,
             delta.Y < 0.0 ? 1 : -1,
             delta.Z < 0.0 ? 1 : -1
@@ -97,14 +111,14 @@ public static class MathUtils
         
         return tN < 0 ? [tF] : tF > 1 ? [tN] : [tN, tF];
     }
-    public static float[]? Intersection(Line3 line, Box3 aabb, Matrix4x4 transform)
+    public static float[]? Intersection(FLine3 line, FBox3 aabb, FMatrix4x4 transform)
     {
         var delta = line.End - line.Start;
-        var rd = new Vector3(transform * new Vector4(delta, 0));
-        var ro = new Vector3(transform * new Vector4(line.Start));
+        var rd = new FVector3(transform * new FVector4(delta, 0));
+        var ro = new FVector3(transform * new FVector4(line.Start));
 
-        var m = Vector3.One / delta;
-        var s = new Vector3(
+        var m = FVector3.One / delta;
+        var s = new FVector3(
             delta.X < 0.0 ? 1 : -1,
             delta.Y < 0.0 ? 1 : -1,
             delta.Z < 0.0 ? 1 : -1
@@ -121,13 +135,13 @@ public static class MathUtils
         return tN < 0 ? [tF] : tF > 1 ? [tN] : [tN, tF];
     }
     
-    public static float[]? Intersection(Ray2 ray, Vector2 size, Matrix3x3 transform)
+    public static float[]? Intersection(FRay2 ray, FVector2 size, FMatrix3x3 transform)
     {
-        var rd = new Vector2(transform * new Vector3(ray.Direction, 0));
-        var ro = new Vector2(transform * new Vector3(ray.Origin));
+        var rd = new FVector2(transform * new FVector3(ray.Direction, 0));
+        var ro = new FVector2(transform * new FVector3(ray.Origin));
 
-        var m = Vector2.One / rd;
-        var s = new Vector2(
+        var m = FVector2.One / rd;
+        var s = new FVector2(
             rd.X < 0.0 ? 1 : -1,
             rd.Y < 0.0 ? 1 : -1
         );
@@ -142,12 +156,12 @@ public static class MathUtils
 
         return tN < 0 ? new[] { tF } : new[] { tN, tF };
     }
-    public static float[]? Intersection(Ray2 ray, Box2 aabb)
+    public static float[]? Intersection(FRay2 ray, FBox2 aabb)
     {
         var ro = ray.Origin - aabb.Center;
 
-        var m = Vector2.One / ray.Direction;
-        var s = new Vector2(
+        var m = FVector2.One / ray.Direction;
+        var s = new FVector2(
             ray.Direction.X < 0.0 ? 1 : -1,
             ray.Direction.Y < 0.0 ? 1 : -1
         );
@@ -163,12 +177,12 @@ public static class MathUtils
 
         return tN < 0 ? new[] { tF } : new[] { tN, tF };
     }
-    public static float[]? Intersection(Ray3 ray, Box3 aabb)
+    public static float[]? Intersection(FRay3 ray, FBox3 aabb)
     {
         var ro = ray.Origin - aabb.Center;
 
-        var m = Vector3.One / ray.Direction;
-        var s = new Vector3(
+        var m = FVector3.One / ray.Direction;
+        var s = new FVector3(
             ray.Direction.X < 0.0 ? 1 : -1,
             ray.Direction.Y < 0.0 ? 1 : -1,
             ray.Direction.Z < 0.0 ? 1 : -1
@@ -186,56 +200,56 @@ public static class MathUtils
         return tN < 0 ? [tF] : [tN, tF];
     }
 
-    public static Vector2? BoxCollision(Vector2 aSize, Matrix3x3 aTransform, Vector2 bSize, Matrix3x3 bTransform)
+    public static FVector2? BoxCollision(FVector2 aSize, FMatrix3x3 aTransform, FVector2 bSize, FMatrix3x3 bTransform)
     {
         var half = aSize * 0.5f;
-        var p1 = new Vector2(aTransform * new Vector3(-half.X, -half.Y, 1));
-        var p2 = new Vector2(aTransform * new Vector3(-half.X, half.Y, 1));
-        var p3 = new Vector2(aTransform * new Vector3(half.X, half.Y, 1));
-        var p4 = new Vector2(aTransform * new Vector3(half.X, -half.Y, 1));
+        var p1 = new FVector2(aTransform * new FVector3(-half.X, -half.Y, 1));
+        var p2 = new FVector2(aTransform * new FVector3(-half.X, half.Y, 1));
+        var p3 = new FVector2(aTransform * new FVector3(half.X, half.Y, 1));
+        var p4 = new FVector2(aTransform * new FVector3(half.X, -half.Y, 1));
 
-        var inverted = bTransform.Inverted();
-        var t = Intersection(new Line2(p1, p2), bSize, inverted);
+        var inverted = bTransform.Inverse;
+        var t = Intersection(new FLine2(p1, p2), bSize, inverted);
         if (t != null)
-            return Vector2.Lerp(p1, p2, t.Sum() / t.Length);
+            return FVector2.Lerp(p1, p2, t.Sum() / t.Length);
         
-        t = Intersection(new Line2(p2, p3), bSize, inverted);
+        t = Intersection(new FLine2(p2, p3), bSize, inverted);
         if (t != null)
-            return Vector2.Lerp(p2, p3, t.Sum() / t.Length);
+            return FVector2.Lerp(p2, p3, t.Sum() / t.Length);
         
-        t = Intersection(new Line2(p3, p4), bSize, inverted);
+        t = Intersection(new FLine2(p3, p4), bSize, inverted);
         if (t != null)
-            return Vector2.Lerp(p3, p4, t.Sum() / t.Length);
+            return FVector2.Lerp(p3, p4, t.Sum() / t.Length);
 
-        t = Intersection(new Line2(p4, p1), bSize, inverted);
+        t = Intersection(new FLine2(p4, p1), bSize, inverted);
         if (t != null)
-            return Vector2.Lerp(p4, p1, t.Sum() / t.Length);
+            return FVector2.Lerp(p4, p1, t.Sum() / t.Length);
         
         return null;
     }
-    public static Vector3? BoxCollision(Vector3 aSize, Matrix4x4 aTransform, Vector3 bSize, Matrix4x4 bTransform)
+    public static FVector3? BoxCollision(FVector3 aSize, FMatrix4x4 aTransform, FVector3 bSize, FMatrix4x4 bTransform)
     {
         throw new NotImplementedException();
     }
     
-    public static float ReflectionCoefficientSPolarized(Vector3 dir, Vector3 refraction, Vector3 normal, float n1, float n2) {
-        var dot = Vector3.Dot(normal, normal);
-        var cosDir = Vector3.Dot(dir, normal) / dot;
-        var cosRef = Vector3.Dot(refraction, normal) / dot;
+    public static float ReflectionCoefficientSPolarized(FVector3 dir, FVector3 refraction, FVector3 normal, float n1, float n2) {
+        var dot = FVector3.Dot(normal, normal);
+        var cosDir = FVector3.Dot(dir, normal) / dot;
+        var cosRef = FVector3.Dot(refraction, normal) / dot;
         
         return (n1 * cosDir - n2 * cosRef) / (n1 * cosDir + n2 * cosRef);
     }
-    public static float ReflectionCoefficientPPolarized(Vector3 dir, Vector3 refraction, Vector3 normal, float n1, float n2) {
-        var dot = Vector3.Dot(normal, normal);
-        var cosDir = Vector3.Dot(dir, normal) / dot;
-        var cosRef = Vector3.Dot(refraction, normal) / dot;
+    public static float ReflectionCoefficientPPolarized(FVector3 dir, FVector3 refraction, FVector3 normal, float n1, float n2) {
+        var dot = FVector3.Dot(normal, normal);
+        var cosDir = FVector3.Dot(dir, normal) / dot;
+        var cosRef = FVector3.Dot(refraction, normal) / dot;
 
         return (n2 * cosDir - n1 * cosRef) / (n2 * cosDir + n1 * cosRef);
     }
-    public static float ReflectionCoefficientCombined(Vector3 dir, Vector3 refraction, Vector3 normal, float n1, float n2) {
-        var dot = Vector3.Dot(normal, normal);
-        var cosDir = Vector3.Dot(dir, normal) / dot;
-        var cosRef = Vector3.Dot(refraction, normal) / dot;
+    public static float ReflectionCoefficientCombined(FVector3 dir, FVector3 refraction, FVector3 normal, float n1, float n2) {
+        var dot = FVector3.Dot(normal, normal);
+        var cosDir = FVector3.Dot(dir, normal) / dot;
+        var cosRef = FVector3.Dot(refraction, normal) / dot;
 
         var rs = (n1 * cosDir - n2 * cosRef) / (n1 * cosDir + n2 * cosRef);
         var rp = (n2 * cosDir - n1 * cosRef) / (n2 * cosDir + n1 * cosRef);

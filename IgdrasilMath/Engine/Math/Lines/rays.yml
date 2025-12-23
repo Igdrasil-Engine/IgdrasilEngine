@@ -1,0 +1,82 @@
+﻿version: 1.0.0
+
+config:
+  using:
+    - System.Runtime.InteropServices
+    - IgdrasilEngine.Editor.Attributes
+    - IgdrasilEngine.Engine.Attributes
+    - IgdrasilEngine.Engine.Math.Vectors
+
+  namespace: IgdrasilEngine.Engine.Math.Lines
+  attributes:
+    - StructLayout(LayoutKind.Sequential)
+variants:
+  FRay2:
+    dims: 2
+    type: float
+    type_code: F
+    math:
+      scalar: MathF
+  
+  FRay3:
+    dims: 3
+    type: float
+    type_code: F
+    math:
+      scalar: MathF
+  
+  DRay2:
+    dims: 2
+    type: double
+    type_code: D
+    math:
+      scalar: System.Math
+
+  DRay3:
+    dims: 3
+    type: double
+    type_code: D
+    math:
+      scalar: System.Math
+
+template: |
+  {% for u in using %}
+  using {{ u }};
+  {% endfor %}
+  
+  namespace {{ namespace }};
+  
+  /// <summary>
+  /// Represents a {{ dim }}D ray defined by an origin point, direction, and length.
+  /// </summary>
+  [{{ attributes | join(", ") }}]
+  public struct {{ variant }} 
+  {
+        /// <summary>
+        /// The origin point of the ray.
+        /// </summary>
+        [SerializableField, ShowInInspector] public {{ type_code }}Vector{{ dims }} Origin;
+
+        /// <summary>
+        /// The direction of the ray.
+        /// </summary>
+        [SerializableField, ShowInInspector] public {{ type_code }}Vector{{ dims }} Direction;
+
+        /// <summary>
+        /// The length of the ray.
+        /// </summary>
+        [SerializableField, ShowInInspector] public {{ type }} Length;
+  
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ variant }}"/> struct.
+        /// </summary>
+        /// <param name="origin">The origin point of the ray.</param>
+        /// <param name="direction">The direction of the ray.</param>
+        /// <param name="length">The length of the ray.</param>
+        public {{ variant }}({{ type_code }}Vector{{ dims }} origin, {{ type_code }}Vector{{ dims }} direction, {{ type }} length = float.PositiveInfinity)
+        {
+            Origin = origin;
+            Direction = direction;
+            Length = length;
+        }
+  }

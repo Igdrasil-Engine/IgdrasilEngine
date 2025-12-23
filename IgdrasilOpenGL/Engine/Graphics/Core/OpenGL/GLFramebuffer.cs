@@ -9,10 +9,10 @@ internal class GLFramebuffer : IFramebuffer
 {
     private readonly GL _gl;
     private readonly GLTexture? _texture;
-    private readonly Func<Vector2I> _viewportSize;
+    private readonly Func<IVector2> _viewportSize;
     private readonly uint _id;
 
-    internal GLFramebuffer(GL gl, GLTexture? texture, Func<Vector2I> viewportSize, uint id)
+    internal GLFramebuffer(GL gl, GLTexture? texture, Func<IVector2> viewportSize, uint id)
     {
         _gl = gl;
         _texture = texture;

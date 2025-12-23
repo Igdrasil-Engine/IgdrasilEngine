@@ -1,11 +1,11 @@
-﻿using IgdrasilEngine.Engine.Math.Box;
+﻿using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Matrices;
 
 namespace IgdrasilEngine.Engine.Graphics.Projections;
 
 public class PerspectiveProjection : ICameraProjection
 {
-    public Matrix4x4 ComputeTransform(Box3 box)
+    public FMatrix4x4 ComputeTransform(FBox3 box)
     {
         var n2 = -2f * box.Min.Z;
         var fn2 = -n2 * box.Max.Z;
@@ -15,7 +15,7 @@ public class PerspectiveProjection : ICameraProjection
 
         sum.Z = -sum.Z;
         size.Z = -size.Z;
-        return new Matrix4x4(
+        return new FMatrix4x4(
             n2 / size.X, 0,           sum.X / size.X,  0,
             0,           n2 / size.Y, sum.Y / size.Y,  0,
             0,           0,           -sum.Z / size.Z, -fn2 / size.Z,

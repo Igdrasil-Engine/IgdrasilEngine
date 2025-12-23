@@ -25,7 +25,7 @@ public static class Converters
     }
     
     
-    public static string? EncodeColor(Vector4 color, Vector4 defaultValue)
+    public static string? EncodeColor(FVector4 color, FVector4 defaultValue)
     {
         if (Equals(color, defaultValue)) return null;
         var str = Convert.ToHexString(new[]
@@ -43,7 +43,7 @@ public static class Converters
         return "#" + str;
     }
 
-    public static Vector4 ParseColor(string? value, Vector4 defaultValue)
+    public static FVector4 ParseColor(string? value, FVector4 defaultValue)
     {
         if (value is null) return defaultValue;
         if (!value.StartsWith("#"))
@@ -74,7 +74,7 @@ public static class Converters
         }
 
         var color = Convert.FromHexString(str);
-        return new Vector4(
+        return new FVector4(
             (float)color[0] / 255,
             (float)color[1] / 255,
             (float)color[2] / 255,
