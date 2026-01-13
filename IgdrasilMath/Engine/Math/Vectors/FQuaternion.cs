@@ -16,27 +16,27 @@ namespace IgdrasilEngine.Engine.Math.Vectors;
 [StructLayout(LayoutKind.Sequential)]
 public struct FQuaternion
 {
-      
+
       /// <summary>
       /// The X component of the vector.
       /// </summary>
       [SerializableField, ShowInInspector] public float X;
-      
+
       /// <summary>
       /// The Y component of the vector.
       /// </summary>
       [SerializableField, ShowInInspector] public float Y;
-      
+
       /// <summary>
       /// The Z component of the vector.
       /// </summary>
       [SerializableField, ShowInInspector] public float Z;
-      
+
       /// <summary>
       /// The W component of the vector.
       /// </summary>
       [SerializableField, ShowInInspector] public float W;
-      
+
 
       public FVector4 ToVector4() => new(X, Y, Z, W);
 
@@ -53,30 +53,20 @@ public struct FQuaternion
       /// 
       /// </summary>
       public FQuaternion(float x, float y, float z, float w) {
-          
           X = x;
-          
           Y = y;
-          
           Z = z;
-          
           W = w;
-          
       }
       /// <summary>
       /// Initializes a new instance of the <see cref="FQuaternion"/> struct by copying another vector.
       /// <param name="other">The vector to copy.</param>
       /// </summary>
       public FQuaternion(FQuaternion other) {
-          
           X = other.X;
-          
           Y = other.Y;
-          
           Z = other.Z;
-          
           W = other.W;
-          
       }
       /// <summary>
       /// Initializes a new instance of the <see cref="FQuaternion"/> struct from an axis and an angle.

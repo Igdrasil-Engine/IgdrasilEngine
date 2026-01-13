@@ -7,9 +7,9 @@ using IgdrasilEngine.Engine.Attributes;
 
 using IgdrasilEngine.Engine.Math.Vectors;
 
-
+  
 namespace IgdrasilEngine.Engine.Math.Lines;
-
+  
 /// <summary>
 /// Represents a D line defined by start and end points.
 /// </summary>
@@ -20,12 +20,12 @@ public struct FLine2
       /// The start point of the line.
       /// </summary>
       [SerializableField, ShowInInspector] public FVector2 Start;
-
+       
       /// <summary>
       /// The end point of the line.
       /// </summary>
       [SerializableField, ShowInInspector] public FVector2 End;
-
+  
       /// <summary>
       /// Initializes a new instance of the <see cref="FLine2"/> struct.
       /// </summary>

@@ -1,0 +1,40 @@
+{% for u in file.using %}
+using {{ u }};
+{% endfor %}
+  
+namespace {{ file.namespace }};
+  
+/// <summary>
+/// Represents a {{ file.dims }}D ray defined by an origin point, direction, and length.
+/// </summary>
+[{{ file.attributes | join(", ") }}]
+public struct {{ file.variant_name }} 
+{
+      /// <summary>
+      /// The origin point of the ray.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ file.type_code }}Vector{{ file.dims }} Origin;
+
+      /// <summary>
+      /// The direction of the ray.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ file.type_code }}Vector{{ file.dims }} Direction;
+
+      /// <summary>
+      /// The length of the ray.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ file.type }} Length;
+
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct.
+      /// </summary>
+      /// <param name="origin">The origin point of the ray.</param>
+      /// <param name="direction">The direction of the ray.</param>
+      /// <param name="length">The length of the ray.</param>
+      public {{ file.variant_name }}({{ file.type_code }}Vector{{ file.dims }} origin, {{ file.type_code }}Vector{{ file.dims }} direction, {{ file.type }} length = float.PositiveInfinity)
+      {
+          Origin = origin;
+          Direction = direction;
+          Length = length;
+      }
+}

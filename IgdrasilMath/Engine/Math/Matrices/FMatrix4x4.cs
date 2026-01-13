@@ -8,8 +8,7 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 
-namespace IgdrasilEngine.Engine.Math.Matrices;
-/// <summary>
+namespace IgdrasilEngine.Engine.Math.Matrices;/// <summary>
 /// Represents a 4x4 matrix of float values.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
@@ -138,7 +137,6 @@ public struct FMatrix4x4
           M32 = other.M32;
           M33 = other.M33;
       }
-      
       /// <summary>
       /// Identity matrix.
       /// </summary>
@@ -157,7 +155,6 @@ public struct FMatrix4x4
               var c2 = M02 * a2;
               var a3 = -new FMatrix3x3(M10, M11, M12, M20, M21, M22, M30, M31, M32).Determinant;
               var c3 = M03 * a3;
-              
               return c0 + c1 + c2 + c3;
           }
       }
@@ -165,8 +162,7 @@ public struct FMatrix4x4
       /// Inverse of the matrix.
       /// </summary>
       public FMatrix4x4 Inverse {
-          get {
-              var a00 = new FMatrix3x3(M11, M12, M13, M21, M22, M23, M31, M32, M33).Determinant;
+          get {var a00 = new FMatrix3x3(M11, M12, M13, M21, M22, M23, M31, M32, M33).Determinant;
               var c00 = M00 * a00;
               var a01 = -new FMatrix3x3(M10, M12, M13, M20, M22, M23, M30, M32, M33).Determinant;
               var c01 = M01 * a01;
@@ -208,8 +204,6 @@ public struct FMatrix4x4
       public static void Scale(ref FMatrix4x4 matrix, float scale) {
           matrix *= new FMatrix4x4(scale, 0, 0, 0, 0, scale, 0, 0, 0, 0, scale, 0, 0, 0, 0, 1);
       }
-      
-      
       /// <summary>
       /// Translate matrix by a vector.
       /// </summary>
@@ -220,10 +214,8 @@ public struct FMatrix4x4
       /// <summary>
       /// Scale matrix by a vector.
       /// </summary>
-      public static void Scale(ref FMatrix4x4 matrix, FVector3 scale) {
+      public static void Scale(ref FMatrix4x4 matrix, FVector3 scale) =>
           matrix *= new FMatrix4x4(scale.X, 0, 0, 0, 0, scale.Y, 0, 0, 0, 0, scale.Z, 0, 0, 0, 0, 1);
-      }
-      
       /// <summary>
       /// Rotates matrix around the X axis.
       /// </summary>
@@ -292,7 +284,6 @@ public struct FMatrix4x4
       }
       
       
-      
 
       /// <summary>
       /// Transposes this matrix.
@@ -342,7 +333,6 @@ public struct FMatrix4x4
       /// Multiplies vector by matrix.
       /// </summary>
       public static FVector4 operator *(FVector4 vector, FMatrix4x4 matrix) => new(vector.X * matrix.M00 + vector.Y * matrix.M10 + vector.Z * matrix.M20 + vector.W * matrix.M30, vector.X * matrix.M01 + vector.Y * matrix.M11 + vector.Z * matrix.M21 + vector.W * matrix.M31, vector.X * matrix.M02 + vector.Y * matrix.M12 + vector.Z * matrix.M22 + vector.W * matrix.M32, vector.X * matrix.M03 + vector.Y * matrix.M13 + vector.Z * matrix.M23 + vector.W * matrix.M33);
-      
       /// <summary>
       /// Multiplies a FMatrix4x4 by a FMatrix4x2.
       /// </summary>
@@ -363,4 +353,11 @@ public struct FMatrix4x4
       /// Multiplies a FMatrix3x4 by a FMatrix4x4.
       /// </summary>
       public static FMatrix3x4 operator *(FMatrix3x4 a, FMatrix4x4 b) => new(a.M00 * b.M00 + a.M01 * b.M10 + a.M02 * b.M20 + a.M03 * b.M30, a.M00 * b.M01 + a.M01 * b.M11 + a.M02 * b.M21 + a.M03 * b.M31, a.M00 * b.M02 + a.M01 * b.M12 + a.M02 * b.M22 + a.M03 * b.M32, a.M00 * b.M03 + a.M01 * b.M13 + a.M02 * b.M23 + a.M03 * b.M33, a.M10 * b.M00 + a.M11 * b.M10 + a.M12 * b.M20 + a.M13 * b.M30, a.M10 * b.M01 + a.M11 * b.M11 + a.M12 * b.M21 + a.M13 * b.M31, a.M10 * b.M02 + a.M11 * b.M12 + a.M12 * b.M22 + a.M13 * b.M32, a.M10 * b.M03 + a.M11 * b.M13 + a.M12 * b.M23 + a.M13 * b.M33, a.M20 * b.M00 + a.M21 * b.M10 + a.M22 * b.M20 + a.M23 * b.M30, a.M20 * b.M01 + a.M21 * b.M11 + a.M22 * b.M21 + a.M23 * b.M31, a.M20 * b.M02 + a.M21 * b.M12 + a.M22 * b.M22 + a.M23 * b.M32, a.M20 * b.M03 + a.M21 * b.M13 + a.M22 * b.M23 + a.M23 * b.M33);
+      
 }
+
+
+
+
+
+

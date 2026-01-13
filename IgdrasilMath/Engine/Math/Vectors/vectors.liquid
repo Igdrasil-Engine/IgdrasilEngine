@@ -1,0 +1,372 @@
+﻿{% for u in file.using %}
+using {{ u }};
+{% endfor %}
+
+namespace {{ file.namespace }};
+    
+/// <summary>
+/// Represents a {{ file.dims | size }}-dimensional vector with components of file.type {{ file.type }}.
+/// </summary>
+[{{ file.attributes | join(", ") }}]
+public struct {{ file.variant_name }} 
+{
+{% for dim in file.dims %}
+        /// <summary>
+        /// The {{ dim }} component of the vector.
+        /// </summary>
+        [SerializableField, ShowInInspector] public {{ file.type }} {{ dim }};
+{% endfor %}
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct.
+        /// {% for dim in file.dims %}
+        /// <param name="{{ dim | downcase }}">The {{ dim }} component of the vector.</param>
+        /// {% endfor %}
+        /// </summary>
+        public {{ file.variant_name }}(
+          {%- for d in file.dims -%}
+          {{ file.type }} {{ d | downcase }}{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        ) {
+{%- for dim in file.dims %}
+            {{ dim }} = {{ dim | downcase }};
+{%- endfor %}
+        }
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct by copying another vector.
+        /// <param name="other">The vector to copy.</param>
+        /// </summary>
+        public {{ file.variant_name }}({{ file.variant_name }} other) {
+{%- for dim in file.dims %}
+            {{ dim }} = other.{{ dim }};
+{%- endfor %}
+        }
+
+        {%- assign high_dim_vector = file.type_code | append: "Vector" | append: ((file.dims | size) | plus: 1) -%}
+        {%- if file.variants contains high_dim_vector %}
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct from a {{ high_dim_vector }} by dropping extra components.
+        /// <param name="other">The {{ high_dim_vector }} to convert.</param>
+        /// </summary>
+        public {{ file.variant_name }}({{ high_dim_vector }} other) {
+{%- for dim in file.dims %}
+            {{ dim }} = other.{{ dim }};
+{%- endfor %}
+        }
+        {% endif -%}
+        {%- assign low_dim_vector = file.type_code | append: "Vector" | append: ((file.dims | size) | minus: 1) -%}
+        {%- if file.variants contains low_dim_vector %}
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct from a {{ low_dim_vector }} by adding {{file.dims[-1]}} component from parameter.
+        /// <param name="other">The {{ low_dim_vector }} to convert.</param>
+        /// <param name="{{ file.dims[-1] | downcase }}">The {{ file.dims[-1] }} component of the vector.</param>
+        /// </summary>
+        public {{ file.variant_name }}({{ low_dim_vector }} other, {{ file.type }} {{ file.dims[-1] | downcase }} = 0) {
+{%- for dim in file.dims %}
+            {%- unless forloop.last %}
+            {{ dim }} = other.{{ dim }};
+            {%- endunless -%}
+{% endfor %}
+            {{ file.dims[-1] }} = {{ file.dims[-1] | downcase }};
+        }
+        {% endif -%}
+
+        {%- if file.colors -%}
+        {%- for color in file.colors %}
+        /// <summary>
+        /// {{ color }} component of the vector.
+        /// </summary>
+        public {{ file.type }} {{ color }} => {{ file.dims[forloop.index0] }};
+        {% endfor -%}
+        {%- endif -%}
+
+        /// <summary>
+        /// Returns squared length of the vector.
+        /// <returns>The squared length of the vector.</returns>
+        /// </summary>
+        public {{ file.type }} LengthSquared => 
+          {%- for dim in file.dims -%}
+          {{ dim }} * {{ dim }}{% unless forloop.last %} + {% endunless %}
+          {%- endfor -%}
+          ;
+        /// <summary>
+        /// Returns length of the vector.
+        /// <returns>The length of the vector.</returns>
+        /// </summary>
+        public {{ file.float_type }} Length => {{ file.math.float }}.Sqrt(LengthSquared);
+        public {{ file.float_variant }} Normalized => {%- for dim in file.dims -%}
+          {{ dim }} == 0{% unless forloop.last %} && {% endunless %}
+        {%- endfor -%} ? {{ file.float_variant }}.Zero : new {{ file.float_variant }}(
+        {%- for dim in file.dims -%}{{dim}}{% unless forloop.last %}, {% endunless %} {%- endfor -%}
+        ) / Length;
+
+        /// <summary>
+        /// Returns a vector with all components set to zero.
+        /// <returns>A zero vector.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} Zero => new(
+          {%- for d in file.dims -%}
+          ({{ file.type }})0{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Returns a vector with all components set to one.
+        /// <returns>A one vector.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} One => new(
+          {%- for d in file.dims -%}
+          ({{ file.type }})1{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        );
+{% for dim in file.dims %}
+        /// <summary>
+        /// Returns a unit vector pointing in the positive {{ dim }} direction.
+        /// <returns>A unit vector in the positive {{ dim }} direction.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} {{ file.dir_names[forloop.index0 | times: 2] }} => new(
+          {%- for d in file.dims -%}
+          {%- if d == dim -%}
+          ({{ file.type }})1{% unless forloop.last %}, {% endunless %}
+          {%- else -%}
+          ({{ file.type }})0{% unless forloop.last %}, {% endunless %}
+          {%- endif -%}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Returns a unit vector pointing in the negative {{ dim }} direction.
+        /// <returns>A unit vector in the negative {{ dim }} direction.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} {{ file.dir_names[forloop.index0 | times: 2 | plus: 1] }} => new(
+          {%- for d in file.dims -%}
+          {%- if d == dim -%}
+          ({{ file.type }})-1{% unless forloop.last %}, {% endunless %}
+          {%- else -%}
+          ({{ file.type }})0{% unless forloop.last %}, {% endunless %}
+          {%- endif -%}
+          {%- endfor -%}
+        );
+{% endfor %}
+
+        public override string ToString() {
+            return $"({%- for dim in file.dims -%}
+            {{ "{" | append: dim | append: ":E4}" }}{% unless forloop.last %}, {% endunless %}
+            
+            {%- endfor -%})";
+        }
+        public override bool Equals(object? obj) {
+            if (obj is not {{ file.variant_name }} other) return false;
+            return {% for dim in file.dims -%}
+            {{ dim }} == other.{{ dim }}{% unless forloop.last %} && {% endunless %}
+            {%- endfor -%}
+            ;
+        }
+        public override int GetHashCode() {
+            return HashCode.Combine(
+              {%- for dim in file.dims -%}
+              {{ dim }}{% unless forloop.last %}, {% endunless %}
+              {%- endfor -%}
+            );
+        }
+        
+        /// <summary>
+        /// Calculates the squared distance between two {{ file.variant_name }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The squared distance between the two vectors.</returns>
+        /// </summary>
+        public static {{ file.type }} DistanceSquared({{ file.variant_name }} a, {{ file.variant_name }} b) => (a - b).LengthSquared;
+        
+        /// <summary>
+        /// Calculates the distance between two {{ file.variant_name }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The distance between the two vectors.</returns>
+        /// </summary>
+        public static {{ file.float_type }} Distance({{ file.variant_name }} a, {{ file.variant_name }} b) => (a - b).Length;
+
+        /// <summary>
+        /// Calculates the dot product of two {{ file.variant_name }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The dot product of the two vectors.</returns>
+        /// </summary>
+        public static {{ file.type }} Dot({{ file.variant_name }} a, {{ file.variant_name }} b) =>
+          {%- for dim in file.dims -%}
+          a.{{ dim }} * b.{{ dim }}{% unless forloop.last %} + {% endunless %}
+          {%- endfor -%}
+          ;
+{% if file.dims | size == 3 %}
+        /// <summary>
+        /// Calculates the cross product of two {{ file.variant_name }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The cross product of the two vectors.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} Cross({{ file.variant_name }} a, {{ file.variant_name }} b) {
+            return new {{ file.variant_name }}(
+                a.Y * b.Z - a.Z * b.Y,
+                a.Z * b.X - a.X * b.Z,
+                a.X * b.Y - a.Y * b.X
+            );
+        }
+{% endif %}
+{% if file.dims | size == 2 %}
+        /// <summary>
+        /// Calculates the cross product (as a scalar) of two {{ file.variant_name }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The cross product (as a scalar) of the two vectors.</returns>
+        /// </summary>
+        public static {{ file.type }} Cross({{ file.variant_name }} a, {{ file.variant_name }} b) {
+            return a.X * b.Y - a.Y * b.X;
+        }
+{% endif %}
+        /// <summary>
+        /// Absolute value of a {{ file.variant_name }} vector.
+        /// <param name="v">The vector.</param>
+        /// <returns>The vector with absolute component values.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} Abs({{ file.variant_name }} v) => new(
+            {%- for dim in file.dims -%}
+            ({{ file.type }}){{ file.math.float }}.Abs(v.{{ dim }}){% unless forloop.last %}, {% endunless %}
+            {%- endfor -%}
+        );
+        /// <summary>
+        /// Returns the minimum components of two {{ file.variant_name }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The vector with the minimum components.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} ComponentMin({{ file.variant_name }} a, {{ file.variant_name }} b) => new(
+            {%- for dim in file.dims -%}
+            ({{ file.type }}){{ file.math.float }}.Min(a.{{ dim }}, b.{{ dim }}){% unless forloop.last %}, {% endunless %}
+            {%- endfor -%}
+        );
+        /// <summary>
+        /// Returns the maximum components of two {{ file.variant_name }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The vector with the maximum components.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} ComponentMax({{ file.variant_name }} a, {{ file.variant_name }} b) => new(
+            {%- for dim in file.dims -%}
+            ({{ file.type }}){{ file.math.float }}.Max(a.{{ dim }}, b.{{ dim }}){% unless forloop.last %}, {% endunless %}
+            {%- endfor -%}
+        );
+        /// <summary>
+        /// Returns linearly interpolated vector between two {{ file.variant_name }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <param name="t">The interpolation factor (0.0 - 1.0).</param>
+        /// <returns>The interpolated vector.</returns>
+        /// </summary>
+        public static {{ file.float_variant }} Lerp({{ file.variant_name }} a, {{ file.variant_name }} b, {{ file.float_type}} t) => new(
+            {%- for dim in file.dims -%}
+            MathUtils.Lerp(a.{{ dim }}, b.{{ dim }}, t){% unless forloop.last %}, {% endunless %}
+            {%- endfor -%}
+        );
+        
+        /// <summary>
+        /// Adds two {{ file.variant_name }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The sum of the two vectors.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} operator +({{ file.variant_name }} a, {{ file.variant_name }} b) => new(
+          {%- for dim in file.dims -%}
+          a.{{ dim }} + b.{{ dim }}{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Subtracts two {{ file.variant_name }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The difference of the two vectors.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} operator -({{ file.variant_name }} a, {{ file.variant_name }} b) => new(
+          {%- for dim in file.dims -%}
+          a.{{ dim }} - b.{{ dim }}{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Multiplies a {{ file.variant_name }} vector by a scalar.
+        /// <param name="v">The vector.</param>
+        /// <param name="scalar">The scalar.</param>
+        /// <returns>The scaled vector.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} operator *({{ file.variant_name }} v, {{ file.type }} scalar) => new(
+          {%- for dim in file.dims -%}
+          v.{{ dim }} * scalar{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Multiplies a scalar by a {{ file.variant_name }} vector.
+        /// <param name="scalar">The scalar.</param>
+        /// <param name="v">The vector.</param>
+        /// <returns>The scaled vector.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} operator *({{ file.type }} scalar, {{ file.variant_name }} v) => v * scalar;
+        /// <summary>
+        /// Multiplies a {{ file.variant_name }} vector component-wise by another {{ file.variant_name }} vector.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The component-wise multiplied vector.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} operator *({{ file.variant_name }} a, {{ file.variant_name }} b) => new(
+          {%- for dim in file.dims -%}
+          a.{{ dim }} * b.{{ dim }}{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Divides a {{ file.variant_name }} vector by a scalar.
+        /// <param name="v">The vector.</param>
+        /// <param name="scalar">The scalar.</param>
+        /// <returns>The scaled vector.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} operator /({{ file.variant_name }} v, {{ file.type }} scalar) => new(
+          {%- for dim in file.dims -%}
+          v.{{ dim }} / scalar{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Divides a scalar by a {{ file.variant_name }} vector.
+        /// <param name="scalar">The scalar.</param>
+        /// <param name="v">The vector.</param>
+        /// <returns>The scaled vector.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} operator /({{ file.type }} scalar, {{ file.variant_name }} v) => new(
+          {%- for dim in file.dims -%}
+          scalar / v.{{ dim }}{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Divides a {{ file.variant_name }} vector component-wise by another {{ file.variant_name }} vector.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The component-wise divided vector.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} operator /({{ file.variant_name }} a, {{ file.variant_name }} b) => new(
+          {%- for dim in file.dims -%}
+          a.{{ dim }} / b.{{ dim }}{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Negates a {{ file.variant_name }} vector.
+        /// <param name="v">The vector.</param>
+        /// <returns>The negated vector.</returns>
+        /// </summary>
+        public static {{ file.variant_name }} operator -({{ file.variant_name }} v) => new(
+          {%- for dim in file.dims -%}
+          -v.{{ dim }}{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%}
+        );
+        {% if (file.dims | size == 4) and ['F', 'D'] contains file.type_code %}
+        /// <summary>
+        /// Converts a <see cref="{{file.variant_name}}"/> to a <see cref="{{file.type_code}}Quaternion"/>.
+        /// <param name="v">The vector to convert.</param>
+        /// <returns>The converted quaternion.</returns>
+        /// </summary>
+        public static implicit operator {{ file.type_code }}Quaternion({{ file.variant_name }} v) => new(v.X, v.Y, v.Z, v.W);
+        
+        {% endif %}
+}

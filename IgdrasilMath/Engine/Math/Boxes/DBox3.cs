@@ -43,8 +43,8 @@ public struct DBox3
       }
       public DBox3(double minX,double minY,double minZ,double maxX,double maxY,double maxZ)
       {
-          Min = new DVector3(minX, minY, minZ);
-          Max = new DVector3(maxX, maxY, maxZ);
+          Min = new DVector3(minX,minY,minZ);
+          Max = new DVector3(maxX,maxY,maxZ);
       }
       public DBox3(DBox3 original) : this(original.Min, original.Max) { }
     
@@ -76,9 +76,9 @@ public struct DBox3
           return System.Math.Sqrt(u.LengthSquared + v.LengthSquared);
       }
   
-      public bool ContainsInclusive(DVector3 point) => point.X >= Min.X && point.X <= Max.X && point.Y >= Min.Y && point.Y <= Max.Y && point.Z >= Min.Z && point.Z <= Max.Z;
+      public bool ContainsInclusive(DVector3 point) => point.X >= Min.X && point.X <= Max.X  && point.Y >= Min.Y && point.Y <= Max.Y  && point.Z >= Min.Z && point.Z <= Max.Z ;
 
-      public bool ContainsExclusive(DVector3 point) => point.X > Min.X && point.X < Max.X && point.Y > Min.Y && point.Y < Max.Y && point.Z > Min.Z && point.Z < Max.Z;
+      public bool ContainsExclusive(DVector3 point) => point.X > Min.X && point.X < Max.X  && point.Y > Min.Y && point.Y < Max.Y  && point.Z > Min.Z && point.Z < Max.Z ;
       public bool ContainsInclusive(DBox3 point) => ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
       public bool ContainsExclusive(DBox3 point) => ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
       

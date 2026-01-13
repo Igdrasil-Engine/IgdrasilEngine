@@ -1,0 +1,51 @@
+{% for u in file.using %}
+using {{ u }};
+{% endfor %}
+
+namespace {{ file.namespace }};
+
+/// <summary>
+/// Catmull-Rom spline curve implementation for {{ file.type }}.
+/// </summary>
+public class {{ file.variant_name }} : Curve<{{ file.type }}, {{ file.type }}, {{ file.time_type }}> {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct.
+    /// </summary>
+    public {{ file.variant_name }}()
+    {
+    }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct with control points.
+    /// </summary>
+    public {{ file.variant_name }}(IEnumerable<{{ file.type }}> points) : base(points)
+    {
+    }
+    /// <summary>
+    /// Computes the point on the Catmull-Rom spline at parameter t.
+    /// <param name="t">The parameter t in the range [0, 1].</param>
+    /// <returns>The interpolated point on the spline.</returns>
+    /// </summary>
+    public override {{ file.type }} Compute({{ file.time_type }} t)
+    {
+        var pos = t * (Count - 4);
+        var i = (int)pos;
+        t = pos - i;
+        return CatmullRom(this[i], this[i + 1], this[i + 2], this[i + 3], t);
+    } 
+    /// <summary>
+    /// Catmull-Rom spline interpolation formula.
+    /// <param name="p0">The first control point.</param>
+    /// <param name="p1">The second control point.</param>
+    /// <param name="p2">The third control point.</param>
+    /// <param name="p3">The fourth control point.</param>
+    /// <param name="t">The parameter t in the range [0, 1].</param>
+    /// <returns>The interpolated point.</returns>
+    private static {{ file.type }} CatmullRom({{ file.type }} p0, {{ file.type }} p1, {{ file.type }} p2, {{ file.type }} p3, {{ file.time_type }} t)
+    {
+        var t2 = t * t;
+        var t3 = t2 * t;
+        return 0.5f * (2 * p1 + (-p0 + p2) * t +
+                       (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+                       (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+    }
+}

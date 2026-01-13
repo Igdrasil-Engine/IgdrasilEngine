@@ -1,0 +1,195 @@
+﻿{% for u in file.using %}
+using {{ u }};
+{% endfor %}
+
+namespace {{ file.namespace }};
+  
+/// <summary>
+/// Represents a quaternion with {{ file.type }} components.
+/// </summary>
+[{{ file.attributes | join(", ") }}]
+public struct {{ file.variant_name }}
+{
+{% for dim in file.dims %}
+      /// <summary>
+      /// The {{ dim }} component of the vector.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ file.type }} {{ dim }};
+{% endfor %}
+
+      public {{file.type_code}}Vector4 ToVector4() => new(X, Y, Z, W);
+
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct.
+      /// {% for dim in file.dims %}
+      /// <param name="{{ dim | downcase }}">The {{ dim }} component of the vector.</param>
+      /// {% endfor %}
+      /// </summary>
+      public {{ file.variant_name }}(
+        {%- for d in file.dims -%}
+        {{ file.type }} {{ d | downcase }}{% unless forloop.last %}, {% endunless %}
+        {%- endfor -%}
+      ) {
+{%- for dim in file.dims %}
+          {{ dim }} = {{ dim | downcase }};
+{%- endfor %}
+      }
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct by copying another vector.
+      /// <param name="other">The vector to copy.</param>
+      /// </summary>
+      public {{ file.variant_name }}({{ file.variant_name }} other) {
+{%- for dim in file.dims %}
+          {{ dim }} = other.{{ dim }};
+{%- endfor %}
+      }
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct from an axis and an angle.
+      /// </summary>
+      public {{ file.variant_name }}({{file.type_code}}Vector3 axis, {{file.type}} angle)
+      {
+          axis = axis.Normalized;
+          var sin = {{file.math.scalar}}.Sin(angle / 2);
+          X = axis.X * sin;
+          Y = axis.Y * sin;
+          Z = axis.Z * sin;
+          W = {{file.math.scalar}}.Cos(angle / 2);
+      }
+      /// <summary>
+      /// Returns squared length of the vector.
+      /// <returns>The squared length of the vector.</returns>
+      /// </summary>
+      public {{ file.type }} LengthSquared => 
+        {%- for dim in file.dims -%}
+        {{ dim }} * {{ dim }}{% unless forloop.last %} + {% endunless %}
+        {%- endfor -%}
+        ;
+      /// <summary>
+      /// Returns length of the vector.
+      /// <returns>The length of the vector.</returns>
+      /// </summary>
+      public {{ file.type }} Length => {{ file.math.scalar }}.Sqrt(LengthSquared);
+
+      /// <summary>
+      /// Returns the conjugate of the quaternion.
+      /// <returns>The conjugate quaternion.</returns>
+      /// </summary>
+      public {{ file.variant_name }} Сonjugate => new(-X, -Y, -Z, W);
+      /// <summary>
+      /// Returns the inverse of the quaternion.
+      /// <returns>The inverse quaternion.</returns>
+      /// </summary>
+      public {{ file.variant_name }} Inverse
+      {
+          get
+          {
+              var q = Сonjugate;
+              var sqr = LengthSquared;
+              q.X /= sqr;
+              q.Y /= sqr;
+              q.Z /= sqr;
+              q.W /= sqr;
+              return q;
+          }
+      }
+      /// <summary>
+      /// Returns the vector part of the quaternion.
+      /// <returns>The vector part.</returns>
+      /// </summary>
+      private {{file.type_code}}Vector3 Vector => new(X, Y, Z);
+      /// <summary>
+      /// Returns the identity quaternion.
+      /// <returns>The identity quaternion.</returns>
+      /// </summary>
+      public static {{ file.variant_name }} Identity => new(0, 0, 0, 1);
+
+      public static {{ file.variant_name }} operator *({{ file.variant_name }} a, {{ file.variant_name }} b)
+      {
+          var aVec = a.Vector;
+          var bVec = b.Vector;
+          var vec = a.W * bVec + b.W * aVec + {{file.type_code}}Vector3.Cross(aVec, bVec);
+          return new {{ file.variant_name }}(
+              vec.X,
+              vec.Y,
+              vec.Z,
+              a.W * b.W - {{file.type_code}}Vector3.Dot(aVec, bVec)
+          );
+      }
+      public static {{file.type_code}}Vector3 operator *({{file.type_code}}Vector3 vec, {{ file.variant_name }} q)
+      {
+          var qVec = q.Vector;
+          var c1 = vec * q.W * q.W;
+          var c2 = 2 * q.W * {{file.type_code}}Vector3.Cross(qVec, vec);
+          var c3 = vec * qVec.LengthSquared - 2 * qVec * {{file.type_code}}Vector3.Dot(qVec, vec);
+          return c1 + c2 - c3;
+      }
+      public static {{file.type_code}}Vector3 operator *({{ file.variant_name }} b, {{file.type_code}}Vector3 vec) => vec * b;
+    
+      public static {{ file.variant_name }} Exp({{ file.variant_name }} q)
+      {
+          var exp = {{ file.math.scalar }}.Exp(q.W);
+          var len = q.Vector.Length;
+          var f = {{ file.math.scalar }}.Sin(len) * exp / len;
+          return new {{ file.variant_name }}(
+              q.X * f,
+              q.Y * f,
+              q.Z * f,
+              {{ file.math.scalar }}.Cos(len) * exp
+          );
+      }
+      public static {{ file.variant_name }} Log({{ file.variant_name }} q)
+      {
+          var qLen = q.Length;
+          var vLen = q.Vector.Length;
+          var f = {{ file.math.scalar }}.Acos(q.W / qLen) / vLen;
+          return new {{ file.variant_name }}(
+              q.X * f,
+              q.Y * f,
+              q.Z * f,
+              {{ file.math.scalar }}.Log(qLen)
+          );
+      }
+      public static {{ file.variant_name }} Pow({{ file.variant_name }} q, {{file.type}} p)
+      {
+          var log = Log(q);
+          log.X *= p;
+          log.Y *= p;
+          log.Z *= p;
+          log.W *= p;
+          return Exp(log);
+      }
+      public static {{ file.variant_name }} Lerp({{ file.variant_name }} a, {{ file.variant_name }} b, {{file.type}} t)
+      {
+          return new {{ file.variant_name }}(
+              MathUtils.Lerp(a.X, b.X, t),
+              MathUtils.Lerp(a.Y, b.Y, t),
+              MathUtils.Lerp(a.Z, b.Z, t),
+              MathUtils.Lerp(a.W, b.W, t)
+          );
+      }
+      public static {{ file.variant_name }} Slerp({{ file.variant_name }} a, {{ file.variant_name }} b, {{file.type}} t)
+      {
+          return a * Pow(a.Inverse * b, t);
+      }
+
+
+      public override string ToString() {
+          return $"({%- for dim in file.dims -%}
+          {{ "{" | append: dim | append: ":4f}" }}{% unless forloop.last %}, {% endunless %}
+          {%- endfor -%})";
+      }
+      public override bool Equals(object? obj) {
+          if (obj is not {{ file.variant_name }} other) return false;
+          return {% for dim in file.dims -%}
+          {{ dim }} == other.{{ dim }}{% unless forloop.last %} && {% endunless %}
+          {%- endfor -%}
+          ;
+      }
+      public override int GetHashCode() {
+          return HashCode.Combine(
+            {%- for dim in file.dims -%}
+            {{ dim }}{% unless forloop.last %}, {% endunless %}
+            {%- endfor -%}
+          );
+      }
+}

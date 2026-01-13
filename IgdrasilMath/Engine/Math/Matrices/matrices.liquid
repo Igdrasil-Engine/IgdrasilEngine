@@ -1,0 +1,434 @@
+{% for u in file.using %}
+using {{ u }};
+{% endfor %}
+
+namespace {{ file.namespace }};
+{%- assign rows_int = file.rows | string.to_int -%}
+{%- assign cols_int = file.cols | string.to_int -%}
+{%- assign rows_minus_1 = rows_int | minus: 1 -%}
+{%- assign cols_minus_1 = cols_int | minus: 1 -%}
+{%- assign zero = 0 -%}
+/// <summary>
+/// Represents a {{ file.rows }}x{{ file.cols }} matrix of {{ file.type }} values.
+/// </summary>
+[{{ file.attributes | join(", ") }}]
+public struct {{ file.variant_name }} 
+{
+      {%- for r in (zero..rows_minus_1) -%}
+      {% for c in (zero..cols_minus_1) %}
+      /// <summary>
+      /// The element at row {{ r }}, column {{ c }}.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ file.type }} M{{ r }}{{ c }};
+      {% endfor %}
+      {%- endfor -%}
+
+
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct.
+      /// </summary>
+      public {{ file.variant_name }}(
+          {%- for r in (zero..rows_minus_1) -%}
+          {%- for c in (zero..cols_minus_1) -%}
+          {{ file.type }} m{{ r }}{{ c }}{% if r != rows_minus_1 or c != cols_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+          )
+      {
+          {%- for r in (zero..rows_minus_1) -%}
+          {% for c in (zero..cols_minus_1) %}
+          M{{ r }}{{ c }} = m{{ r }}{{ c }};
+          {%- endfor -%}
+          {% endfor %}
+      }
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct as copy of another matrix.
+      /// </summary>
+      public {{ file.variant_name }}({{ file.variant_name }} other)
+      {
+          {%- for r in (zero..rows_minus_1) -%}
+          {% for c in (zero..cols_minus_1) %}
+          M{{ r }}{{ c }} = other.M{{ r }}{{ c }};
+          {%- endfor -%}
+          {% endfor %}
+      }
+      {%- if file.rows == file.cols %}
+      /// <summary>
+      /// Identity matrix.
+      /// </summary>
+      public static readonly {{ file.variant_name }} Identity = new(
+          {%- for r in (zero..rows_minus_1) -%}
+          {%- for c in (zero..cols_minus_1) -%}
+          {% if r == c %}1{% else %}0{% endif %}{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+      );
+
+      /// <summary>
+      /// Determinant of the matrix.
+      /// </summary>
+      public {{ file.type }} Determinant {
+          get {
+              {% if rows_int == 2 and cols_int == 2 -%}
+              return M00 * M11 - M01 * M10;
+              {%- else -%}
+              {%- for c in (zero..cols_minus_1) -%}
+              {%- assign c_mod = c | modulo: 2 -%}
+              var a{{ c }} = {% if c_mod == 1 -%} -{%-endif%}new {{ file.type_code }}Matrix{{ rows_minus_1 }}x{{ cols_minus_1 }}(
+                  {%- for r in (1..rows_minus_1) -%}
+                  {%- for cc in (zero..cols_minus_1) -%}
+                  {% if cc != c %}M{{ r }}{{ cc }}{% if cc != (cols_minus_1 | minus: (c == cols_minus_1)) or r != rows_minus_1 %}, {% endif %}{% endif %}
+                  {%- endfor -%}
+                  {%- endfor -%}
+              ).Determinant;
+              var c{{ c }} = M0{{ c }} * a{{ c }};
+              {% endfor -%}
+              return {% for c in (zero..cols_minus_1) -%}
+                  c{{ c }}{% if c != cols_minus_1 %} + {% endif %}
+              {%- endfor -%};
+          {%- endif %}
+          }
+      }
+      /// <summary>
+      /// Inverse of the matrix.
+      /// </summary>
+      public {{ file.variant_name }} Inverse {
+          get {
+              {%- if file.rows == 2 and file.cols == 2 -%}
+              var det = Determinant;
+              if (det == 0)
+                  throw new InvalidOperationException("Matrix is not invertible.");
+              return new {{ file.variant_name }}(
+                  M11 / det, -M01 / det,
+                  -M10 / det, M00 / det
+              );
+              {%- else -%}
+              {%- for r in (zero..rows_minus_1) -%}
+              {%- for c in (zero..cols_minus_1) -%}
+              {%- assign sign_check = c | plus: r -%}
+              {%- assign sign_mod = sign_check | modulo: 2 -%}
+              var a{{ r }}{{ c }} = {% if sign_mod == 1 -%} -{%-endif%}new {{ file.type_code }}Matrix{{ rows_minus_1 }}x{{ cols_minus_1 }}(
+                  {%- for rr in (zero..rows_minus_1) -%}
+                  {%- for cc in (zero..cols_minus_1) -%}
+                  {% if cc != c and rr != r %}M{{ rr }}{{ cc }}{% if cc != (cols_minus_1 | minus: (c == cols_minus_1)) or rr != (rows_minus_1 | minus: (r == rows_minus_1)) %}, {% endif %}{% endif %}
+                  {%- endfor -%}
+                  {%- endfor -%}
+              ).Determinant;
+              {% if r == 0 -%}
+              var c{{ r }}{{ c }} = M{{ r }}{{ c }} * a{{ r }}{{ c }};
+              {%- endif %}
+              {% endfor -%}
+              {% endfor -%}
+              var inv = 1 / ({% for c in (zero..cols_minus_1) -%}
+                  c0{{ c }}{% if c != cols_minus_1 %} + {% endif %}
+              {%- endfor -%});
+              return new {{ file.variant_name }}(
+                  {%- for r in (zero..rows_minus_1) -%}
+                  {%- for c in (zero..cols_minus_1) -%}
+                  a{{ c }}{{ r }} * inv{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+                  {%- endfor -%}
+                  {%- endfor -%}
+              );
+              {%- endif %}
+          }
+      }
+      /// <summary>
+      /// Scale matrix by a scalar.
+      /// </summary>
+      public static void Scale(ref {{ file.variant_name }} matrix, {{ file.type }} scale) {
+          matrix *= new {{ file.variant_name }}(
+              {%- for r in (zero..rows_minus_1) -%}
+              {%- for c in (zero..cols_minus_1) -%}
+              {% if r == c %}{% if r == rows_minus_1 %}1{% else %}scale{% endif %}{% else %}0{% endif %}{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+              {%- endfor -%}
+              {%- endfor -%}
+          );
+      }
+      {%- if rows_int != 4 %}
+      /// <summary> 
+      /// Expands matrix to {{ file.rows }}x{{ file.rows }} by inserting axis for homogeneous coordinates.
+      /// </summary>
+      public static {{ file.type_code }}Matrix{{ rows_int | plus: 1 }}x{{ rows_int | plus: 1 }} Expand({{ file.variant_name }} matrix) =>
+          new {{ file.type_code }}Matrix{{ rows_int | plus: 1 }}x{{ rows_int | plus: 1 }}(
+              {%- for r in (zero..rows_int) -%}
+              {%- for c in (zero..cols_int) -%}
+              {%- assign row_adjusted = r -%}
+              {%- assign col_adjusted = c -%}
+              {%- if r > rows_minus_1 -%}
+                {%- assign row_adjusted = r | minus: 1 -%}
+              {%- endif -%}
+              {%- if c > cols_minus_1 -%}
+                {%- assign col_adjusted = c | minus: 1 -%}
+              {%- endif -%}
+              {% if r == rows_minus_1 or c == cols_minus_1 %}{% if r == c %}1{% else %}0{% endif %}{% else %}matrix.M{{ row_adjusted }}{{ col_adjusted }}{% endif %}{% if c != cols_int or r != rows_int %}, {% endif %}
+              {%- endfor -%}
+              {%- endfor -%}
+          );
+      
+      {% endif %}
+      {%- if file.rows > 2 %}
+      /// <summary>
+      /// Translate matrix by a vector.
+      /// </summary>
+      public static void Translate(ref {{ file.variant_name }} matrix, {{ file.type_code }}Vector{{ rows_minus_1 }} translation)
+      {
+          matrix *= new {{ file.variant_name }}(
+              {%- for r in (zero..rows_minus_1) -%}
+              {%- for c in (zero..cols_minus_1) -%}
+              {% if c == cols_minus_1 and r != rows_minus_1 %}translation.{{ file.vector_axis[r] }}{% else %}{% if r == c %}1{% else %}0{% endif %}{% endif %}{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+              {%- endfor -%}
+              {%- endfor -%}
+          );
+      }
+      /// <summary>
+      /// Scale matrix by a vector.
+      /// </summary>
+      public static void Scale(ref {{ file.variant_name }} matrix, {{ file.type_code }}Vector{{ rows_minus_1 }} scale) =>
+          matrix *= new {{ file.variant_name }}(
+              {%- for r in (zero..rows_minus_1) -%}
+              {%- for c in (zero..cols_minus_1) -%}
+              {% if r == c %}{% if r == rows_minus_1 %}1{% else %}scale.{{ file.vector_axis[r] }}{% endif %}{% else %}0{% endif %}{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+              {%- endfor -%}
+              {%- endfor -%}
+          );
+      
+      {%- if rows_int == 4 %}
+      /// <summary>
+      /// Rotates matrix around the X axis.
+      /// </summary>
+      public static void RotateX(ref {{ file.variant_name }} transform, float angle)
+      {
+          var cos = {{file.math.scalar}}.Cos(angle);
+          var sin = {{file.math.scalar}}.Sin(angle);
+          transform *= new {{ file.variant_name }}(
+              1, 0, 0, 0,
+              0, cos, -sin, 0,
+              0, sin, cos, 0,
+              0, 0, 0, 1
+          );
+      }
+      /// <summary>
+      /// Rotates matrix around the Y axis.
+      /// </summary>
+      public static void RotateY(ref {{ file.variant_name }} transform, float angle)
+      {
+          var cos = {{file.math.scalar}}.Cos(angle);
+          var sin = {{file.math.scalar}}.Sin(angle);
+          transform *= new {{ file.variant_name }}(
+              cos, 0, -sin, 0,
+              0, 1, 0, 0,
+              sin, 0, cos, 0,
+              0, 0, 0, 1
+          );
+      }
+      /// <summary>
+      /// Rotates matrix around the Z axis.
+      /// </summary>
+      public static void RotateZ(ref {{ file.variant_name }} transform, float angle)
+      {
+          var cos = {{file.math.scalar}}.Cos(angle);
+          var sin = {{file.math.scalar}}.Sin(angle);
+          transform *= new {{ file.variant_name }}(
+              cos, -sin, 0, 0,
+              sin, cos, 0, 0,
+              0, 0, 1, 0,
+              0, 0, 0, 1
+          );
+      }
+      /// <summary>
+      /// Rotates matrix by quaternion.
+      /// </summary>
+      public static void Rotate(ref {{ file.variant_name }} transform, {{ file.type_code }}Quaternion rotation)
+      {
+          var x2 = rotation.X * rotation.X;
+          var y2 = rotation.Y * rotation.Y;
+          var z2 = rotation.Z * rotation.Z;
+          var d = rotation.W * rotation.W - x2 - y2 - z2;
+        
+          var rxy = 2 * rotation.X * rotation.Y;
+          var rxz = 2 * rotation.X * rotation.Z;
+          var rxw = 2 * rotation.X * rotation.W;
+          var ryz = 2 * rotation.Y * rotation.Z;
+          var ryw = 2 * rotation.Y * rotation.W;
+          var rzw = 2 * rotation.Z * rotation.W;
+        
+          transform *= new {{ file.variant_name }}(
+            d + 2 * x2,	rxy - rzw,	rxz + ryw,	0,
+            rxy + rzw,	d + 2 * y2,	ryz - rxw,	0,
+            rxz - ryw,	ryz + rxw,	d + 2 * z2,	0,
+            0,			0,			0,			1
+          );
+      }
+      {%- elsif file.rows == 3 %}
+      /// <summary>
+      /// Rotates matrix.
+      /// </summary>
+      public static void Rotate(ref {{ file.variant_name }} transform, float angle) 
+      {
+          var cos = {{file.math.scalar}}.Cos(angle);
+          var sin = {{file.math.scalar}}.Sin(angle);
+          transform *= new {{ file.variant_name }}(
+              cos, -sin, 0,
+              sin, cos, 0,
+              0, 0, 1
+          );
+      }
+
+      {% endif %}
+      {% endif %}
+      {% endif %}
+
+      /// <summary>
+      /// Transposes this matrix.
+      /// </summary>
+      public {{file.type_code}}Matrix{{ file.cols }}x{{ file.rows }} Transpose => new(
+          {%- for c in (zero..cols_minus_1) -%}
+          {%- for r in (zero..rows_minus_1) -%}
+          M{{ r }}{{ c }}{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+      );
+
+      /// <summary>
+      /// Returns a string representation of the matrix.
+      /// </summary>
+      public override string ToString() {
+          return $"
+              {%- for r in (zero..rows_minus_1) -%}
+              | {%- for c in (zero..cols_minus_1) -%}
+                {M{{ r }}{{ c }}:f4}{% if c != cols_minus_1 %}, {% endif %}
+                {%- endfor -%}
+              |\n
+              {%- endfor -%}
+          ";
+      }
+      /// <summary>
+      /// Returns matrix as ReadOnlySpan.
+      /// </summary>
+      public static implicit operator ReadOnlySpan<{{ file.type }}>({{ file.variant_name }} matrix) => new[] {
+          {%- for r in (zero..rows_minus_1) -%}
+          {%- for c in (zero..cols_minus_1) -%}
+          matrix.M{{ r }}{{ c }}{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+      };
+      
+      /// <summary>
+      /// Adds two matrices.
+      /// </summary>
+      public static {{ file.variant_name }} operator +({{ file.variant_name }} a, {{ file.variant_name }} b) => new (
+          {%- for r in (zero..rows_minus_1) -%}
+          {%- for c in (zero..cols_minus_1) -%}
+          a.M{{ r }}{{ c }} + b.M{{ r }}{{ c }}{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+      );
+      /// <summary>
+      /// Subtracts two matrices.
+      /// </summary>
+      public static {{ file.variant_name }} operator -({{ file.variant_name }} a, {{ file.variant_name }} b) => new(
+          {%- for r in (zero..rows_minus_1) -%}
+          {%- for c in (zero..cols_minus_1) -%}
+          a.M{{ r }}{{ c }} - b.M{{ r }}{{ c }}{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+      );
+      /// <summary>
+      /// Multiplies matrix by a scalar.
+      /// </summary>
+      public static {{ file.variant_name }} operator *({{ file.variant_name }} matrix, {{ file.type }} scalar) => new(
+          {%- for r in (zero..rows_minus_1) -%}
+          {%- for c in (zero..cols_minus_1) -%}
+          matrix.M{{ r }}{{ c }} * scalar{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+      );
+      /// <summary>
+      /// Multiplies matrix by a scalar.
+      /// </summary>
+      public static {{ file.variant_name }} operator *({{ file.type }} scalar, {{ file.variant_name }} matrix) => new(
+          {%- for r in (zero..rows_minus_1) -%}
+          {%- for c in (zero..cols_minus_1) -%}
+          matrix.M{{ r }}{{ c }} * scalar{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+      );
+      /// <summary>
+      /// Divides matrix by a scalar.
+      /// </summary>
+      public static {{ file.variant_name }} operator /({{ file.variant_name }} matrix, {{ file.type }} scalar) => new(
+          {%- for r in (zero..rows_minus_1) -%}
+          {%- for c in (zero..cols_minus_1) -%}
+          matrix.M{{ r }}{{ c }} / scalar{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+      );
+      /// <summary>
+      /// Divides scalar by a matrix.
+      /// </summary>
+      public static {{ file.variant_name }} operator /({{ file.type }} scalar, {{ file.variant_name }} matrix) => new(
+          {%- for r in (zero..rows_minus_1) -%}
+          {%- for c in (zero..cols_minus_1) -%}
+          scalar / matrix.M{{ r }}{{ c }}{% if c != cols_minus_1 or r != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+      );
+      /// <summary>
+      /// Multiplies matrix by vector.
+      /// </summary>
+      public static {{ file.type_code }}Vector{{ file.rows }} operator *({{ file.variant_name }} matrix, {{ file.type_code }}Vector{{ file.cols }} vector) => new(
+          {%- for r in (zero..rows_minus_1) -%}
+          {%- for c in (zero..cols_minus_1) -%}
+          matrix.M{{ r }}{{ c }} * vector.{{ file.vector_axis[c] }}{% if c != cols_minus_1 %} + {% endif %}
+          {%- endfor -%} {% if r != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+      );
+      /// <summary>
+      /// Multiplies vector by matrix.
+      /// </summary>
+      public static {{ file.type_code }}Vector{{ file.cols }} operator *({{ file.type_code }}Vector{{ file.rows }} vector, {{ file.variant_name }} matrix) => new(
+          {%- for c in (zero..cols_minus_1) -%}
+          {%- for r in (zero..rows_minus_1) -%}
+          vector.{{ file.vector_axis[r] }} * matrix.M{{ r }}{{ c }}{% if r != rows_minus_1 %} + {% endif %}
+          {%- endfor -%} {% if c != cols_minus_1 %}, {% endif %}
+          {%- endfor -%}
+      );
+      {%- for r in (2..rows_int) %}
+      /// <summary>
+      /// Multiplies a {{ file.variant_name }} by a {{ file.type_code }}Matrix{{ file.cols }}x{{ r }}.
+      /// </summary>
+      public static {{ file.type_code }}Matrix{{ file.rows }}x{{ r }} operator *({{ file.variant_name }} a, {{ file.type_code }}Matrix{{ file.cols }}x{{ r }} b) => new(
+          {%- for i in (zero..rows_minus_1) -%}
+          {%- for j in (0..(r | minus: 1)) -%}
+          {%- for k in (zero..cols_minus_1) -%}
+          a.M{{ i }}{{ k }} * b.M{{ k }}{{ j }}{% if k != cols_minus_1 %} + {% endif %}
+          {%- endfor -%}
+          {% if j != (r | minus: 1) or i != rows_minus_1 %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}    
+      );
+      {%- endfor -%}
+      {%- if cols_minus_1 >= 2 %}
+      {%- for c in (2..cols_minus_1) %}
+      /// <summary>
+      /// Multiplies a {{ file.type_code }}Matrix{{ c }}x{{ file.rows }} by a {{ file.variant_name }}.
+      /// </summary>
+      public static {{ file.type_code }}Matrix{{ c }}x{{ file.cols }} operator *({{ file.type_code }}Matrix{{ c }}x{{ file.rows }} a, {{ file.variant_name }} b) => new(
+          {%- for i in (0..(c | minus: 1)) -%}
+          {%- for j in (zero..cols_minus_1) -%}
+          {%- for k in (zero..rows_minus_1) -%}
+          a.M{{ i }}{{ k }} * b.M{{ k }}{{ j }}{% if k != rows_minus_1 %} + {% endif %}
+          {%- endfor -%}
+          {% if j != cols_minus_1 or i != (c | minus: 1) %}, {% endif %}
+          {%- endfor -%}
+          {%- endfor -%}
+      );
+      {%- endfor %}
+      {% endif %}
+}
+
+
+
+
+
+

@@ -43,8 +43,8 @@ public struct LBox2
       }
       public LBox2(long minX,long minY,long maxX,long maxY)
       {
-          Min = new LVector2(minX, minY);
-          Max = new LVector2(maxX, maxY);
+          Min = new LVector2(minX,minY);
+          Max = new LVector2(maxX,maxY);
       }
       public LBox2(LBox2 original) : this(original.Min, original.Max) { }
     
@@ -76,9 +76,9 @@ public struct LBox2
           return System.Math.Sqrt(u.LengthSquared + v.LengthSquared);
       }
   
-      public bool ContainsInclusive(LVector2 point) => point.X >= Min.X && point.X <= Max.X && point.Y >= Min.Y && point.Y <= Max.Y;
+      public bool ContainsInclusive(LVector2 point) => point.X >= Min.X && point.X <= Max.X  && point.Y >= Min.Y && point.Y <= Max.Y ;
 
-      public bool ContainsExclusive(LVector2 point) => point.X > Min.X && point.X < Max.X && point.Y > Min.Y && point.Y < Max.Y;
+      public bool ContainsExclusive(LVector2 point) => point.X > Min.X && point.X < Max.X  && point.Y > Min.Y && point.Y < Max.Y ;
       public bool ContainsInclusive(LBox2 point) => ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
       public bool ContainsExclusive(LBox2 point) => ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
       

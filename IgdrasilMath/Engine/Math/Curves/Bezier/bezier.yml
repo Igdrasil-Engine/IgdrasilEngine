@@ -38,8 +38,8 @@ variants:
     using:
       - IgdrasilEngine.Engine.Math.Vectors
 
-  # WARNING: inline "template" is deprecated; use "template_file" instead.
-  template_file: bezier.sbncs
+# WARNING: inline "template" is deprecated; use "template_file" instead.
+template_file: bezier.sbncs
 
 template: |
   {% for u in using %}

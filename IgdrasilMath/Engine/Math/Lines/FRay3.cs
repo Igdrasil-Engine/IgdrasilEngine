@@ -7,11 +7,11 @@ using IgdrasilEngine.Engine.Attributes;
 
 using IgdrasilEngine.Engine.Math.Vectors;
 
-
+  
 namespace IgdrasilEngine.Engine.Math.Lines;
-
+  
 /// <summary>
-/// Represents a D ray defined by an origin point, direction, and length.
+/// Represents a 3D ray defined by an origin point, direction, and length.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 public struct FRay3 

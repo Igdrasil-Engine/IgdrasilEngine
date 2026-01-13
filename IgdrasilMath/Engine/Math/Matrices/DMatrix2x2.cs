@@ -8,8 +8,7 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 
-namespace IgdrasilEngine.Engine.Math.Matrices;
-/// <summary>
+namespace IgdrasilEngine.Engine.Math.Matrices;/// <summary>
 /// Represents a 2x2 matrix of double values.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
@@ -54,7 +53,6 @@ public struct DMatrix2x2
           M10 = other.M10;
           M11 = other.M11;
       }
-      
       /// <summary>
       /// Identity matrix.
       /// </summary>
@@ -72,8 +70,7 @@ public struct DMatrix2x2
       /// Inverse of the matrix.
       /// </summary>
       public DMatrix2x2 Inverse {
-          get {
-              var det = Determinant;
+          get {var det = Determinant;
               if (det == 0)
                   throw new InvalidOperationException("Matrix is not invertible.");
               return new DMatrix2x2(
@@ -88,13 +85,11 @@ public struct DMatrix2x2
       public static void Scale(ref DMatrix2x2 matrix, double scale) {
           matrix *= new DMatrix2x2(scale, 0, 0, 1);
       }
-      
       /// <summary> 
       /// Expands matrix to 2x2 by inserting axis for homogeneous coordinates.
       /// </summary>
-      public static DMatrix3x3 Expand(DMatrix2x2 matrix) {
-          return new DMatrix3x3(matrix.M00, 0, matrix.M01, 0, 1, 0, matrix.M10, 0, matrix.M11);
-      }
+      public static DMatrix3x3 Expand(DMatrix2x2 matrix) =>
+          new DMatrix3x3(matrix.M00, 0, matrix.M01, 0, 1, 0, matrix.M10, 0, matrix.M11);
       
       
       
@@ -147,9 +142,14 @@ public struct DMatrix2x2
       /// Multiplies vector by matrix.
       /// </summary>
       public static DVector2 operator *(DVector2 vector, DMatrix2x2 matrix) => new(vector.X * matrix.M00 + vector.Y * matrix.M10, vector.X * matrix.M01 + vector.Y * matrix.M11);
-      
       /// <summary>
       /// Multiplies a DMatrix2x2 by a DMatrix2x2.
       /// </summary>
       public static DMatrix2x2 operator *(DMatrix2x2 a, DMatrix2x2 b) => new(a.M00 * b.M00 + a.M01 * b.M10, a.M00 * b.M01 + a.M01 * b.M11, a.M10 * b.M00 + a.M11 * b.M10, a.M10 * b.M01 + a.M11 * b.M11);
 }
+
+
+
+
+
+

@@ -1,0 +1,73 @@
+{% for u in file.using %}
+using {{ u }};
+{% endfor %}
+
+namespace {{ file.namespace }};
+
+/// <summary>
+/// Catmull-Rom spline curve implementation for {{ file.type }}.
+/// </summary>
+public class {{ file.variant_name }} : Curve<{{ file.type }}, {{ file.variant_name }}.Point, {{ file.time_type }}> {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct.
+    /// </summary>
+    public {{ file.variant_name }}()
+    {
+    }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct with control points.
+    /// </summary>
+    public {{ file.variant_name }}(IEnumerable<Point> points) : base(points)
+    {
+    }
+    public override {{ file.type }} Compute({{ file.time_type }} t)
+    {
+        switch (t)
+        {
+            case < 0:
+            {
+                var point = this[0];
+                var prev = point.Position - point.WeightBack;
+                return {{ file.math }}.Lerp(prev, point.Position, t);
+            }
+            case > 1:
+            {
+                var point = this[Count - 1];
+                var next = point.Position + point.WeightForward;
+                return {{ file.math }}.Lerp(point.Position, next, t - 1);
+            }
+        }
+        var pos = t * (Count - 1);
+        var i = (int)pos;
+        t = pos - i;
+        return Bezier(this[i], this[i + 1], t);
+    }
+
+    private static {{ file.type }} Bezier(Point p0, Point p1, {{ file.time_type }} t)
+    {
+        var p0w = p0.Position + p0.WeightForward;
+        var p1w = p1.Position - p1.WeightBack;
+
+        var l0 = {{ file.math }}.Lerp(p0.Position, p0w, t);
+        var l1 = {{ file.math }}.Lerp(p0w, p1w, t);
+        var l2 = {{ file.math }}.Lerp(p1w, p1.Position, t);
+        var l01 = {{ file.math }}.Lerp(l0, l1, t);
+        var l12 = {{ file.math }}.Lerp(l1, l2, t);
+        return {{ file.math }}.Lerp(l01, l12, t);
+    }
+
+
+    public struct Point
+    {
+        public {{ file.type }} Position;
+        public {{ file.type }} WeightForward;
+        public {{ file.type }} WeightBack;
+
+        public Point({{ file.type }} position, {{ file.type }} weightForward, {{ file.type }} weightBack)
+        {
+            Position = position;
+            WeightForward = weightForward;
+            WeightBack = weightBack;
+        }
+    }
+}

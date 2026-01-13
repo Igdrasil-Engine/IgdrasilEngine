@@ -12,7 +12,6 @@ public class CodegenFolder(
 ) : ICodegen {
     public async Task GenerateCode()
     {
-        codegenLogger.Debug($"Generating code in folder: {path}");
         try
         {
             var pathConfigFile = Path.Combine(path, "params.yml");
@@ -30,6 +29,8 @@ public class CodegenFolder(
             var projectFiles = Directory.GetFiles(path, "*.csproj", SearchOption.TopDirectoryOnly);
             if (projectFiles.Length > 0)
             {
+                
+                codegenLogger.Debug($"Generating code in folder: {path}");
                 moduleParams = new Dictionary<string, object>(moduleParams);
                 var csprojFile = projectFiles[0];
                 ioLogger.Debug($"Found project file at {csprojFile}, loading parameters.");
@@ -51,7 +52,7 @@ public class CodegenFolder(
             var directoryInfo = new DirectoryInfo(path);
             // Process codegen files
             var codegenFiles = directoryInfo.GetFiles("*.*", SearchOption.TopDirectoryOnly)
-                .Where(f => f.Extension.StartsWith(".scriban") || f.Extension.StartsWith(".sbn"));
+                .Where(f => f.Extension.StartsWith(".scriban") || f.Extension.StartsWith(".sbn") || f.Extension.StartsWith(".liquid"));
             tasks.AddRange(codegenFiles.Select(fileInfo =>
                     new CodegenFile(fileInfo.FullName, moduleParams, pathParams, codegenLogger,  ioLogger))
                 .Select(codegenFile => codegenFile.GenerateCode()));

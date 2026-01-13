@@ -25,7 +25,7 @@ public class CodegenFile(
         try
         {
             ioLogger.Info($"Generating code for file: {filepath}");
-            
+
             var templateText = await File.ReadAllTextAsync(filepath);
             var template = Template.Parse(templateText, filepath, ParserOptions, LexerOptions);
             if (template.HasErrors)
@@ -34,8 +34,9 @@ public class CodegenFile(
                 codegenLogger.Error($"Template parsing errors:\n{string.Join("\n", template.Messages)}");
                 return;
             }
+
             var rootVariantName = Path.GetFileNameWithoutExtension(filepath);
-            var configFile = Path.ChangeExtension(rootVariantName, ".yml");
+            var configFile = Path.ChangeExtension(filepath, ".yml");
             if (File.Exists(configFile))
             {
                 ioLogger.Debug($"Found variant configuration file at {configFile}, loading variants.");
@@ -47,6 +48,7 @@ public class CodegenFile(
                     codegenLogger.Error($"Unsupported variant configuration version {version} in file {configFile}.");
                     return;
                 }
+
                 var fileParameters = new Dictionary<string, object>();
                 if (config.TryGetValue("config", out var fileParamsObj) &&
                     fileParamsObj is Dictionary<string, object> fileParams)
@@ -54,10 +56,14 @@ public class CodegenFile(
                     foreach (var (key, value) in fileParams)
                         fileParameters[key] = value;
                 }
+
                 if (!config.TryGetValue("variants", out var variantsObj) ||
                     variantsObj is not Dictionary<string, object> variants)
                 {
-                    await CompileVariant(template, rootVariantName, fileParameters);
+
+                    if (string.IsNullOrEmpty(Path.GetExtension(rootVariantName)))
+                        rootVariantName = Path.ChangeExtension(rootVariantName, ".cs");
+                    await CompileVariant(template, rootVariantName, fileParameters, [rootVariantName]);
                     return;
                 }
 
@@ -67,10 +73,11 @@ public class CodegenFile(
                                      new Dictionary<string, object>();
                     foreach (var (key, value) in fileParameters)
                         parameters[key] = value;
-                    await CompileVariant(template, variantName, parameters);
+                    await CompileVariant(template, variantName, parameters, variants.Keys);
                 }
             }
-            else await CompileVariant(template, rootVariantName, new Dictionary<string, object>());
+            else
+                await CompileVariant(template, rootVariantName, new Dictionary<string, object>(), [rootVariantName]);
         }
         catch (Exception e)
         {
@@ -78,13 +85,14 @@ public class CodegenFile(
         }
     }
 
-    private async Task CompileVariant(Template template, string variantName, Dictionary<string, object> fileParameters)
+    private async Task CompileVariant(Template template, string variantName, Dictionary<string, object> fileParameters, IEnumerable<string> variants)
     {
         fileParameters["variant_name"] = Path.GetFileNameWithoutExtension(variantName);
+        fileParameters["variants"] = variants;
         codegenLogger.Info($"Compiling variant {variantName}...");
         var path = Path.GetDirectoryName(filepath);
         var file = Path.Combine(path ?? string.Empty, variantName);
-        if (string.IsNullOrEmpty(Path.GetExtension(filepath)))
+        if (string.IsNullOrEmpty(Path.GetExtension(file)))
             file = Path.ChangeExtension(file, ".cs");
         var code = await template.RenderAsync(new
         {

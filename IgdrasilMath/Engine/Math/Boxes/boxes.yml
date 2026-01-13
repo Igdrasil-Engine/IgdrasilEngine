@@ -75,8 +75,8 @@ variants:
     math:
       float: System.Math
 
-  # WARNING: inline "template" is deprecated; use "template_file" instead.
-  template_file: boxes.sbncs
+# WARNING: inline "template" is deprecated; use "template_file" instead.
+template_file: boxes.sbncs
 
 template: |
   {% for u in using %}

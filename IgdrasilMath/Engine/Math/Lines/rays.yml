@@ -39,8 +39,8 @@ variants:
     math:
       scalar: System.Math
 
-  # WARNING: inline "template" is deprecated; use "template_file" instead.
-  template_file: rays.sbncs
+# WARNING: inline "template" is deprecated; use "template_file" instead.
+template_file: rays.sbncs
   
 template: |
   {% for u in using %}

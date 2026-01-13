@@ -8,8 +8,7 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 
-namespace IgdrasilEngine.Engine.Math.Matrices;
-/// <summary>
+namespace IgdrasilEngine.Engine.Math.Matrices;/// <summary>
 /// Represents a 3x3 matrix of double values.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
@@ -89,7 +88,6 @@ public struct DMatrix3x3
           M21 = other.M21;
           M22 = other.M22;
       }
-      
       /// <summary>
       /// Identity matrix.
       /// </summary>
@@ -106,7 +104,6 @@ public struct DMatrix3x3
               var c1 = M01 * a1;
               var a2 = new DMatrix2x2(M10, M11, M20, M21).Determinant;
               var c2 = M02 * a2;
-              
               return c0 + c1 + c2;
           }
       }
@@ -114,8 +111,7 @@ public struct DMatrix3x3
       /// Inverse of the matrix.
       /// </summary>
       public DMatrix3x3 Inverse {
-          get {
-              var a00 = new DMatrix2x2(M11, M12, M21, M22).Determinant;
+          get {var a00 = new DMatrix2x2(M11, M12, M21, M22).Determinant;
               var c00 = M00 * a00;
               var a01 = -new DMatrix2x2(M10, M12, M20, M22).Determinant;
               var c01 = M01 * a01;
@@ -143,13 +139,11 @@ public struct DMatrix3x3
       public static void Scale(ref DMatrix3x3 matrix, double scale) {
           matrix *= new DMatrix3x3(scale, 0, 0, 0, scale, 0, 0, 0, 1);
       }
-      
       /// <summary> 
       /// Expands matrix to 3x3 by inserting axis for homogeneous coordinates.
       /// </summary>
-      public static DMatrix4x4 Expand(DMatrix3x3 matrix) {
-          return new DMatrix4x4(matrix.M00, matrix.M01, 0, matrix.M02, matrix.M10, matrix.M11, 0, matrix.M12, 0, 0, 1, 0, matrix.M20, matrix.M21, 0, matrix.M22);
-      }
+      public static DMatrix4x4 Expand(DMatrix3x3 matrix) =>
+          new DMatrix4x4(matrix.M00, matrix.M01, 0, matrix.M02, matrix.M10, matrix.M11, 0, matrix.M12, 0, 0, 1, 0, matrix.M20, matrix.M21, 0, matrix.M22);
       
       
       /// <summary>
@@ -162,10 +156,8 @@ public struct DMatrix3x3
       /// <summary>
       /// Scale matrix by a vector.
       /// </summary>
-      public static void Scale(ref DMatrix3x3 matrix, DVector2 scale) {
+      public static void Scale(ref DMatrix3x3 matrix, DVector2 scale) =>
           matrix *= new DMatrix3x3(scale.X, 0, 0, 0, scale.Y, 0, 0, 0, 1);
-      }
-      
       /// <summary>
       /// Rotates matrix.
       /// </summary>
@@ -232,7 +224,6 @@ public struct DMatrix3x3
       /// Multiplies vector by matrix.
       /// </summary>
       public static DVector3 operator *(DVector3 vector, DMatrix3x3 matrix) => new(vector.X * matrix.M00 + vector.Y * matrix.M10 + vector.Z * matrix.M20, vector.X * matrix.M01 + vector.Y * matrix.M11 + vector.Z * matrix.M21, vector.X * matrix.M02 + vector.Y * matrix.M12 + vector.Z * matrix.M22);
-      
       /// <summary>
       /// Multiplies a DMatrix3x3 by a DMatrix3x2.
       /// </summary>
@@ -245,4 +236,11 @@ public struct DMatrix3x3
       /// Multiplies a DMatrix2x3 by a DMatrix3x3.
       /// </summary>
       public static DMatrix2x3 operator *(DMatrix2x3 a, DMatrix3x3 b) => new(a.M00 * b.M00 + a.M01 * b.M10 + a.M02 * b.M20, a.M00 * b.M01 + a.M01 * b.M11 + a.M02 * b.M21, a.M00 * b.M02 + a.M01 * b.M12 + a.M02 * b.M22, a.M10 * b.M00 + a.M11 * b.M10 + a.M12 * b.M20, a.M10 * b.M01 + a.M11 * b.M11 + a.M12 * b.M21, a.M10 * b.M02 + a.M11 * b.M12 + a.M12 * b.M22);
+      
 }
+
+
+
+
+
+

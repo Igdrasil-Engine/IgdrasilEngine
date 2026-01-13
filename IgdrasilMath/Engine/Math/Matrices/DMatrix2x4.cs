@@ -8,8 +8,7 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 
-namespace IgdrasilEngine.Engine.Math.Matrices;
-/// <summary>
+namespace IgdrasilEngine.Engine.Math.Matrices;/// <summary>
 /// Represents a 2x4 matrix of double values.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
@@ -82,7 +81,6 @@ public struct DMatrix2x4
           M12 = other.M12;
           M13 = other.M13;
       }
-      
 
       /// <summary>
       /// Transposes this matrix.
@@ -132,7 +130,6 @@ public struct DMatrix2x4
       /// Multiplies vector by matrix.
       /// </summary>
       public static DVector4 operator *(DVector2 vector, DMatrix2x4 matrix) => new(vector.X * matrix.M00 + vector.Y * matrix.M10, vector.X * matrix.M01 + vector.Y * matrix.M11, vector.X * matrix.M02 + vector.Y * matrix.M12, vector.X * matrix.M03 + vector.Y * matrix.M13);
-      
       /// <summary>
       /// Multiplies a DMatrix2x4 by a DMatrix4x2.
       /// </summary>
@@ -145,4 +142,11 @@ public struct DMatrix2x4
       /// Multiplies a DMatrix3x2 by a DMatrix2x4.
       /// </summary>
       public static DMatrix3x4 operator *(DMatrix3x2 a, DMatrix2x4 b) => new(a.M00 * b.M00 + a.M01 * b.M10, a.M00 * b.M01 + a.M01 * b.M11, a.M00 * b.M02 + a.M01 * b.M12, a.M00 * b.M03 + a.M01 * b.M13, a.M10 * b.M00 + a.M11 * b.M10, a.M10 * b.M01 + a.M11 * b.M11, a.M10 * b.M02 + a.M11 * b.M12, a.M10 * b.M03 + a.M11 * b.M13, a.M20 * b.M00 + a.M21 * b.M10, a.M20 * b.M01 + a.M21 * b.M11, a.M20 * b.M02 + a.M21 * b.M12, a.M20 * b.M03 + a.M21 * b.M13);
+      
 }
+
+
+
+
+
+

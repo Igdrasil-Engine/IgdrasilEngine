@@ -8,8 +8,7 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 
-namespace IgdrasilEngine.Engine.Math.Matrices;
-/// <summary>
+namespace IgdrasilEngine.Engine.Math.Matrices;/// <summary>
 /// Represents a 4x3 matrix of float values.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
@@ -110,7 +109,6 @@ public struct FMatrix4x3
           M31 = other.M31;
           M32 = other.M32;
       }
-      
 
       /// <summary>
       /// Transposes this matrix.
@@ -160,7 +158,6 @@ public struct FMatrix4x3
       /// Multiplies vector by matrix.
       /// </summary>
       public static FVector3 operator *(FVector4 vector, FMatrix4x3 matrix) => new(vector.X * matrix.M00 + vector.Y * matrix.M10 + vector.Z * matrix.M20 + vector.W * matrix.M30, vector.X * matrix.M01 + vector.Y * matrix.M11 + vector.Z * matrix.M21 + vector.W * matrix.M31, vector.X * matrix.M02 + vector.Y * matrix.M12 + vector.Z * matrix.M22 + vector.W * matrix.M32);
-      
       /// <summary>
       /// Multiplies a FMatrix4x3 by a FMatrix3x2.
       /// </summary>
@@ -177,4 +174,11 @@ public struct FMatrix4x3
       /// Multiplies a FMatrix2x4 by a FMatrix4x3.
       /// </summary>
       public static FMatrix2x3 operator *(FMatrix2x4 a, FMatrix4x3 b) => new(a.M00 * b.M00 + a.M01 * b.M10 + a.M02 * b.M20 + a.M03 * b.M30, a.M00 * b.M01 + a.M01 * b.M11 + a.M02 * b.M21 + a.M03 * b.M31, a.M00 * b.M02 + a.M01 * b.M12 + a.M02 * b.M22 + a.M03 * b.M32, a.M10 * b.M00 + a.M11 * b.M10 + a.M12 * b.M20 + a.M13 * b.M30, a.M10 * b.M01 + a.M11 * b.M11 + a.M12 * b.M21 + a.M13 * b.M31, a.M10 * b.M02 + a.M11 * b.M12 + a.M12 * b.M22 + a.M13 * b.M32);
+      
 }
+
+
+
+
+
+

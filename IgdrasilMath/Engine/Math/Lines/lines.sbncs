@@ -1,0 +1,33 @@
+{% for u in file.using %}
+using {{ u }};
+{% endfor %}
+  
+namespace {{ file.namespace }};
+  
+/// <summary>
+/// Represents a {{ dim }}D line defined by start and end points.
+/// </summary>
+[{{ file.attributes | join(", ") }}]
+public struct {{ file.variant_name }} 
+{
+      /// <summary>
+      /// The start point of the line.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ file.type_code }}Vector{{ file.dims }} Start;
+       
+      /// <summary>
+      /// The end point of the line.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ file.type_code }}Vector{{ file.dims }} End;
+  
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct.
+      /// </summary>
+      /// <param name="start">The start point of the line.</param>
+      /// <param name="end">The end point of the line.</param>
+      public {{ file.variant_name }}({{ file.type_code }}Vector{{ file.dims }} start, {{ file.type_code }}Vector{{ file.dims }} end)
+      {
+          Start = start;
+          End = end;
+      }
+}
