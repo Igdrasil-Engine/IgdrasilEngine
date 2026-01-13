@@ -76,11 +76,6 @@ public struct IVector4
           W = other.W;
           
       }
-
-      
-      
-      
-      
       /// <summary>
       /// Initializes a new instance of the <see cref="IVector4"/> struct from a IVector3 by adding W component from parameter.
       /// <param name="other">The IVector3 to convert.</param>
@@ -96,8 +91,6 @@ public struct IVector4
           
           W = w;
       }
-      
-
       /// <summary>
       /// Returns squared length of the vector.
       /// <returns>The squared length of the vector.</returns>
@@ -167,7 +160,7 @@ public struct IVector4
       
 
       public override string ToString() {
-          return $"({X:4f}, {Y:4f}, {Z:4f}, {W:4f})";
+          return $"({X:E4}, {Y:E4}, {Z:E4}, {W:E4})";
       }
       public override bool Equals(object? obj) {
           if (obj is not IVector4 other) return false;

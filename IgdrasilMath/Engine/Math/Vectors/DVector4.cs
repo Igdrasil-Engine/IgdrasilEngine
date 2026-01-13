@@ -76,10 +76,25 @@ public struct DVector4
           W = other.W;
           
       }
-
+      /// <summary>
+      /// Red component of the vector.
+      /// </summary>
+      public double Red => X;
       
+      /// <summary>
+      /// Green component of the vector.
+      /// </summary>
+      public double Green => Y;
       
+      /// <summary>
+      /// Blue component of the vector.
+      /// </summary>
+      public double Blue => Z;
       
+      /// <summary>
+      /// Alpha component of the vector.
+      /// </summary>
+      public double Alpha => W;
       
       /// <summary>
       /// Initializes a new instance of the <see cref="DVector4"/> struct from a DVector3 by adding W component from parameter.
@@ -96,8 +111,6 @@ public struct DVector4
           
           W = w;
       }
-      
-
       /// <summary>
       /// Returns squared length of the vector.
       /// <returns>The squared length of the vector.</returns>
@@ -167,7 +180,7 @@ public struct DVector4
       
 
       public override string ToString() {
-          return $"({X:4f}, {Y:4f}, {Z:4f}, {W:4f})";
+          return $"({X:E4}, {Y:E4}, {Z:E4}, {W:E4})";
       }
       public override bool Equals(object? obj) {
           if (obj is not DVector4 other) return false;

@@ -8,6 +8,7 @@ using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.IO.Assets;
+using IgdrasilEngine.Engine.Loaders;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Compression;
 using IgdrasilEngine.Engine.Utils.Structures;

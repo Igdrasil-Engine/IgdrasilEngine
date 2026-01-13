@@ -47,7 +47,7 @@ public static class SceneManager
                 var viewport = state.Viewport;
                 if (viewport == null) return;
                 state.Texture?.Bind();
-                viewport.Transform = transform;
+                viewport.Transform = transform.ToMatrix();
                 viewport.StartRender();
                 scene.Render(viewport, delta);
             }

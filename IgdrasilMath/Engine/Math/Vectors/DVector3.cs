@@ -65,8 +65,20 @@ public struct DVector3
           Z = other.Z;
           
       }
-
+      /// <summary>
+      /// Red component of the vector.
+      /// </summary>
+      public double Red => X;
       
+      /// <summary>
+      /// Green component of the vector.
+      /// </summary>
+      public double Green => Y;
+      
+      /// <summary>
+      /// Blue component of the vector.
+      /// </summary>
+      public double Blue => Z;
       
       /// <summary>
       /// Initializes a new instance of the <see cref="DVector3"/> struct from a DVector4 by dropping extra components.
@@ -82,8 +94,6 @@ public struct DVector3
           
       }
       
-      
-      
       /// <summary>
       /// Initializes a new instance of the <see cref="DVector3"/> struct from a DVector2 by adding Z component from parameter.
       /// <param name="other">The DVector2 to convert.</param>
@@ -97,8 +107,6 @@ public struct DVector3
           
           Z = z;
       }
-      
-
       /// <summary>
       /// Returns squared length of the vector.
       /// <returns>The squared length of the vector.</returns>
@@ -157,7 +165,7 @@ public struct DVector3
       
 
       public override string ToString() {
-          return $"({X:4f}, {Y:4f}, {Z:4f})";
+          return $"({X:E4}, {Y:E4}, {Z:E4})";
       }
       public override bool Equals(object? obj) {
           if (obj is not DVector3 other) return false;

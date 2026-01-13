@@ -208,15 +208,15 @@ var engine = new PathTracingEngine([
     Samples = 1024 * 4,
     Exposure = 3 * 5
 };
-Matrix4x4.Translate(ref engine.CameraTransform, Vector3.Back * 5);
+FMatrix4x4.Translate(ref engine.CameraTransform, FVector3.Backward * 5);
 var scene = new RenderScene();
-scene.MarkAsLight(scene.AddGeometry(GeometryShape.Sphere, 0,  0,0, new Matrix4x4(
+scene.MarkAsLight(scene.AddGeometry(GeometryShape.Sphere, 0,  0,0, new FMatrix4x4(
     1,  0,  0,  1,
     0,  1,  0,  3,
     0,  0,  1, -2,
     0,  0,  0,  1
 ), "Light"));
-scene.AddGeometry(GeometryShape.Sphere, 1, 0,4, new Matrix4x4(
+scene.AddGeometry(GeometryShape.Sphere, 1, 0,4, new FMatrix4x4(
     1f,     0,      0,     .5f,
     0,      1f,     0,     .5f,
     0,      0,      1f,    0,

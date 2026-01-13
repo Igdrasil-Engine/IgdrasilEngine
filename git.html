@@ -1,0 +1,2413 @@
+<meta charset="UTF-8">
+<style type="text/css">
+        @font-face {
+            font-family: "Atlassian Icons";
+            src: url(http://aui-cdn.atlassian.com/aui-adg/5.9.6/css/fonts/atlassian-icons.eot);
+            src: url(http://aui-cdn.atlassian.com/aui-adg/5.9.6/css/fonts/atlassian-icons.eot?#iefix) format("embedded-opentype"), url(http://aui-cdn.atlassian.com/aui-adg/5.9.6/css/fonts/atlassian-icons.woff) format("woff"), url(http://aui-cdn.atlassian.com/aui-adg/5.9.6/css/fonts/atlassian-icons.ttf) format("truetype"), url(http://aui-cdn.atlassian.com/aui-adg/5.9.6/css/fonts/atlassian-icons.svg#atlassian-icons) format("svg");
+            font-weight: normal;
+            font-style: normal;
+        }
+        #bit-booster-tbl, #bit-booster-tbl * { line-height: 1.0; font-family: monospace; border-spacing: 0; margin:0; border: 0; padding: 0; font-size: 16px;}
+        #bit-booster-tbl span.icon { font-family: "Atlassian Icons"; font-size: 16px; padding-left: 2px; }
+        #bit-booster-tbl td.d { font-style: italic; color: darkgray; padding-left: 0.7em; white-space: nowrap; }
+        #bit-booster-tbl td.commit { padding: 4px 1px; }
+</style>
+<!-- http://bit-booster.com/graph.html  DATA WAS:
+5756c2198c37cdbad084282307705e518a6deaea|4062c49c4ba25b1b961f13ea82ebb604e1cecdf3| 2025-07-25 00:24:10 +0300 Alexander - (v0.9.0) Beta
+4062c49c4ba25b1b961f13ea82ebb604e1cecdf3|d210ab5fdfd9c37ac0fead38315d3512a09e5649| 2025-05-24 15:34:24 +0300 Alexander - (v0.9.0) Fixes
+d210ab5fdfd9c37ac0fead38315d3512a09e5649|2b643d5a7f2a1543a993f50ce14b66a00053f5ab| 2025-05-17 15:38:30 +0300 Alexander - (v0.9.0) Better Logging, Audio Fixes and Other
+2b643d5a7f2a1543a993f50ce14b66a00053f5ab|4530bcb55a8cd5ca7cb1c1d1cf4f71101d96e615| 2025-05-17 02:22:44 +0300 Alexander - (v0.9.0) Dev
+4530bcb55a8cd5ca7cb1c1d1cf4f71101d96e615|7939e6f95707aa3b513f6ae29996fd238e8a819e| 2025-05-16 13:36:01 +0300 Alexander - (v0.9.0) Dev Test
+7939e6f95707aa3b513f6ae29996fd238e8a819e|2be4b9ab999e000a0fde0581053a5c9c7dcfe848| 2025-05-12 02:42:50 +0300 Alexander - (v0.9.0) LFS
+2be4b9ab999e000a0fde0581053a5c9c7dcfe848|dbeffd3e9d29734eefafba73d581cd48caf582c4| 2025-05-12 02:42:35 +0300 Alexander - (v0.9.0) Fix
+dbeffd3e9d29734eefafba73d581cd48caf582c4|85a4bedbd951db169a8d09e5aea45d19ae86b2ab| 2025-05-12 02:40:24 +0300 Alexander - (v0.9.0) Fixes + Audio
+85a4bedbd951db169a8d09e5aea45d19ae86b2ab|814bbffd9edf345373cef2703bfce9cde8ddcce5| 2025-05-09 22:51:28 +0300 Alexander - (v0.9.0) Path Tracer Completed
+814bbffd9edf345373cef2703bfce9cde8ddcce5|e60e13f719dabea7212d43f6b32ca5dfb3c5cd2f| 2025-05-09 20:53:23 +0300 Alexander - (v0.9.0) Path Tracing + Fixes
+e60e13f719dabea7212d43f6b32ca5dfb3c5cd2f|3c53f5fc3cd2f5c813823e1064ae360bc50c7bef| 2025-05-01 18:44:19 +0300 Alexander - (v0.9.0) Flac WIP
+3c53f5fc3cd2f5c813823e1064ae360bc50c7bef|1e45da3bc5c2798629f68e010511a44ca9715709| 2025-04-30 22:05:11 +0300 Alexander - (v0.9.0) Fixes
+1e45da3bc5c2798629f68e010511a44ca9715709|79e37a5a2e1aed9c3679c2b0c8b713d4e5d58cb1| 2025-04-28 23:57:28 +0300 Alexander - (v0.9.0) Task Manager Wait Fix
+79e37a5a2e1aed9c3679c2b0c8b713d4e5d58cb1|243717228f18f229635c791fab41f9a76b9ecc1a| 2025-04-28 23:50:52 +0300 Alexander - (v0.9.0) Cleanup
+243717228f18f229635c791fab41f9a76b9ecc1a|93607e41a4920e7348d3a62a34cf5ece04a40ad1| 2025-04-28 23:49:13 +0300 Alexander - (v0.9.0) Better Task Manager
+93607e41a4920e7348d3a62a34cf5ece04a40ad1|c17a5a46f4113a656db1e86384702e871c8ac868| 2025-04-28 23:10:44 +0300 Alexander - (v0.9.0) Render Pipeline Adapted For 3D
+c17a5a46f4113a656db1e86384702e871c8ac868|83cb7fca7870ab76f60f3bc311b18b450e632ab2| 2025-04-27 01:59:42 +0300 Alexander - (v0.9.0) - Static Stream Cryptography - Assembly Packing
+83cb7fca7870ab76f60f3bc311b18b450e632ab2|a6589fdda569051a81a0aa3064b6777ef7a39ab7| 2025-04-27 01:48:49 +0300 Alexander - (v0.9.0) Assembly Packing
+a6589fdda569051a81a0aa3064b6777ef7a39ab7|66a87863b09d6de1700ab84bf845d72f47f18b55| 2025-04-27 01:46:13 +0300 Alexander - (v0.9.0) Static Stream Compression Support
+66a87863b09d6de1700ab84bf845d72f47f18b55|72e63adf3c0401586356852c783d4bdc3a3e442a| 2025-04-27 00:57:51 +0300 Alexander - (v0.9.0) Some Changes
+72e63adf3c0401586356852c783d4bdc3a3e442a|af641aa99298d8c2446ca376b710276597315a5e| 2025-04-25 17:54:45 +0300 Alexander - (v0.9.0) Fixes
+af641aa99298d8c2446ca376b710276597315a5e|0c4372ddac141e3f668dbe91f0bb5a13b3c92600| 2025-04-25 17:53:16 +0300 Alexander - (v0.9.0) Scripting Engines And More
+0c4372ddac141e3f668dbe91f0bb5a13b3c92600|cb777704e049ff6bf8532f38a00097ea4d41e403| 2025-03-31 02:08:05 +0300 Alexander - (v0.9.0) Camera Fix
+cb777704e049ff6bf8532f38a00097ea4d41e403|4d9c3d10275dc53ddcd4a9a402ec0cb73e4c7440| 2025-03-31 02:04:24 +0300 Alexander - (v0.9.0) Cleanup
+231c03ec2beb4d0f65ce55aa4295b7fbbb1dfb33|74fc692868615a0c97d60aeec091f35bad56d228 4d9c3d10275dc53ddcd4a9a402ec0cb73e4c7440| 2025-03-31 01:52:24 +0300 Alexander - (v0.9.0) Merge branch 'Dev'
+4d9c3d10275dc53ddcd4a9a402ec0cb73e4c7440|59190d485e767c271ef5a8beb2ca721d167bce56| 2025-03-31 01:52:03 +0300 Alexander - (v0.9.0) Cleanup
+59190d485e767c271ef5a8beb2ca721d167bce56|d81818ad13a1c5cd1ae648c569a4c271c9cf6106| 2025-03-31 01:47:07 +0300 Alexander - (v0.8.7) Version Fixes
+d81818ad13a1c5cd1ae648c569a4c271c9cf6106|f992cff2ee8b50975fa83363d657aa83507fd86a| 2025-03-31 01:43:12 +0300 Alexander - (v0.8.7) Engine kostyli edition + Logging
+f992cff2ee8b50975fa83363d657aa83507fd86a|1029269f2b241be350755a24c1c6745cbe9d81a4| 2025-03-31 00:52:41 +0300 Alexander - (v0.8.7) Logging + Fixes
+1029269f2b241be350755a24c1c6745cbe9d81a4|7030e15aad987c89043acc11d08132f74efee4bd| 2025-03-23 20:24:51 +0300 Alexander - (v0.8.7) Modular Engine
+74fc692868615a0c97d60aeec091f35bad56d228|c186c3f6748d6786cce05067f384b0670dcf26b7 7030e15aad987c89043acc11d08132f74efee4bd| 2025-02-11 01:12:27 +0300 Alexander Izmailov - (v0.8.7) Merge pull request #33 from Igdrasil-Engine/Dev
+7030e15aad987c89043acc11d08132f74efee4bd|e89b2379470c26bdaac6e8dd33f5099dfe8765e8 c186c3f6748d6786cce05067f384b0670dcf26b7| 2025-02-11 01:09:35 +0300 Alexander - (v0.8.7) Merge remote-tracking branch 'https-origin/master' into Dev
+e89b2379470c26bdaac6e8dd33f5099dfe8765e8|ec35018b42554b3fcc19edf58ee338e141c13b38| 2025-02-11 01:09:05 +0300 Alexander - (v0.8.7) Checkpoint
+ec35018b42554b3fcc19edf58ee338e141c13b38|54ed7fc3e5bca45ced66941b20f6dc8bf908da04| 2025-01-27 21:37:47 +0300 Alexander - (v0.8.5) UI WIP
+54ed7fc3e5bca45ced66941b20f6dc8bf908da04|2930eb1d7e659f5266379e2164bbcb96a57b20a7| 2025-01-16 23:02:26 +0300 Alexander - (v0.8.5) Issue Bot
+2930eb1d7e659f5266379e2164bbcb96a57b20a7|9e01b87b37b9cac8c81e883e2ffc7ed6978484f0| 2025-01-13 14:35:39 +0300 Alexander - (v0.8.5) Fixes
+9e01b87b37b9cac8c81e883e2ffc7ed6978484f0|246b4d14d91dec10073587de9a8e155b4a2499fa| 2025-01-09 01:13:43 +0300 Alexander - (v0.8.5) Thumbstick Threshold and Virtual Pointer Minor Changes
+246b4d14d91dec10073587de9a8e155b4a2499fa|6a28a6a3753c640bf4bdb902562bed0a16c9934f| 2025-01-09 00:04:53 +0300 Alexander - (v0.8.5) Fixes
+6a28a6a3753c640bf4bdb902562bed0a16c9934f|886bae1df7812e1fedc02eb9ad042c591f234bbf| 2025-01-07 00:44:17 +0300 Alexander - (v0.8.5) Clean up and fixes
+886bae1df7812e1fedc02eb9ad042c591f234bbf|ecfd2c6e03a1f3b13863d6c55a333138a0442892| 2025-01-06 12:38:12 +0300 Alexander - (v0.8.5) 3D Tilemap
+c186c3f6748d6786cce05067f384b0670dcf26b7|7bc2d5e3865af3eb4fbb34f945669d6ae4788e1a ecfd2c6e03a1f3b13863d6c55a333138a0442892| 2025-01-06 12:03:30 +0300 Alexander Izmailov - (v0.8.5) Merge pull request #13
+ecfd2c6e03a1f3b13863d6c55a333138a0442892|222b6c87fe0ea228da3af7e67bfaf8b0863ba7d3| 2025-01-06 12:00:02 +0300 Alexander - (v0.8.5) Better cameras, Framebuffers and Fixes
+222b6c87fe0ea228da3af7e67bfaf8b0863ba7d3|c9309ef72e233e92ce5f745a3f048df6e12e32d7| 2025-01-06 00:24:22 +0300 Alexander - (v0.8.1) Fixes
+c9309ef72e233e92ce5f745a3f048df6e12e32d7|310700b400739128c0ef89ed9d004f00d22bb827| 2025-01-06 00:21:11 +0300 Alexander - (v0.8.1) Asset Bundle Format Fixes With Backward Compatability
+310700b400739128c0ef89ed9d004f00d22bb827|f4826b00d0fd98da10813eeb45933cc3a5fc96ec| 2025-01-05 00:15:42 +0300 Alexander - (v0.8.1) Types in Asset Bundle Unlinked in Separate Dictionary Base64 Encoding Of Type Can Deprecate In Future
+f4826b00d0fd98da10813eeb45933cc3a5fc96ec|304d5466faa6c57f4b0d876bf8be6bf2d0ccb355| 2024-12-25 01:27:33 +0300 Alexander - (v0.8.1) Story Graph
+304d5466faa6c57f4b0d876bf8be6bf2d0ccb355|00135f28f76ce1718845c31928424b3b0374b195| 2024-12-25 01:20:53 +0300 Alexander - (v0.8.1) Network Core
+00135f28f76ce1718845c31928424b3b0374b195|3b0bf4a184ac14ac98b645608c1f6756545d7d9f| 2024-12-25 00:59:11 +0300 Alexander - (v0.8.1) Fix
+3b0bf4a184ac14ac98b645608c1f6756545d7d9f|524c6e165660010bfcfc43fe3503bef478fc046b| 2024-12-25 00:57:50 +0300 Alexander - (v0.8.1) Simple Network Module
+524c6e165660010bfcfc43fe3503bef478fc046b|9506e29e42abc5d650b57a51d9dc18589d691acc| 2024-11-28 01:22:12 +0300 Alexander - (v0.8.1) Silk.Net Context Hiding Pass 1
+7bc2d5e3865af3eb4fbb34f945669d6ae4788e1a|a0179a0d94eaeedc202fa100af569b44747e6e73| 2024-11-08 20:00:15 +0300 Alexander Izmailov - (v0.8.1) Delete .github/workflows directory
+a0179a0d94eaeedc202fa100af569b44747e6e73|d0a867c787ff03ca7a4039be2548601163903ec2| 2024-11-08 17:38:34 +0300 Alexander Izmailov - (v0.8.1) Update static.yml
+d0a867c787ff03ca7a4039be2548601163903ec2|80a278010940fa060994a52ca7aa2281b3a9587a| 2024-11-08 15:27:38 +0300 Alexander Izmailov - (v0.8.1) Update static.yml
+80a278010940fa060994a52ca7aa2281b3a9587a|be0bdf36c199ea87bff59b9871ca9298e5364a62| 2024-11-08 15:23:15 +0300 Alexander Izmailov - (v0.8.1) Update static.yml
+be0bdf36c199ea87bff59b9871ca9298e5364a62|f6a6f9981f735be16a0ab17fc431e4f379267e87| 2024-11-08 15:18:32 +0300 Alexander Izmailov - (v0.8.1) Update static.yml
+f6a6f9981f735be16a0ab17fc431e4f379267e87|5586128eb24dd0c4df39f7e9286f3a709dd61985| 2024-11-08 15:14:48 +0300 Alexander Izmailov - (v0.8.1) Create static.yml
+5586128eb24dd0c4df39f7e9286f3a709dd61985|c947d4cfd389a6e200a0802dee45bcfe60d02f87| 2024-11-03 19:31:40 +0300 Alexander Izmailov - (v0.8.1) Update README.md
+c947d4cfd389a6e200a0802dee45bcfe60d02f87|fa2480c190f88ecaf60a63c465757833a7d0fc77| 2024-11-03 19:31:32 +0300 Alexander Izmailov - (v0.8.1) Update README.md
+fa2480c190f88ecaf60a63c465757833a7d0fc77|d922f3c1de26c29d98f8b52607f7a1015729ac0f| 2024-11-03 18:43:38 +0300 Alexander Izmailov - (v0.8.1) Delete .github/workflows directory
+d922f3c1de26c29d98f8b52607f7a1015729ac0f|6798574b821106d4bd820471687b115edd926b9f| 2024-11-03 16:40:22 +0300 Alexander - (v0.8.1) Fix
+6798574b821106d4bd820471687b115edd926b9f|9f73ebe3916a7f3e3a81da14a25467d6c667835a 1eb4f7746947ff3de32e1923433bf32350957fa1| 2024-11-03 16:34:35 +0300 Alexander - (v0.8.1) Merge remote-tracking branch 'https-origin/master'
+1eb4f7746947ff3de32e1923433bf32350957fa1|8dfd21399d5f3ceffd556fd788cda9153a46b4ce| 2024-11-03 16:32:25 +0300 Alexander Izmailov - (v0.8.1) Create jekyll-gh-pages.yml
+9f73ebe3916a7f3e3a81da14a25467d6c667835a|b17b4ba093e9af68bd4eaf81398ecf897be71d23| 2024-11-03 16:29:08 +0300 Alexander - (v0.8.1) Markdown
+8dfd21399d5f3ceffd556fd788cda9153a46b4ce|6daec77534d116440a3fdaf331ecceb62827e715| 2024-11-03 16:25:01 +0300 Alexander Izmailov - (v0.8.1) Delete .github directory
+6daec77534d116440a3fdaf331ecceb62827e715|b17b4ba093e9af68bd4eaf81398ecf897be71d23| 2024-11-03 16:21:25 +0300 Alexander Izmailov - (v0.8.1) Update jekyll-gh-pages.yml
+b17b4ba093e9af68bd4eaf81398ecf897be71d23|18988559981b8764916a9f9c2373a001c4a02f4e| 2024-11-03 16:16:00 +0300 Alexander - (v0.8.1) Config
+18988559981b8764916a9f9c2373a001c4a02f4e|486de193a0d5a3263b101989fd218c7b8625a163 9506e29e42abc5d650b57a51d9dc18589d691acc| 2024-11-03 16:08:12 +0300 Alexander - (v0.8.1) Merge branch 'Dev'
+9506e29e42abc5d650b57a51d9dc18589d691acc|46bb2d61cba2f37c1663dfca012c2a44e9631b4a| 2024-11-03 16:07:00 +0300 Alexander - (v0.8.1) Test
+486de193a0d5a3263b101989fd218c7b8625a163|8bbb685678ba29bd5d982ec9f0bc59a0c475b4fc 46bb2d61cba2f37c1663dfca012c2a44e9631b4a| 2024-11-03 15:44:34 +0300 Alexander Izmailov - (v0.8.1) Merge pull request #10 from Alexander1248/Dev
+46bb2d61cba2f37c1663dfca012c2a44e9631b4a|19f1649069126cdfac0f3d3441584ca6826557cc| 2024-11-03 15:43:12 +0300 Alexander - (v0.8.1) pages update
+8bbb685678ba29bd5d982ec9f0bc59a0c475b4fc|40bab623f53ceb0ddf7a91226a244d1c9a632d68| 2024-11-03 15:37:54 +0300 Alexander Izmailov - (v0.8.1) Create jekyll-gh-pages.yml
+40bab623f53ceb0ddf7a91226a244d1c9a632d68|858af19915eb960af4a91d8cb5f2714dfcaecfc7| 2024-11-03 15:28:52 +0300 Alexander Izmailov - (v0.8.1) Update README.md
+858af19915eb960af4a91d8cb5f2714dfcaecfc7|b51f798ce31850a667d625debf5337e1a701c173 19f1649069126cdfac0f3d3441584ca6826557cc| 2024-11-03 15:23:16 +0300 Alexander Izmailov - (v0.8.1) Merge pull request #9 from Alexander1248/Dev
+19f1649069126cdfac0f3d3441584ca6826557cc|ca32cb2546cc31c0dd4d8d6b64c60ea09e81fc3b| 2024-11-03 15:07:05 +0300 Alexander - (v0.8.1) Reformatting
+ca32cb2546cc31c0dd4d8d6b64c60ea09e81fc3b|40663c145ad593a8d90d72355df79261c5cb48c0| 2024-11-03 13:22:11 +0300 Alexander - (v0.8.0) AssetBundleEditor Almost Done (Some Bugs)
+40663c145ad593a8d90d72355df79261c5cb48c0|3fd786e2b681f958b17b8a327bb6a55d20e8972e| 2024-11-02 03:09:27 +0300 Alexander - (v0.7.8) More Simple Asset Bundle/Scene/Localization Table Editor
+3fd786e2b681f958b17b8a327bb6a55d20e8972e|0a4eecbf78beb05623e7367b9083702ab0f3c1ab| 2024-10-29 23:38:10 +0300 Alexander - (v0.7.8) Better Context Menus
+0a4eecbf78beb05623e7367b9083702ab0f3c1ab|16a87d2e8cb6ec4511ed7694223a922c7b19bd43| 2024-10-29 01:31:57 +0300 Alexander - (v0.7.8) Document Based UI System (WIP)
+16a87d2e8cb6ec4511ed7694223a922c7b19bd43|a12dd06f7329a2c147509e6b3fe98b12665ffc4f| 2024-10-29 01:19:46 +0300 Alexander - (v0.7.8) Document Based UI System Fix
+a12dd06f7329a2c147509e6b3fe98b12665ffc4f|7bd49eaa4491e7646e957484850e096ec80d0960| 2024-10-29 00:31:33 +0300 Alexander - (v0.7.8) Document-based UI system
+7bd49eaa4491e7646e957484850e096ec80d0960|ea1fc17b551a26f08c14a572210d1fd5919d5068| 2024-10-25 15:18:56 +0300 Alexander - (v0.7.8) Minor changes + transforms
+ea1fc17b551a26f08c14a572210d1fd5919d5068|40d8dd82a504e69589e059d287a8f9ac34422a81| 2024-10-24 01:33:02 +0300 Alexander - (v0.7.8) Small Fixes
+40d8dd82a504e69589e059d287a8f9ac34422a81|fb3df7212aad4abee8fa8ed26cf15af9e5b2130e| 2024-10-24 00:40:35 +0300 Alexander - (v0.7.8) Small Fixes
+fb3df7212aad4abee8fa8ed26cf15af9e5b2130e|fd805ca1a9bea54fbb4bb9a372a392b63cdc8db2| 2024-10-24 00:27:29 +0300 Alexander - (v0.7.8) Type serialization fix for asset bundles
+fd805ca1a9bea54fbb4bb9a372a392b63cdc8db2|190df692b9ea9a2168c939486a216ea2cd482557| 2024-10-24 00:18:34 +0300 Alexander - (v0.7.5) Better Input System Subscription System (Check UI.Button)
+190df692b9ea9a2168c939486a216ea2cd482557|127043c020e261b76791a721f3feafd48ef62508| 2024-10-23 23:58:14 +0300 Alexander - (v0.7.5) Event Fixes
+127043c020e261b76791a721f3feafd48ef62508|60510a6a7c7d3df4517f763b4925703455b13718| 2024-10-23 23:44:32 +0300 Alexander - (v0.7.5) Event System
+60510a6a7c7d3df4517f763b4925703455b13718|1d4e229b0151b780cb089f5f22ae41bfce0f7a87| 2024-10-21 13:28:46 +0300 Alexander - (v0.7.5) .gitignore token fix
+1d4e229b0151b780cb089f5f22ae41bfce0f7a87|9ab765171b98368f529cec9b0e4e0b94c7802a1e| 2024-10-21 13:26:56 +0300 Alexander - (v0.7.5) token gitignore fix
+9ab765171b98368f529cec9b0e4e0b94c7802a1e|961bddaf7b718fc7abcaa3f03e88d356b379339b| 2024-10-21 13:25:47 +0300 Alexander - (v0.7.5) .gitignore fix
+961bddaf7b718fc7abcaa3f03e88d356b379339b|59969840895d26f7c449ad1990c982d95f6301bf| 2024-10-21 13:24:53 +0300 Alexander - (v0.7.5) gitignore upd
+59969840895d26f7c449ad1990c982d95f6301bf|5f4796df5a7e5cf33e09726c83934b9c441f9625| 2024-10-21 13:22:57 +0300 Alexander - (v0.7.5) .gitignore upd
+5f4796df5a7e5cf33e09726c83934b9c441f9625|79ed814cee8a1a2039e0addb63af3c4abb5654a8| 2024-10-21 13:21:47 +0300 Alexander - (v0.7.5) Changes
+79ed814cee8a1a2039e0addb63af3c4abb5654a8|b4bc0ae4b5eef543b0f41431901f96427f91a058| 2024-10-21 13:21:24 +0300 Alexander - (v0.7.5) .gitignore upd
+b4bc0ae4b5eef543b0f41431901f96427f91a058|a727ce9d1e6021c2f861b071bd0daca82d8ef881| 2024-10-21 13:17:22 +0300 Alexander - (v0.7.5) .gitignore update
+a727ce9d1e6021c2f861b071bd0daca82d8ef881|0f8a1d6611136a4ccc6740d43dd13a00eb559f3f| 2024-10-21 13:16:37 +0300 Alexander - (v0.7.5) gitignore update
+0f8a1d6611136a4ccc6740d43dd13a00eb559f3f|31ca9f0c7f885ae49bf42895af9bab93dcf42d73| 2024-10-21 04:04:41 +0300 Alexander - (v0.7.5) Fixex
+31ca9f0c7f885ae49bf42895af9bab93dcf42d73|30a97477df4afd99d096d9192a938f6efa946a96| 2024-10-18 15:18:00 +0300 Alexander - (v0.7.5) Scene Editor Objects
+30a97477df4afd99d096d9192a938f6efa946a96|568d9f232c10e9a6cb04fff44df386acebc847a1| 2024-10-17 00:09:17 +0300 Alexander - (v0.7.5) Engine Logo as Editor Icons
+b51f798ce31850a667d625debf5337e1a701c173|37465e4b9c5b78fd9e844db7ff7c300212e04621 568d9f232c10e9a6cb04fff44df386acebc847a1| 2024-10-16 23:47:06 +0300 Alexander Izmailov - (v0.7.5) Merge pull request #8 from Alexander1248/Dev
+568d9f232c10e9a6cb04fff44df386acebc847a1|c3707b08517430fb6cf050ae58d975893d5dfb2c| 2024-10-16 23:46:05 +0300 Alexander - (v0.7.5) Image resize
+c3707b08517430fb6cf050ae58d975893d5dfb2c|2a6ddf61350138ac0127f78417712bd8496dcf01| 2024-10-16 23:45:16 +0300 Alexander - (v0.7.5) Fix
+37465e4b9c5b78fd9e844db7ff7c300212e04621|87c588dbf935417840a612de7fa28a52a017360f 2a6ddf61350138ac0127f78417712bd8496dcf01| 2024-10-16 23:43:19 +0300 Alexander Izmailov - (v0.7.5) Merge pull request #7
+2a6ddf61350138ac0127f78417712bd8496dcf01|ad98820b169dbc9a893c240e32fc6c1c5515fa57| 2024-10-16 23:42:48 +0300 Alexander - (v0.7.5) Image Fix
+ad98820b169dbc9a893c240e32fc6c1c5515fa57|9c6d6810c9978603ae67a9b9b5c3625634417dde| 2024-10-16 23:40:29 +0300 Alexander - (v0.7.5) Fix
+9c6d6810c9978603ae67a9b9b5c3625634417dde|9b3c776213bd481cd24735f5fadf6e0fa8db05ab| 2024-10-16 23:38:46 +0300 Alexander - (v0.7.5) Fixes
+9b3c776213bd481cd24735f5fadf6e0fa8db05ab|e222794cac03a56e28e9e00226427fdd91ff5a0c| 2024-10-16 23:32:49 +0300 Alexander - (v0.7.5) Readme Edit
+e222794cac03a56e28e9e00226427fdd91ff5a0c|48713e4c623249a2c0bc8acdc30d3dde719ba3dd| 2024-10-16 23:29:32 +0300 Alexander - (v0.7.5) Readme Content
+48713e4c623249a2c0bc8acdc30d3dde719ba3dd|e3c680064247c841a84d99e47e8adc4004160382| 2024-10-16 00:29:12 +0300 Alexander - (v0.7.5) Hex Editor + Scene View part of Scene Editor
+e3c680064247c841a84d99e47e8adc4004160382|cba3b016b12d13037a89a3f4d8e9ac4a64f667a2| 2024-10-15 03:54:08 +0300 Alexander - (v0.7.5) Tabs + Editor Fixes
+cba3b016b12d13037a89a3f4d8e9ac4a64f667a2|2d951d30dc87db1d5a24f279d3fbf07057ac4ca2| 2024-10-14 17:37:18 +0300 Alexander - (v0.7.5) Fixes
+2d951d30dc87db1d5a24f279d3fbf07057ac4ca2|b39a9eb741c63b08cc3af5a9f5ece8da70282a8a| 2024-10-14 15:47:26 +0300 Alexander - (v0.7.5) More Nodes
+b39a9eb741c63b08cc3af5a9f5ece8da70282a8a|d11a7f97969bc31b15f2f784b13a8220c0cc50a4| 2024-10-14 13:04:21 +0300 Alexander - (v0.7.5) Build Exception Handling
+87c588dbf935417840a612de7fa28a52a017360f|b98239a3094dde979b22ee2b29bc33f934f90578 d11a7f97969bc31b15f2f784b13a8220c0cc50a4| 2024-10-14 12:29:02 +0300 Alexander Izmailov - (v0.7.5) Merge pull request #6 from Alexander1248/Dev
+d11a7f97969bc31b15f2f784b13a8220c0cc50a4|027b40c14d1bf94499d5b9b9695d6edd55bc5a7c| 2024-10-14 12:24:35 +0300 Alexander - (v0.7.5) Small Fixes & Changes
+027b40c14d1bf94499d5b9b9695d6edd55bc5a7c|d49bb7502dcf9f4662231f59cec4670c0e78567a| 2024-10-13 01:03:50 +0300 Alexander - (v0.7.0) Engine Bundle Fixes + Editor Fixes
+d49bb7502dcf9f4662231f59cec4670c0e78567a|3d4fcf737817d4c738d1486a67d4032563fb3cdf| 2024-10-12 11:40:55 +0300 Alexander - (v0.7.0) Editor Build Pipeline Tool
+3d4fcf737817d4c738d1486a67d4032563fb3cdf|3bccda8362c0aaab3714f6a3787fc76be7e082cb| 2024-10-07 20:18:27 +0300 Alexander - (v0.7.0) RSA encryption in encryption utils
+b98239a3094dde979b22ee2b29bc33f934f90578|423d343cc4d2fe30abd1db69d64fd076b686e217 3bccda8362c0aaab3714f6a3787fc76be7e082cb| 2024-10-07 14:23:34 +0300 Alexander Izmailov - (v0.7.0) Merge pull request #5 from Alexander1248/Dev
+3bccda8362c0aaab3714f6a3787fc76be7e082cb|f25f74255e29eb229bd6d83cd901802c827ac87b| 2024-10-07 14:22:42 +0300 Alexander - (v0.7.0) Fix
+f25f74255e29eb229bd6d83cd901802c827ac87b|3191587288affec899df338d24c5dd5d39f92bb4| 2024-10-07 14:19:28 +0300 Alexander - (v0.7.0) Fixes
+3191587288affec899df338d24c5dd5d39f92bb4|d734c3f320276ba2a8ee81fad1755dae0d5743a7| 2024-10-07 14:17:52 +0300 Alexander - (v0.7.0) Revert Error
+d734c3f320276ba2a8ee81fad1755dae0d5743a7|b9839f96a4fb59307c19e0e8e1f0cd4f8e27d27e| 2024-10-07 14:10:24 +0300 Alexander - (v0.7.0) Optimizations
+b9839f96a4fb59307c19e0e8e1f0cd4f8e27d27e|3086f5a56bb59b570db606af3f9ca0a86b72a9bd| 2024-10-06 19:58:36 +0300 Alexander - (v0.5.3) Exclude game from engine
+3086f5a56bb59b570db606af3f9ca0a86b72a9bd|11f2068258fc57a98f9a1fcfd9449ab74a770d40| 2024-10-05 21:18:42 +0300 Alexander - (v0.5.3) Fixes
+11f2068258fc57a98f9a1fcfd9449ab74a770d40|6c987ec4a8f89d42b0c0f796163532a0443b8568| 2024-09-27 00:59:31 +0300 Alexander - (v0.5.3) Editor
+6c987ec4a8f89d42b0c0f796163532a0443b8568|571e7261256fac6cc220ee4c86613e03071bd4cf| 2024-09-27 00:58:03 +0300 Alexander - (v0.5.3) Editor
+571e7261256fac6cc220ee4c86613e03071bd4cf|5b21d465a8965ffbc0fc70b417d08849d4e37ead| 2024-09-25 09:13:02 +0300 Alexander - (v0.5.3) Fixes
+5b21d465a8965ffbc0fc70b417d08849d4e37ead|656cbc6f5b792d4d0172597a36fcaa414d95efe2| 2024-09-23 13:35:12 +0300 Alexander - (v0.5.3) Auto Launching System
+656cbc6f5b792d4d0172597a36fcaa414d95efe2|32a15e77a3299b4b3d9631c7142d42f45f417427| 2024-09-21 16:26:51 +0300 Alexander - (v0.5.3) Unit Tests
+32a15e77a3299b4b3d9631c7142d42f45f417427|15a82bd593915644e89883e50e4488e90b8025d1| 2024-09-21 16:26:21 +0300 Alexander - (v0.5.3) Asset Bundle Fixes
+15a82bd593915644e89883e50e4488e90b8025d1|765686aac12a89127e91496d9082d8117eb82a4a| 2024-09-20 15:45:19 +0300 Alexander - (v0.5.3) Merge of Storage with Core
+765686aac12a89127e91496d9082d8117eb82a4a|abbdb6f4dbae1456f1da055cd194228e02a90385| 2024-09-19 21:36:56 +0300 Alexander - (v0.5.1) Fixes
+abbdb6f4dbae1456f1da055cd194228e02a90385|39cfa97717e24b28f4af4af6437b9c5c460aecb2| 2024-09-19 16:43:20 +0300 Alexander - (v0.5.0) Fixes
+39cfa97717e24b28f4af4af6437b9c5c460aecb2|7a255996eac62f4de202d8559c83bd6ac80a14fd 8a4c6759a82978447abd51d041d86f7556e7a869| 2024-09-19 00:47:02 +0300 Alexander - (v0.5.0) Merge remote-tracking branch 'https-origin/Dev' into Dev
+7a255996eac62f4de202d8559c83bd6ac80a14fd|13b02ea7f1d2489c0dbcc555e4ba97230898987b| 2024-09-19 00:46:08 +0300 Alexander - (v0.5.0) Task Delegation Optimizations
+13b02ea7f1d2489c0dbcc555e4ba97230898987b|63c747aa31c48be13365e1a1f0ce6b384856ce64| 2024-09-19 00:01:03 +0300 Alexander - (v0.5.0) Fixes and tile colliders
+8a4c6759a82978447abd51d041d86f7556e7a869|63c747aa31c48be13365e1a1f0ce6b384856ce64 423d343cc4d2fe30abd1db69d64fd076b686e217| 2024-09-18 19:40:53 +0300 Alexander Izmailov - (v0.5.0) Merge pull request #4 from Alexander1248/master
+423d343cc4d2fe30abd1db69d64fd076b686e217|97b7ae01106cf5e94f644fb463045c4b02656629 8b37296b71a095dded7aec76c2f224fd7acf95cc| 2024-09-18 19:39:33 +0300 Alexander Izmailov - (v0.5.0) Merge pull request #3 from Alexander1248/IgdrasilEngine
+8b37296b71a095dded7aec76c2f224fd7acf95cc|305fc2a7b9af31c6598feff2ac5bf69d6a8c276c| 2024-09-18 19:39:11 +0300 Alexander Izmailov - (v0.3.0) Update README.md
+63c747aa31c48be13365e1a1f0ce6b384856ce64|add1e01f266d33c188a63b85ed7781f088929e2d 6e7b51048004abc80119dced00dff25f7ef59393| 2024-09-18 19:38:07 +0300 Alexander - (v0.5.0) Merge remote-tracking branch 'https-origin/Dev' into Dev
+add1e01f266d33c188a63b85ed7781f088929e2d|8922126c3cf68e50f9633e8e86fece539b0ee49f| 2024-09-18 19:37:06 +0300 Alexander - (v0.5.0) Fix
+97b7ae01106cf5e94f644fb463045c4b02656629|0b2871a56ada9cc8486ad166962af72d3931a3a4 6e7b51048004abc80119dced00dff25f7ef59393| 2024-09-18 19:33:56 +0300 Alexander Izmailov - (v0.5.0) Merge pull request #2 from Alexander1248/Dev
+6e7b51048004abc80119dced00dff25f7ef59393|8922126c3cf68e50f9633e8e86fece539b0ee49f 0b2871a56ada9cc8486ad166962af72d3931a3a4| 2024-09-18 19:33:48 +0300 Alexander Izmailov - (v0.5.0) Merge branch 'master' into Dev
+8922126c3cf68e50f9633e8e86fece539b0ee49f|4ea555319b564a022c09669fd80c0028deddc356| 2024-09-18 19:30:47 +0300 Alexander - (v0.5.0) Atlas generation, physics and other
+4ea555319b564a022c09669fd80c0028deddc356|a54509f5f5c6a254b20d9b1d0e935e04e891c845| 2024-09-17 13:11:21 +0300 Alexander - (v0.4.3-dev) Physics Engine WIP
+a54509f5f5c6a254b20d9b1d0e935e04e891c845|9230d5789a7983e3f07edc16b983de53e5b6f454| 2024-09-11 22:08:02 +0300 Alexander - (v0.4.3-dev) Unit Test System
+9230d5789a7983e3f07edc16b983de53e5b6f454|83aa8912ca1c403ee387abcb1af1bc764efe622d| 2024-09-10 18:38:24 +0300 Alexander - (v0.4.3-dev) Some Fixes?
+83aa8912ca1c403ee387abcb1af1bc764efe622d|8c0a73b924522e121258e8ab92171b1106539f43| 2024-09-10 01:02:48 +0300 Alexander - (v0.4.3-dev) UI and Fixes
+8c0a73b924522e121258e8ab92171b1106539f43|ec9e97431d0a99fc87d75061ade112ca9b438284| 2024-09-07 09:45:27 +0300 Alexander - (v0.4.1-alpha) Minor Changes
+ec9e97431d0a99fc87d75061ade112ca9b438284|48dfd097613bc957d711b22ed4e69500780b4101| 2024-09-06 14:53:08 +0300 Alexander - (v0.4.0) Path tracing early version
+48dfd097613bc957d711b22ed4e69500780b4101|f280b2741bdfb302c4c7b18399099f0e1786eb3b| 2024-09-05 08:47:39 +0300 Alexander - (v0.4.0) Compute Shader System
+f280b2741bdfb302c4c7b18399099f0e1786eb3b|d04595875b9328749412b0022c62ae88e1f6fda9| 2024-09-03 19:00:21 +0300 Alexander - (v0.4.0) Testing Script Update
+d04595875b9328749412b0022c62ae88e1f6fda9|fc3235ef7c0e13136c774462dc5445a789f30f3e| 2024-09-03 18:47:02 +0300 Alexander - (v0.4.0) Compression optimization
+fc3235ef7c0e13136c774462dc5445a789f30f3e|d7d9c7efafe31abc8b793d3a63754df35e689129| 2024-09-03 18:12:11 +0300 Alexander - (v0.4.0) Data loss minimization
+d7d9c7efafe31abc8b793d3a63754df35e689129|aa70859c6bd68294cfb42d152b036fb649b74d7f| 2024-09-03 18:03:58 +0300 Alexander - (v0.4.0) Fixes
+aa70859c6bd68294cfb42d152b036fb649b74d7f|63d018478fd137c0c764d3e73c1e46798f958ebd| 2024-09-03 12:52:52 +0300 Alexander - (v0.4.0) Fixes
+63d018478fd137c0c764d3e73c1e46798f958ebd|4f0d2fdb8eb52aaae52830b8ed3e8a01ff1c1eda| 2024-08-22 02:46:16 +0300 Alexander - (v0.4.0) test
+4f0d2fdb8eb52aaae52830b8ed3e8a01ff1c1eda|2d20228d826a76eb5e8a139e80e49246fe307741| 2024-08-21 23:06:22 +0300 Alexander - (v0.4.0) Codec tests
+2d20228d826a76eb5e8a139e80e49246fe307741|7dc55e5bb2d1e11e7b186d3fea48eb08ff1fce6f| 2024-08-21 16:27:50 +0300 Alexander - (v0.4.0) Audio System
+7dc55e5bb2d1e11e7b186d3fea48eb08ff1fce6f|45d780cd7a926a887290d689c3bc0f6a9b6834dc| 2024-08-18 13:22:52 +0300 Alexander - (v0.4.0) Experiments
+45d780cd7a926a887290d689c3bc0f6a9b6834dc|137cbe9c8bff92e8d08adbb032f696b78466e57f| 2024-08-16 12:54:14 +0300 Alexander - (v0.4.0) Fix
+137cbe9c8bff92e8d08adbb032f696b78466e57f|b6cb435b8e5737dc245da31633a8427aba53781a| 2024-08-16 03:19:13 +0300 Alexander - (v0.4.0) Curve DDistribution Approximation For Random Number Generation By Custom Curve
+b6cb435b8e5737dc245da31633a8427aba53781a|408692d723a7c1be41d9e608071a5a7bd82b0187| 2024-08-16 01:28:12 +0300 Alexander - (v0.4.0) Animation Curve
+408692d723a7c1be41d9e608071a5a7bd82b0187|23be0929a396619cdf0e26d3abaca46fab9481e0| 2024-08-14 15:40:15 +0300 Alexander - (v0.4.0) Input System and Task Management Fixes
+23be0929a396619cdf0e26d3abaca46fab9481e0|ed94066392119a5e0a4a43dc5bf77aa9f06955a6| 2024-08-12 16:10:45 +0300 Alexander - (v0.3.0) Task management Fix
+ed94066392119a5e0a4a43dc5bf77aa9f06955a6|305fc2a7b9af31c6598feff2ac5bf69d6a8c276c| 2024-08-11 22:37:22 +0300 Alexander - (v0.3.0) Task Manager as Engine Core (WIP)
+305fc2a7b9af31c6598feff2ac5bf69d6a8c276c|ed67992701b210055014415f1f1ad6f71b8d40db| 2024-08-06 19:54:25 +0300 Alexander - (v0.3.0) Render Pipeline Fixed
+ed67992701b210055014415f1f1ad6f71b8d40db|86ba0917a68857b3c301d06805fda60845cbe9ee| 2024-08-06 18:57:56 +0300 Alexander - () Render pipeline completed and not work. But why?
+86ba0917a68857b3c301d06805fda60845cbe9ee|7222465e4cfd325979717cad1b3eae23318e1c49| 2024-07-10 17:00:51 +0300 Alexander - () Small Fixes
+7222465e4cfd325979717cad1b3eae23318e1c49|d314bb50a48c98d5381f02aa609e9d2f4b8ba823| 2024-06-28 15:28:25 +0300 Alexander - () Math Clonning and RenderState
+d314bb50a48c98d5381f02aa609e9d2f4b8ba823|7e24c2d30cb7ffb70343b5542ac4e33d472e82ba| 2024-06-28 11:52:38 +0300 Alexander - () Materials
+7e24c2d30cb7ffb70343b5542ac4e33d472e82ba|6cb619b1b14668f40d07c1de1aac0db61d8967eb| 2024-06-27 20:56:26 +0300 Alexander - () Shader Loading Pipeline
+6cb619b1b14668f40d07c1de1aac0db61d8967eb|494b783c187be8b44dfbb228af4d201c04f89c2d| 2024-06-27 17:51:48 +0300 Alexander - () Render pipeline fixes
+494b783c187be8b44dfbb228af4d201c04f89c2d|773429febabc882fd1047a3742b1a578484a8e0b| 2024-06-27 15:04:56 +0300 Alexander - () Veldrid is shit without documentation. Now we use Silk.NET
+773429febabc882fd1047a3742b1a578484a8e0b|bc4d4e8246ae607393e66493b5ac617c1ee8c9a3 18521210f93b5f6c7019f00abdda271d0d1e8056| 2024-06-23 21:30:12 +0300 Alexander - () Merge remote-tracking branch 'https-origin/Veldrid' into Veldrid
+bc4d4e8246ae607393e66493b5ac617c1ee8c9a3|f28680d0d44396b4dd808cb6e99e923f4875c63c| 2024-06-23 21:29:58 +0300 Alexander - () Small Changes
+18521210f93b5f6c7019f00abdda271d0d1e8056|ec5667621b098c152fa1d877d1731fd3f33521a1| 2024-06-23 21:29:25 +0300 Alexander Izmailov - () Update LICENSE
+0b2871a56ada9cc8486ad166962af72d3931a3a4|39b5a6555f7b6114f05484c21ed0288142c4a38a| 2024-06-23 21:27:38 +0300 Alexander Izmailov - () Update LICENSE
+ec5667621b098c152fa1d877d1731fd3f33521a1|f28680d0d44396b4dd808cb6e99e923f4875c63c 39b5a6555f7b6114f05484c21ed0288142c4a38a| 2024-06-23 21:27:07 +0300 Alexander Izmailov - () Merge pull request #1 from Alexander1248/master
+39b5a6555f7b6114f05484c21ed0288142c4a38a|1a4922f6229b48d1bd533bfb9c7b0ea9835d23fa| 2024-06-23 21:26:30 +0300 Alexander Izmailov - () Create LICENSE
+f28680d0d44396b4dd808cb6e99e923f4875c63c|0f5597cff5d9d4703904c6d42d7c23b8ff1e8f5b| 2024-06-23 01:44:31 +0300 Alexander - () Serialization marks and fixes
+0f5597cff5d9d4703904c6d42d7c23b8ff1e8f5b|ab06df7d955926940e659e4255449a20c972da0e| 2024-06-23 01:03:24 +0300 Alexander - () Array Reference
+ab06df7d955926940e659e4255449a20c972da0e|87d4ad056ccda3c666cc861444ee5bebf5d28b0b| 2024-06-22 14:30:05 +0300 Alexander - () XML Container Serialization
+87d4ad056ccda3c666cc861444ee5bebf5d28b0b|efa07136a0b7884d8a156912be6c06aa32523c68| 2024-06-22 13:38:26 +0300 Alexander - () Property Serializer
+efa07136a0b7884d8a156912be6c06aa32523c68|1a4922f6229b48d1bd533bfb9c7b0ea9835d23fa| 2024-06-22 12:45:31 +0300 Alexander - () Math and IO
+1a4922f6229b48d1bd533bfb9c7b0ea9835d23fa|d53efb2b3f2a7678c0c73d189ec76cee475d2853 d4337298fb9f21e95ebfc06f4f47d7981bd97f06| 2024-06-12 02:30:21 +0300 Alexander - () Merge branch 'OpenTK'
+d4337298fb9f21e95ebfc06f4f47d7981bd97f06|5fdbce8d043f11b04e9b2cc094427a4f699c8818| 2024-06-12 02:11:59 +0300 Alexander - () Fix
+5fdbce8d043f11b04e9b2cc094427a4f699c8818|a3f2f80f71efedbfb7500a19c76de8b2dd9e07e7| 2024-06-12 02:07:05 +0300 Alexander - () Fixes
+a3f2f80f71efedbfb7500a19c76de8b2dd9e07e7|cc002c5d17a9ba3fc0537fea75c587832e65258a| 2024-05-22 20:48:39 +0300 Alexander - () Container fixes
+d53efb2b3f2a7678c0c73d189ec76cee475d2853|0174fe52a14fa9072973564a5c59985aeeb6eafb| 2024-05-20 23:11:36 +0300 Alexander Izmailov - () Update README.md
+0174fe52a14fa9072973564a5c59985aeeb6eafb|2184370252ef13ac68e5c0d88814210fb5efdc3d| 2024-05-20 23:11:13 +0300 Alexander Izmailov - () Create README.md
+cc002c5d17a9ba3fc0537fea75c587832e65258a|5b8522f0d13fa88a973c760d7fd259a0967dcb60| 2024-05-19 22:43:04 +0300 Alexander - () Data Container Completed
+5b8522f0d13fa88a973c760d7fd259a0967dcb60|06eccaf3dc4563f893899489959546978a97581c| 2024-05-19 15:49:25 +0300 Alexander - () Data container modification
+06eccaf3dc4563f893899489959546978a97581c|e52cc3715b87097515205821b73b255c1e8c85a3| 2024-05-18 21:56:13 +0300 Alexander - () Data Container for long term data storing. Some Modifications correlated with changes in IO System.
+e52cc3715b87097515205821b73b255c1e8c85a3|2bb97dc0eb87ecf67f47a0a0cf268556e03806fb| 2024-05-17 01:38:59 +0300 Alexander - () BVH3D util for potential realtime raytracing render engine
+2bb97dc0eb87ecf67f47a0a0cf268556e03806fb|24f1e1f4ee85d7f90f1cc1f5dc7d070fea877f89| 2024-05-17 01:28:49 +0300 Alexander - () Sandbox
+24f1e1f4ee85d7f90f1cc1f5dc7d070fea877f89|b5e857ac53b0b57864f3262a6520e93ec2543fcd| 2024-05-17 01:28:29 +0300 Alexander - () Fast Search of Transforms by Bounding Volume Hierarchy
+b5e857ac53b0b57864f3262a6520e93ec2543fcd|eabcb35d85e8379ea13c52c787f2b25dfd5041b9| 2024-05-14 00:27:41 +0300 Alexander - () Fixed World-View-Screen transformations
+eabcb35d85e8379ea13c52c787f2b25dfd5041b9|397f76ff209be1a3408b08f4d0530039de675c97| 2024-05-13 23:34:19 +0300 Alexander - () Render Pipeline completed
+397f76ff209be1a3408b08f4d0530039de675c97|27ae9f685486bb394c78f1878a2f8636f0b89876| 2024-05-11 22:30:12 +0300 Alexander - () Structure reconstruction
+27ae9f685486bb394c78f1878a2f8636f0b89876|a460977ce4e48d0e843440103fcdadf17574f903| 2024-05-11 22:13:26 +0300 Alexander - () Object transform pipeline returned back
+a460977ce4e48d0e843440103fcdadf17574f903|67672449efd0d417ee81f55d43243aba3f4f53ef| 2024-05-11 21:33:18 +0300 Alexander - () Transform rewrite
+67672449efd0d417ee81f55d43243aba3f4f53ef|7b45c8bce859d11b56e62f5ce169594f797dcc6e| 2024-05-11 18:40:37 +0300 Alexander - () Work on engine render pipeline
+7b45c8bce859d11b56e62f5ce169594f797dcc6e|6fb7c377f07713a09ba9f2dac9fec1b08e2bd426| 2024-05-11 16:38:17 +0300 Alexander - () !!WIP!! NO CODE BETWEEN OPENGL AND RENDER CORE !!WIP!! Small fixes.
+6fb7c377f07713a09ba9f2dac9fec1b08e2bd426|d41671349738ee565ec3bdfec70e16c0debd56df| 2024-05-11 16:18:58 +0300 Alexander - () !!WIP!! Input and Window rewrited
+d41671349738ee565ec3bdfec70e16c0debd56df|2184370252ef13ac68e5c0d88814210fb5efdc3d| 2024-05-11 15:48:03 +0300 Alexander - () OpenTK version of engine
+2184370252ef13ac68e5c0d88814210fb5efdc3d|1e714102880f546715f877af83945211bf80f1b4| 2024-05-11 15:33:35 +0300 Alexander - () Minor Fixes
+1e714102880f546715f877af83945211bf80f1b4|dffd7a74d4619df7e97935b0c9939d924cb2f1d0| 2024-05-11 01:43:12 +0300 Alexander - () Project re-structuration and small fixes I think in future rewrite SFML core to OpenGL core
+dffd7a74d4619df7e97935b0c9939d924cb2f1d0|ac7ac93e3710d7d6782041332c3f837185254d2e| 2024-05-10 01:55:48 +0300 Alexander - () Better UI and render Search by tag in entity Font buffer Optimized input registrator Started work on Editor GUI
+ac7ac93e3710d7d6782041332c3f837185254d2e|e398d13f2bf9d07f41e6a9cd3cebc80b0a7cc2e4| 2024-05-09 12:14:14 +0300 Alexander - () Z Indexing + Audio Core
+e398d13f2bf9d07f41e6a9cd3cebc80b0a7cc2e4|| 2024-05-08 00:18:00 +0300 Alexander - () Main game pipeline
+
+-->
+<table id="bit-booster-tbl" style="width: 1%;">
+    <tbody>
+        <tr>
+            <td rowspan="99999" style="vertical-align: top;">
+                <svg
+                    xmlns:xlink="http://www.w3.org/1999/xlink" width="84" height="5085.000190734863" text-rendering="optimizeLegibility" style="border: 0px; margin: 0px; padding: 0;" id="bit-booster">
+                    <path d="M24,587.0000076293945C25,613.2500076293945,8,595.7500076293945,9,611.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M24,731.0000076293945C25,757.2500076293945,8,739.7500076293945,9,755.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M9,755.0000076293945C8,781.2500076293945,25,763.7500076293945,24,779.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M24,971.0000686645508C25,997.2500686645508,8,979.7500686645508,9,995.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M24,1451.0000686645508C23,1477.2500686645508,40,1459.7500686645508,39,1475.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#f7786b"></path>
+                    <path d="M39,1547.0000686645508C40,1573.2500686645508,23,1555.7500686645508,24,1571.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#f7786b"></path>
+                    <path d="M24,1595.0000686645508C25,1621.2500686645508,8,1603.7500686645508,9,1619.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M24,1643.0000686645508C25,1669.2500686645508,8,1651.7500686645508,9,1667.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M24,1739.0000686645508C25,1765.2500686645508,8,1747.7500686645508,9,1763.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M24,2386.9999465942383C25,2413.2499465942383,8,2395.7499465942383,9,2410.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M24,2458.9999465942383C25,2485.2499465942383,8,2467.7499465942383,9,2482.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M24,2722.9999465942383C25,2749.2499465942383,8,2731.7499465942383,9,2746.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M24,2842.9999465942383C25,2869.2499465942383,8,2851.7499465942383,9,2866.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M39,3298.9999465942383C40,3325.2499465942383,23,3307.7499465942383,24,3322.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#f7786b"></path>
+                    <path d="M24,2842.9999465942383C23,2869.2499465942383,40,2851.7499465942383,39,2866.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#f7786b"></path>
+                    <path d="M9,3226.9999465942383C8,3253.2499465942383,25,3235.7499465942383,24,3250.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M69,3346.9999465942383C70,3373.2499465942383,8,3355.7499465942383,9,3370.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#98ddde"></path>
+                    <path d="M24,3298.9999465942383C23,3325.2499465942383,70,3307.7499465942383,69,3322.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#98ddde"></path>
+                    <path d="M24,3322.9999465942383C23,3349.2499465942383,55,3331.7499465942383,54,3346.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#fae03c"></path>
+                    <path d="M24,3322.9999465942383C23,3349.2499465942383,40,3331.7499465942383,39,3346.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#f7786b"></path>
+                    <path d="M54,3994.9999465942383C55,4021.2499465942383,8,4003.7499465942383,9,4019.0001907348633" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#fae03c"></path>
+                    <path d="M9,3370.9999465942383C8,3397.2499465942383,25,3379.7499465942383,24,3394.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M39,3418.9999465942383C40,3445.2499465942383,23,3427.7499465942383,24,3442.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#f7786b"></path>
+                    <path d="M24,3442.9999465942383C23,3469.2499465942383,40,3451.7499465942383,39,3466.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#f7786b"></path>
+                    <path d="M24,3442.9999465942383C25,3469.2499465942383,8,3451.7499465942383,9,3466.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M9,4211.000190734863C8,4237.250190734863,25,4219.750190734863,24,4235.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M39,4307.000190734863C40,4333.250190734863,23,4315.750190734863,24,4331.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#f7786b"></path>
+                    <path d="M39,4331.000190734863C40,4357.250190734863,8,4339.750190734863,9,4355.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#f7786b"></path>
+                    <path d="M24,4307.000190734863C23,4333.250190734863,40,4315.750190734863,39,4331.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#f7786b"></path>
+                    <path d="M24,4451.000190734863C25,4477.250190734863,8,4459.750190734863,9,4475.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M9,4475.000190734863C8,4501.250190734863,25,4483.750190734863,24,4499.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M24,4955.000190734863C25,4981.250190734863,8,4963.750190734863,9,4979.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" fill="none" stroke="#79c753"></path>
+                    <path d="M9,5051.000190734863L9,5075.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,5027.000190734863L9,5051.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,5003.000190734863L9,5027.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4979.000190734863L9,5003.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,4955.000190734863L24,4955.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4931.000190734863L24,4955.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4907.000190734863L24,4931.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4883.000190734863L24,4907.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4859.000190734863L24,4883.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4835.000190734863L24,4859.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4811.000190734863L24,4835.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4787.000190734863L24,4811.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4763.000190734863L24,4787.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4739.000190734863L24,4763.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4715.000190734863L24,4739.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4691.000190734863L24,4715.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4667.000190734863L24,4691.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4643.000190734863L24,4667.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4619.000190734863L24,4643.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,4595.000190734863L9,4979.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4571.000190734863L9,4595.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,4547.000190734863L24,4619.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4523.000190734863L24,4547.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,4499.000190734863L24,4523.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,4475.000190734863L9,4571.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,4499.000190734863L24,4499.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,4451.000190734863L9,4475.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4427.000190734863L9,4451.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4403.000190734863L9,4427.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4379.000190734863L9,4403.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4355.000190734863L9,4379.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,4331.000190734863L24,4451.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M39,4331.000190734863L39,4331.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M24,4307.000190734863L24,4331.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M39,4283.000190734863L39,4307.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M24,4259.000190734863L24,4307.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,4235.000190734863L9,4355.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4211.000190734863L9,4235.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,4235.000190734863L24,4259.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,4187.000190734863L9,4211.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4163.000190734863L9,4187.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4139.000190734863L9,4163.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4115.000190734863L9,4139.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4091.0001907348633L9,4115.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4067.0001907348633L9,4091.0001907348633" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4043.0001907348633L9,4067.0001907348633" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,4019.0001907348633L9,4043.0001907348633" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3994.9999465942383L9,4019.0001907348633" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3970.9999465942383L9,3994.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3946.9999465942383L9,3970.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3922.9999465942383L9,3946.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3898.9999465942383L9,3922.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3874.9999465942383L9,3898.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3850.9999465942383L9,3874.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3826.9999465942383L9,3850.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3802.9999465942383L9,3826.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3778.9999465942383L9,3802.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3754.9999465942383L9,3778.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3730.9999465942383L9,3754.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3706.9999465942383L9,3730.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3682.9999465942383L9,3706.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3658.9999465942383L9,3682.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3634.9999465942383L9,3658.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3610.9999465942383L9,3634.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3586.9999465942383L9,3610.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3562.9999465942383L9,3586.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3538.9999465942383L9,3562.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3514.9999465942383L9,3538.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3490.9999465942383L9,3514.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3466.9999465942383L9,3490.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,3442.9999465942383L24,3442.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M39,3466.9999465942383L39,4283.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M39,3418.9999465942383L39,4283.000190734863" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M39,3418.9999465942383L39,3418.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M9,3394.9999465942383L9,3466.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3370.9999465942383L9,3394.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,3394.9999465942383L24,3442.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M54,3346.9999465942383L54,3994.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#fae03c"></path>
+                    <path d="M39,3346.9999465942383L39,3418.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M54,3346.9999465942383L54,3346.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#fae03c"></path>
+                    <path d="M69,3322.9999465942383L69,3346.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#98ddde"></path>
+                    <path d="M24,3298.9999465942383L24,3322.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,3274.9999465942383L9,3370.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3250.9999465942383L9,3274.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3226.9999465942383L9,3250.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,3250.9999465942383L24,3298.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,3202.9999465942383L9,3226.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3178.9999465942383L9,3202.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3154.9999465942383L9,3178.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3130.9999465942383L9,3154.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3106.9999465942383L9,3130.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3082.9999465942383L9,3106.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3058.9999465942383L9,3082.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3034.9999465942383L9,3058.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,3010.9999465942383L9,3034.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2986.9999465942383L9,3010.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2962.9999465942383L9,2986.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2938.9999465942383L9,2962.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2914.9999465942383L9,2938.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2890.9999465942383L9,2914.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2866.9999465942383L9,2890.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M39,2866.9999465942383L39,3298.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M24,2842.9999465942383L24,2842.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,2818.9999465942383L9,2866.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2794.9999465942383L9,2818.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2770.9999465942383L9,2794.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2746.9999465942383L9,2770.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,2722.9999465942383L24,2842.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,2722.9999465942383L24,2722.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,2698.9999465942383L9,2746.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2674.9999465942383L9,2698.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2650.9999465942383L9,2674.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2626.9999465942383L9,2650.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2602.9999465942383L9,2626.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2578.9999465942383L9,2602.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2554.9999465942383L9,2578.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2530.9999465942383L9,2554.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2506.9999465942383L9,2530.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2482.9999465942383L9,2506.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,2458.9999465942383L24,2722.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,2458.9999465942383L24,2458.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,2434.9999465942383L9,2482.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2410.9999465942383L9,2434.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,2386.9999465942383L24,2458.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,2386.9999465942383L24,2386.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,2362.9999465942383L9,2410.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2338.9999465942383L9,2362.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2314.9999465942383L9,2338.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2290.9999465942383L9,2314.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2266.9999465942383L9,2290.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2242.9999465942383L9,2266.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2218.9999465942383L9,2242.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2194.9999465942383L9,2218.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2170.9999465942383L9,2194.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2146.9999465942383L9,2170.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2122.9999465942383L9,2146.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2098.9999465942383L9,2122.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2074.9999465942383L9,2098.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2050.9999465942383L9,2074.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2026.9999465942383L9,2050.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,2002.9999465942383L9,2026.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1978.9999465942383L9,2002.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1955.0000686645508L9,1978.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1931.0000686645508L9,1955.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1907.0000686645508L9,1931.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1883.0000686645508L9,1907.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1859.0000686645508L9,1883.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1835.0000686645508L9,1859.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1811.0000686645508L9,1835.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1787.0000686645508L9,1811.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1763.0000686645508L9,1787.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,1739.0000686645508L24,2386.9999465942383" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1739.0000686645508L24,1739.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1715.0000686645508L24,1739.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1691.0000686645508L24,1715.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,1667.0000686645508L9,1763.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,1643.0000686645508L24,1691.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1643.0000686645508L24,1643.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,1619.0000686645508L9,1667.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,1595.0000686645508L24,1643.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1595.0000686645508L24,1595.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1571.0000686645508L24,1595.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M39,1547.0000686645508L39,1547.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M39,1523.0000686645508L39,1547.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M24,1499.0000686645508L24,1571.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M39,1475.0000686645508L39,1523.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M24,1451.0000686645508L24,1499.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M39,1475.0000686645508L39,1475.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#f7786b"></path>
+                    <path d="M24,1427.0000686645508L24,1451.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1403.0000686645508L24,1427.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1379.0000686645508L24,1403.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1355.0000686645508L24,1379.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1331.0000686645508L24,1355.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1307.0000686645508L24,1331.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1283.0000686645508L24,1307.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1259.0000686645508L24,1283.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1235.0000686645508L24,1259.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,1211.0000686645508L24,1235.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,1187.0000686645508L9,1619.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1163.0000686645508L9,1187.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1139.0000686645508L9,1163.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1115.0000686645508L9,1139.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1091.0000686645508L9,1115.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1067.0000686645508L9,1091.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1043.0000686645508L9,1067.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,1019.0000686645508L9,1043.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,995.0000686645508L9,1019.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,971.0000686645508L24,1211.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,971.0000686645508L24,971.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,947.0000686645508L9,995.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,923.0000076293945L9,947.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,899.0000076293945L9,923.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,875.0000076293945L9,899.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,851.0000076293945L9,875.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,827.0000076293945L9,851.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,803.0000076293945L9,827.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,779.0000076293945L9,803.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,755.0000076293945L9,779.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,779.0000076293945L24,971.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,731.0000076293945L24,971.0000686645508" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,731.0000076293945L24,731.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,707.0000076293945L9,755.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,683.0000076293945L9,707.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,659.0000076293945L9,683.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,635.0000076293945L9,659.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,611.0000076293945L9,635.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M24,587.0000076293945L24,731.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M24,587.0000076293945L24,587.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#79c753"></path>
+                    <path d="M9,563.0000076293945L9,611.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,539.0000076293945L9,563.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,515.0000076293945L9,539.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,491.00000762939453L9,515.0000076293945" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,467.00000762939453L9,491.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,443.00000762939453L9,467.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,419.00000762939453L9,443.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,395.00000762939453L9,419.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,371.00000762939453L9,395.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,347.00000762939453L9,371.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,323.00000762939453L9,347.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,299.00000762939453L9,323.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,275.00000762939453L9,299.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,251.00000762939453L9,275.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,227.00000762939453L9,251.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,203.00000762939453L9,227.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,179.00000762939453L9,203.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,154.99999237060547L9,179.00000762939453" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,130.99999237060547L9,154.99999237060547" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,106.99999237060547L9,130.99999237060547" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,82.99999237060547L9,106.99999237060547" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,58.99999237060547L9,82.99999237060547" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,35L9,58.99999237060547" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <path d="M9,11L9,35" stroke-width="2" stroke-opacity="1" opacity="1" stroke="#034f84"></path>
+                    <circle id="C_e398d13f2bf9d07f41e6a9cd3cebc80b0a7cc2e4" cx="9" cy="5075.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_ac7ac93e3710d7d6782041332c3f837185254d2e" cx="9" cy="5051.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_dffd7a74d4619df7e97935b0c9939d924cb2f1d0" cx="9" cy="5027.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_1e714102880f546715f877af83945211bf80f1b4" cx="9" cy="5003.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_2184370252ef13ac68e5c0d88814210fb5efdc3d" cx="9" cy="4979.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_d41671349738ee565ec3bdfec70e16c0debd56df" cx="24" cy="4955.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_6fb7c377f07713a09ba9f2dac9fec1b08e2bd426" cx="24" cy="4931.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_7b45c8bce859d11b56e62f5ce169594f797dcc6e" cx="24" cy="4907.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_67672449efd0d417ee81f55d43243aba3f4f53ef" cx="24" cy="4883.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_a460977ce4e48d0e843440103fcdadf17574f903" cx="24" cy="4859.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_27ae9f685486bb394c78f1878a2f8636f0b89876" cx="24" cy="4835.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_397f76ff209be1a3408b08f4d0530039de675c97" cx="24" cy="4811.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_eabcb35d85e8379ea13c52c787f2b25dfd5041b9" cx="24" cy="4787.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_b5e857ac53b0b57864f3262a6520e93ec2543fcd" cx="24" cy="4763.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_24f1e1f4ee85d7f90f1cc1f5dc7d070fea877f89" cx="24" cy="4739.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_2bb97dc0eb87ecf67f47a0a0cf268556e03806fb" cx="24" cy="4715.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_e52cc3715b87097515205821b73b255c1e8c85a3" cx="24" cy="4691.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_06eccaf3dc4563f893899489959546978a97581c" cx="24" cy="4667.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_5b8522f0d13fa88a973c760d7fd259a0967dcb60" cx="24" cy="4643.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_cc002c5d17a9ba3fc0537fea75c587832e65258a" cx="24" cy="4619.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_0174fe52a14fa9072973564a5c59985aeeb6eafb" cx="9" cy="4595.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_d53efb2b3f2a7678c0c73d189ec76cee475d2853" cx="9" cy="4571.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_a3f2f80f71efedbfb7500a19c76de8b2dd9e07e7" cx="24" cy="4547.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_5fdbce8d043f11b04e9b2cc094427a4f699c8818" cx="24" cy="4523.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_d4337298fb9f21e95ebfc06f4f47d7981bd97f06" cx="24" cy="4499.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_1a4922f6229b48d1bd533bfb9c7b0ea9835d23fa" cx="9" cy="4475.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_efa07136a0b7884d8a156912be6c06aa32523c68" cx="9" cy="4451.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_87d4ad056ccda3c666cc861444ee5bebf5d28b0b" cx="9" cy="4427.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_ab06df7d955926940e659e4255449a20c972da0e" cx="9" cy="4403.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_0f5597cff5d9d4703904c6d42d7c23b8ff1e8f5b" cx="9" cy="4379.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_f28680d0d44396b4dd808cb6e99e923f4875c63c" cx="9" cy="4355.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_39b5a6555f7b6114f05484c21ed0288142c4a38a" cx="24" cy="4331.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_ec5667621b098c152fa1d877d1731fd3f33521a1" cx="24" cy="4307.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_0b2871a56ada9cc8486ad166962af72d3931a3a4" cx="39" cy="4283.000190734863" r="4" fill="#f7786b" stroke="none"></circle>
+                    <circle id="C_18521210f93b5f6c7019f00abdda271d0d1e8056" cx="24" cy="4259.000190734863" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_bc4d4e8246ae607393e66493b5ac617c1ee8c9a3" cx="9" cy="4235.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_773429febabc882fd1047a3742b1a578484a8e0b" cx="9" cy="4211.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_494b783c187be8b44dfbb228af4d201c04f89c2d" cx="9" cy="4187.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_6cb619b1b14668f40d07c1de1aac0db61d8967eb" cx="9" cy="4163.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_7e24c2d30cb7ffb70343b5542ac4e33d472e82ba" cx="9" cy="4139.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_d314bb50a48c98d5381f02aa609e9d2f4b8ba823" cx="9" cy="4115.000190734863" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_7222465e4cfd325979717cad1b3eae23318e1c49" cx="9" cy="4091.0001907348633" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_86ba0917a68857b3c301d06805fda60845cbe9ee" cx="9" cy="4067.0001907348633" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_ed67992701b210055014415f1f1ad6f71b8d40db" cx="9" cy="4043.0001907348633" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_305fc2a7b9af31c6598feff2ac5bf69d6a8c276c" cx="9" cy="4019.0001907348633" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_ed94066392119a5e0a4a43dc5bf77aa9f06955a6" cx="9" cy="3994.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_23be0929a396619cdf0e26d3abaca46fab9481e0" cx="9" cy="3970.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_408692d723a7c1be41d9e608071a5a7bd82b0187" cx="9" cy="3946.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_b6cb435b8e5737dc245da31633a8427aba53781a" cx="9" cy="3922.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_137cbe9c8bff92e8d08adbb032f696b78466e57f" cx="9" cy="3898.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_45d780cd7a926a887290d689c3bc0f6a9b6834dc" cx="9" cy="3874.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_7dc55e5bb2d1e11e7b186d3fea48eb08ff1fce6f" cx="9" cy="3850.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_2d20228d826a76eb5e8a139e80e49246fe307741" cx="9" cy="3826.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_4f0d2fdb8eb52aaae52830b8ed3e8a01ff1c1eda" cx="9" cy="3802.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_63d018478fd137c0c764d3e73c1e46798f958ebd" cx="9" cy="3778.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_aa70859c6bd68294cfb42d152b036fb649b74d7f" cx="9" cy="3754.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_d7d9c7efafe31abc8b793d3a63754df35e689129" cx="9" cy="3730.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_fc3235ef7c0e13136c774462dc5445a789f30f3e" cx="9" cy="3706.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_d04595875b9328749412b0022c62ae88e1f6fda9" cx="9" cy="3682.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_f280b2741bdfb302c4c7b18399099f0e1786eb3b" cx="9" cy="3658.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_48dfd097613bc957d711b22ed4e69500780b4101" cx="9" cy="3634.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_ec9e97431d0a99fc87d75061ade112ca9b438284" cx="9" cy="3610.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_8c0a73b924522e121258e8ab92171b1106539f43" cx="9" cy="3586.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_83aa8912ca1c403ee387abcb1af1bc764efe622d" cx="9" cy="3562.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_9230d5789a7983e3f07edc16b983de53e5b6f454" cx="9" cy="3538.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_a54509f5f5c6a254b20d9b1d0e935e04e891c845" cx="9" cy="3514.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_4ea555319b564a022c09669fd80c0028deddc356" cx="9" cy="3490.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_8922126c3cf68e50f9633e8e86fece539b0ee49f" cx="9" cy="3466.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_6e7b51048004abc80119dced00dff25f7ef59393" cx="24" cy="3442.9999465942383" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_97b7ae01106cf5e94f644fb463045c4b02656629" cx="39" cy="3418.9999465942383" r="4" fill="#f7786b" stroke="none"></circle>
+                    <circle id="C_add1e01f266d33c188a63b85ed7781f088929e2d" cx="9" cy="3394.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_63c747aa31c48be13365e1a1f0ce6b384856ce64" cx="9" cy="3370.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_8b37296b71a095dded7aec76c2f224fd7acf95cc" cx="54" cy="3346.9999465942383" r="4" fill="#fae03c" stroke="none"></circle>
+                    <circle id="C_423d343cc4d2fe30abd1db69d64fd076b686e217" cx="24" cy="3322.9999465942383" r="4" fill="#f7786b" stroke="none"></circle>
+                    <circle id="C_8a4c6759a82978447abd51d041d86f7556e7a869" cx="24" cy="3298.9999465942383" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_13b02ea7f1d2489c0dbcc555e4ba97230898987b" cx="9" cy="3274.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_7a255996eac62f4de202d8559c83bd6ac80a14fd" cx="9" cy="3250.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_39cfa97717e24b28f4af4af6437b9c5c460aecb2" cx="9" cy="3226.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_abbdb6f4dbae1456f1da055cd194228e02a90385" cx="9" cy="3202.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_765686aac12a89127e91496d9082d8117eb82a4a" cx="9" cy="3178.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_15a82bd593915644e89883e50e4488e90b8025d1" cx="9" cy="3154.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_32a15e77a3299b4b3d9631c7142d42f45f417427" cx="9" cy="3130.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_656cbc6f5b792d4d0172597a36fcaa414d95efe2" cx="9" cy="3106.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_5b21d465a8965ffbc0fc70b417d08849d4e37ead" cx="9" cy="3082.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_571e7261256fac6cc220ee4c86613e03071bd4cf" cx="9" cy="3058.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_6c987ec4a8f89d42b0c0f796163532a0443b8568" cx="9" cy="3034.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_11f2068258fc57a98f9a1fcfd9449ab74a770d40" cx="9" cy="3010.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_3086f5a56bb59b570db606af3f9ca0a86b72a9bd" cx="9" cy="2986.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_b9839f96a4fb59307c19e0e8e1f0cd4f8e27d27e" cx="9" cy="2962.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_d734c3f320276ba2a8ee81fad1755dae0d5743a7" cx="9" cy="2938.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_3191587288affec899df338d24c5dd5d39f92bb4" cx="9" cy="2914.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_f25f74255e29eb229bd6d83cd901802c827ac87b" cx="9" cy="2890.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_3bccda8362c0aaab3714f6a3787fc76be7e082cb" cx="9" cy="2866.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_b98239a3094dde979b22ee2b29bc33f934f90578" cx="24" cy="2842.9999465942383" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_3d4fcf737817d4c738d1486a67d4032563fb3cdf" cx="9" cy="2818.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_d49bb7502dcf9f4662231f59cec4670c0e78567a" cx="9" cy="2794.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_027b40c14d1bf94499d5b9b9695d6edd55bc5a7c" cx="9" cy="2770.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_d11a7f97969bc31b15f2f784b13a8220c0cc50a4" cx="9" cy="2746.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_87c588dbf935417840a612de7fa28a52a017360f" cx="24" cy="2722.9999465942383" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_b39a9eb741c63b08cc3af5a9f5ece8da70282a8a" cx="9" cy="2698.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_2d951d30dc87db1d5a24f279d3fbf07057ac4ca2" cx="9" cy="2674.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_cba3b016b12d13037a89a3f4d8e9ac4a64f667a2" cx="9" cy="2650.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_e3c680064247c841a84d99e47e8adc4004160382" cx="9" cy="2626.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_48713e4c623249a2c0bc8acdc30d3dde719ba3dd" cx="9" cy="2602.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_e222794cac03a56e28e9e00226427fdd91ff5a0c" cx="9" cy="2578.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_9b3c776213bd481cd24735f5fadf6e0fa8db05ab" cx="9" cy="2554.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_9c6d6810c9978603ae67a9b9b5c3625634417dde" cx="9" cy="2530.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_ad98820b169dbc9a893c240e32fc6c1c5515fa57" cx="9" cy="2506.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_2a6ddf61350138ac0127f78417712bd8496dcf01" cx="9" cy="2482.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_37465e4b9c5b78fd9e844db7ff7c300212e04621" cx="24" cy="2458.9999465942383" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_c3707b08517430fb6cf050ae58d975893d5dfb2c" cx="9" cy="2434.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_568d9f232c10e9a6cb04fff44df386acebc847a1" cx="9" cy="2410.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_b51f798ce31850a667d625debf5337e1a701c173" cx="24" cy="2386.9999465942383" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_30a97477df4afd99d096d9192a938f6efa946a96" cx="9" cy="2362.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_31ca9f0c7f885ae49bf42895af9bab93dcf42d73" cx="9" cy="2338.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_0f8a1d6611136a4ccc6740d43dd13a00eb559f3f" cx="9" cy="2314.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_a727ce9d1e6021c2f861b071bd0daca82d8ef881" cx="9" cy="2290.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_b4bc0ae4b5eef543b0f41431901f96427f91a058" cx="9" cy="2266.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_79ed814cee8a1a2039e0addb63af3c4abb5654a8" cx="9" cy="2242.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_5f4796df5a7e5cf33e09726c83934b9c441f9625" cx="9" cy="2218.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_59969840895d26f7c449ad1990c982d95f6301bf" cx="9" cy="2194.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_961bddaf7b718fc7abcaa3f03e88d356b379339b" cx="9" cy="2170.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_9ab765171b98368f529cec9b0e4e0b94c7802a1e" cx="9" cy="2146.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_1d4e229b0151b780cb089f5f22ae41bfce0f7a87" cx="9" cy="2122.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_60510a6a7c7d3df4517f763b4925703455b13718" cx="9" cy="2098.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_127043c020e261b76791a721f3feafd48ef62508" cx="9" cy="2074.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_190df692b9ea9a2168c939486a216ea2cd482557" cx="9" cy="2050.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_fd805ca1a9bea54fbb4bb9a372a392b63cdc8db2" cx="9" cy="2026.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_fb3df7212aad4abee8fa8ed26cf15af9e5b2130e" cx="9" cy="2002.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_40d8dd82a504e69589e059d287a8f9ac34422a81" cx="9" cy="1978.9999465942383" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_ea1fc17b551a26f08c14a572210d1fd5919d5068" cx="9" cy="1955.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_7bd49eaa4491e7646e957484850e096ec80d0960" cx="9" cy="1931.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_a12dd06f7329a2c147509e6b3fe98b12665ffc4f" cx="9" cy="1907.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_16a87d2e8cb6ec4511ed7694223a922c7b19bd43" cx="9" cy="1883.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_0a4eecbf78beb05623e7367b9083702ab0f3c1ab" cx="9" cy="1859.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_3fd786e2b681f958b17b8a327bb6a55d20e8972e" cx="9" cy="1835.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_40663c145ad593a8d90d72355df79261c5cb48c0" cx="9" cy="1811.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_ca32cb2546cc31c0dd4d8d6b64c60ea09e81fc3b" cx="9" cy="1787.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_19f1649069126cdfac0f3d3441584ca6826557cc" cx="9" cy="1763.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_858af19915eb960af4a91d8cb5f2714dfcaecfc7" cx="24" cy="1739.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_40bab623f53ceb0ddf7a91226a244d1c9a632d68" cx="24" cy="1715.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_8bbb685678ba29bd5d982ec9f0bc59a0c475b4fc" cx="24" cy="1691.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_46bb2d61cba2f37c1663dfca012c2a44e9631b4a" cx="9" cy="1667.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_486de193a0d5a3263b101989fd218c7b8625a163" cx="24" cy="1643.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_9506e29e42abc5d650b57a51d9dc18589d691acc" cx="9" cy="1619.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_18988559981b8764916a9f9c2373a001c4a02f4e" cx="24" cy="1595.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_b17b4ba093e9af68bd4eaf81398ecf897be71d23" cx="24" cy="1571.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_6daec77534d116440a3fdaf331ecceb62827e715" cx="39" cy="1547.0000686645508" r="4" fill="#f7786b" stroke="none"></circle>
+                    <circle id="C_8dfd21399d5f3ceffd556fd788cda9153a46b4ce" cx="39" cy="1523.0000686645508" r="4" fill="#f7786b" stroke="none"></circle>
+                    <circle id="C_9f73ebe3916a7f3e3a81da14a25467d6c667835a" cx="24" cy="1499.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_1eb4f7746947ff3de32e1923433bf32350957fa1" cx="39" cy="1475.0000686645508" r="4" fill="#f7786b" stroke="none"></circle>
+                    <circle id="C_6798574b821106d4bd820471687b115edd926b9f" cx="24" cy="1451.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_d922f3c1de26c29d98f8b52607f7a1015729ac0f" cx="24" cy="1427.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_fa2480c190f88ecaf60a63c465757833a7d0fc77" cx="24" cy="1403.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_c947d4cfd389a6e200a0802dee45bcfe60d02f87" cx="24" cy="1379.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_5586128eb24dd0c4df39f7e9286f3a709dd61985" cx="24" cy="1355.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_f6a6f9981f735be16a0ab17fc431e4f379267e87" cx="24" cy="1331.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_be0bdf36c199ea87bff59b9871ca9298e5364a62" cx="24" cy="1307.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_80a278010940fa060994a52ca7aa2281b3a9587a" cx="24" cy="1283.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_d0a867c787ff03ca7a4039be2548601163903ec2" cx="24" cy="1259.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_a0179a0d94eaeedc202fa100af569b44747e6e73" cx="24" cy="1235.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_7bc2d5e3865af3eb4fbb34f945669d6ae4788e1a" cx="24" cy="1211.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_524c6e165660010bfcfc43fe3503bef478fc046b" cx="9" cy="1187.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_3b0bf4a184ac14ac98b645608c1f6756545d7d9f" cx="9" cy="1163.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_00135f28f76ce1718845c31928424b3b0374b195" cx="9" cy="1139.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_304d5466faa6c57f4b0d876bf8be6bf2d0ccb355" cx="9" cy="1115.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_f4826b00d0fd98da10813eeb45933cc3a5fc96ec" cx="9" cy="1091.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_310700b400739128c0ef89ed9d004f00d22bb827" cx="9" cy="1067.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_c9309ef72e233e92ce5f745a3f048df6e12e32d7" cx="9" cy="1043.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_222b6c87fe0ea228da3af7e67bfaf8b0863ba7d3" cx="9" cy="1019.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_ecfd2c6e03a1f3b13863d6c55a333138a0442892" cx="9" cy="995.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_c186c3f6748d6786cce05067f384b0670dcf26b7" cx="24" cy="971.0000686645508" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_886bae1df7812e1fedc02eb9ad042c591f234bbf" cx="9" cy="947.0000686645508" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_6a28a6a3753c640bf4bdb902562bed0a16c9934f" cx="9" cy="923.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_246b4d14d91dec10073587de9a8e155b4a2499fa" cx="9" cy="899.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_9e01b87b37b9cac8c81e883e2ffc7ed6978484f0" cx="9" cy="875.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_2930eb1d7e659f5266379e2164bbcb96a57b20a7" cx="9" cy="851.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_54ed7fc3e5bca45ced66941b20f6dc8bf908da04" cx="9" cy="827.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_ec35018b42554b3fcc19edf58ee338e141c13b38" cx="9" cy="803.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_e89b2379470c26bdaac6e8dd33f5099dfe8765e8" cx="9" cy="779.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_7030e15aad987c89043acc11d08132f74efee4bd" cx="9" cy="755.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_74fc692868615a0c97d60aeec091f35bad56d228" cx="24" cy="731.0000076293945" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_1029269f2b241be350755a24c1c6745cbe9d81a4" cx="9" cy="707.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_f992cff2ee8b50975fa83363d657aa83507fd86a" cx="9" cy="683.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_d81818ad13a1c5cd1ae648c569a4c271c9cf6106" cx="9" cy="659.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_59190d485e767c271ef5a8beb2ca721d167bce56" cx="9" cy="635.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_4d9c3d10275dc53ddcd4a9a402ec0cb73e4c7440" cx="9" cy="611.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_231c03ec2beb4d0f65ce55aa4295b7fbbb1dfb33" cx="24" cy="587.0000076293945" r="4" fill="#79c753" stroke="none"></circle>
+                    <circle id="C_cb777704e049ff6bf8532f38a00097ea4d41e403" cx="9" cy="563.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_0c4372ddac141e3f668dbe91f0bb5a13b3c92600" cx="9" cy="539.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_af641aa99298d8c2446ca376b710276597315a5e" cx="9" cy="515.0000076293945" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_72e63adf3c0401586356852c783d4bdc3a3e442a" cx="9" cy="491.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_66a87863b09d6de1700ab84bf845d72f47f18b55" cx="9" cy="467.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_a6589fdda569051a81a0aa3064b6777ef7a39ab7" cx="9" cy="443.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_83cb7fca7870ab76f60f3bc311b18b450e632ab2" cx="9" cy="419.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_c17a5a46f4113a656db1e86384702e871c8ac868" cx="9" cy="395.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_93607e41a4920e7348d3a62a34cf5ece04a40ad1" cx="9" cy="371.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_243717228f18f229635c791fab41f9a76b9ecc1a" cx="9" cy="347.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_79e37a5a2e1aed9c3679c2b0c8b713d4e5d58cb1" cx="9" cy="323.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_1e45da3bc5c2798629f68e010511a44ca9715709" cx="9" cy="299.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_3c53f5fc3cd2f5c813823e1064ae360bc50c7bef" cx="9" cy="275.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_e60e13f719dabea7212d43f6b32ca5dfb3c5cd2f" cx="9" cy="251.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_814bbffd9edf345373cef2703bfce9cde8ddcce5" cx="9" cy="227.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_85a4bedbd951db169a8d09e5aea45d19ae86b2ab" cx="9" cy="203.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_dbeffd3e9d29734eefafba73d581cd48caf582c4" cx="9" cy="179.00000762939453" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_2be4b9ab999e000a0fde0581053a5c9c7dcfe848" cx="9" cy="154.99999237060547" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_7939e6f95707aa3b513f6ae29996fd238e8a819e" cx="9" cy="130.99999237060547" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_4530bcb55a8cd5ca7cb1c1d1cf4f71101d96e615" cx="9" cy="106.99999237060547" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_2b643d5a7f2a1543a993f50ce14b66a00053f5ab" cx="9" cy="82.99999237060547" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_d210ab5fdfd9c37ac0fead38315d3512a09e5649" cx="9" cy="58.99999237060547" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_4062c49c4ba25b1b961f13ea82ebb604e1cecdf3" cx="9" cy="35" r="4" fill="#034f84" stroke="none"></circle>
+                    <circle id="C_5756c2198c37cdbad084282307705e518a6deaea" cx="9" cy="11" r="4" fill="#034f84" stroke="none"></circle>
+                </svg>
+            </td>
+            <td style="width: 99%; vertical-align: top;"></td>
+        </tr>
+        <tr id="T_5756c2198c37cdbad084282307705e518a6deaea" data-commitid="5756c2198c37cdbad084282307705e518a6deaea">
+            <td class="commit">5756c2198c37cdbad084282307705e518a6deaea</td>
+            <td class="d"> 2025-07-25 00:24:10 +0300 Alexander - (v0.9.0) Beta
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_4062c49c4ba25b1b961f13ea82ebb604e1cecdf3" data-commitid="4062c49c4ba25b1b961f13ea82ebb604e1cecdf3">
+            <td class="commit">4062c49c4ba25b1b961f13ea82ebb604e1cecdf3</td>
+            <td class="d"> 2025-05-24 15:34:24 +0300 Alexander - (v0.9.0) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d210ab5fdfd9c37ac0fead38315d3512a09e5649" data-commitid="d210ab5fdfd9c37ac0fead38315d3512a09e5649">
+            <td class="commit">d210ab5fdfd9c37ac0fead38315d3512a09e5649</td>
+            <td class="d"> 2025-05-17 15:38:30 +0300 Alexander - (v0.9.0) Better Logging, Audio Fixes and Other
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_2b643d5a7f2a1543a993f50ce14b66a00053f5ab" data-commitid="2b643d5a7f2a1543a993f50ce14b66a00053f5ab">
+            <td class="commit">2b643d5a7f2a1543a993f50ce14b66a00053f5ab</td>
+            <td class="d"> 2025-05-17 02:22:44 +0300 Alexander - (v0.9.0) Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_4530bcb55a8cd5ca7cb1c1d1cf4f71101d96e615" data-commitid="4530bcb55a8cd5ca7cb1c1d1cf4f71101d96e615">
+            <td class="commit">4530bcb55a8cd5ca7cb1c1d1cf4f71101d96e615</td>
+            <td class="d"> 2025-05-16 13:36:01 +0300 Alexander - (v0.9.0) Dev Test
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_7939e6f95707aa3b513f6ae29996fd238e8a819e" data-commitid="7939e6f95707aa3b513f6ae29996fd238e8a819e">
+            <td class="commit">7939e6f95707aa3b513f6ae29996fd238e8a819e</td>
+            <td class="d"> 2025-05-12 02:42:50 +0300 Alexander - (v0.9.0) LFS
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_2be4b9ab999e000a0fde0581053a5c9c7dcfe848" data-commitid="2be4b9ab999e000a0fde0581053a5c9c7dcfe848">
+            <td class="commit">2be4b9ab999e000a0fde0581053a5c9c7dcfe848</td>
+            <td class="d"> 2025-05-12 02:42:35 +0300 Alexander - (v0.9.0) Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_dbeffd3e9d29734eefafba73d581cd48caf582c4" data-commitid="dbeffd3e9d29734eefafba73d581cd48caf582c4">
+            <td class="commit">dbeffd3e9d29734eefafba73d581cd48caf582c4</td>
+            <td class="d"> 2025-05-12 02:40:24 +0300 Alexander - (v0.9.0) Fixes + Audio
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_85a4bedbd951db169a8d09e5aea45d19ae86b2ab" data-commitid="85a4bedbd951db169a8d09e5aea45d19ae86b2ab">
+            <td class="commit">85a4bedbd951db169a8d09e5aea45d19ae86b2ab</td>
+            <td class="d"> 2025-05-09 22:51:28 +0300 Alexander - (v0.9.0) Path Tracer Completed
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_814bbffd9edf345373cef2703bfce9cde8ddcce5" data-commitid="814bbffd9edf345373cef2703bfce9cde8ddcce5">
+            <td class="commit">814bbffd9edf345373cef2703bfce9cde8ddcce5</td>
+            <td class="d"> 2025-05-09 20:53:23 +0300 Alexander - (v0.9.0) Path Tracing + Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_e60e13f719dabea7212d43f6b32ca5dfb3c5cd2f" data-commitid="e60e13f719dabea7212d43f6b32ca5dfb3c5cd2f">
+            <td class="commit">e60e13f719dabea7212d43f6b32ca5dfb3c5cd2f</td>
+            <td class="d"> 2025-05-01 18:44:19 +0300 Alexander - (v0.9.0) Flac WIP
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_3c53f5fc3cd2f5c813823e1064ae360bc50c7bef" data-commitid="3c53f5fc3cd2f5c813823e1064ae360bc50c7bef">
+            <td class="commit">3c53f5fc3cd2f5c813823e1064ae360bc50c7bef</td>
+            <td class="d"> 2025-04-30 22:05:11 +0300 Alexander - (v0.9.0) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_1e45da3bc5c2798629f68e010511a44ca9715709" data-commitid="1e45da3bc5c2798629f68e010511a44ca9715709">
+            <td class="commit">1e45da3bc5c2798629f68e010511a44ca9715709</td>
+            <td class="d"> 2025-04-28 23:57:28 +0300 Alexander - (v0.9.0) Task Manager Wait Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_79e37a5a2e1aed9c3679c2b0c8b713d4e5d58cb1" data-commitid="79e37a5a2e1aed9c3679c2b0c8b713d4e5d58cb1">
+            <td class="commit">79e37a5a2e1aed9c3679c2b0c8b713d4e5d58cb1</td>
+            <td class="d"> 2025-04-28 23:50:52 +0300 Alexander - (v0.9.0) Cleanup
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_243717228f18f229635c791fab41f9a76b9ecc1a" data-commitid="243717228f18f229635c791fab41f9a76b9ecc1a">
+            <td class="commit">243717228f18f229635c791fab41f9a76b9ecc1a</td>
+            <td class="d"> 2025-04-28 23:49:13 +0300 Alexander - (v0.9.0) Better Task Manager
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_93607e41a4920e7348d3a62a34cf5ece04a40ad1" data-commitid="93607e41a4920e7348d3a62a34cf5ece04a40ad1">
+            <td class="commit">93607e41a4920e7348d3a62a34cf5ece04a40ad1</td>
+            <td class="d"> 2025-04-28 23:10:44 +0300 Alexander - (v0.9.0) Render Pipeline Adapted For 3D
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_c17a5a46f4113a656db1e86384702e871c8ac868" data-commitid="c17a5a46f4113a656db1e86384702e871c8ac868">
+            <td class="commit">c17a5a46f4113a656db1e86384702e871c8ac868</td>
+            <td class="d"> 2025-04-27 01:59:42 +0300 Alexander - (v0.9.0) - Static Stream Cryptography - Assembly Packing
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_83cb7fca7870ab76f60f3bc311b18b450e632ab2" data-commitid="83cb7fca7870ab76f60f3bc311b18b450e632ab2">
+            <td class="commit">83cb7fca7870ab76f60f3bc311b18b450e632ab2</td>
+            <td class="d"> 2025-04-27 01:48:49 +0300 Alexander - (v0.9.0) Assembly Packing
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_a6589fdda569051a81a0aa3064b6777ef7a39ab7" data-commitid="a6589fdda569051a81a0aa3064b6777ef7a39ab7">
+            <td class="commit">a6589fdda569051a81a0aa3064b6777ef7a39ab7</td>
+            <td class="d"> 2025-04-27 01:46:13 +0300 Alexander - (v0.9.0) Static Stream Compression Support
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_66a87863b09d6de1700ab84bf845d72f47f18b55" data-commitid="66a87863b09d6de1700ab84bf845d72f47f18b55">
+            <td class="commit">66a87863b09d6de1700ab84bf845d72f47f18b55</td>
+            <td class="d"> 2025-04-27 00:57:51 +0300 Alexander - (v0.9.0) Some Changes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_72e63adf3c0401586356852c783d4bdc3a3e442a" data-commitid="72e63adf3c0401586356852c783d4bdc3a3e442a">
+            <td class="commit">72e63adf3c0401586356852c783d4bdc3a3e442a</td>
+            <td class="d"> 2025-04-25 17:54:45 +0300 Alexander - (v0.9.0) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_af641aa99298d8c2446ca376b710276597315a5e" data-commitid="af641aa99298d8c2446ca376b710276597315a5e">
+            <td class="commit">af641aa99298d8c2446ca376b710276597315a5e</td>
+            <td class="d"> 2025-04-25 17:53:16 +0300 Alexander - (v0.9.0) Scripting Engines And More
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_0c4372ddac141e3f668dbe91f0bb5a13b3c92600" data-commitid="0c4372ddac141e3f668dbe91f0bb5a13b3c92600">
+            <td class="commit">0c4372ddac141e3f668dbe91f0bb5a13b3c92600</td>
+            <td class="d"> 2025-03-31 02:08:05 +0300 Alexander - (v0.9.0) Camera Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_cb777704e049ff6bf8532f38a00097ea4d41e403" data-commitid="cb777704e049ff6bf8532f38a00097ea4d41e403">
+            <td class="commit">cb777704e049ff6bf8532f38a00097ea4d41e403</td>
+            <td class="d"> 2025-03-31 02:04:24 +0300 Alexander - (v0.9.0) Cleanup
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_231c03ec2beb4d0f65ce55aa4295b7fbbb1dfb33" data-commitid="231c03ec2beb4d0f65ce55aa4295b7fbbb1dfb33">
+            <td class="commit">231c03ec2beb4d0f65ce55aa4295b7fbbb1dfb33</td>
+            <td class="d"> 2025-03-31 01:52:24 +0300 Alexander - (v0.9.0) Merge branch 'Dev'
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_4d9c3d10275dc53ddcd4a9a402ec0cb73e4c7440" data-commitid="4d9c3d10275dc53ddcd4a9a402ec0cb73e4c7440">
+            <td class="commit">4d9c3d10275dc53ddcd4a9a402ec0cb73e4c7440</td>
+            <td class="d"> 2025-03-31 01:52:03 +0300 Alexander - (v0.9.0) Cleanup
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_59190d485e767c271ef5a8beb2ca721d167bce56" data-commitid="59190d485e767c271ef5a8beb2ca721d167bce56">
+            <td class="commit">59190d485e767c271ef5a8beb2ca721d167bce56</td>
+            <td class="d"> 2025-03-31 01:47:07 +0300 Alexander - (v0.8.7) Version Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d81818ad13a1c5cd1ae648c569a4c271c9cf6106" data-commitid="d81818ad13a1c5cd1ae648c569a4c271c9cf6106">
+            <td class="commit">d81818ad13a1c5cd1ae648c569a4c271c9cf6106</td>
+            <td class="d"> 2025-03-31 01:43:12 +0300 Alexander - (v0.8.7) Engine kostyli edition + Logging
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_f992cff2ee8b50975fa83363d657aa83507fd86a" data-commitid="f992cff2ee8b50975fa83363d657aa83507fd86a">
+            <td class="commit">f992cff2ee8b50975fa83363d657aa83507fd86a</td>
+            <td class="d"> 2025-03-31 00:52:41 +0300 Alexander - (v0.8.7) Logging + Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_1029269f2b241be350755a24c1c6745cbe9d81a4" data-commitid="1029269f2b241be350755a24c1c6745cbe9d81a4">
+            <td class="commit">1029269f2b241be350755a24c1c6745cbe9d81a4</td>
+            <td class="d"> 2025-03-23 20:24:51 +0300 Alexander - (v0.8.7) Modular Engine
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_74fc692868615a0c97d60aeec091f35bad56d228" data-commitid="74fc692868615a0c97d60aeec091f35bad56d228">
+            <td class="commit">74fc692868615a0c97d60aeec091f35bad56d228</td>
+            <td class="d"> 2025-02-11 01:12:27 +0300 Alexander Izmailov - (v0.8.7) Merge pull request #33 from Igdrasil-Engine/Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_7030e15aad987c89043acc11d08132f74efee4bd" data-commitid="7030e15aad987c89043acc11d08132f74efee4bd">
+            <td class="commit">7030e15aad987c89043acc11d08132f74efee4bd</td>
+            <td class="d"> 2025-02-11 01:09:35 +0300 Alexander - (v0.8.7) Merge remote-tracking branch 'https-origin/master' into Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_e89b2379470c26bdaac6e8dd33f5099dfe8765e8" data-commitid="e89b2379470c26bdaac6e8dd33f5099dfe8765e8">
+            <td class="commit">e89b2379470c26bdaac6e8dd33f5099dfe8765e8</td>
+            <td class="d"> 2025-02-11 01:09:05 +0300 Alexander - (v0.8.7) Checkpoint
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ec35018b42554b3fcc19edf58ee338e141c13b38" data-commitid="ec35018b42554b3fcc19edf58ee338e141c13b38">
+            <td class="commit">ec35018b42554b3fcc19edf58ee338e141c13b38</td>
+            <td class="d"> 2025-01-27 21:37:47 +0300 Alexander - (v0.8.5) UI WIP
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_54ed7fc3e5bca45ced66941b20f6dc8bf908da04" data-commitid="54ed7fc3e5bca45ced66941b20f6dc8bf908da04">
+            <td class="commit">54ed7fc3e5bca45ced66941b20f6dc8bf908da04</td>
+            <td class="d"> 2025-01-16 23:02:26 +0300 Alexander - (v0.8.5) Issue Bot
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_2930eb1d7e659f5266379e2164bbcb96a57b20a7" data-commitid="2930eb1d7e659f5266379e2164bbcb96a57b20a7">
+            <td class="commit">2930eb1d7e659f5266379e2164bbcb96a57b20a7</td>
+            <td class="d"> 2025-01-13 14:35:39 +0300 Alexander - (v0.8.5) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_9e01b87b37b9cac8c81e883e2ffc7ed6978484f0" data-commitid="9e01b87b37b9cac8c81e883e2ffc7ed6978484f0">
+            <td class="commit">9e01b87b37b9cac8c81e883e2ffc7ed6978484f0</td>
+            <td class="d"> 2025-01-09 01:13:43 +0300 Alexander - (v0.8.5) Thumbstick Threshold and Virtual Pointer Minor Changes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_246b4d14d91dec10073587de9a8e155b4a2499fa" data-commitid="246b4d14d91dec10073587de9a8e155b4a2499fa">
+            <td class="commit">246b4d14d91dec10073587de9a8e155b4a2499fa</td>
+            <td class="d"> 2025-01-09 00:04:53 +0300 Alexander - (v0.8.5) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_6a28a6a3753c640bf4bdb902562bed0a16c9934f" data-commitid="6a28a6a3753c640bf4bdb902562bed0a16c9934f">
+            <td class="commit">6a28a6a3753c640bf4bdb902562bed0a16c9934f</td>
+            <td class="d"> 2025-01-07 00:44:17 +0300 Alexander - (v0.8.5) Clean up and fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_886bae1df7812e1fedc02eb9ad042c591f234bbf" data-commitid="886bae1df7812e1fedc02eb9ad042c591f234bbf">
+            <td class="commit">886bae1df7812e1fedc02eb9ad042c591f234bbf</td>
+            <td class="d"> 2025-01-06 12:38:12 +0300 Alexander - (v0.8.5) 3D Tilemap
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_c186c3f6748d6786cce05067f384b0670dcf26b7" data-commitid="c186c3f6748d6786cce05067f384b0670dcf26b7">
+            <td class="commit">c186c3f6748d6786cce05067f384b0670dcf26b7</td>
+            <td class="d"> 2025-01-06 12:03:30 +0300 Alexander Izmailov - (v0.8.5) Merge pull request #13
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ecfd2c6e03a1f3b13863d6c55a333138a0442892" data-commitid="ecfd2c6e03a1f3b13863d6c55a333138a0442892">
+            <td class="commit">ecfd2c6e03a1f3b13863d6c55a333138a0442892</td>
+            <td class="d"> 2025-01-06 12:00:02 +0300 Alexander - (v0.8.5) Better cameras, Framebuffers and Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_222b6c87fe0ea228da3af7e67bfaf8b0863ba7d3" data-commitid="222b6c87fe0ea228da3af7e67bfaf8b0863ba7d3">
+            <td class="commit">222b6c87fe0ea228da3af7e67bfaf8b0863ba7d3</td>
+            <td class="d"> 2025-01-06 00:24:22 +0300 Alexander - (v0.8.1) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_c9309ef72e233e92ce5f745a3f048df6e12e32d7" data-commitid="c9309ef72e233e92ce5f745a3f048df6e12e32d7">
+            <td class="commit">c9309ef72e233e92ce5f745a3f048df6e12e32d7</td>
+            <td class="d"> 2025-01-06 00:21:11 +0300 Alexander - (v0.8.1) Asset Bundle Format Fixes With Backward Compatability
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_310700b400739128c0ef89ed9d004f00d22bb827" data-commitid="310700b400739128c0ef89ed9d004f00d22bb827">
+            <td class="commit">310700b400739128c0ef89ed9d004f00d22bb827</td>
+            <td class="d"> 2025-01-05 00:15:42 +0300 Alexander - (v0.8.1) Types in Asset Bundle Unlinked in Separate Dictionary Base64 Encoding Of Type Can Deprecate In Future
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_f4826b00d0fd98da10813eeb45933cc3a5fc96ec" data-commitid="f4826b00d0fd98da10813eeb45933cc3a5fc96ec">
+            <td class="commit">f4826b00d0fd98da10813eeb45933cc3a5fc96ec</td>
+            <td class="d"> 2024-12-25 01:27:33 +0300 Alexander - (v0.8.1) Story Graph
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_304d5466faa6c57f4b0d876bf8be6bf2d0ccb355" data-commitid="304d5466faa6c57f4b0d876bf8be6bf2d0ccb355">
+            <td class="commit">304d5466faa6c57f4b0d876bf8be6bf2d0ccb355</td>
+            <td class="d"> 2024-12-25 01:20:53 +0300 Alexander - (v0.8.1) Network Core
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_00135f28f76ce1718845c31928424b3b0374b195" data-commitid="00135f28f76ce1718845c31928424b3b0374b195">
+            <td class="commit">00135f28f76ce1718845c31928424b3b0374b195</td>
+            <td class="d"> 2024-12-25 00:59:11 +0300 Alexander - (v0.8.1) Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_3b0bf4a184ac14ac98b645608c1f6756545d7d9f" data-commitid="3b0bf4a184ac14ac98b645608c1f6756545d7d9f">
+            <td class="commit">3b0bf4a184ac14ac98b645608c1f6756545d7d9f</td>
+            <td class="d"> 2024-12-25 00:57:50 +0300 Alexander - (v0.8.1) Simple Network Module
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_524c6e165660010bfcfc43fe3503bef478fc046b" data-commitid="524c6e165660010bfcfc43fe3503bef478fc046b">
+            <td class="commit">524c6e165660010bfcfc43fe3503bef478fc046b</td>
+            <td class="d"> 2024-11-28 01:22:12 +0300 Alexander - (v0.8.1) Silk.Net Context Hiding Pass 1
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_7bc2d5e3865af3eb4fbb34f945669d6ae4788e1a" data-commitid="7bc2d5e3865af3eb4fbb34f945669d6ae4788e1a">
+            <td class="commit">7bc2d5e3865af3eb4fbb34f945669d6ae4788e1a</td>
+            <td class="d"> 2024-11-08 20:00:15 +0300 Alexander Izmailov - (v0.8.1) Delete .github/workflows directory
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_a0179a0d94eaeedc202fa100af569b44747e6e73" data-commitid="a0179a0d94eaeedc202fa100af569b44747e6e73">
+            <td class="commit">a0179a0d94eaeedc202fa100af569b44747e6e73</td>
+            <td class="d"> 2024-11-08 17:38:34 +0300 Alexander Izmailov - (v0.8.1) Update static.yml
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d0a867c787ff03ca7a4039be2548601163903ec2" data-commitid="d0a867c787ff03ca7a4039be2548601163903ec2">
+            <td class="commit">d0a867c787ff03ca7a4039be2548601163903ec2</td>
+            <td class="d"> 2024-11-08 15:27:38 +0300 Alexander Izmailov - (v0.8.1) Update static.yml
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_80a278010940fa060994a52ca7aa2281b3a9587a" data-commitid="80a278010940fa060994a52ca7aa2281b3a9587a">
+            <td class="commit">80a278010940fa060994a52ca7aa2281b3a9587a</td>
+            <td class="d"> 2024-11-08 15:23:15 +0300 Alexander Izmailov - (v0.8.1) Update static.yml
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_be0bdf36c199ea87bff59b9871ca9298e5364a62" data-commitid="be0bdf36c199ea87bff59b9871ca9298e5364a62">
+            <td class="commit">be0bdf36c199ea87bff59b9871ca9298e5364a62</td>
+            <td class="d"> 2024-11-08 15:18:32 +0300 Alexander Izmailov - (v0.8.1) Update static.yml
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_f6a6f9981f735be16a0ab17fc431e4f379267e87" data-commitid="f6a6f9981f735be16a0ab17fc431e4f379267e87">
+            <td class="commit">f6a6f9981f735be16a0ab17fc431e4f379267e87</td>
+            <td class="d"> 2024-11-08 15:14:48 +0300 Alexander Izmailov - (v0.8.1) Create static.yml
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_5586128eb24dd0c4df39f7e9286f3a709dd61985" data-commitid="5586128eb24dd0c4df39f7e9286f3a709dd61985">
+            <td class="commit">5586128eb24dd0c4df39f7e9286f3a709dd61985</td>
+            <td class="d"> 2024-11-03 19:31:40 +0300 Alexander Izmailov - (v0.8.1) Update README.md
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_c947d4cfd389a6e200a0802dee45bcfe60d02f87" data-commitid="c947d4cfd389a6e200a0802dee45bcfe60d02f87">
+            <td class="commit">c947d4cfd389a6e200a0802dee45bcfe60d02f87</td>
+            <td class="d"> 2024-11-03 19:31:32 +0300 Alexander Izmailov - (v0.8.1) Update README.md
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_fa2480c190f88ecaf60a63c465757833a7d0fc77" data-commitid="fa2480c190f88ecaf60a63c465757833a7d0fc77">
+            <td class="commit">fa2480c190f88ecaf60a63c465757833a7d0fc77</td>
+            <td class="d"> 2024-11-03 18:43:38 +0300 Alexander Izmailov - (v0.8.1) Delete .github/workflows directory
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d922f3c1de26c29d98f8b52607f7a1015729ac0f" data-commitid="d922f3c1de26c29d98f8b52607f7a1015729ac0f">
+            <td class="commit">d922f3c1de26c29d98f8b52607f7a1015729ac0f</td>
+            <td class="d"> 2024-11-03 16:40:22 +0300 Alexander - (v0.8.1) Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_6798574b821106d4bd820471687b115edd926b9f" data-commitid="6798574b821106d4bd820471687b115edd926b9f">
+            <td class="commit">6798574b821106d4bd820471687b115edd926b9f</td>
+            <td class="d"> 2024-11-03 16:34:35 +0300 Alexander - (v0.8.1) Merge remote-tracking branch 'https-origin/master'
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_1eb4f7746947ff3de32e1923433bf32350957fa1" data-commitid="1eb4f7746947ff3de32e1923433bf32350957fa1">
+            <td class="commit">1eb4f7746947ff3de32e1923433bf32350957fa1</td>
+            <td class="d"> 2024-11-03 16:32:25 +0300 Alexander Izmailov - (v0.8.1) Create jekyll-gh-pages.yml
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_9f73ebe3916a7f3e3a81da14a25467d6c667835a" data-commitid="9f73ebe3916a7f3e3a81da14a25467d6c667835a">
+            <td class="commit">9f73ebe3916a7f3e3a81da14a25467d6c667835a</td>
+            <td class="d"> 2024-11-03 16:29:08 +0300 Alexander - (v0.8.1) Markdown
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_8dfd21399d5f3ceffd556fd788cda9153a46b4ce" data-commitid="8dfd21399d5f3ceffd556fd788cda9153a46b4ce">
+            <td class="commit">8dfd21399d5f3ceffd556fd788cda9153a46b4ce</td>
+            <td class="d"> 2024-11-03 16:25:01 +0300 Alexander Izmailov - (v0.8.1) Delete .github directory
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_6daec77534d116440a3fdaf331ecceb62827e715" data-commitid="6daec77534d116440a3fdaf331ecceb62827e715">
+            <td class="commit">6daec77534d116440a3fdaf331ecceb62827e715</td>
+            <td class="d"> 2024-11-03 16:21:25 +0300 Alexander Izmailov - (v0.8.1) Update jekyll-gh-pages.yml
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_b17b4ba093e9af68bd4eaf81398ecf897be71d23" data-commitid="b17b4ba093e9af68bd4eaf81398ecf897be71d23">
+            <td class="commit">b17b4ba093e9af68bd4eaf81398ecf897be71d23</td>
+            <td class="d"> 2024-11-03 16:16:00 +0300 Alexander - (v0.8.1) Config
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_18988559981b8764916a9f9c2373a001c4a02f4e" data-commitid="18988559981b8764916a9f9c2373a001c4a02f4e">
+            <td class="commit">18988559981b8764916a9f9c2373a001c4a02f4e</td>
+            <td class="d"> 2024-11-03 16:08:12 +0300 Alexander - (v0.8.1) Merge branch 'Dev'
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_9506e29e42abc5d650b57a51d9dc18589d691acc" data-commitid="9506e29e42abc5d650b57a51d9dc18589d691acc">
+            <td class="commit">9506e29e42abc5d650b57a51d9dc18589d691acc</td>
+            <td class="d"> 2024-11-03 16:07:00 +0300 Alexander - (v0.8.1) Test
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_486de193a0d5a3263b101989fd218c7b8625a163" data-commitid="486de193a0d5a3263b101989fd218c7b8625a163">
+            <td class="commit">486de193a0d5a3263b101989fd218c7b8625a163</td>
+            <td class="d"> 2024-11-03 15:44:34 +0300 Alexander Izmailov - (v0.8.1) Merge pull request #10 from Alexander1248/Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_46bb2d61cba2f37c1663dfca012c2a44e9631b4a" data-commitid="46bb2d61cba2f37c1663dfca012c2a44e9631b4a">
+            <td class="commit">46bb2d61cba2f37c1663dfca012c2a44e9631b4a</td>
+            <td class="d"> 2024-11-03 15:43:12 +0300 Alexander - (v0.8.1) pages update
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_8bbb685678ba29bd5d982ec9f0bc59a0c475b4fc" data-commitid="8bbb685678ba29bd5d982ec9f0bc59a0c475b4fc">
+            <td class="commit">8bbb685678ba29bd5d982ec9f0bc59a0c475b4fc</td>
+            <td class="d"> 2024-11-03 15:37:54 +0300 Alexander Izmailov - (v0.8.1) Create jekyll-gh-pages.yml
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_40bab623f53ceb0ddf7a91226a244d1c9a632d68" data-commitid="40bab623f53ceb0ddf7a91226a244d1c9a632d68">
+            <td class="commit">40bab623f53ceb0ddf7a91226a244d1c9a632d68</td>
+            <td class="d"> 2024-11-03 15:28:52 +0300 Alexander Izmailov - (v0.8.1) Update README.md
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_858af19915eb960af4a91d8cb5f2714dfcaecfc7" data-commitid="858af19915eb960af4a91d8cb5f2714dfcaecfc7">
+            <td class="commit">858af19915eb960af4a91d8cb5f2714dfcaecfc7</td>
+            <td class="d"> 2024-11-03 15:23:16 +0300 Alexander Izmailov - (v0.8.1) Merge pull request #9 from Alexander1248/Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_19f1649069126cdfac0f3d3441584ca6826557cc" data-commitid="19f1649069126cdfac0f3d3441584ca6826557cc">
+            <td class="commit">19f1649069126cdfac0f3d3441584ca6826557cc</td>
+            <td class="d"> 2024-11-03 15:07:05 +0300 Alexander - (v0.8.1) Reformatting
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ca32cb2546cc31c0dd4d8d6b64c60ea09e81fc3b" data-commitid="ca32cb2546cc31c0dd4d8d6b64c60ea09e81fc3b">
+            <td class="commit">ca32cb2546cc31c0dd4d8d6b64c60ea09e81fc3b</td>
+            <td class="d"> 2024-11-03 13:22:11 +0300 Alexander - (v0.8.0) AssetBundleEditor Almost Done (Some Bugs
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_40663c145ad593a8d90d72355df79261c5cb48c0" data-commitid="40663c145ad593a8d90d72355df79261c5cb48c0">
+            <td class="commit">40663c145ad593a8d90d72355df79261c5cb48c0</td>
+            <td class="d"> 2024-11-02 03:09:27 +0300 Alexander - (v0.7.8) More Simple Asset Bundle/Scene/Localization Table Editor
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_3fd786e2b681f958b17b8a327bb6a55d20e8972e" data-commitid="3fd786e2b681f958b17b8a327bb6a55d20e8972e">
+            <td class="commit">3fd786e2b681f958b17b8a327bb6a55d20e8972e</td>
+            <td class="d"> 2024-10-29 23:38:10 +0300 Alexander - (v0.7.8) Better Context Menus
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_0a4eecbf78beb05623e7367b9083702ab0f3c1ab" data-commitid="0a4eecbf78beb05623e7367b9083702ab0f3c1ab">
+            <td class="commit">0a4eecbf78beb05623e7367b9083702ab0f3c1ab</td>
+            <td class="d"> 2024-10-29 01:31:57 +0300 Alexander - (v0.7.8) Document Based UI System (WIP
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_16a87d2e8cb6ec4511ed7694223a922c7b19bd43" data-commitid="16a87d2e8cb6ec4511ed7694223a922c7b19bd43">
+            <td class="commit">16a87d2e8cb6ec4511ed7694223a922c7b19bd43</td>
+            <td class="d"> 2024-10-29 01:19:46 +0300 Alexander - (v0.7.8) Document Based UI System Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_a12dd06f7329a2c147509e6b3fe98b12665ffc4f" data-commitid="a12dd06f7329a2c147509e6b3fe98b12665ffc4f">
+            <td class="commit">a12dd06f7329a2c147509e6b3fe98b12665ffc4f</td>
+            <td class="d"> 2024-10-29 00:31:33 +0300 Alexander - (v0.7.8) Document-based UI system
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_7bd49eaa4491e7646e957484850e096ec80d0960" data-commitid="7bd49eaa4491e7646e957484850e096ec80d0960">
+            <td class="commit">7bd49eaa4491e7646e957484850e096ec80d0960</td>
+            <td class="d"> 2024-10-25 15:18:56 +0300 Alexander - (v0.7.8) Minor changes + transforms
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ea1fc17b551a26f08c14a572210d1fd5919d5068" data-commitid="ea1fc17b551a26f08c14a572210d1fd5919d5068">
+            <td class="commit">ea1fc17b551a26f08c14a572210d1fd5919d5068</td>
+            <td class="d"> 2024-10-24 01:33:02 +0300 Alexander - (v0.7.8) Small Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_40d8dd82a504e69589e059d287a8f9ac34422a81" data-commitid="40d8dd82a504e69589e059d287a8f9ac34422a81">
+            <td class="commit">40d8dd82a504e69589e059d287a8f9ac34422a81</td>
+            <td class="d"> 2024-10-24 00:40:35 +0300 Alexander - (v0.7.8) Small Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_fb3df7212aad4abee8fa8ed26cf15af9e5b2130e" data-commitid="fb3df7212aad4abee8fa8ed26cf15af9e5b2130e">
+            <td class="commit">fb3df7212aad4abee8fa8ed26cf15af9e5b2130e</td>
+            <td class="d"> 2024-10-24 00:27:29 +0300 Alexander - (v0.7.8) Type serialization fix for asset bundles
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_fd805ca1a9bea54fbb4bb9a372a392b63cdc8db2" data-commitid="fd805ca1a9bea54fbb4bb9a372a392b63cdc8db2">
+            <td class="commit">fd805ca1a9bea54fbb4bb9a372a392b63cdc8db2</td>
+            <td class="d"> 2024-10-24 00:18:34 +0300 Alexander - (v0.7.5) Better Input System Subscription System (Check UI.Button
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_190df692b9ea9a2168c939486a216ea2cd482557" data-commitid="190df692b9ea9a2168c939486a216ea2cd482557">
+            <td class="commit">190df692b9ea9a2168c939486a216ea2cd482557</td>
+            <td class="d"> 2024-10-23 23:58:14 +0300 Alexander - (v0.7.5) Event Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_127043c020e261b76791a721f3feafd48ef62508" data-commitid="127043c020e261b76791a721f3feafd48ef62508">
+            <td class="commit">127043c020e261b76791a721f3feafd48ef62508</td>
+            <td class="d"> 2024-10-23 23:44:32 +0300 Alexander - (v0.7.5) Event System
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_60510a6a7c7d3df4517f763b4925703455b13718" data-commitid="60510a6a7c7d3df4517f763b4925703455b13718">
+            <td class="commit">60510a6a7c7d3df4517f763b4925703455b13718</td>
+            <td class="d"> 2024-10-21 13:28:46 +0300 Alexander - (v0.7.5) .gitignore token fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_1d4e229b0151b780cb089f5f22ae41bfce0f7a87" data-commitid="1d4e229b0151b780cb089f5f22ae41bfce0f7a87">
+            <td class="commit">1d4e229b0151b780cb089f5f22ae41bfce0f7a87</td>
+            <td class="d"> 2024-10-21 13:26:56 +0300 Alexander - (v0.7.5) token gitignore fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_9ab765171b98368f529cec9b0e4e0b94c7802a1e" data-commitid="9ab765171b98368f529cec9b0e4e0b94c7802a1e">
+            <td class="commit">9ab765171b98368f529cec9b0e4e0b94c7802a1e</td>
+            <td class="d"> 2024-10-21 13:25:47 +0300 Alexander - (v0.7.5) .gitignore fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_961bddaf7b718fc7abcaa3f03e88d356b379339b" data-commitid="961bddaf7b718fc7abcaa3f03e88d356b379339b">
+            <td class="commit">961bddaf7b718fc7abcaa3f03e88d356b379339b</td>
+            <td class="d"> 2024-10-21 13:24:53 +0300 Alexander - (v0.7.5) gitignore upd
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_59969840895d26f7c449ad1990c982d95f6301bf" data-commitid="59969840895d26f7c449ad1990c982d95f6301bf">
+            <td class="commit">59969840895d26f7c449ad1990c982d95f6301bf</td>
+            <td class="d"> 2024-10-21 13:22:57 +0300 Alexander - (v0.7.5) .gitignore upd
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_5f4796df5a7e5cf33e09726c83934b9c441f9625" data-commitid="5f4796df5a7e5cf33e09726c83934b9c441f9625">
+            <td class="commit">5f4796df5a7e5cf33e09726c83934b9c441f9625</td>
+            <td class="d"> 2024-10-21 13:21:47 +0300 Alexander - (v0.7.5) Changes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_79ed814cee8a1a2039e0addb63af3c4abb5654a8" data-commitid="79ed814cee8a1a2039e0addb63af3c4abb5654a8">
+            <td class="commit">79ed814cee8a1a2039e0addb63af3c4abb5654a8</td>
+            <td class="d"> 2024-10-21 13:21:24 +0300 Alexander - (v0.7.5) .gitignore upd
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_b4bc0ae4b5eef543b0f41431901f96427f91a058" data-commitid="b4bc0ae4b5eef543b0f41431901f96427f91a058">
+            <td class="commit">b4bc0ae4b5eef543b0f41431901f96427f91a058</td>
+            <td class="d"> 2024-10-21 13:17:22 +0300 Alexander - (v0.7.5) .gitignore update
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_a727ce9d1e6021c2f861b071bd0daca82d8ef881" data-commitid="a727ce9d1e6021c2f861b071bd0daca82d8ef881">
+            <td class="commit">a727ce9d1e6021c2f861b071bd0daca82d8ef881</td>
+            <td class="d"> 2024-10-21 13:16:37 +0300 Alexander - (v0.7.5) gitignore update
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_0f8a1d6611136a4ccc6740d43dd13a00eb559f3f" data-commitid="0f8a1d6611136a4ccc6740d43dd13a00eb559f3f">
+            <td class="commit">0f8a1d6611136a4ccc6740d43dd13a00eb559f3f</td>
+            <td class="d"> 2024-10-21 04:04:41 +0300 Alexander - (v0.7.5) Fixex
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_31ca9f0c7f885ae49bf42895af9bab93dcf42d73" data-commitid="31ca9f0c7f885ae49bf42895af9bab93dcf42d73">
+            <td class="commit">31ca9f0c7f885ae49bf42895af9bab93dcf42d73</td>
+            <td class="d"> 2024-10-18 15:18:00 +0300 Alexander - (v0.7.5) Scene Editor Objects
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_30a97477df4afd99d096d9192a938f6efa946a96" data-commitid="30a97477df4afd99d096d9192a938f6efa946a96">
+            <td class="commit">30a97477df4afd99d096d9192a938f6efa946a96</td>
+            <td class="d"> 2024-10-17 00:09:17 +0300 Alexander - (v0.7.5) Engine Logo as Editor Icons
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_b51f798ce31850a667d625debf5337e1a701c173" data-commitid="b51f798ce31850a667d625debf5337e1a701c173">
+            <td class="commit">b51f798ce31850a667d625debf5337e1a701c173</td>
+            <td class="d"> 2024-10-16 23:47:06 +0300 Alexander Izmailov - (v0.7.5) Merge pull request #8 from Alexander1248/Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_568d9f232c10e9a6cb04fff44df386acebc847a1" data-commitid="568d9f232c10e9a6cb04fff44df386acebc847a1">
+            <td class="commit">568d9f232c10e9a6cb04fff44df386acebc847a1</td>
+            <td class="d"> 2024-10-16 23:46:05 +0300 Alexander - (v0.7.5) Image resize
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_c3707b08517430fb6cf050ae58d975893d5dfb2c" data-commitid="c3707b08517430fb6cf050ae58d975893d5dfb2c">
+            <td class="commit">c3707b08517430fb6cf050ae58d975893d5dfb2c</td>
+            <td class="d"> 2024-10-16 23:45:16 +0300 Alexander - (v0.7.5) Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_37465e4b9c5b78fd9e844db7ff7c300212e04621" data-commitid="37465e4b9c5b78fd9e844db7ff7c300212e04621">
+            <td class="commit">37465e4b9c5b78fd9e844db7ff7c300212e04621</td>
+            <td class="d"> 2024-10-16 23:43:19 +0300 Alexander Izmailov - (v0.7.5) Merge pull request #7
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_2a6ddf61350138ac0127f78417712bd8496dcf01" data-commitid="2a6ddf61350138ac0127f78417712bd8496dcf01">
+            <td class="commit">2a6ddf61350138ac0127f78417712bd8496dcf01</td>
+            <td class="d"> 2024-10-16 23:42:48 +0300 Alexander - (v0.7.5) Image Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ad98820b169dbc9a893c240e32fc6c1c5515fa57" data-commitid="ad98820b169dbc9a893c240e32fc6c1c5515fa57">
+            <td class="commit">ad98820b169dbc9a893c240e32fc6c1c5515fa57</td>
+            <td class="d"> 2024-10-16 23:40:29 +0300 Alexander - (v0.7.5) Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_9c6d6810c9978603ae67a9b9b5c3625634417dde" data-commitid="9c6d6810c9978603ae67a9b9b5c3625634417dde">
+            <td class="commit">9c6d6810c9978603ae67a9b9b5c3625634417dde</td>
+            <td class="d"> 2024-10-16 23:38:46 +0300 Alexander - (v0.7.5) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_9b3c776213bd481cd24735f5fadf6e0fa8db05ab" data-commitid="9b3c776213bd481cd24735f5fadf6e0fa8db05ab">
+            <td class="commit">9b3c776213bd481cd24735f5fadf6e0fa8db05ab</td>
+            <td class="d"> 2024-10-16 23:32:49 +0300 Alexander - (v0.7.5) Readme Edit
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_e222794cac03a56e28e9e00226427fdd91ff5a0c" data-commitid="e222794cac03a56e28e9e00226427fdd91ff5a0c">
+            <td class="commit">e222794cac03a56e28e9e00226427fdd91ff5a0c</td>
+            <td class="d"> 2024-10-16 23:29:32 +0300 Alexander - (v0.7.5) Readme Content
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_48713e4c623249a2c0bc8acdc30d3dde719ba3dd" data-commitid="48713e4c623249a2c0bc8acdc30d3dde719ba3dd">
+            <td class="commit">48713e4c623249a2c0bc8acdc30d3dde719ba3dd</td>
+            <td class="d"> 2024-10-16 00:29:12 +0300 Alexander - (v0.7.5) Hex Editor + Scene View part of Scene Editor
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_e3c680064247c841a84d99e47e8adc4004160382" data-commitid="e3c680064247c841a84d99e47e8adc4004160382">
+            <td class="commit">e3c680064247c841a84d99e47e8adc4004160382</td>
+            <td class="d"> 2024-10-15 03:54:08 +0300 Alexander - (v0.7.5) Tabs + Editor Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_cba3b016b12d13037a89a3f4d8e9ac4a64f667a2" data-commitid="cba3b016b12d13037a89a3f4d8e9ac4a64f667a2">
+            <td class="commit">cba3b016b12d13037a89a3f4d8e9ac4a64f667a2</td>
+            <td class="d"> 2024-10-14 17:37:18 +0300 Alexander - (v0.7.5) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_2d951d30dc87db1d5a24f279d3fbf07057ac4ca2" data-commitid="2d951d30dc87db1d5a24f279d3fbf07057ac4ca2">
+            <td class="commit">2d951d30dc87db1d5a24f279d3fbf07057ac4ca2</td>
+            <td class="d"> 2024-10-14 15:47:26 +0300 Alexander - (v0.7.5) More Nodes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_b39a9eb741c63b08cc3af5a9f5ece8da70282a8a" data-commitid="b39a9eb741c63b08cc3af5a9f5ece8da70282a8a">
+            <td class="commit">b39a9eb741c63b08cc3af5a9f5ece8da70282a8a</td>
+            <td class="d"> 2024-10-14 13:04:21 +0300 Alexander - (v0.7.5) Build Exception Handling
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_87c588dbf935417840a612de7fa28a52a017360f" data-commitid="87c588dbf935417840a612de7fa28a52a017360f">
+            <td class="commit">87c588dbf935417840a612de7fa28a52a017360f</td>
+            <td class="d"> 2024-10-14 12:29:02 +0300 Alexander Izmailov - (v0.7.5) Merge pull request #6 from Alexander1248/Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d11a7f97969bc31b15f2f784b13a8220c0cc50a4" data-commitid="d11a7f97969bc31b15f2f784b13a8220c0cc50a4">
+            <td class="commit">d11a7f97969bc31b15f2f784b13a8220c0cc50a4</td>
+            <td class="d"> 2024-10-14 12:24:35 +0300 Alexander - (v0.7.5) Small Fixes &amp; Changes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_027b40c14d1bf94499d5b9b9695d6edd55bc5a7c" data-commitid="027b40c14d1bf94499d5b9b9695d6edd55bc5a7c">
+            <td class="commit">027b40c14d1bf94499d5b9b9695d6edd55bc5a7c</td>
+            <td class="d"> 2024-10-13 01:03:50 +0300 Alexander - (v0.7.0) Engine Bundle Fixes + Editor Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d49bb7502dcf9f4662231f59cec4670c0e78567a" data-commitid="d49bb7502dcf9f4662231f59cec4670c0e78567a">
+            <td class="commit">d49bb7502dcf9f4662231f59cec4670c0e78567a</td>
+            <td class="d"> 2024-10-12 11:40:55 +0300 Alexander - (v0.7.0) Editor Build Pipeline Tool
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_3d4fcf737817d4c738d1486a67d4032563fb3cdf" data-commitid="3d4fcf737817d4c738d1486a67d4032563fb3cdf">
+            <td class="commit">3d4fcf737817d4c738d1486a67d4032563fb3cdf</td>
+            <td class="d"> 2024-10-07 20:18:27 +0300 Alexander - (v0.7.0) RSA encryption in encryption utils
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_b98239a3094dde979b22ee2b29bc33f934f90578" data-commitid="b98239a3094dde979b22ee2b29bc33f934f90578">
+            <td class="commit">b98239a3094dde979b22ee2b29bc33f934f90578</td>
+            <td class="d"> 2024-10-07 14:23:34 +0300 Alexander Izmailov - (v0.7.0) Merge pull request #5 from Alexander1248/Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_3bccda8362c0aaab3714f6a3787fc76be7e082cb" data-commitid="3bccda8362c0aaab3714f6a3787fc76be7e082cb">
+            <td class="commit">3bccda8362c0aaab3714f6a3787fc76be7e082cb</td>
+            <td class="d"> 2024-10-07 14:22:42 +0300 Alexander - (v0.7.0) Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_f25f74255e29eb229bd6d83cd901802c827ac87b" data-commitid="f25f74255e29eb229bd6d83cd901802c827ac87b">
+            <td class="commit">f25f74255e29eb229bd6d83cd901802c827ac87b</td>
+            <td class="d"> 2024-10-07 14:19:28 +0300 Alexander - (v0.7.0) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_3191587288affec899df338d24c5dd5d39f92bb4" data-commitid="3191587288affec899df338d24c5dd5d39f92bb4">
+            <td class="commit">3191587288affec899df338d24c5dd5d39f92bb4</td>
+            <td class="d"> 2024-10-07 14:17:52 +0300 Alexander - (v0.7.0) Revert Error
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d734c3f320276ba2a8ee81fad1755dae0d5743a7" data-commitid="d734c3f320276ba2a8ee81fad1755dae0d5743a7">
+            <td class="commit">d734c3f320276ba2a8ee81fad1755dae0d5743a7</td>
+            <td class="d"> 2024-10-07 14:10:24 +0300 Alexander - (v0.7.0) Optimizations
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_b9839f96a4fb59307c19e0e8e1f0cd4f8e27d27e" data-commitid="b9839f96a4fb59307c19e0e8e1f0cd4f8e27d27e">
+            <td class="commit">b9839f96a4fb59307c19e0e8e1f0cd4f8e27d27e</td>
+            <td class="d"> 2024-10-06 19:58:36 +0300 Alexander - (v0.5.3) Exclude game from engine
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_3086f5a56bb59b570db606af3f9ca0a86b72a9bd" data-commitid="3086f5a56bb59b570db606af3f9ca0a86b72a9bd">
+            <td class="commit">3086f5a56bb59b570db606af3f9ca0a86b72a9bd</td>
+            <td class="d"> 2024-10-05 21:18:42 +0300 Alexander - (v0.5.3) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_11f2068258fc57a98f9a1fcfd9449ab74a770d40" data-commitid="11f2068258fc57a98f9a1fcfd9449ab74a770d40">
+            <td class="commit">11f2068258fc57a98f9a1fcfd9449ab74a770d40</td>
+            <td class="d"> 2024-09-27 00:59:31 +0300 Alexander - (v0.5.3) Editor
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_6c987ec4a8f89d42b0c0f796163532a0443b8568" data-commitid="6c987ec4a8f89d42b0c0f796163532a0443b8568">
+            <td class="commit">6c987ec4a8f89d42b0c0f796163532a0443b8568</td>
+            <td class="d"> 2024-09-27 00:58:03 +0300 Alexander - (v0.5.3) Editor
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_571e7261256fac6cc220ee4c86613e03071bd4cf" data-commitid="571e7261256fac6cc220ee4c86613e03071bd4cf">
+            <td class="commit">571e7261256fac6cc220ee4c86613e03071bd4cf</td>
+            <td class="d"> 2024-09-25 09:13:02 +0300 Alexander - (v0.5.3) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_5b21d465a8965ffbc0fc70b417d08849d4e37ead" data-commitid="5b21d465a8965ffbc0fc70b417d08849d4e37ead">
+            <td class="commit">5b21d465a8965ffbc0fc70b417d08849d4e37ead</td>
+            <td class="d"> 2024-09-23 13:35:12 +0300 Alexander - (v0.5.3) Auto Launching System
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_656cbc6f5b792d4d0172597a36fcaa414d95efe2" data-commitid="656cbc6f5b792d4d0172597a36fcaa414d95efe2">
+            <td class="commit">656cbc6f5b792d4d0172597a36fcaa414d95efe2</td>
+            <td class="d"> 2024-09-21 16:26:51 +0300 Alexander - (v0.5.3) Unit Tests
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_32a15e77a3299b4b3d9631c7142d42f45f417427" data-commitid="32a15e77a3299b4b3d9631c7142d42f45f417427">
+            <td class="commit">32a15e77a3299b4b3d9631c7142d42f45f417427</td>
+            <td class="d"> 2024-09-21 16:26:21 +0300 Alexander - (v0.5.3) Asset Bundle Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_15a82bd593915644e89883e50e4488e90b8025d1" data-commitid="15a82bd593915644e89883e50e4488e90b8025d1">
+            <td class="commit">15a82bd593915644e89883e50e4488e90b8025d1</td>
+            <td class="d"> 2024-09-20 15:45:19 +0300 Alexander - (v0.5.3) Merge of Storage with Core
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_765686aac12a89127e91496d9082d8117eb82a4a" data-commitid="765686aac12a89127e91496d9082d8117eb82a4a">
+            <td class="commit">765686aac12a89127e91496d9082d8117eb82a4a</td>
+            <td class="d"> 2024-09-19 21:36:56 +0300 Alexander - (v0.5.1) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_abbdb6f4dbae1456f1da055cd194228e02a90385" data-commitid="abbdb6f4dbae1456f1da055cd194228e02a90385">
+            <td class="commit">abbdb6f4dbae1456f1da055cd194228e02a90385</td>
+            <td class="d"> 2024-09-19 16:43:20 +0300 Alexander - (v0.5.0) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_39cfa97717e24b28f4af4af6437b9c5c460aecb2" data-commitid="39cfa97717e24b28f4af4af6437b9c5c460aecb2">
+            <td class="commit">39cfa97717e24b28f4af4af6437b9c5c460aecb2</td>
+            <td class="d"> 2024-09-19 00:47:02 +0300 Alexander - (v0.5.0) Merge remote-tracking branch 'https-origin/Dev' into Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_7a255996eac62f4de202d8559c83bd6ac80a14fd" data-commitid="7a255996eac62f4de202d8559c83bd6ac80a14fd">
+            <td class="commit">7a255996eac62f4de202d8559c83bd6ac80a14fd</td>
+            <td class="d"> 2024-09-19 00:46:08 +0300 Alexander - (v0.5.0) Task Delegation Optimizations
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_13b02ea7f1d2489c0dbcc555e4ba97230898987b" data-commitid="13b02ea7f1d2489c0dbcc555e4ba97230898987b">
+            <td class="commit">13b02ea7f1d2489c0dbcc555e4ba97230898987b</td>
+            <td class="d"> 2024-09-19 00:01:03 +0300 Alexander - (v0.5.0) Fixes and tile colliders
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_8a4c6759a82978447abd51d041d86f7556e7a869" data-commitid="8a4c6759a82978447abd51d041d86f7556e7a869">
+            <td class="commit">8a4c6759a82978447abd51d041d86f7556e7a869</td>
+            <td class="d"> 2024-09-18 19:40:53 +0300 Alexander Izmailov - (v0.5.0) Merge pull request #4 from Alexander1248/master
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_423d343cc4d2fe30abd1db69d64fd076b686e217" data-commitid="423d343cc4d2fe30abd1db69d64fd076b686e217">
+            <td class="commit">423d343cc4d2fe30abd1db69d64fd076b686e217</td>
+            <td class="d"> 2024-09-18 19:39:33 +0300 Alexander Izmailov - (v0.5.0) Merge pull request #3 from Alexander1248/IgdrasilEngine
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_8b37296b71a095dded7aec76c2f224fd7acf95cc" data-commitid="8b37296b71a095dded7aec76c2f224fd7acf95cc">
+            <td class="commit">8b37296b71a095dded7aec76c2f224fd7acf95cc</td>
+            <td class="d"> 2024-09-18 19:39:11 +0300 Alexander Izmailov - (v0.3.0) Update README.md
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_63c747aa31c48be13365e1a1f0ce6b384856ce64" data-commitid="63c747aa31c48be13365e1a1f0ce6b384856ce64">
+            <td class="commit">63c747aa31c48be13365e1a1f0ce6b384856ce64</td>
+            <td class="d"> 2024-09-18 19:38:07 +0300 Alexander - (v0.5.0) Merge remote-tracking branch 'https-origin/Dev' into Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_add1e01f266d33c188a63b85ed7781f088929e2d" data-commitid="add1e01f266d33c188a63b85ed7781f088929e2d">
+            <td class="commit">add1e01f266d33c188a63b85ed7781f088929e2d</td>
+            <td class="d"> 2024-09-18 19:37:06 +0300 Alexander - (v0.5.0) Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_97b7ae01106cf5e94f644fb463045c4b02656629" data-commitid="97b7ae01106cf5e94f644fb463045c4b02656629">
+            <td class="commit">97b7ae01106cf5e94f644fb463045c4b02656629</td>
+            <td class="d"> 2024-09-18 19:33:56 +0300 Alexander Izmailov - (v0.5.0) Merge pull request #2 from Alexander1248/Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_6e7b51048004abc80119dced00dff25f7ef59393" data-commitid="6e7b51048004abc80119dced00dff25f7ef59393">
+            <td class="commit">6e7b51048004abc80119dced00dff25f7ef59393</td>
+            <td class="d"> 2024-09-18 19:33:48 +0300 Alexander Izmailov - (v0.5.0) Merge branch 'master' into Dev
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_8922126c3cf68e50f9633e8e86fece539b0ee49f" data-commitid="8922126c3cf68e50f9633e8e86fece539b0ee49f">
+            <td class="commit">8922126c3cf68e50f9633e8e86fece539b0ee49f</td>
+            <td class="d"> 2024-09-18 19:30:47 +0300 Alexander - (v0.5.0) Atlas generation, physics and other
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_4ea555319b564a022c09669fd80c0028deddc356" data-commitid="4ea555319b564a022c09669fd80c0028deddc356">
+            <td class="commit">4ea555319b564a022c09669fd80c0028deddc356</td>
+            <td class="d"> 2024-09-17 13:11:21 +0300 Alexander - (v0.4.3-dev) Physics Engine WIP
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_a54509f5f5c6a254b20d9b1d0e935e04e891c845" data-commitid="a54509f5f5c6a254b20d9b1d0e935e04e891c845">
+            <td class="commit">a54509f5f5c6a254b20d9b1d0e935e04e891c845</td>
+            <td class="d"> 2024-09-11 22:08:02 +0300 Alexander - (v0.4.3-dev) Unit Test System
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_9230d5789a7983e3f07edc16b983de53e5b6f454" data-commitid="9230d5789a7983e3f07edc16b983de53e5b6f454">
+            <td class="commit">9230d5789a7983e3f07edc16b983de53e5b6f454</td>
+            <td class="d"> 2024-09-10 18:38:24 +0300 Alexander - (v0.4.3-dev) Some Fixes?
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_83aa8912ca1c403ee387abcb1af1bc764efe622d" data-commitid="83aa8912ca1c403ee387abcb1af1bc764efe622d">
+            <td class="commit">83aa8912ca1c403ee387abcb1af1bc764efe622d</td>
+            <td class="d"> 2024-09-10 01:02:48 +0300 Alexander - (v0.4.3-dev) UI and Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_8c0a73b924522e121258e8ab92171b1106539f43" data-commitid="8c0a73b924522e121258e8ab92171b1106539f43">
+            <td class="commit">8c0a73b924522e121258e8ab92171b1106539f43</td>
+            <td class="d"> 2024-09-07 09:45:27 +0300 Alexander - (v0.4.1-alpha) Minor Changes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ec9e97431d0a99fc87d75061ade112ca9b438284" data-commitid="ec9e97431d0a99fc87d75061ade112ca9b438284">
+            <td class="commit">ec9e97431d0a99fc87d75061ade112ca9b438284</td>
+            <td class="d"> 2024-09-06 14:53:08 +0300 Alexander - (v0.4.0) Path tracing early version
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_48dfd097613bc957d711b22ed4e69500780b4101" data-commitid="48dfd097613bc957d711b22ed4e69500780b4101">
+            <td class="commit">48dfd097613bc957d711b22ed4e69500780b4101</td>
+            <td class="d"> 2024-09-05 08:47:39 +0300 Alexander - (v0.4.0) Compute Shader System
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_f280b2741bdfb302c4c7b18399099f0e1786eb3b" data-commitid="f280b2741bdfb302c4c7b18399099f0e1786eb3b">
+            <td class="commit">f280b2741bdfb302c4c7b18399099f0e1786eb3b</td>
+            <td class="d"> 2024-09-03 19:00:21 +0300 Alexander - (v0.4.0) Testing Script Update
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d04595875b9328749412b0022c62ae88e1f6fda9" data-commitid="d04595875b9328749412b0022c62ae88e1f6fda9">
+            <td class="commit">d04595875b9328749412b0022c62ae88e1f6fda9</td>
+            <td class="d"> 2024-09-03 18:47:02 +0300 Alexander - (v0.4.0) Compression optimization
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_fc3235ef7c0e13136c774462dc5445a789f30f3e" data-commitid="fc3235ef7c0e13136c774462dc5445a789f30f3e">
+            <td class="commit">fc3235ef7c0e13136c774462dc5445a789f30f3e</td>
+            <td class="d"> 2024-09-03 18:12:11 +0300 Alexander - (v0.4.0) Data loss minimization
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d7d9c7efafe31abc8b793d3a63754df35e689129" data-commitid="d7d9c7efafe31abc8b793d3a63754df35e689129">
+            <td class="commit">d7d9c7efafe31abc8b793d3a63754df35e689129</td>
+            <td class="d"> 2024-09-03 18:03:58 +0300 Alexander - (v0.4.0) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_aa70859c6bd68294cfb42d152b036fb649b74d7f" data-commitid="aa70859c6bd68294cfb42d152b036fb649b74d7f">
+            <td class="commit">aa70859c6bd68294cfb42d152b036fb649b74d7f</td>
+            <td class="d"> 2024-09-03 12:52:52 +0300 Alexander - (v0.4.0) Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_63d018478fd137c0c764d3e73c1e46798f958ebd" data-commitid="63d018478fd137c0c764d3e73c1e46798f958ebd">
+            <td class="commit">63d018478fd137c0c764d3e73c1e46798f958ebd</td>
+            <td class="d"> 2024-08-22 02:46:16 +0300 Alexander - (v0.4.0) test
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_4f0d2fdb8eb52aaae52830b8ed3e8a01ff1c1eda" data-commitid="4f0d2fdb8eb52aaae52830b8ed3e8a01ff1c1eda">
+            <td class="commit">4f0d2fdb8eb52aaae52830b8ed3e8a01ff1c1eda</td>
+            <td class="d"> 2024-08-21 23:06:22 +0300 Alexander - (v0.4.0) Codec tests
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_2d20228d826a76eb5e8a139e80e49246fe307741" data-commitid="2d20228d826a76eb5e8a139e80e49246fe307741">
+            <td class="commit">2d20228d826a76eb5e8a139e80e49246fe307741</td>
+            <td class="d"> 2024-08-21 16:27:50 +0300 Alexander - (v0.4.0) Audio System
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_7dc55e5bb2d1e11e7b186d3fea48eb08ff1fce6f" data-commitid="7dc55e5bb2d1e11e7b186d3fea48eb08ff1fce6f">
+            <td class="commit">7dc55e5bb2d1e11e7b186d3fea48eb08ff1fce6f</td>
+            <td class="d"> 2024-08-18 13:22:52 +0300 Alexander - (v0.4.0) Experiments
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_45d780cd7a926a887290d689c3bc0f6a9b6834dc" data-commitid="45d780cd7a926a887290d689c3bc0f6a9b6834dc">
+            <td class="commit">45d780cd7a926a887290d689c3bc0f6a9b6834dc</td>
+            <td class="d"> 2024-08-16 12:54:14 +0300 Alexander - (v0.4.0) Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_137cbe9c8bff92e8d08adbb032f696b78466e57f" data-commitid="137cbe9c8bff92e8d08adbb032f696b78466e57f">
+            <td class="commit">137cbe9c8bff92e8d08adbb032f696b78466e57f</td>
+            <td class="d"> 2024-08-16 03:19:13 +0300 Alexander - (v0.4.0) Curve DDistribution Approximation For Random Number Generation By Custom Curve
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_b6cb435b8e5737dc245da31633a8427aba53781a" data-commitid="b6cb435b8e5737dc245da31633a8427aba53781a">
+            <td class="commit">b6cb435b8e5737dc245da31633a8427aba53781a</td>
+            <td class="d"> 2024-08-16 01:28:12 +0300 Alexander - (v0.4.0) Animation Curve
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_408692d723a7c1be41d9e608071a5a7bd82b0187" data-commitid="408692d723a7c1be41d9e608071a5a7bd82b0187">
+            <td class="commit">408692d723a7c1be41d9e608071a5a7bd82b0187</td>
+            <td class="d"> 2024-08-14 15:40:15 +0300 Alexander - (v0.4.0) Input System and Task Management Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_23be0929a396619cdf0e26d3abaca46fab9481e0" data-commitid="23be0929a396619cdf0e26d3abaca46fab9481e0">
+            <td class="commit">23be0929a396619cdf0e26d3abaca46fab9481e0</td>
+            <td class="d"> 2024-08-12 16:10:45 +0300 Alexander - (v0.3.0) Task management Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ed94066392119a5e0a4a43dc5bf77aa9f06955a6" data-commitid="ed94066392119a5e0a4a43dc5bf77aa9f06955a6">
+            <td class="commit">ed94066392119a5e0a4a43dc5bf77aa9f06955a6</td>
+            <td class="d"> 2024-08-11 22:37:22 +0300 Alexander - (v0.3.0) Task Manager as Engine Core (WIP
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_305fc2a7b9af31c6598feff2ac5bf69d6a8c276c" data-commitid="305fc2a7b9af31c6598feff2ac5bf69d6a8c276c">
+            <td class="commit">305fc2a7b9af31c6598feff2ac5bf69d6a8c276c</td>
+            <td class="d"> 2024-08-06 19:54:25 +0300 Alexander - (v0.3.0) Render Pipeline Fixed
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ed67992701b210055014415f1f1ad6f71b8d40db" data-commitid="ed67992701b210055014415f1f1ad6f71b8d40db">
+            <td class="commit">ed67992701b210055014415f1f1ad6f71b8d40db</td>
+            <td class="d"> 2024-08-06 18:57:56 +0300 Alexander - () Render pipeline completed and not work. But why?
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_86ba0917a68857b3c301d06805fda60845cbe9ee" data-commitid="86ba0917a68857b3c301d06805fda60845cbe9ee">
+            <td class="commit">86ba0917a68857b3c301d06805fda60845cbe9ee</td>
+            <td class="d"> 2024-07-10 17:00:51 +0300 Alexander - () Small Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_7222465e4cfd325979717cad1b3eae23318e1c49" data-commitid="7222465e4cfd325979717cad1b3eae23318e1c49">
+            <td class="commit">7222465e4cfd325979717cad1b3eae23318e1c49</td>
+            <td class="d"> 2024-06-28 15:28:25 +0300 Alexander - () Math Clonning and RenderState
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d314bb50a48c98d5381f02aa609e9d2f4b8ba823" data-commitid="d314bb50a48c98d5381f02aa609e9d2f4b8ba823">
+            <td class="commit">d314bb50a48c98d5381f02aa609e9d2f4b8ba823</td>
+            <td class="d"> 2024-06-28 11:52:38 +0300 Alexander - () Materials
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_7e24c2d30cb7ffb70343b5542ac4e33d472e82ba" data-commitid="7e24c2d30cb7ffb70343b5542ac4e33d472e82ba">
+            <td class="commit">7e24c2d30cb7ffb70343b5542ac4e33d472e82ba</td>
+            <td class="d"> 2024-06-27 20:56:26 +0300 Alexander - () Shader Loading Pipeline
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_6cb619b1b14668f40d07c1de1aac0db61d8967eb" data-commitid="6cb619b1b14668f40d07c1de1aac0db61d8967eb">
+            <td class="commit">6cb619b1b14668f40d07c1de1aac0db61d8967eb</td>
+            <td class="d"> 2024-06-27 17:51:48 +0300 Alexander - () Render pipeline fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_494b783c187be8b44dfbb228af4d201c04f89c2d" data-commitid="494b783c187be8b44dfbb228af4d201c04f89c2d">
+            <td class="commit">494b783c187be8b44dfbb228af4d201c04f89c2d</td>
+            <td class="d"> 2024-06-27 15:04:56 +0300 Alexander - () Veldrid is shit without documentation. Now we use Silk.NET
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_773429febabc882fd1047a3742b1a578484a8e0b" data-commitid="773429febabc882fd1047a3742b1a578484a8e0b">
+            <td class="commit">773429febabc882fd1047a3742b1a578484a8e0b</td>
+            <td class="d"> 2024-06-23 21:30:12 +0300 Alexander - () Merge remote-tracking branch 'https-origin/Veldrid' into Veldrid
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_bc4d4e8246ae607393e66493b5ac617c1ee8c9a3" data-commitid="bc4d4e8246ae607393e66493b5ac617c1ee8c9a3">
+            <td class="commit">bc4d4e8246ae607393e66493b5ac617c1ee8c9a3</td>
+            <td class="d"> 2024-06-23 21:29:58 +0300 Alexander - () Small Changes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_18521210f93b5f6c7019f00abdda271d0d1e8056" data-commitid="18521210f93b5f6c7019f00abdda271d0d1e8056">
+            <td class="commit">18521210f93b5f6c7019f00abdda271d0d1e8056</td>
+            <td class="d"> 2024-06-23 21:29:25 +0300 Alexander Izmailov - () Update LICENSE
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_0b2871a56ada9cc8486ad166962af72d3931a3a4" data-commitid="0b2871a56ada9cc8486ad166962af72d3931a3a4">
+            <td class="commit">0b2871a56ada9cc8486ad166962af72d3931a3a4</td>
+            <td class="d"> 2024-06-23 21:27:38 +0300 Alexander Izmailov - () Update LICENSE
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ec5667621b098c152fa1d877d1731fd3f33521a1" data-commitid="ec5667621b098c152fa1d877d1731fd3f33521a1">
+            <td class="commit">ec5667621b098c152fa1d877d1731fd3f33521a1</td>
+            <td class="d"> 2024-06-23 21:27:07 +0300 Alexander Izmailov - () Merge pull request #1 from Alexander1248/master
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_39b5a6555f7b6114f05484c21ed0288142c4a38a" data-commitid="39b5a6555f7b6114f05484c21ed0288142c4a38a">
+            <td class="commit">39b5a6555f7b6114f05484c21ed0288142c4a38a</td>
+            <td class="d"> 2024-06-23 21:26:30 +0300 Alexander Izmailov - () Create LICENSE
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_f28680d0d44396b4dd808cb6e99e923f4875c63c" data-commitid="f28680d0d44396b4dd808cb6e99e923f4875c63c">
+            <td class="commit">f28680d0d44396b4dd808cb6e99e923f4875c63c</td>
+            <td class="d"> 2024-06-23 01:44:31 +0300 Alexander - () Serialization marks and fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_0f5597cff5d9d4703904c6d42d7c23b8ff1e8f5b" data-commitid="0f5597cff5d9d4703904c6d42d7c23b8ff1e8f5b">
+            <td class="commit">0f5597cff5d9d4703904c6d42d7c23b8ff1e8f5b</td>
+            <td class="d"> 2024-06-23 01:03:24 +0300 Alexander - () Array Reference
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ab06df7d955926940e659e4255449a20c972da0e" data-commitid="ab06df7d955926940e659e4255449a20c972da0e">
+            <td class="commit">ab06df7d955926940e659e4255449a20c972da0e</td>
+            <td class="d"> 2024-06-22 14:30:05 +0300 Alexander - () XML Container Serialization
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_87d4ad056ccda3c666cc861444ee5bebf5d28b0b" data-commitid="87d4ad056ccda3c666cc861444ee5bebf5d28b0b">
+            <td class="commit">87d4ad056ccda3c666cc861444ee5bebf5d28b0b</td>
+            <td class="d"> 2024-06-22 13:38:26 +0300 Alexander - () Property Serializer
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_efa07136a0b7884d8a156912be6c06aa32523c68" data-commitid="efa07136a0b7884d8a156912be6c06aa32523c68">
+            <td class="commit">efa07136a0b7884d8a156912be6c06aa32523c68</td>
+            <td class="d"> 2024-06-22 12:45:31 +0300 Alexander - () Math and IO
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_1a4922f6229b48d1bd533bfb9c7b0ea9835d23fa" data-commitid="1a4922f6229b48d1bd533bfb9c7b0ea9835d23fa">
+            <td class="commit">1a4922f6229b48d1bd533bfb9c7b0ea9835d23fa</td>
+            <td class="d"> 2024-06-12 02:30:21 +0300 Alexander - () Merge branch 'OpenTK'
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d4337298fb9f21e95ebfc06f4f47d7981bd97f06" data-commitid="d4337298fb9f21e95ebfc06f4f47d7981bd97f06">
+            <td class="commit">d4337298fb9f21e95ebfc06f4f47d7981bd97f06</td>
+            <td class="d"> 2024-06-12 02:11:59 +0300 Alexander - () Fix
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_5fdbce8d043f11b04e9b2cc094427a4f699c8818" data-commitid="5fdbce8d043f11b04e9b2cc094427a4f699c8818">
+            <td class="commit">5fdbce8d043f11b04e9b2cc094427a4f699c8818</td>
+            <td class="d"> 2024-06-12 02:07:05 +0300 Alexander - () Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_a3f2f80f71efedbfb7500a19c76de8b2dd9e07e7" data-commitid="a3f2f80f71efedbfb7500a19c76de8b2dd9e07e7">
+            <td class="commit">a3f2f80f71efedbfb7500a19c76de8b2dd9e07e7</td>
+            <td class="d"> 2024-05-22 20:48:39 +0300 Alexander - () Container fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d53efb2b3f2a7678c0c73d189ec76cee475d2853" data-commitid="d53efb2b3f2a7678c0c73d189ec76cee475d2853">
+            <td class="commit">d53efb2b3f2a7678c0c73d189ec76cee475d2853</td>
+            <td class="d"> 2024-05-20 23:11:36 +0300 Alexander Izmailov - () Update README.md
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_0174fe52a14fa9072973564a5c59985aeeb6eafb" data-commitid="0174fe52a14fa9072973564a5c59985aeeb6eafb">
+            <td class="commit">0174fe52a14fa9072973564a5c59985aeeb6eafb</td>
+            <td class="d"> 2024-05-20 23:11:13 +0300 Alexander Izmailov - () Create README.md
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_cc002c5d17a9ba3fc0537fea75c587832e65258a" data-commitid="cc002c5d17a9ba3fc0537fea75c587832e65258a">
+            <td class="commit">cc002c5d17a9ba3fc0537fea75c587832e65258a</td>
+            <td class="d"> 2024-05-19 22:43:04 +0300 Alexander - () Data Container Completed
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_5b8522f0d13fa88a973c760d7fd259a0967dcb60" data-commitid="5b8522f0d13fa88a973c760d7fd259a0967dcb60">
+            <td class="commit">5b8522f0d13fa88a973c760d7fd259a0967dcb60</td>
+            <td class="d"> 2024-05-19 15:49:25 +0300 Alexander - () Data container modification
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_06eccaf3dc4563f893899489959546978a97581c" data-commitid="06eccaf3dc4563f893899489959546978a97581c">
+            <td class="commit">06eccaf3dc4563f893899489959546978a97581c</td>
+            <td class="d"> 2024-05-18 21:56:13 +0300 Alexander - () Data Container for long term data storing. Some Modifications correlated with changes in IO System.
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_e52cc3715b87097515205821b73b255c1e8c85a3" data-commitid="e52cc3715b87097515205821b73b255c1e8c85a3">
+            <td class="commit">e52cc3715b87097515205821b73b255c1e8c85a3</td>
+            <td class="d"> 2024-05-17 01:38:59 +0300 Alexander - () BVH3D util for potential realtime raytracing render engine
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_2bb97dc0eb87ecf67f47a0a0cf268556e03806fb" data-commitid="2bb97dc0eb87ecf67f47a0a0cf268556e03806fb">
+            <td class="commit">2bb97dc0eb87ecf67f47a0a0cf268556e03806fb</td>
+            <td class="d"> 2024-05-17 01:28:49 +0300 Alexander - () Sandbox
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_24f1e1f4ee85d7f90f1cc1f5dc7d070fea877f89" data-commitid="24f1e1f4ee85d7f90f1cc1f5dc7d070fea877f89">
+            <td class="commit">24f1e1f4ee85d7f90f1cc1f5dc7d070fea877f89</td>
+            <td class="d"> 2024-05-17 01:28:29 +0300 Alexander - () Fast Search of Transforms by Bounding Volume Hierarchy
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_b5e857ac53b0b57864f3262a6520e93ec2543fcd" data-commitid="b5e857ac53b0b57864f3262a6520e93ec2543fcd">
+            <td class="commit">b5e857ac53b0b57864f3262a6520e93ec2543fcd</td>
+            <td class="d"> 2024-05-14 00:27:41 +0300 Alexander - () Fixed World-View-Screen transformations
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_eabcb35d85e8379ea13c52c787f2b25dfd5041b9" data-commitid="eabcb35d85e8379ea13c52c787f2b25dfd5041b9">
+            <td class="commit">eabcb35d85e8379ea13c52c787f2b25dfd5041b9</td>
+            <td class="d"> 2024-05-13 23:34:19 +0300 Alexander - () Render Pipeline completed
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_397f76ff209be1a3408b08f4d0530039de675c97" data-commitid="397f76ff209be1a3408b08f4d0530039de675c97">
+            <td class="commit">397f76ff209be1a3408b08f4d0530039de675c97</td>
+            <td class="d"> 2024-05-11 22:30:12 +0300 Alexander - () Structure reconstruction
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_27ae9f685486bb394c78f1878a2f8636f0b89876" data-commitid="27ae9f685486bb394c78f1878a2f8636f0b89876">
+            <td class="commit">27ae9f685486bb394c78f1878a2f8636f0b89876</td>
+            <td class="d"> 2024-05-11 22:13:26 +0300 Alexander - () Object transform pipeline returned back
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_a460977ce4e48d0e843440103fcdadf17574f903" data-commitid="a460977ce4e48d0e843440103fcdadf17574f903">
+            <td class="commit">a460977ce4e48d0e843440103fcdadf17574f903</td>
+            <td class="d"> 2024-05-11 21:33:18 +0300 Alexander - () Transform rewrite
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_67672449efd0d417ee81f55d43243aba3f4f53ef" data-commitid="67672449efd0d417ee81f55d43243aba3f4f53ef">
+            <td class="commit">67672449efd0d417ee81f55d43243aba3f4f53ef</td>
+            <td class="d"> 2024-05-11 18:40:37 +0300 Alexander - () Work on engine render pipeline
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_7b45c8bce859d11b56e62f5ce169594f797dcc6e" data-commitid="7b45c8bce859d11b56e62f5ce169594f797dcc6e">
+            <td class="commit">7b45c8bce859d11b56e62f5ce169594f797dcc6e</td>
+            <td class="d"> 2024-05-11 16:38:17 +0300 Alexander - () !!WIP!! NO CODE BETWEEN OPENGL AND RENDER CORE !!WIP!! Small fixes.
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_6fb7c377f07713a09ba9f2dac9fec1b08e2bd426" data-commitid="6fb7c377f07713a09ba9f2dac9fec1b08e2bd426">
+            <td class="commit">6fb7c377f07713a09ba9f2dac9fec1b08e2bd426</td>
+            <td class="d"> 2024-05-11 16:18:58 +0300 Alexander - () !!WIP!! Input and Window rewrited
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_d41671349738ee565ec3bdfec70e16c0debd56df" data-commitid="d41671349738ee565ec3bdfec70e16c0debd56df">
+            <td class="commit">d41671349738ee565ec3bdfec70e16c0debd56df</td>
+            <td class="d"> 2024-05-11 15:48:03 +0300 Alexander - () OpenTK version of engine
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_2184370252ef13ac68e5c0d88814210fb5efdc3d" data-commitid="2184370252ef13ac68e5c0d88814210fb5efdc3d">
+            <td class="commit">2184370252ef13ac68e5c0d88814210fb5efdc3d</td>
+            <td class="d"> 2024-05-11 15:33:35 +0300 Alexander - () Minor Fixes
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_1e714102880f546715f877af83945211bf80f1b4" data-commitid="1e714102880f546715f877af83945211bf80f1b4">
+            <td class="commit">1e714102880f546715f877af83945211bf80f1b4</td>
+            <td class="d"> 2024-05-11 01:43:12 +0300 Alexander - () Project re-structuration and small fixes I think in future rewrite SFML core to OpenGL core
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_dffd7a74d4619df7e97935b0c9939d924cb2f1d0" data-commitid="dffd7a74d4619df7e97935b0c9939d924cb2f1d0">
+            <td class="commit">dffd7a74d4619df7e97935b0c9939d924cb2f1d0</td>
+            <td class="d"> 2024-05-10 01:55:48 +0300 Alexander - () Better UI and render Search by tag in entity Font buffer Optimized input registrator Started work on Editor GUI
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_ac7ac93e3710d7d6782041332c3f837185254d2e" data-commitid="ac7ac93e3710d7d6782041332c3f837185254d2e">
+            <td class="commit">ac7ac93e3710d7d6782041332c3f837185254d2e</td>
+            <td class="d"> 2024-05-09 12:14:14 +0300 Alexander - () Z Indexing + Audio Core
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr id="T_e398d13f2bf9d07f41e6a9cd3cebc80b0a7cc2e4" data-commitid="e398d13f2bf9d07f41e6a9cd3cebc80b0a7cc2e4">
+            <td class="commit">e398d13f2bf9d07f41e6a9cd3cebc80b0a7cc2e4</td>
+            <td class="d"> 2024-05-08 00:18:00 +0300 Alexander - () Main game pipeline
+                <span class="icon"></span>
+            </td>
+            <td></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>

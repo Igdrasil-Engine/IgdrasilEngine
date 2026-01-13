@@ -65,8 +65,20 @@ public struct FVector3
           Z = other.Z;
           
       }
-
+      /// <summary>
+      /// Red component of the vector.
+      /// </summary>
+      public float Red => X;
       
+      /// <summary>
+      /// Green component of the vector.
+      /// </summary>
+      public float Green => Y;
+      
+      /// <summary>
+      /// Blue component of the vector.
+      /// </summary>
+      public float Blue => Z;
       
       /// <summary>
       /// Initializes a new instance of the <see cref="FVector3"/> struct from a FVector4 by dropping extra components.
@@ -82,8 +94,6 @@ public struct FVector3
           
       }
       
-      
-      
       /// <summary>
       /// Initializes a new instance of the <see cref="FVector3"/> struct from a FVector2 by adding Z component from parameter.
       /// <param name="other">The FVector2 to convert.</param>
@@ -97,8 +107,6 @@ public struct FVector3
           
           Z = z;
       }
-      
-
       /// <summary>
       /// Returns squared length of the vector.
       /// <returns>The squared length of the vector.</returns>
@@ -157,7 +165,7 @@ public struct FVector3
       
 
       public override string ToString() {
-          return $"({X:4f}, {Y:4f}, {Z:4f})";
+          return $"({X:E4}, {Y:E4}, {Z:E4})";
       }
       public override bool Equals(object? obj) {
           if (obj is not FVector3 other) return false;

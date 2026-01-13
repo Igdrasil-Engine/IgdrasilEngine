@@ -1,12 +1,10 @@
-﻿using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.IO;
+﻿using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
-using IgdrasilEngine.Engine.IO.Assets;
 using IgdrasilEngine.Engine.Runtime.ResourceManagement;
 using static IgdrasilEngine.Engine.Igdrasil;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
-namespace IgdrasilEngine.Engine;
+namespace IgdrasilEngine.Engine.Loaders;
 
 public static class IgdrasilStaticLoader
 {

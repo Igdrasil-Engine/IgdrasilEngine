@@ -54,9 +54,6 @@ public struct DVector2
           Y = other.Y;
           
       }
-
-      
-      
       /// <summary>
       /// Initializes a new instance of the <see cref="DVector2"/> struct from a DVector3 by dropping extra components.
       /// <param name="other">The DVector3 to convert.</param>
@@ -68,10 +65,6 @@ public struct DVector2
           Y = other.Y;
           
       }
-      
-      
-      
-
       /// <summary>
       /// Returns squared length of the vector.
       /// <returns>The squared length of the vector.</returns>
@@ -119,7 +112,7 @@ public struct DVector2
       
 
       public override string ToString() {
-          return $"({X:4f}, {Y:4f})";
+          return $"({X:E4}, {Y:E4})";
       }
       public override bool Equals(object? obj) {
           if (obj is not DVector2 other) return false;

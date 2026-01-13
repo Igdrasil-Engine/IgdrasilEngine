@@ -33,6 +33,12 @@ public class ScalableArray<T>(int startBatch, float scalingFactor = 2)
         TryAddRange(range);
     }
 
+    public void FillAfter(int count, Func<T> generator)
+    {
+        while (Count + count >= Buffer.Length) Expand();
+        for (var i = 0; i < count; i++) TryAdd(generator());
+    }
+
     public void RemoveSafe(int index)
     {
         Count--;

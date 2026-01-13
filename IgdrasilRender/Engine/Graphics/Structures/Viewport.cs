@@ -44,7 +44,7 @@ public class Viewport
             CalculateViewTransform();
         }
     }
-    public Transform? Transform { get; set; }
+    public FMatrix4x4? Transform { get; set; }
     [ShowInInspector, SerializableField] 
     public CameraProjections Projection
     {
@@ -99,24 +99,24 @@ public class Viewport
     
     public FVector3 WorldToView(FVector3 vec)
     {
-        var tm = Transform?.ToMatrix() ?? FMatrix4x4.Identity;
+        var tm = Transform ?? FMatrix4x4.Identity;
         return new FVector3((tm * _wtv) * new FVector4(vec));
     }
     public FVector3 ViewToWorld(FVector3 vec)
     {
-        var tm = Transform?.ToMatrix() ?? FMatrix4x4.Identity;
+        var tm = Transform ?? FMatrix4x4.Identity;
         return new FVector3((tm * _wtv).Inverse * new FVector4(vec));
     }
 
     public FMatrix4x4 WorldToView(FMatrix4x4 mtx)
     {
-        var tm = Transform?.ToMatrix() ?? FMatrix4x4.Identity;
+        var tm = Transform ?? FMatrix4x4.Identity;
         return tm * _wtv * mtx;
     }
 
     public FMatrix4x4 ViewToWorld(FMatrix4x4 mtx)
     {
-        var tm = Transform?.ToMatrix() ?? FMatrix4x4.Identity;
+        var tm = Transform ?? FMatrix4x4.Identity;
         return mtx * (tm * _wtv).Inverse;
     }
     public FVector2 ViewToScreen(FVector3 vec) =>

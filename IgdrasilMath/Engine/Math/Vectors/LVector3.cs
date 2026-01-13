@@ -65,9 +65,6 @@ public struct LVector3
           Z = other.Z;
           
       }
-
-      
-      
       /// <summary>
       /// Initializes a new instance of the <see cref="LVector3"/> struct from a LVector4 by dropping extra components.
       /// <param name="other">The LVector4 to convert.</param>
@@ -82,8 +79,6 @@ public struct LVector3
           
       }
       
-      
-      
       /// <summary>
       /// Initializes a new instance of the <see cref="LVector3"/> struct from a LVector2 by adding Z component from parameter.
       /// <param name="other">The LVector2 to convert.</param>
@@ -97,8 +92,6 @@ public struct LVector3
           
           Z = z;
       }
-      
-
       /// <summary>
       /// Returns squared length of the vector.
       /// <returns>The squared length of the vector.</returns>
@@ -157,7 +150,7 @@ public struct LVector3
       
 
       public override string ToString() {
-          return $"({X:4f}, {Y:4f}, {Z:4f})";
+          return $"({X:E4}, {Y:E4}, {Z:E4})";
       }
       public override bool Equals(object? obj) {
           if (obj is not LVector3 other) return false;

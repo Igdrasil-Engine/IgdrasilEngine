@@ -35,6 +35,9 @@ variants:
     math:
       scalar: System.Math
 
+  # WARNING: inline "template" is deprecated; use "template_file" instead.
+  template_file: lines.sbncs
+
 template: |
   {% for u in using %}
   using {{ u }};

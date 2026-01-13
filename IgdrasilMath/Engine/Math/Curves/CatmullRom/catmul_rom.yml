@@ -31,6 +31,9 @@ variants:
     using:
       - IgdrasilEngine.Engine.Math.Vectors
 
+# WARNING: inline "template" is deprecated; use "template_file" instead.
+template_file: catmul_rom.sbncs
+
 template: |
   {% for u in using %}
     using {{ u }};

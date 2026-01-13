@@ -7,11 +7,12 @@ struct_pattern = re.compile(r'struct\s+(\w+)\s*\{([^}]*)\};', re.DOTALL | re.MUL
 
 # Взять из аргументов командной строки путь к файлу
 import sys
-if len(sys.argv) != 3:
-    print("Usage: python convert_cl_structs.py <input_file> <output_folder>")
+if len(sys.argv) != 4:
+    print("Usage: python convert_cl_structs.py <input_file> <output_folder> <namespace>")
     exit(1)
 input_file_path = sys.argv[1] # Путь к входному файлу
 output_path = sys.argv[2] # Путь к папке для сохранения выходных файлов структур
+namespace = sys.argv[3] # Пространство имён для выходных файлов
 
 # Создать папку для выходных файлов, если её нет
 if not os.path.exists(output_path):
@@ -30,7 +31,8 @@ for struct_name, struct_body in matches:
     # Начать формировать содержимое C# структуры
     imports = ["System.Runtime.InteropServices"]
 
-    cs_struct = '[StructLayout(LayoutKind.Sequential)]\n'
+    cs_struct = f'namespace {namespace};\n'
+    cs_struct += '[StructLayout(LayoutKind.Sequential)]\n'
     cs_struct += f'public struct {struct_name}\n{{\n'
     
     # Разбить тело структуры на строки и обработать каждую строку

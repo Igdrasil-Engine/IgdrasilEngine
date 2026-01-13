@@ -1,25 +1,15 @@
-﻿using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.IO;
+﻿using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
-using IgdrasilEngine.Engine.IO.Assets;
 using IgdrasilEngine.Engine.Runtime.ResourceManagement;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilLogging.Engine.Logging;
 using static IgdrasilEngine.Engine.Igdrasil;
-using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
 namespace IgdrasilEngine.Engine.Loaders;
 
 public static class IgdrasilDynamicLoader
 {
     public static string RootPath = "root.bin";
-
-    public static bool IsDebug { get; set; }
-
-    public static bool SendExceptions { get; set; } = true;
-    public static string StartScene { get; set; } = "";
-    public static WindowOptions Options { get; set; } = WindowOptions.Default;
-    public static int ThreadCount { get; set; } = 8;
 
     private static IAssetBundleSerializer _serializer;
     private static Dictionary<string, AssetRegistry.Item> _registry;

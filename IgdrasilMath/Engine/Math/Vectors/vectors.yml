@@ -24,6 +24,7 @@ variants:
       
   FVector3:
     dims: [ X, Y, Z ]
+    colors: [ Red, Green, Blue ]
     dir_names: [ Right, Left, Up, Down, Forward, Backward ]
     type: float
     type_code: F
@@ -35,6 +36,7 @@ variants:
       
   FVector4:
     dims: [ X, Y, Z, W ]
+    colors: [ Red, Green, Blue, Alpha ]
     dir_names: [ Right, Left, Up, Down, Forward, Backward, Ana, Kata ]
     type: float
     type_code: F
@@ -57,6 +59,7 @@ variants:
   
   DVector3:
     dims: [ X, Y, Z ]
+    colors: [ Red, Green, Blue ]
     dir_names: [ Right, Left, Up, Down, Forward, Backward ]
     type: double
     type_code: D
@@ -68,6 +71,7 @@ variants:
   
   DVector4:
     dims: [ X, Y, Z, W ]
+    colors: [ Red, Green, Blue, Alpha ]
     dir_names: [ Right, Left, Up, Down, Forward, Backward, Ana, Kata ]
     type: double
     type_code: D
@@ -143,6 +147,9 @@ variants:
       scalar: long
       float: System.Math
   
+template_file: vectors.sbncs
+
+# WARNING: inline "template" is deprecated; use "template_file" instead.
 template: |
   {% for u in using %}
   using {{ u }};
@@ -188,8 +195,17 @@ template: |
             {% endfor %}
         }
   
-        {% set high_dim_vector = (type_code + "Vector" + ((dims | length) + 1) | string) %}
-        {% if high_dim_vector in variants %}
+        {%- if colors -%}
+        {%- for color in colors %}
+        /// <summary>
+        /// {{ color }} component of the vector.
+        /// </summary>
+        public {{ type }} {{ color }} => {{ dims[loop.index0] }};
+        {% endfor -%}
+        {%- endif -%}
+  
+        {%- set high_dim_vector = (type_code + "Vector" + ((dims | length) + 1) | string) -%}
+        {%- if high_dim_vector in variants %}
         /// <summary>
         /// Initializes a new instance of the <see cref="{{ variant }}"/> struct from a {{ high_dim_vector }} by dropping extra components.
         /// <param name="other">The {{ high_dim_vector }} to convert.</param>
@@ -199,9 +215,9 @@ template: |
             {{ dim }} = other.{{ dim }};
             {% endfor %}
         }
-        {% endif %}
-        {% set low_dim_vector = (type_code + "Vector" + ((dims | length) - 1) | string) %}
-        {% if low_dim_vector in variants %}
+        {% endif -%}
+        {%- set low_dim_vector = (type_code + "Vector" + ((dims | length) - 1) | string) -%}
+        {%- if low_dim_vector in variants %}
         /// <summary>
         /// Initializes a new instance of the <see cref="{{ variant }}"/> struct from a {{ low_dim_vector }} by adding {{dims[-1]}} component from parameter.
         /// <param name="other">The {{ low_dim_vector }} to convert.</param>
@@ -213,7 +229,7 @@ template: |
             {% endfor %}
             {{ dims[-1] }} = {{ dims[-1] | lower }};
         }
-        {% endif %}
+        {% endif -%}
   
         /// <summary>
         /// Returns squared length of the vector.
@@ -284,7 +300,7 @@ template: |
   
         public override string ToString() {
             return $"({%- for dim in dims -%}
-            {{ "{" + dim + ":4f}" }}{{ ", " if not loop.last }}
+            {{ "{" + dim + ":E4}" }}{{ ", " if not loop.last }}
             {%- endfor -%})";
         }
         public override bool Equals(object? obj) {

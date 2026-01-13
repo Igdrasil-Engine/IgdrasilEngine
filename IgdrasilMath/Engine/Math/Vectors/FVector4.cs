@@ -76,10 +76,25 @@ public struct FVector4
           W = other.W;
           
       }
-
+      /// <summary>
+      /// Red component of the vector.
+      /// </summary>
+      public float Red => X;
       
+      /// <summary>
+      /// Green component of the vector.
+      /// </summary>
+      public float Green => Y;
       
+      /// <summary>
+      /// Blue component of the vector.
+      /// </summary>
+      public float Blue => Z;
       
+      /// <summary>
+      /// Alpha component of the vector.
+      /// </summary>
+      public float Alpha => W;
       
       /// <summary>
       /// Initializes a new instance of the <see cref="FVector4"/> struct from a FVector3 by adding W component from parameter.
@@ -96,8 +111,6 @@ public struct FVector4
           
           W = w;
       }
-      
-
       /// <summary>
       /// Returns squared length of the vector.
       /// <returns>The squared length of the vector.</returns>
@@ -167,7 +180,7 @@ public struct FVector4
       
 
       public override string ToString() {
-          return $"({X:4f}, {Y:4f}, {Z:4f}, {W:4f})";
+          return $"({X:E4}, {Y:E4}, {Z:E4}, {W:E4})";
       }
       public override bool Equals(object? obj) {
           if (obj is not FVector4 other) return false;
