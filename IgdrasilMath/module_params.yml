@@ -1,0 +1,63 @@
+﻿dim_names: [X, Y, Z, W]
+directions:
+  X:
+    positive: Right
+    negative: Left
+  Y:
+    positive: Up
+    negative: Down
+  Z:
+    positive: Forward
+    negative: Backward
+  W:
+    positive: Ana
+    negative: Kata
+
+colors:
+  - long: Red
+    short: R
+  - long: Green
+    short: G
+  - long: Blue
+    short: B
+  - long: Alpha
+    short: A
+
+types:
+  float:
+    code: F
+    math: MathF
+  double:
+    code: D
+    math: System.Math
+  long:
+    code: L
+    math: long
+  ulong:
+    code: UL
+    math: ulong
+  int:
+    code: I
+    math: int
+  uint:
+    code: UI
+    math: uint
+  short:
+    code: S
+    math: short
+  ushort:
+    code: US
+    math: ushort
+
+naming_rules:
+  math: |
+    {{ func math_name(type, kind, dims) 
+    $str = types[type].code + kind
+    for dim in dims
+      $str += dim
+      if !for.last 
+        $str += "x"
+      end
+    end
+    ret $str
+    end }}

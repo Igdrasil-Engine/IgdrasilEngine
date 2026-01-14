@@ -16,145 +16,91 @@ variants:
     rows: 2
     cols: 2
     type: float
-    type_code: F
-    math:
-      scalar: MathF
       
   FMatrix2x3:
     rows: 2
     cols: 3
     type: float
-    type_code: F
-    math:
-      scalar: MathF
   
   FMatrix3x2:
     rows: 3
     cols: 2
     type: float
-    type_code: F
-    math:
-      scalar: MathF
       
   FMatrix2x4:
     rows: 2
     cols: 4
     type: float
-    type_code: F
-    math:
-      scalar: MathF
   
   FMatrix4x2:
     rows: 4
     cols: 2
     type: float
-    type_code: F
-    math:
-      scalar: MathF
     
   FMatrix3x3:
     rows: 3
     cols: 3
     type: float
-    type_code: F
-    math:
-      scalar: MathF
     
   FMatrix3x4:
     rows: 3
     cols: 4
     type: float
-    type_code: F
-    math:
-      scalar: MathF
     
   FMatrix4x3:
     rows: 4
     cols: 3
     type: float
-    type_code: F
-    math:
-      scalar: MathF
     
   FMatrix4x4:
     rows: 4
     cols: 4
     type: float
-    type_code: F
-    math:
-      scalar: MathF
       
   DMatrix2x2:
     rows: 2
     cols: 2
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 
   DMatrix2x3:
     rows: 2
     cols: 3
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 
   DMatrix3x2:
     rows: 3
     cols: 2
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 
   DMatrix2x4:
     rows: 2
     cols: 4
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 
   DMatrix4x2:
     rows: 4
     cols: 2
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 
   DMatrix3x3:
     rows: 3
     cols: 3
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 
   DMatrix3x4:
     rows: 3
     cols: 4
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 
   DMatrix4x3:
     rows: 4
     cols: 3
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 
   DMatrix4x4:
     rows: 4
     cols: 4
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
       
 # WARNING: inline "template" is deprecated; use "template_file" instead.
 template_file: matrices.sbncs
@@ -448,6 +394,7 @@ template: |
                 {%- endfor -%}
             ";
         }
+  
         /// <summary>
         /// Returns matrix as ReadOnlySpan.
         /// </summary>

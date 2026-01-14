@@ -2,6 +2,9 @@
 
 namespace IgdrasilEngine.Engine.Math.Curves.CatmullRom;
 
+
+
+
 /// <summary>
 /// Catmull-Rom spline curve implementation for double.
 /// </summary>

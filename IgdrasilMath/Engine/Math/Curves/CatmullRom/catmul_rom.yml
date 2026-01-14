@@ -1,33 +1,32 @@
 ﻿version: 1.0.0
 
 config:
-
   namespace: IgdrasilEngine.Engine.Math.Curves.CatmullRom
 variants:
   FCatmullRom1:
+    dims: 1
     type: float
-    time_type: float
   FCatmullRom2:
-    type: FVector2
-    time_type: float
+    dims: 2
+    type: float
     using:
       - IgdrasilEngine.Engine.Math.Vectors
   FCatmullRom3:
-    type: FVector3
-    time_type: float
+    dims: 3
+    type: float
     using:
       - IgdrasilEngine.Engine.Math.Vectors
   DCatmullRom1:
+    dims: 1
     type: double
-    time_type: double
   DCatmullRom2:
-    type: DVector2
-    time_type: double
+    dims: 2
+    type: double
     using:
       - IgdrasilEngine.Engine.Math.Vectors
   DCatmullRom3:
-    type: DVector3
-    time_type: double
+    dims: 3
+    type: double
     using:
       - IgdrasilEngine.Engine.Math.Vectors
 

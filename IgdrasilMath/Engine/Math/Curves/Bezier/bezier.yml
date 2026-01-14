@@ -2,38 +2,39 @@
 version: 1.0.0
 
 config:
-
+  using:
+    - IgdrasilEngine.Engine.Math.Vectors
   namespace: IgdrasilEngine.Engine.Math.Curves.Bezier
 variants:
   FBezier1:
+    dims: 1
     type: float
-    time_type: float
     math: MathUtils
   FBezier2:
-    type: FVector2
-    time_type: float
+    dims: 2
+    type: float
     math: FVector2
     using:
       - IgdrasilEngine.Engine.Math.Vectors
   FBezier3:
-    type: FVector3
-    time_type: float
+    dims: 3
+    type: float
     math: FVector3
     using:
       - IgdrasilEngine.Engine.Math.Vectors
   DBezier1:
+    dims: 1
     type: double
-    time_type: double
     math: MathUtils
   DBezier2:
-    type: DVector2
-    time_type: double
+    dims: 2
+    type: double
     math: DVector2
     using:
       - IgdrasilEngine.Engine.Math.Vectors
   DBezier3:
-    type: DVector3
-    time_type: double
+    dims: 3
+    type: double
     math: DVector3
     using:
       - IgdrasilEngine.Engine.Math.Vectors

@@ -9,6 +9,8 @@ using IgdrasilEngine.Engine.Math.Matrices;
 
 
 namespace IgdrasilEngine.Engine.Math.Vectors;
+
+
   
 /// <summary>
 /// Represents a quaternion with double components.
@@ -16,27 +18,23 @@ namespace IgdrasilEngine.Engine.Math.Vectors;
 [StructLayout(LayoutKind.Sequential)]
 public struct DQuaternion
 {
-
       /// <summary>
-      /// The X component of the vector.
-      /// </summary>
-      [SerializableField, ShowInInspector] public double X;
-
-      /// <summary>
-      /// The Y component of the vector.
-      /// </summary>
-      [SerializableField, ShowInInspector] public double Y;
-
-      /// <summary>
-      /// The Z component of the vector.
-      /// </summary>
-      [SerializableField, ShowInInspector] public double Z;
-
-      /// <summary>
-      /// The W component of the vector.
-      /// </summary>
-      [SerializableField, ShowInInspector] public double W;
-
+            /// The X component of the vector.
+            /// </summary>
+            [SerializableField, ShowInInspector] public double X;
+            /// <summary>
+            /// The Y component of the vector.
+            /// </summary>
+            [SerializableField, ShowInInspector] public double Y;
+            /// <summary>
+            /// The Z component of the vector.
+            /// </summary>
+            [SerializableField, ShowInInspector] public double Z;
+            /// <summary>
+            /// The W component of the vector.
+            /// </summary>
+            [SerializableField, ShowInInspector] public double W;
+            
 
       public DVector4 ToVector4() => new(X, Y, Z, W);
 

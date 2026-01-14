@@ -99,14 +99,30 @@ public class Material
         return true;
     }
 
-    public virtual void SetSystemProperties(FVector4 color, FMatrix4x4 transform)
+    private string[] baseProperties = [
+        "world_to_view", 
+        "view_to_world", 
+        "view_to_screen",
+        "screen_to_view",
+        "object_to_world",
+        "world_to_object"
+    ];
+    public void ApplyBaseProperties(Viewport? viewport, FMatrix4x4 transform)
     {
-        Properties.RemoveAll(property => property.Name == "color");
-        Properties.RemoveAll(property => property.Name == "transform");
-        
-        Properties.Add(new Property("color", color));
-        Properties.Add(new Property("transform", transform));
+        Properties.RemoveAll(property => baseProperties.Contains(property.Name));
+        Properties.Add(new Property("world_to_view", viewport?.WorldToViewMatrix ?? FMatrix4x4.Identity));
+        Properties.Add(new Property("view_to_world", viewport?.WorldToViewMatrix.Inverse ?? FMatrix4x4.Identity));
+        Properties.Add(new Property("view_to_screen", viewport?.ViewToScreenMatrix ?? FMatrix3x3.Identity));
+        Properties.Add(new Property("screen_to_view", viewport?.ScreenToViewMatrix ?? FMatrix3x3.Identity));
+        Properties.Add(new Property("object_to_world", transform));
+        Properties.Add(new Property("world_to_object", transform.Inverse));
     }
+    // public virtual void ApplyBaseProperties()
+    // {
+    //     Properties.RemoveAll(property => property.Name == "transform");
+    //     
+    //     Properties.Add(new Property("transform", transform));
+    // }
 
     public uint? GetAttributeLocation(string name)
     {

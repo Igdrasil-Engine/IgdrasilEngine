@@ -10,79 +10,148 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math.Boxes;
 
+
+
+
 /// <summary>
 /// Represents a 2D box defined by minimum and maximum corners.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
-public struct IBox2 
+public struct IBox2
 {
-      /// <summary>
-      /// The minimum corner of the box.
-      /// </summary>
-      [SerializableField, ShowInInspector] public IVector2 Min;
-      /// <summary>
-      /// The maximum corner of the box.
-      /// </summary>
-      [SerializableField, ShowInInspector] public IVector2 Max;
-      /// <summary>
-      /// The center point of the box.
-      /// </summary>
-      public IVector2 Center => (Min + Max) / 2;
-      /// <summary>
-      /// The size of the box along each dimension.
-      /// </summary>
-      public IVector2 Size => Max - Min;
-      /// <summary>
-      /// Half the size of the box along each dimension.
-      /// </summary>
-      public IVector2 HalfSize => Size / 2;
-      public IBox2(IVector2 min, IVector2 max)
-      {
-          Min = min;
-          Max = max;
-      }
-      public IBox2(int minX,int minY,int maxX,int maxY)
-      {
-          Min = new IVector2(minX,minY);
-          Max = new IVector2(maxX,maxY);
-      }
-      public IBox2(IBox2 original) : this(original.Min, original.Max) { }
-    
-      public static IBox2 Union(IBox2 a, IBox2 b)
-      {
-          return new IBox2(
-              IVector2.ComponentMin(a.Min, b.Min),
-              IVector2.ComponentMax(a.Max, b.Max)
-          );
-      }
-      public static IBox2 Intersection(IBox2 a, IBox2 b)
-      {
-          return new IBox2(
-              IVector2.ComponentMax(a.Min, b.Min),
-              IVector2.ComponentMin(a.Max, b.Max)
-          );
-      }
-      public static bool SphereIntersection(IBox2 box, IVector2 origin, int radius)
-      {
-          var closest = IVector2.ComponentMax(box.Min, IVector2.ComponentMin(origin, box.Max));
-          return IVector2.DistanceSquared(origin, closest) < radius * radius;
-      } 
-      public static float Distance(IBox2 box, IVector2 point) =>
-          IVector2.ComponentMax(IVector2.Abs(point - box.Center) - box.HalfSize, IVector2.Zero).Length;
-      public static float Distance(IBox2 a, IBox2 b)
-      {
-          var u = IVector2.ComponentMax(IVector2.Zero, a.Min - b.Max);
-          var v = IVector2.ComponentMax(IVector2.Zero, b.Min - a.Max);
-          return MathF.Sqrt(u.LengthSquared + v.LengthSquared);
-      }
-  
-      public bool ContainsInclusive(IVector2 point) => point.X >= Min.X && point.X <= Max.X  && point.Y >= Min.Y && point.Y <= Max.Y ;
+    /// <summary>
+    /// The minimum corner of the box.
+    /// </summary>
+    [SerializableField, ShowInInspector]
+    public IVector2 Min;
 
-      public bool ContainsExclusive(IVector2 point) => point.X > Min.X && point.X < Max.X  && point.Y > Min.Y && point.Y < Max.Y ;
-      public bool ContainsInclusive(IBox2 point) => ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
-      public bool ContainsExclusive(IBox2 point) => ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
-      
-      public override string ToString() => $"[{Min}, {Max}]";
-  
-      public bool Collides(IBox2 aabb) => ContainsInclusive(aabb.Min) || ContainsInclusive(aabb.Max);
+    /// <summary>
+    /// The maximum corner of the box.
+    /// </summary>
+    [SerializableField, ShowInInspector]
+    public IVector2 Max;
+
+    /// <summary>
+    /// The center point of the box.
+    /// </summary>
+    public IVector2 Center => (Min + Max) / 2;
+
+    /// <summary>
+    /// The size of the box along each dimension.
+    /// </summary>
+    public IVector2 Size => Max - Min;
+
+    /// <summary>
+    /// Half the size of the box along each dimension.
+    /// </summary>
+    public IVector2 HalfSize => Size / 2;
+
+    public IBox2(
+        IVector2 min,
+        IVector2 max)
+    {
+        Min = min;
+        Max = max;
+    }
+
+    public IBox2(
+        int min0,
+                int min1,
+                int max0,
+        int max1
+        
+    )
+    {
+        Min = new IVector2(
+            min0, 
+                        min1
+                        
+        );
+
+        Max = new IVector2(
+            max0, 
+                        max1
+                        
+        );
+    }
+
+    public IBox2(IBox2 original)
+        : this(original.Min, original.Max) { }
+
+    public static IBox2 Union(IBox2 a, IBox2 b)
+    {
+        return new IBox2(
+            IVector2.ComponentMin(a.Min, b.Min),
+            IVector2.ComponentMax(a.Max, b.Max)
+        );
+    }
+
+    public static IBox2 Intersection(IBox2 a, IBox2 b)
+    {
+        return new IBox2(
+            IVector2.ComponentMax(a.Min, b.Min),
+            IVector2.ComponentMin(a.Max, b.Max)
+        );
+    }
+
+    public static bool SphereIntersection(
+        IBox2 box,
+        IVector2 origin,
+        int radius)
+    {
+        var closest =
+            IVector2.ComponentMax(
+                box.Min,
+                IVector2.ComponentMin(origin, box.Max));
+
+        return
+            IVector2.DistanceSquared(origin, closest)
+            < radius * radius;
+    }
+
+    public static float Distance(
+        IBox2 box,
+        IVector2 point) =>
+        IVector2.ComponentMax(
+            IVector2.Abs(point - box.Center) - box.HalfSize,
+            IVector2.Zero
+        ).Length;
+
+    public static float Distance(IBox2 a, IBox2 b)
+    {
+        var u =
+            IVector2.ComponentMax(
+                IVector2.Zero,
+                a.Min - b.Max);
+
+        var v =
+            IVector2.ComponentMax(
+                IVector2.Zero,
+                b.Min - a.Max);
+
+        return MathF.Sqrt(u.LengthSquared + v.LengthSquared);
+    }
+
+    public bool ContainsInclusive(
+        IVector2 point) =>
+        point.X >= Min.X && point.X <= Max.X && 
+                point.Y >= Min.Y && point.Y <= Max.Y
+                ;
+
+    public bool ContainsExclusive(
+        IVector2 point) =>
+        point.X > Min.X && point.X < Max.X && 
+                point.Y > Min.Y && point.Y < Max.Y
+                ;
+
+    public bool ContainsInclusive(IBox2 point) =>
+        ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
+
+    public bool ContainsExclusive(IBox2 point) =>
+        ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
+
+    public override string ToString() => $"[{Min}, {Max}]";
+
+    public bool Collides(IBox2 aabb) =>
+        ContainsInclusive(aabb.Min) || ContainsInclusive(aabb.Max);
 }

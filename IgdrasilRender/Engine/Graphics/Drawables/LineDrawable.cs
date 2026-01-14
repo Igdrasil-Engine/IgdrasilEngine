@@ -38,8 +38,6 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
     private readonly uint[] _triangles = new uint[6];
     private readonly float[] _data = new float[4];
 
-    [SerializableField] public FVector4 Color = FVector4.One;
-
     private CurveLoadingTask _task;
     public void Create()
     {
@@ -107,8 +105,9 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
         
         var transform = new FMatrix4x4(state.Transform);
         ITransformable3D.Apply(this, ref transform);
-        material.SetSystemProperties(Color, viewport.WorldToView(transform).Transpose);
+        // material.SetSystemProperties(Color, viewport.WorldToView(transform).Transpose);
         material.Apply();
+        material.ApplyBaseProperties(viewport, transform);
         
         _task.Attributes.Bind();
         Igdrasil.Context.DrawElements(PrimitiveType.Triangles, 0, count, DrawElementsType.UnsignedInt);

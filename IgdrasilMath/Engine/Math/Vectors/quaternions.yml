@@ -14,14 +14,8 @@ config:
 variants:
   FQuaternion:
     type: float
-    type_code: F
-    math:
-      scalar: MathF
   DQuaternion:
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 # WARNING: inline "template" is deprecated; use "template_file" instead.
 template_file: quaternions.sbncs
 

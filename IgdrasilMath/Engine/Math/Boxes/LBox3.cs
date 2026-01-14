@@ -10,79 +10,154 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math.Boxes;
 
+
+
+
 /// <summary>
 /// Represents a 3D box defined by minimum and maximum corners.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
-public struct LBox3 
+public struct LBox3
 {
-      /// <summary>
-      /// The minimum corner of the box.
-      /// </summary>
-      [SerializableField, ShowInInspector] public LVector3 Min;
-      /// <summary>
-      /// The maximum corner of the box.
-      /// </summary>
-      [SerializableField, ShowInInspector] public LVector3 Max;
-      /// <summary>
-      /// The center point of the box.
-      /// </summary>
-      public LVector3 Center => (Min + Max) / 2;
-      /// <summary>
-      /// The size of the box along each dimension.
-      /// </summary>
-      public LVector3 Size => Max - Min;
-      /// <summary>
-      /// Half the size of the box along each dimension.
-      /// </summary>
-      public LVector3 HalfSize => Size / 2;
-      public LBox3(LVector3 min, LVector3 max)
-      {
-          Min = min;
-          Max = max;
-      }
-      public LBox3(long minX,long minY,long minZ,long maxX,long maxY,long maxZ)
-      {
-          Min = new LVector3(minX,minY,minZ);
-          Max = new LVector3(maxX,maxY,maxZ);
-      }
-      public LBox3(LBox3 original) : this(original.Min, original.Max) { }
-    
-      public static LBox3 Union(LBox3 a, LBox3 b)
-      {
-          return new LBox3(
-              LVector3.ComponentMin(a.Min, b.Min),
-              LVector3.ComponentMax(a.Max, b.Max)
-          );
-      }
-      public static LBox3 Intersection(LBox3 a, LBox3 b)
-      {
-          return new LBox3(
-              LVector3.ComponentMax(a.Min, b.Min),
-              LVector3.ComponentMin(a.Max, b.Max)
-          );
-      }
-      public static bool SphereIntersection(LBox3 box, LVector3 origin, long radius)
-      {
-          var closest = LVector3.ComponentMax(box.Min, LVector3.ComponentMin(origin, box.Max));
-          return LVector3.DistanceSquared(origin, closest) < radius * radius;
-      } 
-      public static double Distance(LBox3 box, LVector3 point) =>
-          LVector3.ComponentMax(LVector3.Abs(point - box.Center) - box.HalfSize, LVector3.Zero).Length;
-      public static double Distance(LBox3 a, LBox3 b)
-      {
-          var u = LVector3.ComponentMax(LVector3.Zero, a.Min - b.Max);
-          var v = LVector3.ComponentMax(LVector3.Zero, b.Min - a.Max);
-          return System.Math.Sqrt(u.LengthSquared + v.LengthSquared);
-      }
-  
-      public bool ContainsInclusive(LVector3 point) => point.X >= Min.X && point.X <= Max.X  && point.Y >= Min.Y && point.Y <= Max.Y  && point.Z >= Min.Z && point.Z <= Max.Z ;
+    /// <summary>
+    /// The minimum corner of the box.
+    /// </summary>
+    [SerializableField, ShowInInspector]
+    public LVector3 Min;
 
-      public bool ContainsExclusive(LVector3 point) => point.X > Min.X && point.X < Max.X  && point.Y > Min.Y && point.Y < Max.Y  && point.Z > Min.Z && point.Z < Max.Z ;
-      public bool ContainsInclusive(LBox3 point) => ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
-      public bool ContainsExclusive(LBox3 point) => ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
-      
-      public override string ToString() => $"[{Min}, {Max}]";
-  
-      public bool Collides(LBox3 aabb) => ContainsInclusive(aabb.Min) || ContainsInclusive(aabb.Max);
+    /// <summary>
+    /// The maximum corner of the box.
+    /// </summary>
+    [SerializableField, ShowInInspector]
+    public LVector3 Max;
+
+    /// <summary>
+    /// The center point of the box.
+    /// </summary>
+    public LVector3 Center => (Min + Max) / 2;
+
+    /// <summary>
+    /// The size of the box along each dimension.
+    /// </summary>
+    public LVector3 Size => Max - Min;
+
+    /// <summary>
+    /// Half the size of the box along each dimension.
+    /// </summary>
+    public LVector3 HalfSize => Size / 2;
+
+    public LBox3(
+        LVector3 min,
+        LVector3 max)
+    {
+        Min = min;
+        Max = max;
+    }
+
+    public LBox3(
+        long min0,
+                long min1,
+                long min2,
+                long max0,
+        long max1,
+        long max2
+        
+    )
+    {
+        Min = new LVector3(
+            min0, 
+                        min1, 
+                        min2
+                        
+        );
+
+        Max = new LVector3(
+            max0, 
+                        max1, 
+                        max2
+                        
+        );
+    }
+
+    public LBox3(LBox3 original)
+        : this(original.Min, original.Max) { }
+
+    public static LBox3 Union(LBox3 a, LBox3 b)
+    {
+        return new LBox3(
+            LVector3.ComponentMin(a.Min, b.Min),
+            LVector3.ComponentMax(a.Max, b.Max)
+        );
+    }
+
+    public static LBox3 Intersection(LBox3 a, LBox3 b)
+    {
+        return new LBox3(
+            LVector3.ComponentMax(a.Min, b.Min),
+            LVector3.ComponentMin(a.Max, b.Max)
+        );
+    }
+
+    public static bool SphereIntersection(
+        LBox3 box,
+        LVector3 origin,
+        long radius)
+    {
+        var closest =
+            LVector3.ComponentMax(
+                box.Min,
+                LVector3.ComponentMin(origin, box.Max));
+
+        return
+            LVector3.DistanceSquared(origin, closest)
+            < radius * radius;
+    }
+
+    public static double Distance(
+        LBox3 box,
+        LVector3 point) =>
+        LVector3.ComponentMax(
+            LVector3.Abs(point - box.Center) - box.HalfSize,
+            LVector3.Zero
+        ).Length;
+
+    public static double Distance(LBox3 a, LBox3 b)
+    {
+        var u =
+            LVector3.ComponentMax(
+                LVector3.Zero,
+                a.Min - b.Max);
+
+        var v =
+            LVector3.ComponentMax(
+                LVector3.Zero,
+                b.Min - a.Max);
+
+        return System.Math.Sqrt(u.LengthSquared + v.LengthSquared);
+    }
+
+    public bool ContainsInclusive(
+        LVector3 point) =>
+        point.X >= Min.X && point.X <= Max.X && 
+                point.Y >= Min.Y && point.Y <= Max.Y && 
+                point.Z >= Min.Z && point.Z <= Max.Z
+                ;
+
+    public bool ContainsExclusive(
+        LVector3 point) =>
+        point.X > Min.X && point.X < Max.X && 
+                point.Y > Min.Y && point.Y < Max.Y && 
+                point.Z > Min.Z && point.Z < Max.Z
+                ;
+
+    public bool ContainsInclusive(LBox3 point) =>
+        ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
+
+    public bool ContainsExclusive(LBox3 point) =>
+        ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
+
+    public override string ToString() => $"[{Min}, {Max}]";
+
+    public bool Collides(LBox3 aabb) =>
+        ContainsInclusive(aabb.Min) || ContainsInclusive(aabb.Max);
 }

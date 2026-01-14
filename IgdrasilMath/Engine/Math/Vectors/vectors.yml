@@ -12,140 +12,64 @@ config:
     - StructLayout(LayoutKind.Sequential)
 variants:
   FVector2:
-    dims: [ X, Y ]
-    dir_names: [ Right, Left, Up, Down ]
+    dims: 2
     type: float
-    type_code: F
     float_type: float
-    float_variant: FVector2
-    math:
-      scalar: MathF
-      float: MathF
       
   FVector3:
-    dims: [ X, Y, Z ]
-    colors: [ Red, Green, Blue ]
-    dir_names: [ Right, Left, Up, Down, Forward, Backward ]
+    dims: 3
     type: float
-    type_code: F
     float_type: float
-    float_variant: FVector3
-    math:
-      scalar: MathF
-      float: MathF
       
   FVector4:
-    dims: [ X, Y, Z, W ]
-    colors: [ Red, Green, Blue, Alpha ]
-    dir_names: [ Right, Left, Up, Down, Forward, Backward, Ana, Kata ]
+    dims: 4
     type: float
-    type_code: F
     float_type: float
-    float_variant: FVector4
-    math:
-      scalar: MathF
-      float: MathF
       
   DVector2:
-    dims: [ X, Y ]
-    dir_names: [ Right, Left, Up, Down ]
+    dims: 2
     type: double
-    type_code: D
     float_type: double
-    float_variant: DVector2
-    math:
-      scalar: System.Math
-      float: System.Math
   
   DVector3:
-    dims: [ X, Y, Z ]
-    colors: [ Red, Green, Blue ]
-    dir_names: [ Right, Left, Up, Down, Forward, Backward ]
+    dims: 3
     type: double
-    type_code: D
     float_type: double
-    float_variant: DVector3
-    math:
-      scalar: System.Math
-      float: System.Math
   
   DVector4:
-    dims: [ X, Y, Z, W ]
-    colors: [ Red, Green, Blue, Alpha ]
-    dir_names: [ Right, Left, Up, Down, Forward, Backward, Ana, Kata ]
+    dims: 4
     type: double
-    type_code: D
     float_type: double
-    float_variant: DVector4
-    math:
-      scalar: System.Math
-      float: System.Math
   
   IVector2:
-    dims: [ X, Y ]
-    dir_names: [ Right, Left, Up, Down ]
+    dims: 2
     type: int
-    type_code: I
     float_type: float
-    float_variant: FVector2
-    math:
-      scalar: int
-      float: MathF
   
   IVector3:
-    dims: [ X, Y, Z ]
-    dir_names: [ Right, Left, Up, Down, Forward, Backward ]
+    dims: 3
     type: int
-    type_code: I
     float_type: float
-    float_variant: FVector3
-    math:
-      scalar: int
-      float: MathF
   
   IVector4:
-    dims: [ X, Y, Z, W ]
-    dir_names: [ Right, Left, Up, Down, Forward, Backward, Ana, Kata ]
+    dims: 4
     type: int
-    type_code: I
     float_type: float
-    float_variant: FVector4
-    math:
-      scalar: int
-      float: MathF
   
   LVector2:
-    dims: [ X, Y ]
-    dir_names: [ Right, Left, Up, Down ]
+    dims: 2
     type: long
-    type_code: L
     float_type: double
-    float_variant: DVector2
-    math:
-      scalar: long
-      float: System.Math
   
   LVector3:
-    dims: [ X, Y, Z ]
-    dir_names: [ Right, Left, Up, Down, Forward, Backward ]
+    dims: 3
     type: long
-    type_code: L
     float_type: double
-    float_variant: DVector3
-    math:
-      scalar: long
-      float: System.Math
   
   LVector4:
-    dims: [ X, Y, Z, W ]
-    dir_names: [ Right, Left, Up, Down, Forward, Backward, Ana, Kata ]
+    dims: 4
     type: long
-    type_code: L
     float_type: double
-    float_variant: DVector4
-    math:
-      scalar: long
-      float: System.Math
   
 template_file: vectors.sbncs
 

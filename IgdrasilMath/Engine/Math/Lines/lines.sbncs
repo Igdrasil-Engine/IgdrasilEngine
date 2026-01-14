@@ -1,31 +1,34 @@
-{% for u in file.using %}
+{{ for u in using }}
 using {{ u }};
-{% endfor %}
+{{- end }}
   
-namespace {{ file.namespace }};
+namespace {{ namespace }};
+
+{{ naming_rules.math }}
+{{ dims = dims | string.to_int }}
   
 /// <summary>
 /// Represents a {{ dim }}D line defined by start and end points.
 /// </summary>
-[{{ file.attributes | join(", ") }}]
-public struct {{ file.variant_name }} 
+[{{ attributes | array.join ", " }}]
+public struct {{ "{{ math_name type 'Line' [dims] }}" }}  
 {
       /// <summary>
       /// The start point of the line.
       /// </summary>
-      [SerializableField, ShowInInspector] public {{ file.type_code }}Vector{{ file.dims }} Start;
+      [SerializableField, ShowInInspector] public {{ "{{ math_name type 'Vector' [dims] }}" }}  Start;
        
       /// <summary>
       /// The end point of the line.
       /// </summary>
-      [SerializableField, ShowInInspector] public {{ file.type_code }}Vector{{ file.dims }} End;
+      [SerializableField, ShowInInspector] public {{ "{{ math_name type 'Vector' [dims] }}" }}  End;
   
       /// <summary>
-      /// Initializes a new instance of the <see cref="{{ file.variant_name }}"/> struct.
+      /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Line' [dims] }}" }} "/> struct.
       /// </summary>
       /// <param name="start">The start point of the line.</param>
       /// <param name="end">The end point of the line.</param>
-      public {{ file.variant_name }}({{ file.type_code }}Vector{{ file.dims }} start, {{ file.type_code }}Vector{{ file.dims }} end)
+      public {{ "{{ math_name type 'Line' [dims] }}" }} ({{ "{{ math_name type 'Vector' [dims] }}" }}  start, {{ "{{ math_name type 'Vector' [dims] }}" }}  end)
       {
           Start = start;
           End = end;

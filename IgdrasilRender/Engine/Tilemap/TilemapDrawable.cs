@@ -112,7 +112,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             }
 
             Igdrasil.Context.SetBlend(_tilemap.SourceBlend, _tilemap.DestinationBlend);
-            material.SetSystemProperties(FVector4.One, viewport.WorldToView(state.Transform).Transpose);
+            material.ApplyBaseProperties(viewport, state.Transform);
             material.Apply();
 
 

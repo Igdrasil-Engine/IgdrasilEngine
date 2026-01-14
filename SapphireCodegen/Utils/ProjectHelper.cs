@@ -21,7 +21,7 @@ public class ProjectHelper
 
     public static IReadOnlyDictionary<string, object> ResolveModuleParameters(string filePath)
     {
-        var path = Path.GetFileNameWithoutExtension(filePath);
+        var path = Path.GetDirectoryName(filePath) ?? string.Empty;
         var pathConfigFile = Path.Combine(path, "module_params.yml");
         return File.Exists(pathConfigFile) ? YamlConfig.LoadFromFile(pathConfigFile) : new Dictionary<string, object>();
     }

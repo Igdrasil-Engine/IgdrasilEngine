@@ -1,6 +1,9 @@
 ﻿using IgdrasilLogging.Engine.Logging;
+using SapphireCodegen.Utils;
 using Scriban;
+using Scriban.Functions;
 using Scriban.Parsing;
+using Scriban.Runtime;
 
 namespace SapphireCodegen.Codegen;
 
@@ -12,10 +15,13 @@ public class CodegenFile(
     ILogger ioLogger
 ) : ICodegen
 {
-    private static readonly ParserOptions ParserOptions = new();
+    private static readonly ParserOptions ParserOptions = new()
+    {
+        LiquidFunctionsToScriban = true
+    };
     private static readonly LexerOptions LexerOptions = new()
     {
-        Lang = ScriptLang.Liquid,
+        Lang = ScriptLang.Default,
         EnableIncludeImplicitString = true,
         // TryMatchCustomToken = CustomTokens,
     };
@@ -49,13 +55,11 @@ public class CodegenFile(
                     return;
                 }
 
-                var fileParameters = new Dictionary<string, object>();
+                var fileParameters = new Dictionary<string, object>(pathParameters);
                 if (config.TryGetValue("config", out var fileParamsObj) &&
                     fileParamsObj is Dictionary<string, object> fileParams)
-                {
-                    foreach (var (key, value) in fileParams)
-                        fileParameters[key] = value;
-                }
+                    Merger.MergeDictionary(fileParams, fileParameters);
+                
 
                 if (!config.TryGetValue("variants", out var variantsObj) ||
                     variantsObj is not Dictionary<string, object> variants)
@@ -71,8 +75,7 @@ public class CodegenFile(
                 {
                     var parameters = variantParameters as Dictionary<string, object> ??
                                      new Dictionary<string, object>();
-                    foreach (var (key, value) in fileParameters)
-                        parameters[key] = value;
+                    Merger.MergeDictionary(fileParameters, parameters);
                     await CompileVariant(template, variantName, parameters, variants.Keys);
                 }
             }
@@ -89,25 +92,72 @@ public class CodegenFile(
     {
         fileParameters["variant_name"] = Path.GetFileNameWithoutExtension(variantName);
         fileParameters["variants"] = variants;
+        var path = Path.GetDirectoryName(filepath) ?? string.Empty;
+        fileParameters["path"] = path;
+        fileParameters["filepath"] = Path.Combine(path, variantName + ".cs");
         codegenLogger.Info($"Compiling variant {variantName}...");
-        var path = Path.GetDirectoryName(filepath);
-        var file = Path.Combine(path ?? string.Empty, variantName);
-        if (string.IsNullOrEmpty(Path.GetExtension(file)))
-            file = Path.ChangeExtension(file, ".cs");
-        var code = await template.RenderAsync(new
-        {
-            Module = moduleParameters,
-            Path = pathParameters,
-            File = fileParameters
-        });
-        await File.WriteAllTextAsync(file, code);
-        codegenLogger.Info($"Variant {variantName} compiled successfully to {file}.");
-    }
+        
+        var dictionary = new Dictionary<string, object>();
+        Merger.MergeDictionary(moduleParameters, dictionary);
+        Merger.MergeDictionary(fileParameters, dictionary);
+        
+        TemplateContext ctx = new();
+        ctx.PushGlobal(ScriptObject.From(dictionary));
+        
+        var result = await template.RenderAsync(dictionary);
+        string old;
+        var pass = 0;
 
-    private static bool CustomTokens(string text, TextPosition position, out int length, out TokenType tokenType)
-    {
-        length = 0;
-        tokenType = TokenType.Custom;
-        return false;
+        try
+        {
+            do
+            {
+                pass++;
+                old = result;
+                template = Template.Parse(result, filepath, ParserOptions, LexerOptions);
+                if (template.HasErrors)
+                {
+                    await File.WriteAllTextAsync(Path.Combine(path, variantName + ".sbn.fail"), result);
+                    codegenLogger.Error($"Failed to generate pass {pass} for variant {variantName} of file: {filepath}");
+                    codegenLogger.Error($"Template parsing errors:\n{string.Join("\n", template.Messages)}");
+                    return;
+                }
+
+                result = await template.RenderAsync(dictionary);
+            } while (old != result);
+        }
+        catch (Exception e)
+        {
+            await File.WriteAllTextAsync(Path.Combine(path, variantName + ".sbn.fail"), result);
+            throw new Exception($"Failed to generate pass {pass} for variant {variantName} of file: {filepath}", e);
+        }
+
+        // File path generation
+        var file = "{{filepath}}";
+        try
+        {
+            template = Template.Parse(file, null, ParserOptions, LexerOptions);
+            file = await template.RenderAsync(dictionary);
+            do
+            {
+                old = file;
+                template = Template.Parse(file, null, ParserOptions, LexerOptions);
+                if (template.HasErrors)
+                {
+                    codegenLogger.Error($"Failed to generate filename for variant {variantName} of file: {filepath}");
+                    codegenLogger.Error($"Template parsing errors:\n{string.Join("\n", template.Messages)}");
+                    return;
+                }
+
+                file = await template.RenderAsync(dictionary);
+            } while (old != file);
+        }
+        catch (Exception e)
+        {
+            throw new Exception($"Failed to generate filename for variant {variantName} of file: {filepath}", e);
+        }
+
+        await File.WriteAllTextAsync(file, result);
+        codegenLogger.Info($"Variant {variantName} compiled successfully to {file} after {pass} passes.");
     }
 }

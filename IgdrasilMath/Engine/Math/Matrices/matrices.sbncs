@@ -1,0 +1,454 @@
+{{  for u in using }}
+using {{ u }};
+{{  end }}
+
+namespace {{ namespace }};
+{{ naming_rules.math }}
+
+{{- rows = rows | string.to_int -}}
+{{- cols = cols | string.to_int -}}
+{{ "{{- rows = rows | string.to_int -}}" }}
+{{ "{{- cols = cols | string.to_int -}}" }}
+
+/// <summary>
+/// Represents a {{ rows }}x{{ cols }} matrix of {{ type }} values.
+/// </summary>
+[{{ attributes | array.join ", " }}]
+public struct {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  
+{
+    {{-  for r in (0..<rows ) -}}
+    {{  for c in (0..<cols ) }}
+    /// <summary>
+    /// The element at row {{ r }}, column {{ c }}.
+    /// </summary>
+    [SerializableField, ShowInInspector] public {{ type }} M{{r}}{{c}};
+    {{  end }}
+    {{-  end -}}
+
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Matrix' [rows, cols] }}" }} "/> struct.
+    /// </summary>
+    public {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+        {{-  for r in (0..<rows) -}}
+        {{-  for c in (0..<cols) -}}
+        {{ type }} m{{r}}{{c}}{{  if r != (rows - 1) || c != (cols - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+        )
+    {
+        {{-  for r in (0..<rows ) -}}
+        {{  for c in (0..<cols ) }}
+        M{{r}}{{c}} = m{{r}}{{c}};
+        {{-  end -}}
+        {{  end }}
+    }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Matrix' [rows, cols] }}" }} "/> struct as copy of another matrix.
+    /// </summary>
+    public {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} ({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  other)
+    {
+        {{-  for r in (0..<rows ) -}}
+        {{  for c in (0..<cols ) }}
+        M{{r}}{{c}} = other.M{{r}}{{c}};
+        {{-  end -}}
+        {{  end }}
+    }
+    {{-  if rows == cols }}
+    /// <summary>
+    /// Identity matrix.
+    /// </summary>
+    public static readonly {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  Identity = new(
+        {{-  for r in (0..<rows ) -}}
+        {{-  for c in (0..<cols ) -}}
+        {{  if r == c }}1{{  else }}0{{  end }}{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+    );
+
+    /// <summary>
+    /// Determinant of the matrix.
+    /// </summary>
+    public {{ type }} Determinant {
+        get {
+            {{ if rows == 2 && cols == 2 -}}
+            return M00 * M11 - M01 * M10;
+            {{-  else -}}
+            {{-  for c in (0..<cols ) -}}
+            {{-  c_mod = c % 2 -}}
+            var a{{ c }} = {{  if c_mod == 1 -}} -{{- end}}new {{ "{{ math_name type 'Matrix' [rows - 1, cols - 1] }}" }}(
+                {{-  for r in (1..<rows ) -}}
+                {{-  for cc in (0..<cols ) -}}
+                {{  if cc != c }}M{{r}}{{cc}}{{  if cc != ((cols - 1) - (c == (cols - 1))) || r != (rows - 1) }}, {{  end }}{{  end }}
+                {{-  end -}}
+                {{-  end -}}
+            ).Determinant;
+            var c{{ c }} = M0{{c}} * a{{ c }};
+            {{  end -}}
+            return {{  for c in (0..<cols ) -}}
+                c{{ c }}{{  if c != (cols - 1) }} + {{  end }}
+            {{-  end -}};
+        {{-  end }}
+        }
+    }
+    /// <summary>
+    /// Inverse of the matrix.
+    /// </summary>
+    public {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  Inverse {
+        get {
+            {{-  if rows == 2 && cols == 2 -}}
+            var det = Determinant;
+            if (det == 0)
+                throw new InvalidOperationException("Matrix is not invertible.");
+            return new {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+                M11 / det, -M01 / det,
+                -M10 / det, M00 / det
+            );
+            {{-  else -}}
+            {{-  for r in (0..<rows ) -}}
+            {{-  for c in (0..<cols ) -}}
+            {{-  sign_check = c + r -}}
+            {{-  sign_mod = sign_check % 2 -}}
+            var a{{ r }}{{ c }} = {{  if sign_mod == 1 -}} -{{- end}}new {{ "{{ math_name type 'Matrix' [rows - 1, cols - 1] }}" }}(
+                {{-  for rr in (0..<rows ) -}}
+                {{-  for cc in (0..<cols ) -}}
+                {{  if cc != c && rr != r }}M{{ rr }}{{ cc }}{{  if cc != ((cols - 1) - (c == (cols - 1))) || rr != ((rows - 1) - (r == (rows - 1))) }}, {{  end }}{{  end }}
+                {{-  end -}}
+                {{-  end -}}
+            ).Determinant;
+            {{  if r == 0 -}}
+            var c{{ r }}{{ c }} = M{{r}}{{c}} * a{{ r }}{{ c }};
+            {{-  end }}
+            {{  end -}}
+            {{  end -}}
+            var inv = 1 / ({{  for c in (0..<cols ) -}}
+                c0{{ c }}{{  if c != (cols - 1) }} + {{  end }}
+            {{-  end -}});
+            return new {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+                {{-  for r in (0..<rows ) -}}
+                {{-  for c in (0..<cols ) -}}
+                a{{ c }}{{ r }} * inv{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+                {{-  end -}}
+                {{-  end -}}
+            );
+            {{-  end }}
+        }
+    }
+    /// <summary>
+    /// Scale matrix by a scalar.
+    /// </summary>
+    public static void Scale(ref {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix, {{ type }} scale) {
+        matrix *= new {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+            {{-  for r in (0..<rows ) -}}
+            {{-  for c in (0..<cols ) -}}
+            {{  if r == c }}{{  if r == (rows - 1) }}1{{  else }}scale{{  end }}{{  else }}0{{  end }}{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+            {{-  end -}}
+            {{-  end -}}
+        );
+    }
+    {{-  if rows != 4 }}
+    /// <summary> 
+    /// Expands matrix to {{ rows }}x{{ rows }} by inserting axis for homogeneous coordinates.
+    /// </summary>
+    public static {{ "{{ math_name type 'Matrix' [rows + 1, cols + 1] }}" }} Expand({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix) =>
+        new {{ "{{ math_name type 'Matrix' [rows + 1, cols + 1] }}" }} (
+            {{-  for r in (0..rows) -}}
+            {{-  for c in (0..cols) -}}
+            {{-  row_adjusted = r -}}
+            {{-  col_adjusted = c -}}
+            {{-  if r > (rows - 1) -}}
+              {{-  row_adjusted = r - 1 -}}
+            {{-  end -}}
+            {{-  if c > (cols - 1) -}}
+              {{-  col_adjusted = c - 1 -}}
+            {{-  end -}}
+            {{  if r == (rows - 1) || c == (cols - 1) }}{{  if r == c }}1{{  else }}0{{  end }}{{  else }}matrix.M{{ row_adjusted }}{{ col_adjusted }}{{  end }}{{  if c != cols || r != rows }}, {{  end }}
+            {{-  end -}}
+            {{-  end -}}
+        );
+    
+    {{  end }}
+    {{-  if rows > 2 }}
+    /// <summary>
+    /// Translate matrix by a vector.
+    /// </summary>
+    public static void Translate(ref {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix, {{ "{{ math_name type 'Vector' [rows - 1] }}" }} translation)
+    {
+        matrix *= new {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+            {{-  for r in (0..<rows ) -}}
+            {{-  for c in (0..<cols ) -}}
+            {{  if c == (cols - 1) && r != (rows - 1) }}translation.{{ vector_axis[r] }}{{  else }}{{  if r == c }}1{{  else }}0{{  end }}{{  end }}{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+            {{-  end -}}
+            {{-  end -}}
+        );
+    }
+    /// <summary>
+    /// Scale matrix by a vector.
+    /// </summary>
+    public static void Scale(ref {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix, {{ "{{ math_name type 'Vector' [rows - 1] }}" }} scale) =>
+        matrix *= new {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+            {{-  for r in (0..<rows ) -}}
+            {{-  for c in (0..<cols ) -}}
+            {{  if r == c }}{{  if r == (rows - 1) }}1{{  else }}scale.{{ vector_axis[r] }}{{  end }}{{  else }}0{{  end }}{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+            {{-  end -}}
+            {{-  end -}}
+        );
+    
+    {{-  if rows == 4 }}
+    /// <summary>
+    /// Rotates matrix around the X axis.
+    /// </summary>
+    public static void RotateX(ref {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  transform, float angle)
+    {
+        var cos = {{types[type].math}}.Cos(angle);
+        var sin = {{types[type].math}}.Sin(angle);
+        transform *= new {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+            1, 0, 0, 0,
+            0, cos, -sin, 0,
+            0, sin, cos, 0,
+            0, 0, 0, 1
+        );
+    }
+    /// <summary>
+    /// Rotates matrix around the Y axis.
+    /// </summary>
+    public static void RotateY(ref {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  transform, float angle)
+    {
+        var cos = {{types[type].math}}.Cos(angle);
+        var sin = {{types[type].math}}.Sin(angle);
+        transform *= new {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+            cos, 0, -sin, 0,
+            0, 1, 0, 0,
+            sin, 0, cos, 0,
+            0, 0, 0, 1
+        );
+    }
+    /// <summary>
+    /// Rotates matrix around the Z axis.
+    /// </summary>
+    public static void RotateZ(ref {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  transform, float angle)
+    {
+        var cos = {{types[type].math}}.Cos(angle);
+        var sin = {{types[type].math}}.Sin(angle);
+        transform *= new {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+            cos, -sin, 0, 0,
+            sin, cos, 0, 0,
+            0, 0, 1, 0,
+            0, 0, 0, 1
+        );
+    }
+    /// <summary>
+    /// Rotates matrix by quaternion.
+    /// </summary>
+    public static void Rotate(ref {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  transform, {{ "{{ math_name type 'Quaternion' [] }}" }} rotation)
+    {
+        var x2 = rotation.X * rotation.X;
+        var y2 = rotation.Y * rotation.Y;
+        var z2 = rotation.Z * rotation.Z;
+        var d = rotation.W * rotation.W - x2 - y2 - z2;
+      
+        var rxy = 2 * rotation.X * rotation.Y;
+        var rxz = 2 * rotation.X * rotation.Z;
+        var rxw = 2 * rotation.X * rotation.W;
+        var ryz = 2 * rotation.Y * rotation.Z;
+        var ryw = 2 * rotation.Y * rotation.W;
+        var rzw = 2 * rotation.Z * rotation.W;
+      
+        transform *= new {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+          d + 2 * x2,	rxy - rzw,	rxz + ryw,	0,
+          rxy + rzw,	d + 2 * y2,	ryz - rxw,	0,
+          rxz - ryw,	ryz + rxw,	d + 2 * z2,	0,
+          0,			0,			0,			1
+        );
+    }
+    {{-  else if rows == 3 }}
+    /// <summary>
+    /// Rotates matrix.
+    /// </summary>
+    public static void Rotate(ref {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  transform, float angle) 
+    {
+        var cos = {{types[type].math}}.Cos(angle);
+        var sin = {{types[type].math}}.Sin(angle);
+        transform *= new {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} (
+            cos, -sin, 0,
+            sin, cos, 0,
+            0, 0, 1
+        );
+    }
+
+    {{  end }}
+    {{  end }}
+    {{  end }}
+
+    /// <summary>
+    /// Transposes this matrix.
+    /// </summary>
+    public {{ "{{ math_name type 'Matrix' [cols, rows] }}" }} Transpose => new(
+        {{-  for c in (0..<cols ) -}}
+        {{-  for r in (0..<rows ) -}}
+        M{{r}}{{c}}{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+    );
+
+    /// <summary>
+    /// Returns a string representation of the matrix.
+    /// </summary>
+    public override string ToString() {
+        return $"
+            {{-  for r in (0..<rows ) -}}
+            | {{-  for c in (0..<cols ) -}}
+              {M{{r}}{{c}}:f4}{{  if c != (cols - 1) }}, {{  end }}
+              {{-  end -}}
+            |\n
+            {{-  end -}}
+        ";
+    }
+
+    /// <summary>
+    /// Returns matrix as ReadOnlySpan.
+    /// </summary>
+    public static implicit operator ReadOnlySpan<{{ type }}>({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix) => new[] {
+        {{-  for r in (0..<rows ) -}}
+        {{-  for c in (0..<cols ) -}}
+        matrix.M{{r}}{{c}}{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+    };
+    
+    /// <summary>
+    /// Adds two matrices.
+    /// </summary>
+    public static {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  operator +({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  a, {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  b) => new (
+        {{-  for r in (0..<rows ) -}}
+        {{-  for c in (0..<cols ) -}}
+        a.M{{r}}{{c}} + b.M{{r}}{{c}}{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+    );
+    /// <summary>
+    /// Subtracts two matrices.
+    /// </summary>
+    public static {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  operator -({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  a, {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  b) => new(
+        {{-  for r in (0..<rows ) -}}
+        {{-  for c in (0..<cols ) -}}
+        a.M{{r}}{{c}} - b.M{{r}}{{c}}{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+    );
+    /// <summary>
+    /// Multiplies matrix by a scalar.
+    /// </summary>
+    public static {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  operator *({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix, {{ type }} scalar) => new(
+        {{-  for r in (0..<rows ) -}}
+        {{-  for c in (0..<cols ) -}}
+        matrix.M{{r}}{{c}} * scalar{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+    );
+    /// <summary>
+    /// Multiplies matrix by a scalar.
+    /// </summary>
+    public static {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  operator *({{ type }} scalar, {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix) => new(
+        {{-  for r in (0..<rows ) -}}
+        {{-  for c in (0..<cols ) -}}
+        matrix.M{{r}}{{c}} * scalar{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+    );
+    /// <summary>
+    /// Divides matrix by a scalar.
+    /// </summary>
+    public static {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  operator /({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix, {{ type }} scalar) => new(
+        {{-  for r in (0..<rows ) -}}
+        {{-  for c in (0..<cols ) -}}
+        matrix.M{{r}}{{c}} / scalar{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+    );
+    /// <summary>
+    /// Divides scalar by a matrix.
+    /// </summary>
+    public static {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  operator /({{ type }} scalar, {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix) => new(
+        {{-  for r in (0..<rows ) -}}
+        {{-  for c in (0..<cols ) -}}
+        scalar / matrix.M{{r}}{{c}}{{  if c != (cols - 1) || r != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+    );
+    /// <summary>
+    /// Multiplies matrix by vector.
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [rows] }}" }} operator *({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix, {{ "{{ math_name type 'Vector' [cols] }}" }} vector) => new(
+        {{-  for r in (0..<rows ) -}}
+        {{-  for c in (0..<cols ) -}}
+        matrix.M{{r}}{{c}} * vector.{{ vector_axis[c] }}{{  if c != (cols - 1) }} + {{  end }}
+        {{-  end -}} {{  if r != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+    );
+    /// <summary>
+    /// Multiplies vector by matrix.
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [cols] }}" }} operator *({{ "{{ math_name type 'Vector' [rows] }}" }} vector, {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  matrix) => new(
+        {{-  for c in (0..<cols ) -}}
+        {{-  for r in (0..<rows ) -}}
+        vector.{{ vector_axis[r] }} * matrix.M{{r}}{{c}}{{  if r != (rows - 1) }} + {{  end }}
+        {{-  end -}} {{  if c != (cols - 1) }}, {{  end }}
+        {{-  end -}}
+    );
+    {{-  for r in (2..rows) }}
+    {{ "{{ r = " + r + " }}" }}
+    /// <summary>
+    /// Multiplies a {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  by a {{ "{{ math_name type 'Matrix' [cols, r] }}" }}.
+    /// </summary>
+    public static {{ "{{ math_name type 'Matrix' [rows, r] }}" }} operator *({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  a, {{ "{{ math_name type 'Matrix' [cols, r] }}" }} b) => new(
+        {{-  for i in (0..<rows) -}}
+        {{-  for j in (0..<r) -}}
+        {{-  for k in (0..<cols) -}}
+        a.M{{ i }}{{ k }} * b.M{{ k }}{{ j }}{{  if k != (cols - 1) }} + {{  end }}
+        {{-  end -}}
+        {{  if j != (r - 1) || i != (rows - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}    
+    );
+    {{-  end -}}
+    {{-  if (cols - 1) >= 2 }}
+    {{-  for c in (2..<cols ) }}
+    {{ "{{ c = " + c + " }}" }}
+    /// <summary>
+    /// Multiplies a {{ "{{ math_name type 'Matrix' [c, rows] }}" }} by a {{ "{{ math_name type 'Matrix' [rows, cols] }}" }} .
+    /// </summary>
+    public static {{ "{{ math_name type 'Matrix' [c, cols] }}" }} operator *({{ "{{ math_name type 'Matrix' [c, rows] }}" }} a, {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  b) => new(
+        {{-  for i in (0..<c) -}}
+        {{-  for j in (0..<cols ) -}}
+        {{-  for k in (0..<rows ) -}}
+        a.M{{ i }}{{ k }} * b.M{{ k }}{{ j }}{{  if k != (rows - 1) }} + {{  end }}
+        {{-  end -}}
+        {{  if j != (cols - 1) || i != (c - 1) }}, {{  end }}
+        {{-  end -}}
+        {{-  end -}}
+    );
+    {{-  end }}
+    {{  end }}
+
+    /// <summary>
+    /// Checks if two matrices are equal.
+    /// </summary>
+    public static bool operator ==({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  a, {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  b) => 
+        {{  for r in (0..<rows ) -}}
+        {{-  for c in (0..<cols ) -}}
+        {{types[type].math}}.Abs(a.M{{r}}{{c}} - b.M{{r}}{{c}}) < {{type}}.Epsilon{{  if c != (cols - 1) || r != (rows - 1) }} && {{  end }}
+        {{-  end -}}
+        {{-  end -}};
+
+    /// <summary>
+    /// Checks if two matrices are not equal.
+    /// </summary>
+    public static bool operator !=({{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  a, {{ "{{ math_name type 'Matrix' [rows, cols] }}" }}  b) => !(a == b);
+}
+
+
+
+
+
+

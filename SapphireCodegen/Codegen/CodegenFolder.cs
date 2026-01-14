@@ -21,15 +21,13 @@ public class CodegenFolder(
                 ioLogger.Debug($"Found folder parameters file at {pathConfigFile}, loading parameters.");
                 var folderParams = YamlConfig.LoadFromFile(pathConfigFile);
                 pathParams = new Dictionary<string, object>(pathParams);
-                foreach (var (key, value) in folderParams)
-                    pathParams[key] = value;
+                Merger.MergeDictionary(folderParams, pathParams);
             }
 
             var moduleParams = moduleParameters;
             var projectFiles = Directory.GetFiles(path, "*.csproj", SearchOption.TopDirectoryOnly);
             if (projectFiles.Length > 0)
             {
-                
                 codegenLogger.Debug($"Generating code in folder: {path}");
                 moduleParams = new Dictionary<string, object>(moduleParams);
                 var csprojFile = projectFiles[0];
@@ -39,12 +37,10 @@ public class CodegenFolder(
                 ioLogger.Debug($"Found {projectDependencies.Count} project dependencies:\n- {string.Join("\n- ", projectDependencies)}");
                 // Resolve parameters from dependencies
                 foreach (var dependencyParams in projectDependencies.Select(ProjectHelper.ResolveModuleParameters))
-                foreach (var (key, value) in dependencyParams)
-                    moduleParams[key] = value;
+                    Merger.MergeDictionary(dependencyParams, moduleParams);
                 // Resolve parameters from the project itself
                 var projectModuleParams = ProjectHelper.ResolveModuleParameters(csprojFile);
-                foreach (var (key, value) in projectModuleParams)
-                    moduleParams[key] = value;
+                Merger.MergeDictionary(projectModuleParams, moduleParams);
             }
 
 
@@ -52,7 +48,7 @@ public class CodegenFolder(
             var directoryInfo = new DirectoryInfo(path);
             // Process codegen files
             var codegenFiles = directoryInfo.GetFiles("*.*", SearchOption.TopDirectoryOnly)
-                .Where(f => f.Extension.StartsWith(".scriban") || f.Extension.StartsWith(".sbn") || f.Extension.StartsWith(".liquid"));
+                .Where(f => f.Extension.StartsWith(".scriban") || f.Extension.StartsWith(".sbn"));
             tasks.AddRange(codegenFiles.Select(fileInfo =>
                     new CodegenFile(fileInfo.FullName, moduleParams, pathParams, codegenLogger,  ioLogger))
                 .Select(codegenFile => codegenFile.GenerateCode()));

@@ -25,4 +25,8 @@
       <PackageReference Include="LLamaSharp.Backend.Vulkan" Version="0.23.0" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Engine\Render\" />
+    </ItemGroup>
+
 </Project>

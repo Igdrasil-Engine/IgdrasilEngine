@@ -35,8 +35,6 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
             _task.Load();
         }
     }
-
-    [SerializableField, ShowInInspector] public FVector4 Color = FVector4.One;
     
     [SerializableField, ShowInInspector] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
     [SerializableField, ShowInInspector] public BlendingFactor DestinationBlend = BlendingFactor.OneMinusSrcAlpha;
@@ -78,8 +76,9 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
         Igdrasil.Context.SetBlend(SourceBlend, DestinationBlend);
         var transform = new FMatrix4x4(state.Transform);
         ITransformable3D.Apply(this, ref transform);
-        material.SetSystemProperties(Color, viewport.WorldToView(transform).Transpose);
+        // material.SetSystemProperties(Color, viewport.WorldToView(transform).Transpose);
         material.Apply();
+        material.ApplyBaseProperties(viewport, transform);
         
         _task.Attributes.Bind();
         Igdrasil.Context.DrawElements(PrimitiveType.Triangles, 0,6, DrawElementsType.UnsignedInt);

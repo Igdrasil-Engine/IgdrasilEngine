@@ -1,0 +1,385 @@
+﻿{{ for u in using }}
+using {{ u }};
+{{ end }}
+
+namespace {{ namespace }};
+    
+{{ naming_rules.math }}
+{{ dims = dims | string.to_int }}
+{{ "{{ dims = dims | string.to_int }}" }}
+
+/// <summary>
+/// Represents a {{ dims }}-dimensional vector with components of type {{ type }}.
+/// </summary>
+[{{ attributes | array.join ", " }}]
+public struct {{ "{{ math_name type 'Vector' [dims] }}" }} 
+{
+    {{- for dim in (0..<dims) }}
+    /// <summary>
+    /// The {{ dim_names[dim] }} component of the vector.
+    /// </summary>
+    [SerializableField, ShowInInspector] public {{ type }} {{ dim_names[dim] }};
+    {{ end }}
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Vector' [dims] }}" }}"/> struct.
+    /// {{ for dim in (0..<dims) }}
+    /// <param name="{{ dim_names[dim] | string.downcase }}">The {{ dim_names[dim] }} component of the vector.</param>
+    /// {{ end }}
+    /// </summary>
+    public {{ "{{ math_name type 'Vector' [dims] }}" }}(
+        {{- for dim in (0..<dims) -}}
+        {{ type }} {{ dim_names[dim] | string.downcase }}{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    ) {
+        {{- for dim in (0..<dims) }}
+        {{ dim_names[dim] }} = {{ dim_names[dim] | string.downcase }};
+        {{- end }}
+    }
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Vector' [dims] }}" }}"/> struct by copying another vector.
+    /// <param name="other">The vector to copy.</param>
+    /// </summary>
+    public {{ "{{ math_name type 'Vector' [dims] }}" }}({{ "{{ math_name type 'Vector' [dims] }}" }} other) {
+        {{- for dim in (0..<dims) }}
+        {{ dim_names[dim] }} = other.{{ dim_names[dim] }};
+        {{- end }}
+    }
+    {{- `
+    {{- high_dim_vector = math_name type 'Vector' [dims + 1] -}}
+    {{- if variants | array.contains high_dim_vector }}
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ math_name type 'Vector' [dims] }}"/> struct from a {{ high_dim_vector }} by dropping extra components.
+    /// <param name="other">The {{ high_dim_vector }} to convert.</param>
+    /// </summary>
+    public {{ math_name type 'Vector' [dims] }}({{ high_dim_vector }} other) {
+        {{- for dim in (0..<dims) }}
+        {{ dim_names[dim] }} = other.{{ dim_names[dim] }};
+        {{- end }}
+    }
+    {{ end -}}
+    {{- low_dim_vector = math_name type 'Vector' [dims - 1] -}}
+    {{- if variants | array.contains low_dim_vector }}
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ math_name type 'Vector' [dims] }}"/> struct from a {{ low_dim_vector }} by adding {{(0..<dims)[-1]}} component from parameter.
+    /// <param name="other">The {{ low_dim_vector }} to convert.</param>
+    /// <param name="{{ dim_names[dims - 1] | string.downcase }}">The {{ dim_names[dims - 1] }} component of the vector.</param>
+    /// </summary>
+    public {{ math_name type 'Vector' [dims] }}({{ low_dim_vector }} other, {{ type }} {{ dim_names[dims - 1] | string.downcase }} = 0) {
+        {{- for dim in (0..<dims) }}
+        {{- if !for.last }}
+        {{ dim_names[dim] }} = other.{{ dim_names[dim] }};
+        {{- end -}}
+        {{ end }}
+        {{ dim_names[dims - 1] }} = {{ dim_names[dims - 1] | string.downcase }};
+    }
+    {{ end -}}
+    ` -}}
+
+    {{- for dim in (0..<dims) }}
+    /// <summary>
+    /// {{ colors[dim].long }} component of the vector.
+    /// </summary>
+    public {{ type }} {{ colors[dim].short }} => {{ dim_names[dim] }};
+    {{ end -}}
+
+    /// <summary>
+    /// Returns squared length of the vector.
+    /// <returns>The squared length of the vector.</returns>
+    /// </summary>
+    public {{ type }} LengthSquared => 
+        {{- for dim in (0..<dims) -}}
+        {{ dim_names[dim] }} * {{ dim_names[dim] }}{{ if ! for.last }} + {{ end }}
+        {{- end -}}
+        ;
+    /// <summary>
+    /// Returns length of the vector.
+    /// <returns>The length of the vector.</returns>
+    /// </summary>
+    public {{ float_type }} Length => {{ types[float_type].math }}.Sqrt(LengthSquared);
+    public {{ "{{ math_name float_type 'Vector' [dims] }}" }} Normalized => {{- for dim in (0..<dims) -}}
+        {{ dim_names[dim] }} == 0{{ if ! for.last }} && {{ end }}
+    {{- end -}} ? {{ "{{ math_name float_type 'Vector' [dims] }}" }}.Zero : new {{ "{{ math_name float_type 'Vector' [dims] }}" }}(
+    {{- for dim in (0..<dims) -}}{{dim}}{{ if ! for.last }}, {{ end }} {{- end -}}
+    ) / Length;
+
+    /// <summary>
+    /// Returns a vector with all components set to zero.
+    /// <returns>A zero vector.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} Zero => new(
+        {{- for d in (0..<dims) -}}
+        ({{ type }})0{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Returns a vector with all components set to one.
+    /// <returns>A one vector.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} One => new(
+        {{- for d in (0..<dims) -}}
+        ({{ type }})1{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    {{- for dim in (0..<dims) }}
+    /// <summary>
+    /// Returns a unit vector pointing in the positive {{ dim_names[dim] }} direction.
+    /// <returns>A unit vector in the positive {{ dim_names[dim] }} direction.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} {{ directions[dim_names[for.index]].positive }} => new(
+        {{- for d in (0..<dims) -}}
+        {{- if d == dim -}}
+        ({{ type }})1{{ if ! for.last }}, {{ end }}
+        {{- else -}}
+        ({{ type }})0{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Returns a unit vector pointing in the negative {{ dim_names[dim] }} direction.
+    /// <returns>A unit vector in the negative {{ dim_names[dim] }} direction.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} {{ directions[dim_names[for.index]].negative }} => new(
+        {{- for d in (0..<dims) -}}
+        {{- if d == dim -}}
+        ({{ type }})-1{{ if ! for.last }}, {{ end }}
+        {{- else -}}
+        ({{ type }})0{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+        {{- end -}}
+    );
+    {{ end }}
+
+    public override string ToString() {
+        return $"({{- for dim in (0..<dims) -}}
+        {{ "{" + dim_names[dim] + ":E4}" }}{{ if ! for.last }}, {{ end }}
+        
+        {{- end -}})";
+    }
+    public override int GetHashCode() {
+        return HashCode.Combine(
+            {{- for dim in (0..<dims) -}}
+            {{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+            {{- end -}}
+        );
+    }
+    
+    /// <summary>
+    /// Calculates the squared distance between two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The squared distance between the two vectors.</returns>
+    /// </summary>
+    public static {{ type }} DistanceSquared({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => (a - b).LengthSquared;
+    
+    /// <summary>
+    /// Calculates the distance between two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The distance between the two vectors.</returns>
+    /// </summary>
+    public static {{ float_type }} Distance({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => (a - b).Length;
+
+    /// <summary>
+    /// Calculates the dot product of two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The dot product of the two vectors.</returns>
+    /// </summary>
+    public static {{ type }} Dot({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) =>
+        {{- for dim in (0..<dims) -}}
+        a.{{ dim_names[dim] }} * b.{{ dim_names[dim] }}{{ if ! for.last }} + {{ end }}
+        {{- end -}}
+      ;
+    {{- if dims == 3 }}
+    /// <summary>
+    /// Calculates the cross product of two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The cross product of the two vectors.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} Cross({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) {
+        return new {{ "{{ math_name type 'Vector' [dims] }}" }}(
+            a.Y * b.Z - a.Z * b.Y,
+            a.Z * b.X - a.X * b.Z,
+            a.X * b.Y - a.Y * b.X
+        );
+    }
+    {{ end }}
+    {{- if dims == 2 }}
+    /// <summary>
+    /// Calculates the cross product (as a scalar) of two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The cross product (as a scalar) of the two vectors.</returns>
+    /// </summary>
+    public static {{ type }} Cross({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) {
+        return a.X * b.Y - a.Y * b.X;
+    }
+    {{ end }}
+    /// <summary>
+    /// Absolute value of a {{ "{{ math_name type 'Vector' [dims] }}" }} vector.
+    /// <param name="v">The vector.</param>
+    /// <returns>The vector with absolute component values.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} Abs({{ "{{ math_name type 'Vector' [dims] }}" }} v) => new(
+        {{- for dim in (0..<dims) -}}
+        ({{ type }}){{ types[float_type].math }}.Abs(v.{{ dim_names[dim] }}){{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Returns the minimum components of two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The vector with the minimum components.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} ComponentMin({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => new(
+        {{- for dim in (0..<dims) -}}
+        ({{ type }}){{ types[float_type].math }}.Min(a.{{ dim_names[dim] }}, b.{{ dim_names[dim] }}){{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Returns the maximum components of two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The vector with the maximum components.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} ComponentMax({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => new(
+        {{- for dim in (0..<dims) -}}
+        ({{ type }}){{ types[float_type].math }}.Max(a.{{ dim_names[dim] }}, b.{{ dim_names[dim] }}){{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Returns linearly interpolated vector between two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <param name="t">The interpolation factor (0.0 - 1.0).</param>
+    /// <returns>The interpolated vector.</returns>
+    /// </summary>
+    public static {{ "{{ math_name float_type 'Vector' [dims] }}" }} Lerp({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b, {{ float_type}} t) => new(
+        {{- for dim in (0..<dims) -}}
+        MathUtils.Lerp(a.{{ dim_names[dim] }}, b.{{ dim_names[dim] }}, t){{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    
+    /// <summary>
+    /// Adds two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The sum of the two vectors.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator +({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => new(
+        {{- for dim in (0..<dims) -}}
+        a.{{ dim_names[dim] }} + b.{{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Subtracts two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The difference of the two vectors.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator -({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => new(
+        {{- for dim in (0..<dims) -}}
+        a.{{ dim_names[dim] }} - b.{{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Multiplies a {{ "{{ math_name type 'Vector' [dims] }}" }} vector by a scalar.
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator *({{ "{{ math_name type 'Vector' [dims] }}" }} v, {{ type }} scalar) => new(
+        {{- for dim in (0..<dims) -}}
+        v.{{ dim_names[dim] }} * scalar{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Multiplies a scalar by a {{ "{{ math_name type 'Vector' [dims] }}" }} vector.
+    /// <param name="scalar">The scalar.</param>
+    /// <param name="v">The vector.</param>
+    /// <returns>The scaled vector.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator *({{ type }} scalar, {{ "{{ math_name type 'Vector' [dims] }}" }} v) => v * scalar;
+    /// <summary>
+    /// Multiplies a {{ "{{ math_name type 'Vector' [dims] }}" }} vector component-wise by another {{ "{{ math_name type 'Vector' [dims] }}" }} vector.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise multiplied vector.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator *({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => new(
+        {{- for dim in (0..<dims) -}}
+        a.{{ dim_names[dim] }} * b.{{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Divides a {{ "{{ math_name type 'Vector' [dims] }}" }} vector by a scalar.
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator /({{ "{{ math_name type 'Vector' [dims] }}" }} v, {{ type }} scalar) => new(
+        {{- for dim in (0..<dims) -}}
+        v.{{ dim_names[dim] }} / scalar{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Divides a scalar by a {{ "{{ math_name type 'Vector' [dims] }}" }} vector.
+    /// <param name="scalar">The scalar.</param>
+    /// <param name="v">The vector.</param>
+    /// <returns>The scaled vector.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator /({{ type }} scalar, {{ "{{ math_name type 'Vector' [dims] }}" }} v) => new(
+        {{- for dim in (0..<dims) -}}
+        scalar / v.{{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Divides a {{ "{{ math_name type 'Vector' [dims] }}" }} vector component-wise by another {{ "{{ math_name type 'Vector' [dims] }}" }} vector.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator /({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => new(
+        {{- for dim in (0..<dims) -}}
+        a.{{ dim_names[dim] }} / b.{{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Negates a {{ "{{ math_name type 'Vector' [dims] }}" }} vector.
+    /// <param name="v">The vector.</param>
+    /// <returns>The negated vector.</returns>
+    /// </summary>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator -({{ "{{ math_name type 'Vector' [dims] }}" }} v) => new(
+        {{- for dim in (0..<dims) -}}
+        -v.{{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    {{- if (dims == 4) && (['float', 'double'] | array.contains type) }}
+    /// <summary>
+    /// Converts a <see cref="{{variant_name}}"/> to a <see cref="{{ "{{ math_name type 'Quaternion' [] }}" }}"/>.
+    /// <param name="v">The vector to convert.</param>
+    /// <returns>The converted quaternion.</returns>
+    /// </summary>
+    public static implicit operator {{ "{{ math_name type 'Quaternion' [] }}" }}({{ "{{ math_name type 'Vector' [dims] }}" }} v) => new(v.X, v.Y, v.Z, v.W);
+    
+    {{ end }}
+
+    /// <summary>
+    /// Checks if two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors are equal.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>True if the vectors are equal, false otherwise.</returns>
+    /// </summary>
+    public static bool operator ==({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => {{- for dim in (0..<dims) -}}
+        {{ if ['float', 'double'] | array.contains type }} {{types[type].math}}.Abs(a.{{ dim_names[dim] }} - b.{{ dim_names[dim] }}) < {{type}}.Epsilon {{ else }} a.{{ dim_names[dim] }} == b.{{ dim_names[dim] }} {{ end }}{{ if ! for.last }} && {{ end }}
+    {{- end -}};
+    /// <summary>
+    /// Checks if two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors are not equal.
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>True if the vectors are not equal, false otherwise.</returns>
+    /// </summary>
+    public static bool operator !=({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => !(a == b);
+}

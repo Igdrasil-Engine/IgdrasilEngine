@@ -1,6 +1,7 @@
 ﻿version: 1.0.0
 
 config:
+  filepath: '{{path}}/{{ naming_rules.box }}.cs'
   using:
     - System.Runtime.InteropServices
     - IgdrasilEngine.Editor.Attributes
@@ -12,68 +13,44 @@ config:
     - StructLayout(LayoutKind.Sequential)
 variants:
   FBox2:
-    dims: [X, Y]
+    dims: 2
     type: float
     len_type: float
-    type_code: F
-    math:
-      float: MathF
   
   FBox3:
-    dims: [X, Y, Z]
+    dims: 3
     type: float
     len_type: float
-    type_code: F
-    math:
-      float: MathF
   
   DBox2:
-    dims: [X, Y]
+    dims: 2
     type: double
     len_type: double
-    type_code: D
-    math:
-      float: System.Math
 
   DBox3:
-    dims: [X, Y, Z]
+    dims: 3
     type: double
     len_type: double
-    type_code: D
-    math:
-      float: System.Math
   
   IBox2:
-    dims: [X, Y]
+    dims: 2
     type: int
     len_type: float
-    type_code: I
-    math:
-      float: MathF
 
   IBox3:
-    dims: [X, Y, Z]
+    dims: 3
     type: int
     len_type: float
-    type_code: I
-    math:
-      float: MathF
   
   LBox2:
-    dims: [X, Y]
+    dims: 2
     type: long
     len_type: double
-    type_code: L
-    math:
-      float: System.Math
 
   LBox3:
-    dims: [X, Y, Z]
+    dims: 3
     type: long
     len_type: double
-    type_code: L
-    math:
-      float: System.Math
 
 # WARNING: inline "template" is deprecated; use "template_file" instead.
 template_file: boxes.sbncs

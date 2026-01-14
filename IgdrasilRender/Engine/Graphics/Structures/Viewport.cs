@@ -44,7 +44,19 @@ public class Viewport
             CalculateViewTransform();
         }
     }
-    public FMatrix4x4? Transform { get; set; }
+    private FMatrix4x4? _transform;
+
+    public FMatrix4x4? Transform
+    {
+        get => _transform;
+        set
+        {
+            if (_transform == value) return;
+            _transform = value;
+            var tm = _transform ?? FMatrix4x4.Identity;
+            WorldToViewMatrix = tm * _wtv;
+        }
+    }
     [ShowInInspector, SerializableField] 
     public CameraProjections Projection
     {
@@ -96,28 +108,39 @@ public class Viewport
 
 
     private FMatrix4x4 _wtv;
+
+    public FMatrix4x4 WorldToViewMatrix { get; private set; }
+
+    public FMatrix3x3 ScreenToViewMatrix =>
+        new(
+            2,  0, -1,
+            0, -2,  1,
+            0,  0,  1
+        );
+    public FMatrix3x3 ViewToScreenMatrix =>
+        new(
+            0.5f,  0,     0.5f,
+            0,    -0.5f,  0.5f,
+            0   ,  0,     1
+        );
     
     public FVector3 WorldToView(FVector3 vec)
     {
-        var tm = Transform ?? FMatrix4x4.Identity;
-        return new FVector3((tm * _wtv) * new FVector4(vec));
+        return new FVector3(WorldToViewMatrix * new FVector4(vec));
     }
     public FVector3 ViewToWorld(FVector3 vec)
     {
-        var tm = Transform ?? FMatrix4x4.Identity;
-        return new FVector3((tm * _wtv).Inverse * new FVector4(vec));
+        return new FVector3(WorldToViewMatrix.Inverse * new FVector4(vec));
     }
 
     public FMatrix4x4 WorldToView(FMatrix4x4 mtx)
     {
-        var tm = Transform ?? FMatrix4x4.Identity;
-        return tm * _wtv * mtx;
+        return WorldToViewMatrix * mtx;
     }
 
     public FMatrix4x4 ViewToWorld(FMatrix4x4 mtx)
     {
-        var tm = Transform ?? FMatrix4x4.Identity;
-        return mtx * (tm * _wtv).Inverse;
+        return mtx * WorldToViewMatrix.Inverse;
     }
     public FVector2 ViewToScreen(FVector3 vec) =>
         new(
@@ -130,19 +153,6 @@ public class Viewport
             2f * vec.X - 1,
             1 - 2f * vec.Y,
             1
-        );
-
-    public static FMatrix3x3 ScreenToViewMatrix() =>
-        new(
-            2,  0, -1,
-            0, -2,  1,
-            0,  0,  1
-        );
-    public static FMatrix3x3 ViewToScreenMatrix() =>
-        new(
-            0.5f,  0,     0.5f,
-            0,    -0.5f,  0.5f,
-            0   ,  0,     1
         );
 
     public FVector2 WorldToScreen(FVector3 vec)

@@ -14,30 +14,18 @@ variants:
   FRay2:
     dims: 2
     type: float
-    type_code: F
-    math:
-      scalar: MathF
   
   FRay3:
     dims: 3
     type: float
-    type_code: F
-    math:
-      scalar: MathF
   
   DRay2:
     dims: 2
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 
   DRay3:
     dims: 3
     type: double
-    type_code: D
-    math:
-      scalar: System.Math
 
 # WARNING: inline "template" is deprecated; use "template_file" instead.
 template_file: rays.sbncs

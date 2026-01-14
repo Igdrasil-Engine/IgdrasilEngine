@@ -4,6 +4,9 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math.Curves.Bezier;
 
+
+
+
 /// <summary>
 /// Catmull-Rom spline curve implementation for DVector2.
 /// </summary>

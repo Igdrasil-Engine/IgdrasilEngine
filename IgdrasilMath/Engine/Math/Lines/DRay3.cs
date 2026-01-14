@@ -1,14 +1,13 @@
 
 using System.Runtime.InteropServices;
-
 using IgdrasilEngine.Editor.Attributes;
-
 using IgdrasilEngine.Engine.Attributes;
-
 using IgdrasilEngine.Engine.Math.Vectors;
-
   
 namespace IgdrasilEngine.Engine.Math.Lines;
+
+
+
   
 /// <summary>
 /// Represents a 3D ray defined by an origin point, direction, and length.
