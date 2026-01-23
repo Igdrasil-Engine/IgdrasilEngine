@@ -36,7 +36,7 @@ public static class IgdrasilStaticLoader
     public static void Unpack()
     {
         var logger = GetLogger("Static Resource Loader");
-        ChangeAssetManager(new DynamicAssetManager());
+        ChangeAssetManager(new StaticAssetManager());
         if (Bundle.Deserialize(Guid.Empty) is not AssetRegistry registry)
             throw new NullReferenceException("Failed to load asset registry!");
 

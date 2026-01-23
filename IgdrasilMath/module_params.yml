@@ -24,30 +24,50 @@ colors:
     short: A
 
 types:
+  Half:
+    code: H
+    math: Half
+    signed: true
   float:
     code: F
     math: MathF
+    signed: true
   double:
     code: D
     math: System.Math
+    signed: true
   long:
     code: L
     math: long
+    signed: true
   ulong:
     code: UL
     math: ulong
+    signed: false
   int:
     code: I
     math: int
+    signed: true
   uint:
     code: UI
     math: uint
+    signed: false
   short:
     code: S
     math: short
+    signed: true
   ushort:
     code: US
     math: ushort
+    signed: false
+  byte:
+    code: B
+    math: byte
+    signed: false
+  sbyte:
+    code: SB
+    math: sbyte
+    signed: true
 
 naming_rules:
   math: |

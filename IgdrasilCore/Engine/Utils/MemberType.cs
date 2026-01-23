@@ -1,7 +1,9 @@
 ﻿using System.Reflection;
 
 namespace IgdrasilEngine.Engine.Utils;
-
+/// <summary>
+/// Типы членов класса для рефлексии
+/// </summary>
 public enum MemberType
 {
     PublicInstance = BindingFlags.Instance | BindingFlags.Public,

@@ -7,6 +7,15 @@ using Scriban.Runtime;
 
 namespace SapphireCodegen.Codegen;
 
+/// <summary>
+/// Генератор кода для одного файла шаблона
+/// Обрабатывает .scriban или .sbn файлы и генерирует код на основе параметров и вариантов
+/// </summary>
+/// <param name="filepath">Полный путь к файлу шаблона</param>
+/// <param name="moduleParameters">Параметры уровня модуля (из .csproj)</param>
+/// <param name="pathParameters">Параметры уровня пути (из params.yml)</param>
+/// <param name="codegenLogger">Логгер для событий генерации кода</param>
+/// <param name="ioLogger">Логгер для операций ввода-вывода</param>
 public class CodegenFile(
     string filepath, 
     Dictionary<string, object> moduleParameters, 
@@ -15,10 +24,17 @@ public class CodegenFile(
     ILogger ioLogger
 ) : ICodegen
 {
+    /// <summary>
+    /// Параметры парсера Scriban с поддержкой Liquid синтаксиса
+    /// </summary>
     private static readonly ParserOptions ParserOptions = new()
     {
         LiquidFunctionsToScriban = true
     };
+
+    /// <summary>
+    /// Параметры лексера Scriban для обработки синтаксиса шаблонов
+    /// </summary>
     private static readonly LexerOptions LexerOptions = new()
     {
         Lang = ScriptLang.Default,
@@ -26,6 +42,10 @@ public class CodegenFile(
         // TryMatchCustomToken = CustomTokens,
     };
     
+    /// <summary>
+    /// Генерирует код из файла шаблона, обрабатывая варианты если они определены
+    /// </summary>
+    /// <returns>Task представляющий асинхронную операцию генерации</returns>
     public async Task GenerateCode()
     {
         try
@@ -88,6 +108,15 @@ public class CodegenFile(
         }
     }
 
+    /// <summary>
+    /// Компилирует один вариант шаблона с указанными параметрами
+    /// Выполняет многопроходную компиляцию пока результат не стабилизируется
+    /// </summary>
+    /// <param name="template">Скомпилированный Scriban шаблон</param>
+    /// <param name="variantName">Имя варианта (используется для имени выходного файла)</param>
+    /// <param name="fileParameters">Параметры для этого варианта</param>
+    /// <param name="variants">Список всех доступных вариантов</param>
+    /// <returns>Task представляющий асинхронную операцию компиляции</returns>
     private async Task CompileVariant(Template template, string variantName, Dictionary<string, object> fileParameters, IEnumerable<string> variants)
     {
         fileParameters["variant_name"] = Path.GetFileNameWithoutExtension(variantName);

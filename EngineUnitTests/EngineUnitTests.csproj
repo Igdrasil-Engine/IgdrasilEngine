@@ -29,12 +29,28 @@
       <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
       <ProjectReference Include="..\IgdrasilUtilities\IgdrasilUtilities.csproj" />
       <ProjectReference Include="..\IgdrasilVulkan\IgdrasilVulkan.csproj" />
+      <ProjectReference Include="..\SynLex\SynLex.csproj" />
     </ItemGroup>
 
     <ItemGroup>
       <Reference Include="IgdrasilEngine">
         <HintPath>..\IgdrasilEngine\bin\Debug\net7.0\IgdrasilEngine.dll</HintPath>
       </Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Update="Assets\Fonts\Silkscreen-Regular.ttf">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="Assets\Textures\Point.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="Assets\Textures\Tileset.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="freetype6.dll">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
     </ItemGroup>
 
 </Project>

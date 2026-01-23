@@ -3,7 +3,13 @@ using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Compression;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
-
+/// <summary>
+/// Сериализатор AssetBundle с поддержкой шифрования AES
+/// </summary>
+/// <param name="key">Ключ шифрования AES</param>
+/// <param name="iv">Вектор инициализации AES</param>
+/// <param name="level">Уровень сжатия</param>
+/// <param name="method">Метод сжатия</param>
 public class AssetBundleEncryptedSerializer(
     byte[] key,
     byte[] iv,
@@ -11,13 +17,19 @@ public class AssetBundleEncryptedSerializer(
     CompressionMethod method = CompressionMethod.Deflate
 ) : AssetBundleCompressedSerializer(level, method)
 {
-    public override byte[] Serialize(AssetBundle container)
-    {
-        return EncryptionHelper.AesEncrypt(base.Serialize(container), key, iv);
-    }
+    /// <summary>
+    /// Сериализует AssetBundle с шифрованием AES
+    /// </summary>
+    /// <param name="container">Контейнер AssetBundle для сериализации</param>
+    /// <returns>Массив байт, представляющий зашифрованный сериализованный контейнер</returns>
+    public override byte[] Serialize(AssetBundle container) =>
+        EncryptionHelper.AesEncrypt(base.Serialize(container), key, iv);
 
-    public override AssetBundle? Deserialize(byte[] data)
-    {
-        return base.Deserialize(EncryptionHelper.AesDecrypt(data, key, iv));
-    }
+    /// <summary>
+    /// Десериализует зашифрованный массив байт в AssetBundle
+    /// </summary>
+    /// <param name="data">Массив байт, представляющий зашифрованный сериализованный контейнер</param>
+    /// <returns>Десериализованный контейнер AssetBundle</returns>
+    public override AssetBundle? Deserialize(byte[] data) => 
+    base.Deserialize(EncryptionHelper.AesDecrypt(data, key, iv));
 }

@@ -6,3 +6,4 @@ obj/
 riderModule.iml
 *token*.json
 *tkn*.json
+/docs/

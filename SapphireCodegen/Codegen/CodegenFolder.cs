@@ -3,6 +3,15 @@ using SapphireCodegen.Utils;
 
 namespace SapphireCodegen.Codegen;
 
+/// <summary>
+/// Генератор кода для папки с шаблонами
+/// Рекурсивно обрабатывает все файлы .scriban/.sbn и вложенные папки
+/// </summary>
+/// <param name="path">Полный путь к папке для обработки</param>
+/// <param name="moduleParameters">Параметры уровня модуля (из .csproj)</param>
+/// <param name="pathParameters">Параметры из родительских params.yml</param>
+/// <param name="codegenLogger">Логгер для событий генерации кода</param>
+/// <param name="ioLogger">Логгер для операций ввода-вывода</param>
 public class CodegenFolder(
     string path,
     Dictionary<string, object> moduleParameters,
@@ -10,10 +19,20 @@ public class CodegenFolder(
     ILogger codegenLogger,
     ILogger ioLogger
 ) : ICodegen {
+    /// <summary>
+    /// Генерирует код для всех шаблонов в папке и рекурсивно обрабатывает подпапки
+    /// Загружает локальные параметры из params.yml если они существуют
+    /// </summary>
+    /// <returns>Task представляющий асинхронную операцию генерации</returns>
     public async Task GenerateCode()
     {
         try
         {
+            if (File.Exists(Path.Combine(path, ".sapphireignore")))
+            {
+                codegenLogger.Info($"Skipping code generation in folder {path} due to presence of .sapphireignore file.");
+                return;
+            }
             var pathConfigFile = Path.Combine(path, "params.yml");
             var pathParams = pathParameters;
             if (File.Exists(pathConfigFile))
@@ -29,18 +48,9 @@ public class CodegenFolder(
             if (projectFiles.Length > 0)
             {
                 codegenLogger.Debug($"Generating code in folder: {path}");
-                moduleParams = new Dictionary<string, object>(moduleParams);
                 var csprojFile = projectFiles[0];
-                ioLogger.Debug($"Found project file at {csprojFile}, loading parameters.");
-
-                var projectDependencies = ProjectHelper.GetProjectDependencies(csprojFile);
-                ioLogger.Debug($"Found {projectDependencies.Count} project dependencies:\n- {string.Join("\n- ", projectDependencies)}");
-                // Resolve parameters from dependencies
-                foreach (var dependencyParams in projectDependencies.Select(ProjectHelper.ResolveModuleParameters))
-                    Merger.MergeDictionary(dependencyParams, moduleParams);
-                // Resolve parameters from the project itself
-                var projectModuleParams = ProjectHelper.ResolveModuleParameters(csprojFile);
-                Merger.MergeDictionary(projectModuleParams, moduleParams);
+                ioLogger.Info($"Found project file at {csprojFile}, loading parameters.");
+                moduleParams = ProjectHelper.ResolveModuleParameters(csprojFile, ioLogger);
             }
 
 

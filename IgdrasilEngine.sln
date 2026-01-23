@@ -77,6 +77,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DevTools", "DevTools", "{12
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SapphireCodegen", "SapphireCodegen\SapphireCodegen.csproj", "{65010B4F-0CE5-4405-B04A-E2170694B221}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GuidingTurtle", "GuidingTurtle\GuidingTurtle.csproj", "{7DD76E43-7A07-4691-8C6A-5E854393B378}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Files", "Files", "{D81D7FBF-4F0C-4CEB-BF9F-196F55529AC1}"
+	ProjectSection(SolutionItems) = preProject
+		guidingturtle.yml = guidingturtle.yml
+		guidingturtle-public.yml = guidingturtle-public.yml
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -651,6 +659,26 @@ Global
 		{65010B4F-0CE5-4405-B04A-E2170694B221}.Release|x64.Build.0 = Release|Any CPU
 		{65010B4F-0CE5-4405-B04A-E2170694B221}.Release|x86.ActiveCfg = Release|Any CPU
 		{65010B4F-0CE5-4405-B04A-E2170694B221}.Release|x86.Build.0 = Release|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Debug|ARM.Build.0 = Debug|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Debug|x64.Build.0 = Debug|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Debug|x86.Build.0 = Debug|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Release|ARM.ActiveCfg = Release|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Release|ARM.Build.0 = Release|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Release|ARM64.Build.0 = Release|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Release|x64.ActiveCfg = Release|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Release|x64.Build.0 = Release|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Release|x86.ActiveCfg = Release|Any CPU
+		{7DD76E43-7A07-4691-8C6A-5E854393B378}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -690,6 +718,7 @@ Global
 		{7364C340-EB87-4B73-B29D-D0C3196839FF} = {0186F5D9-C901-4812-A40B-1A33213461EE}
 		{EC1CA1AF-9987-4811-B46B-67846C7187DB} = {AE0A85FD-D81B-41B8-BCB2-635A2BD70391}
 		{65010B4F-0CE5-4405-B04A-E2170694B221} = {1209FEFE-46D9-44BD-8618-FC9175C0C832}
+		{7DD76E43-7A07-4691-8C6A-5E854393B378} = {1209FEFE-46D9-44BD-8618-FC9175C0C832}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {EE41A3D1-3C66-4501-A934-176F2B80DA18}

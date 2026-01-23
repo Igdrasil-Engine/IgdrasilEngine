@@ -1,23 +1,34 @@
 ﻿using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math.Curves.Bezier;
-
+/// <summary>
+/// Представляет анимационную кривую на основе кривых Безье.
+/// </summary>
 public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
 {
-    public AnimationCurve()
-    {
-    }
-
-    public AnimationCurve(IEnumerable<Point> points) : base(points)
-    {
-    }
-
+    /// <summary>
+    /// Инициализирует новый экземпляр класса <see cref="AnimationCurve"/>.
+    /// </summary>
+    public AnimationCurve() {}
+    /// <summary>
+    /// Инициализирует новый экземпляр класса <see cref="AnimationCurve"/> с заданными контрольными точками.
+    /// </summary>
+    /// <param name="points">Контрольные точки для кривой.</param>
+    public AnimationCurve(IEnumerable<Point> points) : base(points) { }
+    /// <summary>
+    /// Добавляет контрольную точку и сортирует их по оси X.
+    /// </summary>
+    /// <param name="point">Контрольная точка для добавления.</param>
     public override void Add(Point point)
     {
         base.Add(point);
         Points.Sort((p1, p2) => p1.Position.X.CompareTo(p2.Position.X));
     }
-
+    /// <summary>
+    /// Вычисляет значение кривой Безье в заданной точке t.
+    /// </summary>
+    /// <param name="t">Параметр t, определяющий положение на кривой.</param>
+    /// <returns>Вычисленное значение кривой в точке t.</returns>
     public override float Compute(float t)
     {
         var point = this[0];
@@ -55,7 +66,11 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
             else minT = avg;
         }
     }
-
+    /// <summary>
+    /// Вычисляет все значения X для заданного Y на кривой Безье.
+    /// </summary>
+    /// <param name="y">Значение Y для обратного вычисления.</param>
+    /// <returns>Коллекция значений X, соответствующих заданному Y.</returns>
     public IEnumerable<float> GetInverse(float y)
     {
         var results = new HashSet<float>();
@@ -165,18 +180,44 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
 
         return results;
     }
+    /// <summary>
+    /// Итеративно решает уравнение с помощью метода.
+    /// </summary>
+    /// <param name="func">Функция для решения.</param>
+    /// <param name="x0">Начальное приближение.</param>
+    /// <param name="roundCount">Количество итераций.</param>
+    /// <returns>Приближенное решение уравнения.</returns>
     private static float IterativeSolving(Func<float, float> func, float x0, int roundCount)
     {
         for (var i = 0; i < roundCount; i++) 
             x0 = func.Invoke(x0);
         return x0;
     }
+    /// <summary>
+    /// Обратное приближение для кубической функции.
+    /// </summary>
+    /// <param name="y">Значение Y для обратного вычисления.</param>
+    /// <param name="x0">Начальное приближение.</param>
+    /// <param name="a">Коэффициент при x^2.</param>
+    /// <param name="b">Коэффициент при x.</param>
+    /// <param name="c">Свободный член.</param>
+    /// <returns>Приближенное значение X.</returns>
     private static float InverseApprox2(float y, float x0, float a, float b, float c)
     {
         var f = x0 * (a * x0 + b) + c;
         var der = 2 * a * x0 + b;
         return x0 + (y - f) / der;
     }
+    /// <summary>
+    /// Обратное приближение для кубической функции.
+    /// </summary>
+    /// <param name="y">Значение Y для обратного вычисления.</param>
+    /// <param name="x0">Начальное приближение.</param>
+    /// <param name="a">Коэффициент при x^3.</param>
+    /// <param name="b">Коэффициент при x^2.</param>
+    /// <param name="c">Коэффициент при x.</param>
+    /// <param name="d">Свободный член.</param>
+    /// <returns>Приближенное значение X.</returns>
     private static float InverseApprox3(float y, float x0, float a, float b, float c, float d)
     {
         var x02 = x0 * x0;
@@ -184,6 +225,17 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
         var der = x0 * (3 * a * x0 + 2 * b) + c;
         return x0 + (y - f) / der;
     }
+    /// <summary>
+    /// Обратное приближение для четвертой степени функции.
+    /// </summary>
+    /// <param name="y">Значение Y для обратного вычисления.</param>
+    /// <param name="x0">Начальное приближение.</param>
+    /// <param name="a">Коэффициент при x^4.</param>
+    /// <param name="b">Коэффициент при x^3.</param>
+    /// <param name="c">Коэффициент при x^2.</param>
+    /// <param name="d">Коэффициент при x.</param>
+    /// <param name="e">Свободный член.</param>
+    /// <returns>Приближенное значение X.</returns>
     private static float InverseApprox4(float y, float x0, float a, float b, float c, float d, float e)
     {
         var x02 = x0 * x0;
@@ -191,7 +243,15 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
         var der = x02 * (4 * a * x0 + 3 * b) + 2 * c * x0 + d;
         return x0 + (y - f) / der;
     }
-    
+    /// <summary>
+    /// Решает уравнение четвертой степени.
+    /// </summary>
+    /// <param name="a">Коэффициент при x^4.</param>
+    /// <param name="b">Коэффициент при x^3.</param>
+    /// <param name="c">Коэффициент при x^2.</param>
+    /// <param name="d">Коэффициент при x.</param>
+    /// <param name="e">Свободный член.</param>
+    /// <returns>Коллекция корней уравнения.</returns>
     private static IEnumerable<(float, float)> SolveQuarticEquation(float a, float b, float c, float d, float e)
     {
         var a1 = b / a;
@@ -266,6 +326,14 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
         
         return results;
     }
+    /// <summary>
+    /// Решает кубическое уравнение.
+    /// </summary>
+    /// <param name="a">Коэффициент при x^3.</param>
+    /// <param name="b">Коэффициент при x^2.</param>
+    /// <param name="c">Коэффициент при x.</param>
+    /// <param name="d">Свободный член.</param>
+    /// <returns>Коллекция корней уравнения.</returns>
     private static IEnumerable<float> SolveCubicEquation(float a, float b, float c, float d)
     {
         var a1 = b / a;
@@ -330,6 +398,13 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
         results.Add(t);
         return results;
     }
+    /// <summary>
+    /// Решает квадратное уравнение.
+    /// </summary>
+    /// <param name="a">Коэффициент при x^2.</param>
+    /// <param name="b">Коэффициент при x.</param>
+    /// <param name="c">Свободный член.</param>
+    /// <returns>Коллекция корней уравнения.</returns>
     private static IEnumerable<float> SolveSquareEquation(float a, float b, float c)
     {
         var D = b * b - 4 * a * c;
@@ -355,7 +430,11 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
         }
     }
     
-    
+    /// <summary>
+    /// Вычисляет точку на кривой Безье в заданной точке t.
+    /// </summary>
+    /// <param name="t">Параметр кривой, обычно в диапазоне от 0 до 1.</param>
+    /// <returns>Координаты точки на кривой Безье.</returns>
     public FVector2 GetPoint(float t)
     {
         switch (t)
@@ -381,6 +460,11 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
         }
         return GetPointRaw(t);
     }
+    /// <summary>
+    /// Вычисляет точку на кривой Безье в заданной точке t без учета выхода за пределы.
+    /// </summary>
+    /// <param name="t">Параметр кривой, обычно в диапазоне от 0 до 1.</param>
+    /// <returns>Координаты точки на кривой Безье.</returns>
     private FVector2 GetPointRaw(float t)
     {
         var pos = t * (Count - 1);
@@ -389,7 +473,13 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
         return Bezier(this[i], this[i + 1], t);
     }
 
-
+    /// <summary>
+    /// Вычисляет точку на кривой Безье между двумя контрольными точками в заданной точке t.
+    /// </summary>
+    /// <param name="p0">Первая контрольная точка.</param>
+    /// <param name="p1">Вторая контрольная точка.</param>
+    /// <param name="t">Параметр кривой, обычно в диапазоне от 0 до 1.</param>
+    /// <returns>Координаты точки на кривой Безье.</returns>
     private static FVector2 Bezier(Point p0, Point p1, float t)
     {
         var delta = FVector2.Abs(p0.Position - p1.Position);
@@ -410,25 +500,51 @@ public class AnimationCurve : Curve<float, AnimationCurve.Point, float>
         return FVector2.Lerp(l01, l12, t);
     }
     
-    
+    /// <summary>
+    /// Представляет контрольную точку кривой Безье.
+    /// </summary>
     public struct Point
     {
+        /// <summary>
+        /// Позиция точки.
+        /// </summary>
         public FVector2 Position;
+        /// <summary>
+        /// Угол направления точки в радианах.
+        /// </summary>
         public float Angle;
+        /// <summary>
+        /// Вес влияния контрольной точки вперед.
+        /// </summary>
         private float _weightForward;
+        /// <summary>
+        /// Вес влияния контрольной точки назад.
+        /// </summary>
         private float _weightBack;
 
+        /// <summary>
+        /// Вес влияния контрольной точки вперед.
+        /// </summary>
         public float WeightForward
         {
             get => _weightForward;
             set => _weightForward = MathF.Min(1, MathF.Max(-1, value));
         }
+        /// <summary>
+        /// Вес влияния контрольной точки назад.
+        /// </summary>
         public float WeightBack
         {
             get => _weightBack;
             set => _weightBack = MathF.Min(1, MathF.Max(-1, value));
         }
-
+        /// <summary>
+        /// Инициализирует новый экземпляр класса <see cref="Point"/>.
+        /// </summary>
+        /// <param name="position">Позиция точки.</param>
+        /// <param name="angle">Угол направления точки в радианах.</param>
+        /// <param name="weightForward">Вес влияния контрольной точки вперед.</param>
+        /// <param name="weightBack">Вес влияния контрольной точки назад.</param>
         public Point(FVector2 position, float angle, float weightForward, float weightBack)
         {
             Position = position;

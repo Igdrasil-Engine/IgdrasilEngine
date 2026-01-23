@@ -1,10 +1,21 @@
 ﻿namespace IgdrasilEngine.Engine.Utils.CRC;
-
+/// <summary>
+/// Вычисление CRC16
+/// </summary>
 public static class CRC16
 {
+    /// <summary>
+    /// Таблица предвычисленных значений CRC16
+    /// </summary>
     private static readonly ushort[] Table = new ushort[256];
+    /// <summary>
+    /// Полином для вычисления CRC16
+    /// </summary>
     private const ushort Polynomial = 0x8005;
 
+    /// <summary>
+    /// Статический конструктор для инициализации таблицы CRC16
+    /// </summary>
     static CRC16()
     {
         for (var i = 0; i < 256; i++)
@@ -22,10 +33,19 @@ public static class CRC16
         }
     }
 
-    public static ushort Compute(byte[] bytes)
-    {
-        return bytes.Aggregate<byte, ushort>(0, (current, b) => (ushort)((current >> 8) ^ Table[(current ^ b) & 0xFF]));
-    }
+    /// <summary>
+    /// Вычисляет CRC16 для заданного массива байтов
+    /// </summary>
+    /// <param name="bytes">Массив байтов для вычисления CRC16</param>
+    /// <returns>Вычисленное значение CRC16</returns>
+    public static ushort Compute(byte[] bytes) => 
+        bytes.Aggregate<byte, ushort>(0, (current, b) => (ushort)((current >> 8) ^ Table[(current ^ b) & 0xFF]));
+    
+    /// <summary>
+    /// Вычисляет CRC16 для заданного потока
+    /// </summary>
+    /// <param name="stream">Поток данных для вычисления CRC16</param>
+    /// <returns>Вычисленное значение CRC16</returns>
     public static ushort Compute(Stream stream)
     {
         ushort crc = 0;

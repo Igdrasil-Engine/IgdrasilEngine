@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO.Compression;
 using System.Reflection;
@@ -13,37 +14,93 @@ using Convert = System.Convert;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle;
 
+/// <summary>
+/// AssetBundle для хранения и управления сериализованными объектами
+/// </summary>
 public class AssetBundle : IEnumerable<BundleDataBlock>
 {
-    public Dictionary<string, Type> Types { get; } = new();
-    private readonly Dictionary<Guid, BundleDataBlock> _blocks = new();
+    /// <summary>
+    /// Словарь типов, используемых в AssetBundle, ключ - имя типа
+    /// </summary>
+    public Dictionary<string, Type> Types { get; } = [];
+    /// <summary>
+    /// Словарь блоков данных в AssetBundle, ключ - уникальный идентификатор блока
+    /// </summary>
+    private readonly Dictionary<Guid, BundleDataBlock> _blocks = [];
 
-    
+    /// <summary>
+    /// Добавить блок данных в AssetBundle
+    /// </summary>
+    /// <param name="block">Блок данных для добавления</param>
     public void Add(BundleDataBlock block) => _blocks[block.GUID] = block;
 
+    /// <summary>
+    /// Попытаться добавить блок данных в AssetBundle
+    /// </summary>
+    /// <param name="block">Блок данных для добавления</param>
+    /// <returns>True, если блок был успешно добавлен, иначе False</returns>
     public bool TryAdd(BundleDataBlock block) => _blocks.TryAdd(block.GUID, block);
-
+    /// <summary>
+    /// Удалить блок данных из AssetBundle по его уникальному идентификатору
+    /// </summary>
+    /// <param name="guid">Уникальный идентификатор блока данных</param>
+    /// <returns>True, если блок был успешно удален, иначе False</returns>
     public bool Remove(Guid guid) => _blocks.Remove(guid);
-
+    /// <summary>
+    /// Очистить все блоки данных из AssetBundle
+    /// </summary>
     public void Clear() => _blocks.Clear();
+    /// <summary>
+    /// Получить блок данных по его уникальному идентификатору
+    /// </summary>
+    /// <param name="guid">Уникальный идентификатор блока данных</param>
+    /// <returns>Блок данных с указанным уникальным идентификатором</returns>
     public BundleDataBlock this[Guid guid] => _blocks[guid];
+    /// <summary>
+    /// Количество блоков данных в AssetBundle
+    /// </summary>
     public int Length => _blocks.Count;
+    /// <summary>
+    /// Перечисление уникальных идентификаторов всех блоков данных в AssetBundle
+    /// </summary>
     public IEnumerable<Guid> Guids => _blocks.Keys;
-
+    /// <summary>
+    /// Сериализовать объект в AssetBundle
+    /// </summary>
+    /// <typeparam name="T">Тип объекта для сериализации</typeparam>
+    /// <param name="value">Объект для сериализации</param>
     public void Serialize<T>(T value) where T : GameObject => Serialize(value.GUID, value);
-
+    /// <summary>
+    /// Сериализовать объект в AssetBundle с указанным уникальным идентификатором
+    /// </summary>
+    /// <typeparam name="T">Тип объекта для сериализации</typeparam>
+    /// <param name="guid">Уникальный идентификатор для сериализуемого объекта</param>
+    /// <param name="value">Объект для сериализации</param>
     public void Serialize<T>(Guid guid, T value)
     {
         var blocks = new Dictionary<object, BundleDataBlock>();
         if (value != null) Serialize(typeof(T), guid, value, blocks);
         blocks.Clear();
     }
+    /// <summary>
+    /// Сериализовать объект в AssetBundle с указанным уникальным идентификатором
+    /// </summary>
+    /// <param name="guid">Уникальный идентификатор для сериализуемого объекта</param>
+    /// <param name="value">Объект для сериализации</param>
     public void Serialize(Guid guid, object value)
     {
         var blocks = new Dictionary<object, BundleDataBlock>();
         Serialize(value.GetType(), guid, value, blocks);
         blocks.Clear();
     }
+    /// <summary>
+    /// Сериализовать объект указанного типа в AssetBundle с указанным уникальным идентификатором
+    /// </summary>
+    /// <param name="type">Тип объекта для сериализации</param>
+    /// <param name="guid">Уникальный идентификатор для сериализуемого объекта</param>
+    /// <param name="value">Объект для сериализации</param>
+    /// <param name="blocks">Словарь блоков данных для отслеживания сериализованных объектов</param>
+    /// <exception cref="AssetBundleException">Исключение, возникающее при ошибках сериализации</exception>
     public void Serialize(Type type, Guid guid, object value, IDictionary<object, BundleDataBlock> blocks)
     {
         try
@@ -116,7 +173,12 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
             throw new AssetBundleException(this, "Serialization error!", e);
         }
     }
-    
+    /// <summary>
+    /// Создать ссылку на объект для сериализации
+    /// </summary>
+    /// <param name="obj">Объект для создания ссылки</param>
+    /// <param name="blocks">Словарь блоков данных для отслеживания сериализованных объектов</param>
+    /// <returns>Ссылка на объект</returns>
     public IReference GenerateReference(object? obj, IDictionary<object, BundleDataBlock> blocks)
     {
         if (obj != null && blocks.TryGetValue(obj, out var b))
@@ -136,6 +198,7 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
             uint value => new UnsignedNumberReference(value),
             ulong value => new UnsignedNumberReference(value),
             
+            Half value => new RealNumberReference((float)value),
             float value => new RealNumberReference(value),
             double value => new RealNumberReference(value),
             Enum @enum => new StringReference(@enum.ToString()),
@@ -153,6 +216,12 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
         };
     }
 
+    /// <summary>
+    /// Создать ссылку на массив объектов для сериализации
+    /// </summary>
+    /// <param name="value">Массив объектов для создания ссылки</param>
+    /// <param name="blocks">Словарь блоков данных для отслеживания сериализованных объектов</param>
+    /// <returns>Ссылка на массив объектов</returns>
     private ArrayReference GenerateArrayReference(IEnumerable value,
         IDictionary<object, BundleDataBlock> blocks)
     {
@@ -162,7 +231,13 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
         
         return reference;
     }
-
+    /// <summary>
+    /// Создать ссылку на объект для сериализации
+    /// </summary>
+    /// <param name="obj">Объект для создания ссылки</param>
+    /// <param name="blocks">Словарь блоков данных для отслеживания сериализованных объектов</param>
+    /// <param name="guid">Уникальный идентификатор объекта</param>
+    /// <returns>Ссылка на объект</returns>
     private IReference GenerateLinkReference(object obj, 
         IDictionary<object, BundleDataBlock> blocks, Guid guid)
     {
@@ -170,7 +245,11 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
         Serialize(obj.GetType(), guid, obj, blocks);
         return reference; 
     }
-
+    /// <summary>
+    /// Десериализовать объект из AssetBundle по его уникальному идентификатору
+    /// </summary>
+    /// <param name="guid">Уникальный идентификатор объекта</param>
+    /// <returns>Десериализованный объект</returns>
     public object Deserialize(Guid guid)
     {
         var dictionary = new Dictionary<Guid, object>();
@@ -178,8 +257,13 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
         dictionary.Clear();
         return value;
     }
-
-    public bool TryDeserialize(Guid guid, out object? obj)
+    /// <summary>
+    /// Попытаться десериализовать объект из AssetBundle по его уникальному идентификатору
+    /// </summary>
+    /// <param name="guid">Уникальный идентификатор объекта</param>
+    /// <param name="obj">Десериализованный объект, если операция успешна</param>
+    /// <returns>True, если объект был успешно десериализован; в противном случае false</returns>
+    public bool TryDeserialize(Guid guid, [NotNullWhen(true)] out object? obj)
     {
         if (_blocks.ContainsKey(guid))
         {
@@ -189,6 +273,14 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
         obj = null;
         return false;
     }
+    /// <summary>
+    /// Десериализовать объект из AssetBundle по его уникальному идентификатору
+    /// </summary>
+    /// <param name="guid">Уникальный идентификатор объекта</param>
+    /// <param name="objects">Словарь уже десериализованных объектов для предотвращения циклических ссылок</param>
+    /// <returns>Десериализованный объект</returns>
+    /// <exception cref="FormatException">Ошибка формата данных при десериализации</exception>
+    /// <exception cref="AssetBundleException">Ошибка при десериализации из AssetBundle</exception>
     public object Deserialize(Guid guid, IDictionary<Guid, object> objects)
     {
         try
@@ -274,9 +366,20 @@ public class AssetBundle : IEnumerable<BundleDataBlock>
         }
     }
 
-
+    /// <summary>
+    /// Преобразовать AssetBundle в строковое представление с использованием указанного сериализатора
+    /// </summary>
+    /// <param name="serializer">Сериализатор для преобразования AssetBundle</param>
+    /// <returns>Строковое представление AssetBundle</returns>
     public string ToString(IAssetBundleSerializer serializer) => UTF8.GetString(serializer.Serialize(this));
-
+    /// <summary>
+    /// Перечислитель для перебора всех блоков данных в AssetBundle
+    /// </summary>
+    /// <returns>Перечислитель блоков данных</returns>
     public IEnumerator<BundleDataBlock> GetEnumerator() => _blocks.Values.GetEnumerator();
+    /// <summary>
+    /// Перечислитель для перебора всех блоков данных в AssetBundle
+    /// </summary>
+    /// <returns>Перечислитель блоков данных</returns>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

@@ -23,6 +23,11 @@ public class FBezier3 : Curve<FVector3, FBezier3.Point, float> {
     public FBezier3(IEnumerable<Point> points) : base(points)
     {
     }
+    /// <summary>
+    /// Computes the Bezier curve point at parameter t.
+    /// </summary>
+    /// <param name="t">The parameter t, ranging from 0 to 1.</param>
+    /// <returns>The computed point on the Bezier curve.</returns>
     public override FVector3 Compute(float t)
     {
         switch (t)
@@ -45,7 +50,13 @@ public class FBezier3 : Curve<FVector3, FBezier3.Point, float> {
         t = pos - i;
         return Bezier(this[i], this[i + 1], t);
     }
-
+    /// <summary>
+    /// Computes the Bezier curve point between two control points at parameter t.
+    /// </summary>
+    /// <param name="p0">The first control point.</param>
+    /// <param name="p1">The second control point.</param>
+    /// <param name="t">The parameter t, ranging from 0 to 1.</param>
+    /// <returns>The computed point on the Bezier curve.</returns>
     private static FVector3 Bezier(Point p0, Point p1, float t)
     {
         var p0w = p0.Position + p0.WeightForward;
@@ -59,7 +70,9 @@ public class FBezier3 : Curve<FVector3, FBezier3.Point, float> {
         return FVector3.Lerp(l01, l12, t);
     }
 
-
+    /// <summary>
+    /// Represents a control point for the Bezier curve.
+    /// </summary>
     public struct Point
     {
         public FVector3 Position;

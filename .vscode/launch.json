@@ -1,0 +1,17 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "C#: GuidingTurtle",
+            "type": "coreclr",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "program": "${workspaceFolder}\\GuidingTurtle\\bin\\Debug\\net8.0\\GuidingTurtle.dll",
+            "args": ["--", "guidingturtle.yml", "-c", "-o", "docs/test", "--serve", "--port", "7777"],
+
+        }
+    ]
+}

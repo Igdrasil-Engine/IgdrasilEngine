@@ -77,8 +77,8 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
         var transform = new FMatrix4x4(state.Transform);
         ITransformable3D.Apply(this, ref transform);
         // material.SetSystemProperties(Color, viewport.WorldToView(transform).Transpose);
-        material.Apply();
-        material.ApplyBaseProperties(viewport, transform);
+        if (!material.Apply()) return;
+        if (!material.ApplyBaseProperties(viewport, transform)) return;
         
         _task.Attributes.Bind();
         Igdrasil.Context.DrawElements(PrimitiveType.Triangles, 0,6, DrawElementsType.UnsignedInt);

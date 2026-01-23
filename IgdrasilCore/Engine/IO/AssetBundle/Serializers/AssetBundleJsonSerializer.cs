@@ -3,11 +3,21 @@ using System.Text.Json.Nodes;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
-
+/// <summary>
+/// Сериализатор AssetBundle в формат JSON
+/// </summary>
+/// <param name="prettyPrint">Флаг, указывающий, следует ли форматировать JSON с отступами для удобочитаемости</param>
 public class AssetBundleJsonSerializer(bool prettyPrint = false) : IAssetBundleSerializer
 {
+    /// <summary>
+    /// Флаг, указывающий, следует ли форматировать JSON с отступами для удобочитаемости
+    /// </summary>
     public bool PrettyPrint = prettyPrint;
-
+    /// <summary>
+    /// Сериализует контейнер AssetBundle в массив байтов в формате JSON
+    /// </summary>
+    /// <param name="container">Контейнер AssetBundle для сериализации</param>
+    /// <returns>Массив байт, представляющий сериализованный контейнер в формате JSON</returns>
     public byte[] Serialize(AssetBundle container)
     {
         var typeNode = new JsonObject();
@@ -42,6 +52,12 @@ public class AssetBundleJsonSerializer(bool prettyPrint = false) : IAssetBundleS
         return memoryStream.ToArray();
 
     }
+    /// <summary>
+    /// Сериализует ссылку IReference в JsonNode
+    /// </summary>
+    /// <param name="reference">Ссылка IReference для сериализации</param>
+    /// <returns>JsonNode, представляющий сериализованную ссылку</returns>
+    /// <exception cref="IndexOutOfRangeException">Выбрасывается, если тип ссылки не поддерживается</exception>
     private static JsonNode SerializeReference(IReference reference)
     {
         return reference switch
@@ -113,6 +129,11 @@ public class AssetBundleJsonSerializer(bool prettyPrint = false) : IAssetBundleS
         };
     }
 
+    /// <summary>
+    /// Сериализует ArrayReference в JsonObject
+    /// </summary>
+    /// <param name="value">ArrayReference для сериализации</param>
+    /// <returns>JsonObject, представляющий сериализованный ArrayReference</returns>
     private static JsonObject SerializeArrayReference(ArrayReference value)
     {
         var json = new JsonArray();
@@ -132,6 +153,12 @@ public class AssetBundleJsonSerializer(bool prettyPrint = false) : IAssetBundleS
         };
     }
 
+    /// <summary>
+    /// Десериализует массив байтов в контейнер AssetBundle из формата JSON
+    /// </summary>
+    /// <param name="data">Массив байтов, представляющий сериализованный контейнер в формате JSON</param>
+    /// <returns>Десериализованный контейнер AssetBundle</returns>
+    /// <exception cref="JsonException">Выбрасывается при ошибках парсинга JSON</exception>
     public AssetBundle? Deserialize(byte[] data)
     {
         using (var memoryStream = new MemoryStream(data, false))
@@ -198,6 +225,14 @@ public class AssetBundleJsonSerializer(bool prettyPrint = false) : IAssetBundleS
             return container;
         }
     }
+    /// <summary>
+    /// Десериализует ссылку IReference из JsonNode
+    /// </summary>
+    /// <param name="referenceNode">JsonNode, представляющий сериализованную ссылку</param>
+    /// <returns>Десериализованная ссылка IReference</returns>
+    /// <exception cref="JsonException">Выбрасывается при ошибках парсинга JSON</exception>
+    /// <exception cref="FormatException">Выбрасывается при ошибках формата данных</exception>
+    /// <exception cref="IndexOutOfRangeException">Выбрасывается при ошибках индексации</exception>
     private static IReference DeserializeReference(JsonNode referenceNode)
     {
         switch (referenceNode)
@@ -227,7 +262,12 @@ public class AssetBundleJsonSerializer(bool prettyPrint = false) : IAssetBundleS
                 throw new IndexOutOfRangeException("Reference type is not supported!");
         }
     }
-
+    /// <summary>
+    /// Десериализует ArrayReference в JsonObject
+    /// </summary>
+    /// <param name="array">JsonArray, представляющий сериализованную ссылку массива</param>
+    /// <returns>Десериализованная ссылка ArrayReference</returns>
+    /// <exception cref="FormatException">Выбрасывается при ошибках формата данных</exception>
     private static ArrayReference DeserializeArrayReference(JsonArray array)
     {
         var reference = new ArrayReference();

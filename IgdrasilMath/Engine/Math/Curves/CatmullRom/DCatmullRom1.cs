@@ -23,9 +23,9 @@ public class DCatmullRom1 : Curve<double, double, double> {
     }
     /// <summary>
     /// Computes the point on the Catmull-Rom spline at parameter t.
+    /// </summary>
     /// <param name="t">The parameter t in the range [0, 1].</param>
     /// <returns>The interpolated point on the spline.</returns>
-    /// </summary>
     public override double Compute(double t)
     {
         var pos = t * (Count - 4);
@@ -35,6 +35,7 @@ public class DCatmullRom1 : Curve<double, double, double> {
     } 
     /// <summary>
     /// Catmull-Rom spline interpolation formula.
+    /// </summary>
     /// <param name="p0">The first control point.</param>
     /// <param name="p1">The second control point.</param>
     /// <param name="p2">The third control point.</param>

@@ -2,8 +2,16 @@
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 
+/// <summary>
+/// Бинарный сериализатор для AssetBundle
+/// </summary>
 public class AssetBundleBinarySerializer : IAssetBundleSerializer
 {
+    /// <summary>
+    /// Сериализует контейнер AssetBundle в массив байт
+    /// </summary>
+    /// <param name="container">Контейнер AssetBundle для сериализации</param>
+    /// <returns>Массив байт, представляющий сериализованный контейнер</returns>
     public virtual byte[] Serialize(AssetBundle container)
     {
         using var stream = new MemoryStream();
@@ -34,7 +42,12 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
         }
         return stream.ToArray();
     }
-
+    /// <summary>
+    /// Сериализует ссылку IReference в бинарный формат
+    /// </summary>
+    /// <param name="value">Ссылка IReference для сериализации</param>
+    /// <param name="writer">BinaryWriter для записи данных</param>
+    /// <exception cref="IndexOutOfRangeException">Исключение возникает, если тип ссылки не поддерживается</exception>
     private static void SerializeReference(IReference value, BinaryWriter writer)
     {
         switch (value)
@@ -72,7 +85,12 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
                 throw new IndexOutOfRangeException("Reference type is not supported!");
         }
     }
-
+    /// <summary>
+    /// Десериализует массив байт в контейнер AssetBundle
+    /// </summary>
+    /// <param name="data">Массив байт для десериализации</param>
+    /// <returns>Десериализованный контейнер AssetBundle</returns>
+    /// <exception cref="InvalidOperationException">Исключение возникает, если тип не может быть найден или создан</exception>
     public virtual AssetBundle? Deserialize(byte[] data)
     {
         using var stream = new MemoryStream(data);
@@ -111,7 +129,12 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
         }
         return container;
     }
-
+    /// <summary>
+    /// Десериализует ссылку IReference из бинарного формата
+    /// </summary>
+    /// <param name="reader">BinaryReader для чтения данных</param>
+    /// <returns>Десериализованная ссылка IReference</returns>
+    /// <exception cref="IndexOutOfRangeException">Исключение возникает, если тип ссылки не поддерживается</exception>
     private static IReference DeserializeReference(BinaryReader reader)
     {
         var refType = reader.ReadInt32();
@@ -127,7 +150,11 @@ public class AssetBundleBinarySerializer : IAssetBundleSerializer
             _ => throw new IndexOutOfRangeException("Reference type is not supported!")
         };
     }
-
+    /// <summary>
+    /// Десериализует ArrayReference из бинарного формата
+    /// </summary>
+    /// <param name="reader">BinaryReader для чтения данных</param>
+    /// <returns>Десериализованный ArrayReference</returns>
     private static ArrayReference DeserializeArrayReference(BinaryReader reader)
     {
         var reference = new ArrayReference();

@@ -14,6 +14,7 @@ public class ExpirableTask : ITask
         NeedWait = needWait;
     }
 
+    public string Name { get; set; } = "ExpirableTask";
     public bool NeedWait { get; set; }
 
     public void Execute()

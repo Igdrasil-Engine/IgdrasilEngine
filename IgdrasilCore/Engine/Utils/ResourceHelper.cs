@@ -4,8 +4,14 @@ using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.Utils;
 
+/// <summary>
+/// Helper class to load resources from assemblies
+/// </summary>
 public static class ResourceHelper
 {
+    /// <summary>
+    /// Logger for debugging resource loading issues
+    /// </summary>
     public static ILogger? Logger;
 
     // ******************************************************************
@@ -14,7 +20,7 @@ public static class ResourceHelper
     /// </summary>
     /// <param name="resourcePath">The resource path</param>
     /// <param name="assembly">If null, then use calling assembly to find the resource</param>
-    /// <returns></returns>
+    /// <returns>URI of the resource location</returns>
     public static Uri GetLocationUri(string resourcePath, Assembly? assembly = null)
     {
         if (assembly == null) assembly = Assembly.GetCallingAssembly();
@@ -32,7 +38,7 @@ public static class ResourceHelper
     /// </summary>
     /// <param name="uri"></param>
     /// <param name="asm"></param>
-    /// <returns></returns>
+    /// <returns>Stream of the resource if found, otherwise null</returns>
     public static Stream? LoadResourceFromUri(Uri uri, Assembly? asm = null)
     {
         Stream? stream = null;
@@ -83,7 +89,7 @@ public static class ResourceHelper
     /// </summary>
     /// <param name="asm"></param>
     /// <param name="path"></param>
-    /// <returns></returns>
+    /// <returns>Stream of the resource if found, otherwise null</returns>
     public static Stream GetAssemblyResourceStream(Assembly asm, string path)
     {
         // Just to be sure
@@ -167,6 +173,10 @@ public static class ResourceHelper
     }
 
     // ******************************************************************
+    /// <summary>
+    /// Print dump of all resources in the resource reader
+    /// </summary>
+    /// <param name="reader">Resource reader to debug print</param>
     private static void DebugPrintResources(System.Resources.ResourceReader reader)
     {
         Logger?.Debug("Begin dump resources: ---------------------");

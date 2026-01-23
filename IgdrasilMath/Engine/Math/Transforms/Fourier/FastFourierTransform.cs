@@ -1,9 +1,16 @@
 ﻿using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math.Transforms.Fourier;
-
+/// <summary>
+/// Быстрое преобразование Фурье (FFT) для комплексных чисел произвольной размерности массива.
+/// </summary>
 public class FastFourierTransform : ITransform<FVector2[], FVector2[]>
 {
+    /// <summary>
+    /// Прямое преобразование Фурье
+    /// </summary>
+    /// <param name="input">Входной массив комплексных чисел</param>
+    /// <returns>Массив комплексных чисел после преобразования</returns>
     public FVector2[] Transform(FVector2[] input)
     {
        var batchCount = Decompose(input.Length);
@@ -56,7 +63,11 @@ public class FastFourierTransform : ITransform<FVector2[], FVector2[]>
            return output;
        }
     }
-    
+    /// <summary>
+    /// Обратное преобразование Фурье
+    /// </summary>
+    /// <param name="input">Входной массив комплексных чисел</param>
+    /// <returns>Массив комплексных чисел после обратного преобразования</returns>
     public FVector2[] Inverse(FVector2[] input)
     {
         var batchCount = Decompose(input.Length);
@@ -109,7 +120,11 @@ public class FastFourierTransform : ITransform<FVector2[], FVector2[]>
             return output;
         }
     }
-
+    /// <summary>
+    /// Разлагает число на два множителя для использования в алгоритме FFT
+    /// </summary>
+    /// <param name="num">Число для разложения</param>
+    /// <returns>Множитель числа</returns>
     private static int Decompose(int num)
     {
         var val = (int) MathF.Sqrt(num);
@@ -117,7 +132,12 @@ public class FastFourierTransform : ITransform<FVector2[], FVector2[]>
         return val;
     }
     
-
+    /// <summary>
+    /// Вычисляет прямую частотную компоненту
+    /// </summary>
+    /// <param name="frequency">Частота для вычисления компоненты</param>
+    /// <param name="data">Входные данные (массив комплексных чисел)</param>
+    /// <returns>Вычисленная частотная компонента</returns>
     private static FVector2 FwdFreq(float frequency, FVector2[] data)
     {
         var factor = MathF.Tau * frequency / data.Length;
@@ -133,6 +153,12 @@ public class FastFourierTransform : ITransform<FVector2[], FVector2[]>
         }
         return output / data.Length;
     }
+    /// <summary>
+    /// Вычисляет обратную частотную компоненту
+    /// </summary>
+    /// <param name="frequency">Частота для вычисления компоненты</param>
+    /// <param name="data">Входные данные (массив комплексных чисел)</param>
+    /// <returns>Вычисленная частотная компонента</returns>
     private static FVector2 BwdFreq(float frequency, FVector2[] data)
     {
         var factor = MathF.Tau * frequency / data.Length;

@@ -4,10 +4,17 @@ using System.Xml.Linq;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
-
+/// <summary>
+/// Сериализатор AssetBundle в XML формат
+/// </summary>
+/// <param name="options">Опции сохранения XML</param>
 public class AssetBundleXmlSerializer(SaveOptions options = SaveOptions.None) : IAssetBundleSerializer
 {
-
+    /// <summary>
+    /// Опции сохранения XML
+    /// </summary>
+    /// <param name="container">Контейнер AssetBundle для сериализации</param>
+    /// <returns>Массив байт, представляющий сериализованный контейнер в XML формате</returns>
     public byte[] Serialize(AssetBundle container)
     {
         var xml = new XDocument();
@@ -52,7 +59,11 @@ public class AssetBundleXmlSerializer(SaveOptions options = SaveOptions.None) : 
             
         return memoryStream.ToArray();
     }
-
+    /// <summary>
+    /// Сериализует ссылку IReference в XML элемент
+    /// </summary>
+    /// <param name="value">Значение ссылки IReference для сериализации</param>
+    /// <returns>XML элемент, представляющий сериализованную ссылку</returns>
     private static XElement SerializeReference(IReference value)
     {
         var referenceXml = new XElement("reference");
@@ -89,7 +100,12 @@ public class AssetBundleXmlSerializer(SaveOptions options = SaveOptions.None) : 
         }
         return referenceXml;
     }
-
+    /// <summary>
+    /// Десериализует массив байт в контейнер AssetBundle из XML формата
+    /// </summary>
+    /// <param name="data">Массив байт, представляющий сериализованный контейнер в XML формате</param>
+    /// <returns>Десериализованный контейнер AssetBundle</returns>
+    /// <exception cref="XmlException">Выбрасывается при ошибках формата XML данных</exception>
     public AssetBundle? Deserialize(byte[] data)
     {
         var xml = new XmlDocument();
@@ -101,7 +117,7 @@ public class AssetBundleXmlSerializer(SaveOptions options = SaveOptions.None) : 
         var root = xml.DocumentElement;
         if (root is not { Name: "bundle" }) return null;
 
-        foreach (var typeXml in root["types"].Cast<XmlElement>().Where(typeXml => typeXml.Name == "type"))
+        foreach (var typeXml in root["types"]?.Cast<XmlElement>().Where(typeXml => typeXml.Name == "type") ?? [])
             try
             {
                 // Old style format
@@ -110,18 +126,20 @@ public class AssetBundleXmlSerializer(SaveOptions options = SaveOptions.None) : 
                     ?? throw new XmlException("Type without name attribute!"),
                     Type.GetType(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(
                                      typeXml.InnerText))
-                                 ?? throw new XmlException("Type without value!")));
+                                 ?? throw new XmlException("Type without value!"))
+                                 ?? throw new XmlException("Type parsing error!"));
             }
             catch
             {
                 container.Types.Add(
                     typeXml.Attributes.GetNamedItem("name")?.Value
                     ?? throw new XmlException("Type without name attribute!"),
-                    Type.GetType(typeXml.InnerText ?? throw new XmlException("Block without type attribute!")));
+                    Type.GetType(typeXml.InnerText ?? throw new XmlException("Block without type attribute!"))
+                    ?? throw new XmlException("Type parsing error!"));
             }
 
 
-        foreach (XmlElement blockXml in root["blocks"])
+        foreach (XmlElement blockXml in root["blocks"]?.Cast<XmlElement>().Where(blockXml => blockXml.Name == "block") ?? [])
             if (blockXml.Name == "block")
             {
                 var block = new BundleDataBlock(Guid.Parse(
@@ -145,7 +163,13 @@ public class AssetBundleXmlSerializer(SaveOptions options = SaveOptions.None) : 
 
         return container;
     }
-
+    /// <summary>
+    /// Десериализует ссылку IReference из XML элемента
+    /// </summary>
+    /// <param name="referenceXml">XML элемент, представляющий сериализованную ссылку</param>
+    /// <returns>Десериализованная ссылка IReference</returns>
+    /// <exception cref="XmlException">Выбрасывается при ошибках формата XML данных</exception>
+    /// <exception cref="IndexOutOfRangeException">Выбрасывается, если тип ссылки не поддерживается</exception>
     private static IReference DeserializeReference(XmlElement referenceXml)
     {
         return (referenceXml.Attributes.GetNamedItem("type")?.Value 
@@ -172,7 +196,11 @@ public class AssetBundleXmlSerializer(SaveOptions options = SaveOptions.None) : 
             _ => throw new IndexOutOfRangeException("Reference type is not supported!")
         };
     }
-
+    /// <summary>
+    /// Десериализует ArrayReference из XML элемента
+    /// </summary>
+    /// <param name="referenceXml">XML элемент, представляющий сериализованную ссылку массива</param>
+    /// <returns>Десериализованный ArrayReference</returns>
     private static ArrayReference DeserializeArrayReference(XmlElement referenceXml)
     {
         var reference = new ArrayReference();

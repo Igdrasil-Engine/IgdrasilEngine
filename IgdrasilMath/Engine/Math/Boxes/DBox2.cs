@@ -45,7 +45,9 @@ public struct DBox2
     /// Half the size of the box along each dimension.
     /// </summary>
     public DVector2 HalfSize => Size / 2;
-
+    /// <summary>
+    /// Constructs a box from minimum and maximum corner vectors.
+    /// </summary>
     public DBox2(
         DVector2 min,
         DVector2 max)
@@ -53,7 +55,9 @@ public struct DBox2
         Min = min;
         Max = max;
     }
-
+    /// <summary>
+    /// Constructs a box from individual minimum and maximum components.
+    /// </summary>
     public DBox2(
         double min0,
                 double min1,
@@ -74,10 +78,14 @@ public struct DBox2
                         
         );
     }
-
+    /// <summary>
+    /// Copy constructor.
+    /// </summary>
     public DBox2(DBox2 original)
         : this(original.Min, original.Max) { }
-
+    /// <summary>
+    /// Creates the union of two boxes.
+    /// </summary>
     public static DBox2 Union(DBox2 a, DBox2 b)
     {
         return new DBox2(
@@ -85,7 +93,9 @@ public struct DBox2
             DVector2.ComponentMax(a.Max, b.Max)
         );
     }
-
+    /// <summary>
+    /// Creates the intersection of two boxes.
+    /// </summary>
     public static DBox2 Intersection(DBox2 a, DBox2 b)
     {
         return new DBox2(
@@ -93,7 +103,9 @@ public struct DBox2
             DVector2.ComponentMin(a.Max, b.Max)
         );
     }
-
+    /// <summary>
+    /// Checks if a sphere intersects with the box.
+    /// </summary>
     public static bool SphereIntersection(
         DBox2 box,
         DVector2 origin,
@@ -108,7 +120,9 @@ public struct DBox2
             DVector2.DistanceSquared(origin, closest)
             < radius * radius;
     }
-
+    /// <summary>
+    /// Calculates the distance from a point to the box.
+    /// </summary>
     public static double Distance(
         DBox2 box,
         DVector2 point) =>
@@ -116,7 +130,9 @@ public struct DBox2
             DVector2.Abs(point - box.Center) - box.HalfSize,
             DVector2.Zero
         ).Length;
-
+    /// <summary>
+    /// Calculates the distance between two boxes.
+    /// </summary>
     public static double Distance(DBox2 a, DBox2 b)
     {
         var u =
@@ -131,27 +147,42 @@ public struct DBox2
 
         return System.Math.Sqrt(u.LengthSquared + v.LengthSquared);
     }
-
+    /// <summary>
+    /// Checks if a point is inside the box (inclusive).
+    /// </summary>
     public bool ContainsInclusive(
         DVector2 point) =>
         point.X >= Min.X && point.X <= Max.X && 
                 point.Y >= Min.Y && point.Y <= Max.Y
                 ;
-
+    /// <summary>
+    /// Checks if a point is inside the box (exclusive).
+    /// </summary>
     public bool ContainsExclusive(
         DVector2 point) =>
         point.X > Min.X && point.X < Max.X && 
                 point.Y > Min.Y && point.Y < Max.Y
                 ;
-
+    /// <summary>
+    /// Checks if another box is entirely inside this box (inclusive).
+    /// </summary>
     public bool ContainsInclusive(DBox2 point) =>
         ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
 
+    /// <summary>
+    /// Checks if another box is entirely inside this box (exclusive).
+    /// </summary>
     public bool ContainsExclusive(DBox2 point) =>
         ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
 
+    /// <summary>
+    /// Returns a string representation of the box.
+    /// </summary>
     public override string ToString() => $"[{Min}, {Max}]";
 
+    /// <summary>
+    /// Checks if this box collides with another box.
+    /// </summary>
     public bool Collides(DBox2 aabb) =>
         ContainsInclusive(aabb.Min) || ContainsInclusive(aabb.Max);
 }

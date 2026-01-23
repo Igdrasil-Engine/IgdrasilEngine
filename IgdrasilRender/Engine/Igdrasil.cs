@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.IO.Compression;
+using System.Text;
 using System.Web;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Exceptions;
@@ -31,7 +32,7 @@ public static class Igdrasil
     );
     internal static readonly ILogger Logger = GetLogger("Igdrasil Engine");
 
-    public static LoggingLevel Level
+    public static LoggingLevel LogLevel
     {
         get => LoggingContext.Level;
         set => LoggingContext.Level = value;
@@ -39,25 +40,63 @@ public static class Igdrasil
     static Igdrasil()
     {
         Thread.CurrentThread.Name = "Engine Init Worker";
-        Directory.CreateDirectory("logs");
-        LoggingContext.AddWriter(new StreamWriter(new FileStream(
-            $"logs/{DateTime.Now:dd-MM-yyyy HHmmss}.log", 
-            FileMode.CreateNew, FileAccess.Write
-        )));
         ResourceHelper.Logger = Logger;
         AbstractGameEvent.Logger = Logger;
     }
     
+    public static void ModifyLoggerContext(params TextWriter[] writers)
+    {
+        foreach (var textWriter in writers)
+            LoggingContext.AddWriter(textWriter);
+    }
+    
     public static ILogger GetLogger(string tag) => LoggerFactory.CreateLogger(tag, LoggingContext);
 
-    public static void InitializeWindow(WindowOptions options)
+    private static readonly string[] MultiThreadedEngines = ["Vulkan", "Direct3D12"];
+    public static void InitializeWindow(WindowOptions options, int renderThreads = 4, bool onlyLatestLog = true)
     {
+        InitializeLogger(onlyLatestLog);
+        TaskManager.Initialize(MultiThreadedEngines.Contains(options.Engine), renderThreads);
         Window = new GameWindow(options);
-        InitializeWithoutWindow();
         Logger.Info("Window initialized!");
     }
 
-    public static void InitializeWithoutWindow() => TaskManager.Initialize();
+    public static void InitializeWithoutWindow(bool onlyLatestLog = true)
+    {
+        InitializeLogger(onlyLatestLog);
+        TaskManager.Initialize();
+    }
+
+    private static void InitializeLogger(bool onlyLatest = true)
+    {
+        Directory.CreateDirectory("logs");
+        if (onlyLatest)
+        {
+            // Create or overwrite latest log file
+            LoggingContext.AddWriter(new StreamWriter(new FileStream(
+                "logs/latest.log", 
+                FileMode.CreateNew, FileAccess.Write
+            )));
+            return;
+        }
+        
+        // Archive old logs if more than 25 exist
+        var logFiles = Directory.GetFiles("logs/");
+        if (logFiles.Length >= 25)
+        {
+            var archive = ZipFile.Open($"logs/archive_{DateTime.Now:dd-MM-yyyy HHmmss}.zip", ZipArchiveMode.Create);
+            foreach (var logFile in logFiles)
+            {
+                archive.CreateEntryFromFile(logFile, Path.GetFileName(logFile));
+                File.Delete(logFile);
+            }
+        }
+        // Create new log file
+        LoggingContext.AddWriter(new StreamWriter(new FileStream(
+            $"logs/{DateTime.Now:dd-MM-yyyy HHmmss}.log", 
+            FileMode.CreateNew, FileAccess.Write
+        )));
+    }
 
     public static void ChangeAssetManager(IAssetManager assetManager)
     {
@@ -96,7 +135,13 @@ public static class Igdrasil
         {
             // SceneManager.Clear();
             OnClose?.Invoke();
+            TaskManager.Shutdown();
             AssetManager.Clear();
+        };
+        Window.OnLoad += () =>
+        {
+            // SceneManager.Initialize();
+            OnLoad?.Invoke();
         };
         Logger.Info("Ad astra abyssosque!");
         Window.Run();
@@ -217,5 +262,6 @@ public static class Igdrasil
     public static event Action<float>? OnUpdate; 
     public static event Action? OnAfterUpdate; 
     public static event Action? OnClose; 
+    public static event Action? OnLoad; 
     public static event Action<StringBuilder>? OnException; 
 }

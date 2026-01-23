@@ -14,6 +14,7 @@ public class DelayedTask : ITask
         NeedWait = needWait;
     }
 
+    public string Name { get; set; } = "DelayedTask";
     public bool NeedWait { get; set; }
 
     public void Execute()

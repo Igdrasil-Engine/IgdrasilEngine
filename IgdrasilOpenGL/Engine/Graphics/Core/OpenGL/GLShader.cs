@@ -9,6 +9,8 @@ internal class GLShader : IShader
 {
     private readonly GL _gl;
     private readonly uint _program;
+    private Dictionary<string, UniformInfo>? _uniformsCache;
+    
     internal GLShader(GL gl, IReadOnlyList<ShaderScript> shaders)
     {
         _gl = gl;
@@ -66,9 +68,29 @@ internal class GLShader : IShader
         return new CompiledShaderProgram(binary.ToArray(), (int)format);
     }
 
-    public uint GetAttributeLocation(string name) => (uint) _gl.GetAttribLocation(_program, name);
 
     private int GetUniformLocation(string name) => _gl.GetUniformLocation(_program, name);
+
+    public IReadOnlyDictionary<string, UniformInfo> GetUniformsInfo()
+    {
+        if (_uniformsCache != null)
+            return _uniformsCache;
+
+        _uniformsCache = new Dictionary<string, UniformInfo>();
+        
+        _gl.GetProgram(_program, ProgramPropertyARB.ActiveUniforms, out int uniformCount);
+        _gl.GetProgram(_program, ProgramPropertyARB.ActiveUniformMaxLength, out int maxNameLength);
+
+        for (int i = 0; i < uniformCount; i++)
+        {
+            _gl.GetActiveUniform(_program, (uint)i, (uint)maxNameLength, out uint actualLength, out int size, out GLEnum type, out string name);
+            _uniformsCache[name] = new UniformInfo(name, type, size);
+        }
+
+        return _uniformsCache;
+    }
+
+    public uint GetAttributeLocation(string name) => (uint) _gl.GetAttribLocation(_program, name);
 
     public void SetUniform(string name, uint val) => _gl.Uniform1(GetUniformLocation(name), val);
 

@@ -1,7 +1,17 @@
 ﻿namespace IgdrasilEngine.Engine.Utils;
-
+/// <summary>
+/// Утилиты для сравнения объектов
+/// </summary>
 public static class ComparisonUtils
 {
+    /// <summary>
+    /// Сравнивает два словаря на равенство по ключам и значениям
+    /// </summary>
+    /// <typeparam name="TKey">Тип ключа словаря</typeparam>
+    /// <typeparam name="TValue">Тип значения словаря</typeparam>
+    /// <param name="dict1">Первый словарь</param>
+    /// <param name="dict2">Второй словарь</param>
+    /// <returns>True, если словари равны, иначе False</returns>
     public static bool CompareDictionaries<TKey, TValue>(
         Dictionary<TKey, TValue> dict1,
         Dictionary<TKey, TValue> dict2

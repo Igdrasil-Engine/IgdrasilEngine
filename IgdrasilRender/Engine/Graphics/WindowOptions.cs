@@ -63,7 +63,7 @@ public class WindowOptions
         UpdatesPerSecond = 0.0;
         Engine = "OpenGL";
         
-        var title = "Silk.NET Window";
+        var title = "Igdrasil Engine Window";
         try
         {
             var name = Assembly.GetEntryAssembly()?.GetName().Name;

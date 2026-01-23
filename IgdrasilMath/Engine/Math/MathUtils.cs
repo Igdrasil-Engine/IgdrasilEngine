@@ -4,48 +4,125 @@ using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Math;
-
+/// <summary>
+/// Утилиты для математических операций
+/// </summary>
 public static class MathUtils
 {
-    public static float Lerp(float a, float b, float t)
+    /// <summary>
+    /// Линейная интерполяция между a и b по t
+    /// </summary>
+    /// <param name="a">Начальное значение</param>
+    /// <param name="b">Конечное значение</param>
+    /// <param name="t">Параметр интерполяции в диапазоне [0,1]</param>
+    /// <returns>Интерполированное значение</returns>
+    public static Half Lerp(Half a, Half b, Half t) => a + (b - a) * t;
+    /// <summary>
+    /// Линейная интерполяция между a и b по t
+    /// </summary>
+    /// <param name="a">Начальное значение</param>
+    /// <param name="b">Конечное значение</param>
+    /// <param name="t">Параметр интерполяции в диапазоне [0,1]</param>
+    /// <returns>Интерполированное значение</returns>
+    public static float Lerp(float a, float b, float t) => a + (b - a) * t;
+    /// <summary>
+    /// Линейная интерполяция между a и b по t
+    /// </summary>
+    /// <param name="a">Начальное значение</param>
+    /// <param name="b">Конечное значение</param>
+    /// <param name="t">Параметр интерполяции в диапазоне [0,1]</param>
+    /// <returns>Интерполированное значение</returns>
+    public static double Lerp(double a, double b, double t) => a + (b - a) * t;
+    /// <summary>
+    /// Обратная линейная интерполяция: вычисляет t для значения x между a и b
+    /// </summary>
+    /// <param name="a">Начальное значение</param>
+    /// <param name="b">Конечное значение</param>
+    /// <param name="x">Значение для вычисления параметра t</param>
+    /// <returns>Параметр интерполяции t в диапазоне [0,1]</returns>
+    public static Half InverseLerp(Half a, Half b, Half x)
     {
-        return a + (b - a) * t;
+        var dst = b - a;
+        if (dst == Half.Zero) return Half.Zero;
+        return (x - a) / dst;
     }
-    public static double Lerp(double a, double b, double t)
-    {
-        return a + (b - a) * t;
-    }
+    /// <summary>
+    /// Обратная линейная интерполяция: вычисляет t для значения x между a и b
+    /// </summary>
+    /// <param name="a">Начальное значение</param>
+    /// <param name="b">Конечное значение</param>
+    /// <param name="x">Значение для вычисления параметра t</param>
+    /// <returns>Параметр интерполяции t в диапазоне [0,1]</returns>
     public static float InverseLerp(float a, float b, float x)
     {
         var dst = b - a;
         if (dst == 0) return 0;
         return (x - a) / dst;
     }
+    /// <summary>
+    /// Обратная линейная интерполяция: вычисляет t для значения x между a и b
+    /// </summary>
+    /// <param name="a">Начальное значение</param>
+    /// <param name="b">Конечное значение</param>
+    /// <param name="x">Значение для вычисления параметра t</param>
+    /// <returns>Параметр интерполяции t в диапазоне [0,1]</returns>
     public static double InverseLerp(double a, double b, double x)
     {
         var dst = b - a;
         if (dst == 0) return 0;
         return (x - a) / dst;
     }
+    /// <summary>
+    /// Ограничивает значение между min и max
+    /// </summary>
+    /// <param name="value">Значение для ограничения</param>
+    /// <param name="min">Минимальное допустимое значение</param>
+    /// <param name="max">Максимальное допустимое значение</param>
+    /// <returns>Ограниченное значение</returns>
     public static float Clamp(this float value, float min, float max)
     {
         return MathF.Min(max, MathF.Max(min, value));
     }
+    /// <summary>
+    /// Ограничивает значение между min и max
+    /// </summary>
+    /// <param name="value">Значение для ограничения</param>
+    /// <param name="min">Минимальное допустимое значение</param>
+    /// <param name="max">Максимальное допустимое значение</param>
+    /// <returns>Ограниченное значение</returns>
     public static double Clamp(this double value, double min, double max)
     {
         return System.Math.Min(max, System.Math.Max(min, value));
     }
-
+    /// <summary>
+    /// Отражает вектор относительно нормали
+    /// </summary>
+    /// <param name="vector">Вектор для отражения</param>
+    /// <param name="normal">Нормаль для отражения</param>
+    /// <returns>Отражённый вектор</returns>
     public static FVector2 Reflect(this FVector2 vector, FVector2 normal)
     {
         var normalLength = 2 * FVector2.Dot(normal, vector) / normal.LengthSquared;
         return vector - normal * normalLength;
     }
+    /// <summary>
+    /// Отражает вектор относительно нормали
+    /// </summary>
+    /// <param name="vector">Вектор для отражения</param>
+    /// <param name="normal">Нормаль для отражения</param>
+    /// <returns>Отражённый вектор</returns>
     public static FVector3 Reflect(this FVector3 vector, FVector3 normal)
     {
         var normalLength = 2 * FVector3.Dot(normal, vector) / normal.LengthSquared;
         return vector - normal * normalLength;
     }
+    /// <summary>
+    /// Вычисляет пересечение линии с осью выравненного ограничивающего прямоугольника
+    /// </summary>
+    /// <param name="line">Линия для проверки пересечения</param>
+    /// <param name="size">Размер ограничивающего прямоугольника</param>
+    /// <param name="transform">Матрица трансформации</param>
+    /// <returns>Массив параметров пересечения или null, если пересечений нет</returns>
     public static float[]? Intersection(FLine2 line, FVector2 size, FMatrix3x3 transform)
     {
         var delta = line.End - line.Start;
@@ -68,6 +145,12 @@ public static class MathUtils
         
         return tN < 0 ? [tF] : tF > 1 ? [tN] : [tN, tF];
     }
+    /// <summary>
+    /// Вычисляет пересечение линии с осью выравненного ограничивающего прямоугольника
+    /// </summary>
+    /// <param name="line">Линия для проверки пересечения</param>
+    /// <param name="aabb">Ограничивающий прямоугольник</param>
+    /// <returns>Массив параметров пересечения или null, если пересечений нет</returns>
     public static float[]? Intersection(FLine2 line, FBox2 aabb)
     {
         var delta = line.End - line.Start;
@@ -89,6 +172,12 @@ public static class MathUtils
         
         return tN < 0 ? new[] { tF } : tF > 1 ? new []{ tN } : new[] { tN, tF };
     }
+    /// <summary>
+    /// Вычисляет пересечение линии с осью выравненного ограничивающего параллелепипеда
+    /// </summary>
+    /// <param name="line">Линия для проверки пересечения</param>
+    /// <param name="aabb">Ограничивающий параллелепипед</param>
+    /// <returns>Массив параметров пересечения или null, если пересечений нет</returns>
     public static float[]? Intersection(FLine3 line, FBox3 aabb)
     {
         var delta = line.End - line.Start;
@@ -111,6 +200,13 @@ public static class MathUtils
         
         return tN < 0 ? [tF] : tF > 1 ? [tN] : [tN, tF];
     }
+    /// <summary>
+    /// Вычисляет пересечение линии с осью выравненного ограничивающего параллелепипеда с учётом трансформации
+    /// </summary>
+    /// <param name="line">Линия для проверки пересечения</param>
+    /// <param name="aabb">Ограничивающий параллелепипед</param>
+    /// <param name="transform">Матрица трансформации</param>
+    /// <returns>Массив параметров пересечения или null, если пересечений нет</returns>
     public static float[]? Intersection(FLine3 line, FBox3 aabb, FMatrix4x4 transform)
     {
         var delta = line.End - line.Start;
@@ -134,7 +230,13 @@ public static class MathUtils
         
         return tN < 0 ? [tF] : tF > 1 ? [tN] : [tN, tF];
     }
-    
+    /// <summary>
+    /// Вычисляет пересечение луча с осью выравненного ограничивающего прямоугольника
+    /// </summary>
+    /// <param name="ray">Луч для проверки пересечения</param>
+    /// <param name="size">Размер ограничивающего прямоугольника</param>
+    /// <param name="transform">Матрица трансформации</param>
+    /// <returns>Массив параметров пересечения или null, если пересечений нет</returns>
     public static float[]? Intersection(FRay2 ray, FVector2 size, FMatrix3x3 transform)
     {
         var rd = new FVector2(transform * new FVector3(ray.Direction, 0));
@@ -156,6 +258,12 @@ public static class MathUtils
 
         return tN < 0 ? new[] { tF } : new[] { tN, tF };
     }
+    /// <summary>
+    /// Вычисляет пересечение луча с осью выравненного ограничивающего прямоугольника
+    /// </summary>
+    /// <param name="ray">Луч для проверки пересечения</param>
+    /// <param name="aabb">Ограничивающий прямоугольник</param>
+    /// <returns>Массив параметров пересечения или null, если пересечений нет</returns>
     public static float[]? Intersection(FRay2 ray, FBox2 aabb)
     {
         var ro = ray.Origin - aabb.Center;
@@ -177,6 +285,12 @@ public static class MathUtils
 
         return tN < 0 ? new[] { tF } : new[] { tN, tF };
     }
+    /// <summary>
+    /// Вычисляет пересечение луча с осью выравненного ограничивающего параллелепипеда
+    /// </summary>
+    /// <param name="ray">Луч для проверки пересечения</param>
+    /// <param name="aabb">Ограничивающий параллелепипед</param>
+    /// <returns>Массив параметров пересечения или null, если пересечений нет</returns>
     public static float[]? Intersection(FRay3 ray, FBox3 aabb)
     {
         var ro = ray.Origin - aabb.Center;
@@ -199,7 +313,14 @@ public static class MathUtils
 
         return tN < 0 ? [tF] : [tN, tF];
     }
-
+    /// <summary>
+    /// Вычисляет пересечение прямоугольных коробок с учётом трансформаций
+    /// </summary>
+    /// <param name="aSize">Размер первой коробки</param>
+    /// <param name="aTransform">Матрица трансформации первой коробки</param>
+    /// <param name="bSize">Размер второй коробки</param>
+    /// <param name="bTransform">Матрица трансформации второй коробки</param>
+    /// <returns>Точка пересечения или null, если пересечений нет</returns>
     public static FVector2? BoxCollision(FVector2 aSize, FMatrix3x3 aTransform, FVector2 bSize, FMatrix3x3 bTransform)
     {
         var half = aSize * 0.5f;
@@ -227,11 +348,28 @@ public static class MathUtils
         
         return null;
     }
+    /// <summary>
+    /// Вычисляет пересечение прямоугольных коробок с учётом трансформаций
+    /// </summary>
+    /// <param name="aSize">Размер первой коробки</param>
+    /// <param name="aTransform">Матрица трансформации первой коробки</param>
+    /// <param name="bSize">Размер второй коробки</param>
+    /// <param name="bTransform">Матрица трансформации второй коробки</param>
+    /// <returns>Точка пересечения или null, если пересечений нет</returns>
+    /// <exception cref="NotImplementedException"></exception>
     public static FVector3? BoxCollision(FVector3 aSize, FMatrix4x4 aTransform, FVector3 bSize, FMatrix4x4 bTransform)
     {
         throw new NotImplementedException();
     }
-    
+    /// <summary>
+    /// Вычисляет коэффициент отражения для s-поляризованного света
+    /// </summary>
+    /// <param name="dir">Направление падающего света</param>
+    /// <param name="refraction">Направление преломлённого света</param>
+    /// <param name="normal">Нормаль к поверхности</param>
+    /// <param name="n1">Показатель преломления первой среды</param>
+    /// <param name="n2">Показатель преломления второй среды</param>
+    /// <returns>Коэффициент отражения для s-поляризованного света</returns>
     public static float ReflectionCoefficientSPolarized(FVector3 dir, FVector3 refraction, FVector3 normal, float n1, float n2) {
         var dot = FVector3.Dot(normal, normal);
         var cosDir = FVector3.Dot(dir, normal) / dot;
@@ -239,6 +377,15 @@ public static class MathUtils
         
         return (n1 * cosDir - n2 * cosRef) / (n1 * cosDir + n2 * cosRef);
     }
+    /// <summary>
+    /// Вычисляет коэффициент отражения для p-поляризованного света
+    /// </summary>
+    /// <param name="dir">Направление падающего света</param>
+    /// <param name="refraction">Направление преломлённого света</param>
+    /// <param name="normal">Нормаль к поверхности</param>
+    /// <param name="n1">Показатель преломления первой среды</param>
+    /// <param name="n2">Показатель преломления второй среды</param>
+    /// <returns>Коэффициент отражения для p-поляризованного света</returns>
     public static float ReflectionCoefficientPPolarized(FVector3 dir, FVector3 refraction, FVector3 normal, float n1, float n2) {
         var dot = FVector3.Dot(normal, normal);
         var cosDir = FVector3.Dot(dir, normal) / dot;
@@ -246,6 +393,15 @@ public static class MathUtils
 
         return (n2 * cosDir - n1 * cosRef) / (n2 * cosDir + n1 * cosRef);
     }
+    /// <summary>
+    /// Вычисляет комбинированный коэффициент отражения для некотормой смеси s- и p-поляризованного света
+    /// </summary>
+    /// <param name="dir">Направление падающего света</param>
+    /// <param name="refraction">Направление преломлённого света</param>
+    /// <param name="normal">Нормаль к поверхности</param>
+    /// <param name="n1">Показатель преломления первой среды</param>
+    /// <param name="n2">Показатель преломления второй среды</param>
+    /// <returns>Комбинированный коэффициент отражения</returns>
     public static float ReflectionCoefficientCombined(FVector3 dir, FVector3 refraction, FVector3 normal, float n1, float n2) {
         var dot = FVector3.Dot(normal, normal);
         var cosDir = FVector3.Dot(dir, normal) / dot;
@@ -256,4 +412,5 @@ public static class MathUtils
 
         return MathF.Sqrt(rs * rs + rp * rp);
     }
+
 }

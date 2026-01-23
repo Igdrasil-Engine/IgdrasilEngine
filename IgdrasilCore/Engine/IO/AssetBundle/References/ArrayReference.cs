@@ -3,18 +3,30 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Utils;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.References;
-
+/// <summary>
+/// Ссылка на массив или коллекцию объектов в AssetBundle
+/// </summary>
 public class ArrayReference : IReference
 {
+    /// <summary>
+    /// Список ссылок на объекты в массиве или коллекции
+    /// </summary>
     [SerializableField] public List<IReference> References { get; }
-
-    public ArrayReference(List<IReference> references)
-    {
-        References = references;
-    }
-
-    public ArrayReference() : this(new List<IReference>()) { }
-
+    /// <summary>
+    /// Создать новую ссылку на массив или коллекцию
+    /// </summary>
+    /// <param name="references">Список ссылок на объекты</param>
+    public ArrayReference(List<IReference> references) => References = references;
+    /// <summary>
+    /// Создать новую ссылку на пустой массив или коллекцию
+    /// </summary>
+    public ArrayReference() : this([]) { }
+    /// <summary>
+    /// Получить объект по ссылке
+    /// </summary>
+    /// <param name="type">Тип объекта для получения</param>
+    /// <param name="deserialize">Функция для десериализации объекта по его GUID</param>
+    /// <returns>Восстановленный объект</returns>
     public object? Get(Type type, Func<Guid, object> deserialize)
     {
         if (type.IsArray)
@@ -51,12 +63,18 @@ public class ArrayReference : IReference
 
         return null;
     }
+    /// <summary>
+    /// Проверяет равенство с другим ArrayReference
+    /// </summary>
+    /// <param name="other">Другой ArrayReference для сравнения</param>
+    /// <returns>True, если ссылки равны, иначе False</returns>
+    protected bool Equals(ArrayReference other) => References.Equals(other.References);
 
-    protected bool Equals(ArrayReference other)
-    {
-        return References.Equals(other.References);
-    }
-
+    /// <summary>
+    /// Проверяет равенство с другим объектом
+    /// </summary>
+    /// <param name="obj">Другой объект для сравнения</param>
+    /// <returns>True, если объекты равны, иначе False</returns>
     public override bool Equals(object? obj)
     {
         if (obj is null) return false;
@@ -64,9 +82,9 @@ public class ArrayReference : IReference
         if (obj.GetType() != GetType()) return false;
         return Equals((ArrayReference)obj);
     }
-
-    public override int GetHashCode()
-    {
-        return References.GetHashCode();
-    }
+    /// <summary>
+    /// Получает хеш-код объекта
+    /// </summary>
+    /// <returns>Хеш-код объекта</returns>
+    public override int GetHashCode() => References.GetHashCode();
 }

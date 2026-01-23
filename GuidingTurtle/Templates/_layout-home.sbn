@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>{{ title }}</title>
+    <style>
+        {{ include '_colors.sbn' }}
+        {{ include '_home-styles.sbn' }}
+    </style>
+</head>
+<body class="home-page">
+    <button class="theme-toggle" style="position: fixed; top: 1.5rem; right: 1.5rem;" onclick="toggleTheme()">🌓</button>
+    
+    <div class="home-container">
+        <header class="home-header">
+            <h1 class="home-title">{{ title }}</h1>
+            <p class="home-subtitle">Documentation Hub</p>
+        </header>
+
+        {{~ if projects && projects.size > 0 ~}}
+            <div class="projects-grid">
+                {{~ for project in projects ~}}
+
+                    <div class="project-card">
+                        <div class="project-header">
+                            <h2 class="project-name">{{ project.name }}</h2>
+                            {{~ if project.version ~}}
+                                <span class="project-version">v{{ project.version }}</span>
+                            {{~ end ~}}
+                        </div>
+                        
+                        {{~ if project.description ~}}
+                            <p class="project-description">{{ project.description }}</p>
+                        {{~ end ~}}
+                        
+                        <div class="project-meta">
+                            <span class="project-type badge badge-{{ project.type | string.downcase }}">{{ project.type }}</span>
+                        </div>
+
+                        <div class="project-links">
+                            {{~ if project.homepage ~}}
+                                <a href="{{ project.homepage }}" class="btn btn-secondary" target="_blank">Homepage</a>
+                            {{~ end ~}}
+                            <a href="/{{ project.name }}/" class="btn btn-secondary" target="_blank">Project</a>
+                            {{~ if project.apiUrl ~}}
+                                <a href="{{ project.apiUrl }}" class="btn btn-primary">API Docs</a>
+                            {{~ end ~}}
+                            {{~ if project.docsUrl ~}}
+                                <a href="{{ project.docsUrl }}" class="btn btn-primary">Documentation</a>
+                            {{~ end ~}}
+                        </div>
+                    </div>
+                {{~ end ~}}
+            </div>
+        {{~ else ~}}
+            <div class="no-projects">
+                <p>No projects found.</p>
+            </div>
+        {{~ end ~}}
+    </div>
+    
+    {{ include '_scripts.sbn' }}
+</body>
+</html>

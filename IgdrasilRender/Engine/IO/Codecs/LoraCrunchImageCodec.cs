@@ -37,49 +37,60 @@ public static class LoraCrunchImageCodec
     
     public static ILogger? Logger = Igdrasil.Logger;
     
-    public static byte[] Encode(RawImage image, Random random,
+    public static byte[] Encode(RawImage[] images, Random random,
         uint loraDimension = 8, uint maxIterations = 10000,
         float trainingSpeed = 0.01f, 
-        byte loraBits = 16,
+        ushort loraBits = 16,
         CompressionMethod compressionMethod = CompressionMethod.Deflate)
     {
+        var height = images[0].Height;
+        var width = images[0].Width;
+        if (images.Any(image => image.Height != height || image.Width != width))
+            throw new ArgumentException("All images must have the same dimensions!");
+        
         var stream = new MemoryStream();
         using var writer = new BinaryWriter(stream);
         writer.Write(Verifier);
         writer.Write(loraBits);
         writer.Write(loraDimension);
-        writer.Write(image.Width);
-        writer.Write(image.Height);
+        writer.Write(images.Length);
+        writer.Write(width);
+        writer.Write(height);
         
-        var enc = new float[image.Height * 2 * loraDimension];
-        var dec = new float[image.Width * 2 * loraDimension];
-        if ((enc.Length + dec.Length) * loraBits > image.Data.Length * 8)
+        var enc = new float[height * 2 * loraDimension];
+        var dec = new float[width * 2 * loraDimension];
+        if ((enc.Length + dec.Length) * loraBits > images[0].Data.Length * images.Length * 8)
             Logger?.Warning("Compressed data larger than image data! Change parameters!");
         
         for (var i = 0; i < enc.Length; i++) enc[i] = random.NextFloat() * 2 - 1;
         for (var i = 0; i < dec.Length; i++) dec[i] = random.NextFloat() * 2 - 1;
-
-        using var computeImage = new ComputeImage<byte>(image.Data, MemFlags.ReadOnly,
-            new ImageFormat(
-                ChannelOrder.Rgba,
-                ChannelType.UnsignedInt8
-            ),
-            new ImageDesc(
-                MemObjectType.Image2D,
-                image.Width,
-                image.Height,
-                0,
-                1
-            )
-        );
-        using var imageObj = new MemoryObject<float>(image.Width * image.Height * 4, MemFlags.ReadWrite);
-        using var dataObj = new MemoryObject<float>(image.Width * image.Height * 4, MemFlags.ReadWrite);
+        
+        var imageObjs = new MemoryObject<float>[images.Length];
+        for (var i = 0; i < images.Length; i++)
+        {
+            using var computeImage = new ComputeImage<byte>(images[i].Data, MemFlags.ReadOnly,
+                new ImageFormat(
+                    ChannelOrder.Rgba,
+                    ChannelType.UnsignedInt8
+                ),
+                new ImageDesc(
+                    MemObjectType.Image2D,
+                    images[i].Width,
+                    images[i].Height,
+                    0,
+                    1
+                )
+            );
+            imageObjs[i] = new MemoryObject<float>(images[i].Width * images[i].Height * 4, MemFlags.ReadWrite);
+            
+            ToYuvaKernel.SetArgument(0, computeImage);
+            ToYuvaKernel.SetArgument(1, imageObjs[i]);
+            ToYuvaKernel.Run([images[i].Width, images[i].Height], [1, 1]);
+        }
+        
+        using var dataObj = new MemoryObject<float>(width * height * 4, MemFlags.ReadWrite);
         using var encObj = new MemoryObject<float>(enc, MemFlags.ReadWrite);
         using var decObj = new MemoryObject<float>(dec, MemFlags.ReadWrite);
-        
-        ToYuvaKernel.SetArgument(0, computeImage);
-        ToYuvaKernel.SetArgument(1, imageObj);
-        ToYuvaKernel.Run([image.Width, image.Height], [1, 1]);
         for (var i = 0; i < maxIterations; i++) {
             MatMulKernel.SetArgument(0, decObj);
             MatMulKernel.SetArgument(1, encObj);
@@ -87,22 +98,26 @@ public static class LoraCrunchImageCodec
             MatMulKernel.SetArgument(3, loraDimension);
             MatMulKernel.SetArgument(4, 0.0f);
             MatMulKernel.SetArgument(5, 1.0f);
-            MatMulKernel.Run([image.Width * 2, image.Height * 2], [1, 1]);
+            MatMulKernel.SetArgument(6, i % images.Length);
+            MatMulKernel.SetArgument(7, images.Length);
+            MatMulKernel.Run([width * 2, height * 2], [1, 1]);
 
-            SubtractKernel.SetArgument(0, imageObj);
+            SubtractKernel.SetArgument(0, imageObjs[i % images.Length]);
             SubtractKernel.SetArgument(1, dataObj);
             SubtractKernel.SetArgument(2, dataObj);
-            SubtractKernel.Run([image.Width * image.Height * 4], [1]);
+            SubtractKernel.Run([width * height * 4], [1]);
 
 
             CorrectionKernel.SetArgument(0, decObj);
             CorrectionKernel.SetArgument(1, encObj);
             CorrectionKernel.SetArgument(2, dataObj);
             CorrectionKernel.SetArgument(3, trainingSpeed);
-            CorrectionKernel.Run([image.Width * 2, image.Height * 2, loraDimension], [1, 1, 1]);
+            CorrectionKernel.SetArgument(4, i % images.Length);
+            CorrectionKernel.SetArgument(5, images.Length);
+            CorrectionKernel.Run([width * 2, height * 2, loraDimension], [1, 1, 1]);
         }
 
-        var data = new float[image.Width * image.Height * 4];
+        var data = new float[width * height * 4];
         dataObj.Read(0, data);
         var error = data.Sum(MathF.Abs) / data.Length;
         Logger?.Info($"Error: {error}");
@@ -121,14 +136,15 @@ public static class LoraCrunchImageCodec
     }
 
     private static float Clamp(float value, float min, float max) => value < min ? min : value > max ? max : value;
-    public static RawImage Decode(byte[] imageData, CompressionMethod compressionMethod =CompressionMethod.Deflate)
+    public static RawImage Decode(byte[] imageData, int index, CompressionMethod compressionMethod =CompressionMethod.Deflate)
     {
         using var stream = new MemoryStream(CompressionHelper.Decompress(imageData, compressionMethod));
         using var reader = new BinaryReader(stream);
         if (Verifier.Any(v => reader.ReadByte() != v))
             throw new FormatException("Codec signature mismatch!");
-        var loraBits = reader.ReadByte();
+        var loraBits = reader.ReadUInt16();
         var loraDimension = reader.ReadUInt32();
+        var size = reader.ReadInt32();
         var width = reader.ReadUInt32();
         var height = reader.ReadUInt32();
         var enc = new float[height * 2 * loraDimension];
@@ -166,6 +182,8 @@ public static class LoraCrunchImageCodec
         MatMulKernel.SetArgument(3, loraDimension);
         MatMulKernel.SetArgument(4, 0.0f);
         MatMulKernel.SetArgument(5, 1.0f);
+        MatMulKernel.SetArgument(6, index % size);
+        MatMulKernel.SetArgument(7, size);
         MatMulKernel.Run([width * 2, height * 2], [1, 1]);
         
         

@@ -1,10 +1,21 @@
 ﻿namespace IgdrasilEngine.Engine.Utils.CRC;
-
+/// <summary>
+/// Вычисление CRC32 контрольной суммы
+/// </summary>
 public static class CRC32
 {
+    /// <summary>
+    /// Таблица предвычисленных значений CRC32
+    /// </summary>
     private static readonly uint[] Table = new uint[256];
+    /// <summary>
+    /// Полином для вычисления CRC32
+    /// </summary>
     private const uint Polynomial = 0xEDB88320;
 
+    /// <summary>
+    /// Статический конструктор для инициализации таблицы CRC32
+    /// </summary>
     static CRC32()
     {
         for (uint i = 0; i < Table.Length; i++)
@@ -21,11 +32,19 @@ public static class CRC32
         }
     }
 
-    public static uint Compute(byte[] bytes)
-    {
-        var crc = bytes.Aggregate(0xFFFFFFFF, (current, b) => (current >> 8) ^ Table[(current ^ b) & 0xFF]);
-        return ~crc;
-    }
+    /// <summary>
+    /// Вычисляет CRC32 контрольную сумму для заданного массива байтов
+    /// </summary>
+    /// <param name="bytes">Массив байтов для вычисления CRC32</param>
+    /// <returns>Вычисленное значение CRC32</returns>
+    public static uint Compute(byte[] bytes) => 
+        ~bytes.Aggregate(0xFFFFFFFF, (current, b) => (current >> 8) ^ Table[(current ^ b) & 0xFF]);
+    
+    /// <summary>
+    /// Вычисляет CRC32 контрольную сумму для данных в потоке
+    /// </summary>
+    /// <param name="stream">Поток данных для вычисления CRC32</param>
+    /// <returns>Вычисленное значение CRC32</returns>
     public static uint Compute(Stream stream)
     {
         var crc = 0xFFFFFFFF;

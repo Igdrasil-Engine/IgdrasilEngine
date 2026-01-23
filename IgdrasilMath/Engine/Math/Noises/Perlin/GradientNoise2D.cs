@@ -4,16 +4,29 @@ using IgdrasilEngine.Engine.Attributes;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Noises.Perlin;
-
+/// <summary>
+/// Градиентный шум Перлина в 2D
+/// </summary>
 public class GradientNoise2D : INoise<Vector2, Vector2>
 {
+    /// <summary>
+    /// Сид для генерации псевдослучайных градиентов
+    /// </summary>
     [SerializableField, ShowInInspector] private readonly ulong _seed;
 
+    /// <summary>
+    /// Инициализирует градиентный шум с заданным сидом
+    /// </summary>
+    /// <param name="seed">Сид для генерации псевдослучайных градиентов</param>
     public GradientNoise2D(ulong seed)
     {
         _seed = seed;
     }
-
+    /// <summary>
+    /// Генерирует градиентный шум для заданной точки
+    /// </summary>
+    /// <param name="value">2D точка для генерации шума</param>
+    /// <returns>Вектор градиентного шума в заданной точке</returns>
     public Vector2 Generate(Vector2 value)
     {
         var cx = (int) value.X;
@@ -37,13 +50,16 @@ public class GradientNoise2D : INoise<Vector2, Vector2>
         
         return new Vector2(dx, dy);
     }
-
-    private static float Curve(float t)
-    {
-        return t * t * (3 - 2 * t);
-    }
-    private static float CurveDer(float t)
-    {
-        return 6 * t * (1 - t);
-    }
+    /// <summary>
+    /// Кривая сглаживания для интерполяции
+    /// </summary>
+    /// <param name="t">Параметр интерполяции</param>
+    /// <returns>Значение кривой сглаживания в точке t</returns>
+    private static float Curve(float t) => t * t * (3 - 2 * t);
+    /// <summary>
+    /// Производная кривой сглаживания для интерполяции
+    /// </summary>
+    /// <param name="t">Параметр интерполяции</param>
+    /// <returns>Значение производной кривой сглаживания в точке t</returns>
+    private static float CurveDer(float t) => 6 * t * (1 - t);
 }

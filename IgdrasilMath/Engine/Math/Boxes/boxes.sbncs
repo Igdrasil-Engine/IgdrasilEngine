@@ -39,7 +39,9 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
     /// Half the size of the box along each dimension.
     /// </summary>
     public {{ "{{ math_name type 'Vector' [dims] }}" }} HalfSize => Size / 2;
-
+    /// <summary>
+    /// Constructs a box from minimum and maximum corner vectors.
+    /// </summary>
     public {{ "{{ math_name type 'Box' [dims] }}" }}(
         {{ "{{ math_name type 'Vector' [dims] }}" }} min,
         {{ "{{ math_name type 'Vector' [dims] }}" }} max)
@@ -47,7 +49,9 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
         Min = min;
         Max = max;
     }
-
+    /// <summary>
+    /// Constructs a box from individual minimum and maximum components.
+    /// </summary>
     public {{ "{{ math_name type 'Box' [dims] }}" }}(
         {{ for dim in (0..<dims) -}}
         {{ type }} min{{ dim }},
@@ -69,10 +73,14 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
             {{ end }}
         );
     }
-
+    /// <summary>
+    /// Copy constructor.
+    /// </summary>
     public {{ "{{ math_name type 'Box' [dims] }}" }}({{ "{{ math_name type 'Box' [dims] }}" }} original)
         : this(original.Min, original.Max) { }
-
+    /// <summary>
+    /// Creates the union of two boxes.
+    /// </summary>
     public static {{ "{{ math_name type 'Box' [dims] }}" }} Union({{ "{{ math_name type 'Box' [dims] }}" }} a, {{ "{{ math_name type 'Box' [dims] }}" }} b)
     {
         return new {{ "{{ math_name type 'Box' [dims] }}" }}(
@@ -80,7 +88,9 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
             {{ "{{ math_name type 'Vector' [dims] }}" }}.ComponentMax(a.Max, b.Max)
         );
     }
-
+    /// <summary>
+    /// Creates the intersection of two boxes.
+    /// </summary>
     public static {{ "{{ math_name type 'Box' [dims] }}" }} Intersection({{ "{{ math_name type 'Box' [dims] }}" }} a, {{ "{{ math_name type 'Box' [dims] }}" }} b)
     {
         return new {{ "{{ math_name type 'Box' [dims] }}" }}(
@@ -88,7 +98,9 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
             {{ "{{ math_name type 'Vector' [dims] }}" }}.ComponentMin(a.Max, b.Max)
         );
     }
-
+    /// <summary>
+    /// Checks if a sphere intersects with the box.
+    /// </summary>
     public static bool SphereIntersection(
         {{ "{{ math_name type 'Box' [dims] }}" }} box,
         {{ "{{ math_name type 'Vector' [dims] }}" }} origin,
@@ -103,7 +115,9 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
             {{ "{{ math_name type 'Vector' [dims] }}" }}.DistanceSquared(origin, closest)
             < radius * radius;
     }
-
+    /// <summary>
+    /// Calculates the distance from a point to the box.
+    /// </summary>
     public static {{ len_type }} Distance(
         {{ "{{ math_name type 'Box' [dims] }}" }} box,
         {{ "{{ math_name type 'Vector' [dims] }}" }} point) =>
@@ -111,7 +125,9 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
             {{ "{{ math_name type 'Vector' [dims] }}" }}.Abs(point - box.Center) - box.HalfSize,
             {{ "{{ math_name type 'Vector' [dims] }}" }}.Zero
         ).Length;
-
+    /// <summary>
+    /// Calculates the distance between two boxes.
+    /// </summary>
     public static {{ len_type }} Distance({{ "{{ math_name type 'Box' [dims] }}" }} a, {{ "{{ math_name type 'Box' [dims] }}" }} b)
     {
         var u =
@@ -126,27 +142,42 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
 
         return {{ types[len_type].math }}.Sqrt(u.LengthSquared + v.LengthSquared);
     }
-
+    /// <summary>
+    /// Checks if a point is inside the box (inclusive).
+    /// </summary>
     public bool ContainsInclusive(
         {{ "{{ math_name type 'Vector' [dims] }}" }} point) =>
         {{ for dim in (0..<dims) -}}
         point.{{ dim_names[dim] }} >= Min.{{ dim_names[dim] }} && point.{{ dim_names[dim] }} <= Max.{{ dim_names[dim] }}{{ if ! for.last }} && {{ end }}
         {{ end }};
-
+    /// <summary>
+    /// Checks if a point is inside the box (exclusive).
+    /// </summary>
     public bool ContainsExclusive(
         {{ "{{ math_name type 'Vector' [dims] }}" }} point) =>
         {{ for dim in (0..<dims) -}}
         point.{{ dim_names[dim] }} > Min.{{ dim_names[dim] }} && point.{{ dim_names[dim] }} < Max.{{ dim_names[dim] }}{{ if ! for.last }} && {{ end }}
         {{ end }};
-
+    /// <summary>
+    /// Checks if another box is entirely inside this box (inclusive).
+    /// </summary>
     public bool ContainsInclusive({{ "{{ math_name type 'Box' [dims] }}" }} point) =>
         ContainsInclusive(point.Min) && ContainsInclusive(point.Max);
 
+    /// <summary>
+    /// Checks if another box is entirely inside this box (exclusive).
+    /// </summary>
     public bool ContainsExclusive({{ "{{ math_name type 'Box' [dims] }}" }} point) =>
         ContainsExclusive(point.Min) && ContainsExclusive(point.Max);
 
+    /// <summary>
+    /// Returns a string representation of the box.
+    /// </summary>
     public override string ToString() => $"[{Min}, {Max}]";
 
+    /// <summary>
+    /// Checks if this box collides with another box.
+    /// </summary>
     public bool Collides({{ "{{ math_name type 'Box' [dims] }}" }} aabb) =>
         ContainsInclusive(aabb.Min) || ContainsInclusive(aabb.Max);
 }

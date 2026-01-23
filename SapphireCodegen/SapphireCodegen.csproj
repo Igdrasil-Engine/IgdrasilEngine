@@ -5,6 +5,10 @@
         <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <Version>1.0.0</Version>
+        <Description>
+          Система генерации кода на основе темплейтов Scriban и спецификаций в формате YAML для проекта IgdrasilEngine.
+        </Description>
     </PropertyGroup>
 
     <ItemGroup>

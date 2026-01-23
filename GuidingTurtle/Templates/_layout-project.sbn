@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>{{ title }}</title>
+    <style>
+        {{ include '_colors.sbn' }}
+        {{ include '_project-styles.sbn' }}
+    </style>
+</head>
+<body class="home-page">
+    <button class="theme-toggle" style="position: fixed; top: 1.5rem; right: 1.5rem;" onclick="toggleTheme()">🌓</button>
+    <button class="back-button" style="position: fixed; top: 1.5rem; left: 1.5rem;" onclick="history.back()" title="Go back">← Назад</button>
+    <div class="container">
+        <h1>Documentation</h1>
+        <p class="subtitle">{{ title }}</p>
+
+        <div class="nav-buttons">
+            {{ if apiHasContent == true }}
+            <a href="{{ apiLink }}" class="nav-btn">📚 API Reference</a>
+            {{ end }}
+            {{ if docsHasContent == true }}
+            <a href="{{ docsLink }}" class="nav-btn secondary">📖 Guides</a>
+            {{ end }}
+        </div>
+
+        {{ if apiElementCount > 0 || docsPageCount > 0 }}
+        <div class="stats">
+            {{ if apiElementCount > 0 }}
+            <div class="stat-card">
+                <div class="stat-value">{{ apiElementCount }}</div>
+                <div class="stat-label">API Elements</div>
+            </div>
+            {{ end }}
+            {{ if docsPageCount > 0 }}
+            <div class="stat-card">
+                <div class="stat-value">{{ docsPageCount }}</div>
+                <div class="stat-label">Documentation Pages</div>
+            </div>
+            {{ end }}
+            {{ if docsHeadingCount > 0 }}
+            <div class="stat-card">
+                <div class="stat-value">{{ docsHeadingCount }}</div>
+                <div class="stat-label">Topics</div>
+            </div>
+            {{ end }}
+        </div>
+        {{ end }}
+    </div>
+    
+    {{ include '_scripts.sbn' }}
+</body>
+</html>

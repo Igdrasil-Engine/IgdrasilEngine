@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>{{ title }}</title>
+    <style>
+        {{ include '_colors.sbn' }}
+        {{ include '_content-styles.sbn' }}
+        
+        .license-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .license-header {
+            text-align: center;
+            padding: 2rem 0;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+        
+        .license-header h1 {
+            font-size: 2.5rem;
+            margin: 0 0 0.5rem 0;
+            color: var(--text-primary);
+        }
+        
+        .license-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+        
+        .license-content {
+            line-height: 1.8;
+        }
+        
+        .license-content h2 {
+            color: var(--accent-primary);
+            margin-top: 2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .license-content h3 {
+            color: var(--text-primary);
+            margin-top: 1.5rem;
+        }
+        
+        .license-content ul {
+            margin-left: 1.5rem;
+        }
+        
+        .license-content li {
+            margin: 0.5rem 0;
+        }
+        
+        .license-footer {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 2px solid var(--border-color);
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .back-button {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 0.6rem;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            transition: background 0.2s;
+        }
+
+        .back-button:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+        
+        .theme-toggle:hover {
+            background: var(--bg-hover);
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+    
+    <div class="license-container">
+        <a href="javascript:history.back()" class="back-button">
+            ← Назад
+        </a>
+        
+        <div class="license-header">
+            <h1>{{ title }}</h1>
+            {{ if description }}
+            <p>{{ description }}</p>
+            {{ end }}
+        </div>
+        
+        <div class="license-content">
+            {{ content }}
+        </div>
+    </div>
+    
+    {{ include '_scripts.sbn' }}
+</body>
+</html>

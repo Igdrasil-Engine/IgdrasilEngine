@@ -4,16 +4,29 @@ using IgdrasilEngine.Engine.Attributes;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Noises.Perlin;
-
+/// <summary>
+/// 2D Curl Noise на основе Perlin шума
+/// </summary>
 public class CurlNoise2D : INoise<Vector2, Vector2>
 {
+    /// <summary>
+    /// Сид для генерации шума
+    /// </summary>
     [SerializableField, ShowInInspector] private readonly ulong _seed;
 
+    /// <summary>
+    /// Конструктор CurlNoise2D с указанным сидом
+    /// </summary>
+    /// <param name="seed">Сид для генерации шума</param>
     public CurlNoise2D(ulong seed)
     {
         _seed = seed;
     }
-
+    /// <summary>
+    /// Генерирует Curl Noise для заданной 2D точки
+    /// </summary>
+    /// <param name="value">2D точка для генерации шума</param>
+    /// <returns>Вектор Curl Noise в заданной точке</returns>
     public Vector2 Generate(Vector2 value)
     {
         var cx = (int) value.X;
@@ -37,13 +50,16 @@ public class CurlNoise2D : INoise<Vector2, Vector2>
         
         return new Vector2(dy, -dx);
     }
-
-    private static float Curve(float t)
-    {
-        return t * t * (3 - 2 * t);
-    }
-    private static float CurveDer(float t)
-    {
-        return 6 * t * (1 - t);
-    }
+    /// <summary>
+    /// Кривая сглаживания
+    /// </summary>
+    /// <param name="t">Параметр кривой</param>
+    /// <returns>Значение кривой сглаживания в точке t</returns>
+    private static float Curve(float t) => t * t * (3 - 2 * t);
+    /// <summary>
+    /// Производная кривой сглаживания
+    /// </summary>
+    /// <param name="t">Параметр кривой</param>
+    /// <returns>Значение производной кривой сглаживания в точке t</returns>
+    private static float CurveDer(float t) => 6 * t * (1 - t);
 }

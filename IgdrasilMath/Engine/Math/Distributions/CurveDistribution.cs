@@ -4,15 +4,34 @@ using IgdrasilEngine.Engine.Math.Vectors;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Distributions;
-
+/// <summary>
+/// Кривая распределения на основе кубического Безье с весами на контрольных точках
+/// </summary>
 public class CurveDistribution : IDistribution
 {
+    /// <summary>
+    /// Начальная точка кривой и вес влияния контрольной точки
+    /// </summary>
     [SerializableField, ShowInInspector] public FVector2 StartPoint;
+    /// <summary>
+    /// Вес влияния контрольной точки в начале кривой
+    /// </summary>
     [SerializableField, ShowInInspector] public float StartWeight;
-    
+    /// <summary>
+    /// Конечная точка кривой и вес влияния контрольной точки
+    /// </summary>
     [SerializableField, ShowInInspector] public FVector2 EndPoint;
+    /// <summary>
+    /// Вес влияния контрольной точки в конце кривой
+    /// </summary>
     [SerializableField, ShowInInspector] public float EndWeight;
-
+    /// <summary>
+    /// Инициализирует кривую распределения с заданными точками и весами
+    /// </summary>
+    /// <param name="startPoint">Начальная точка кривой</param>
+    /// <param name="startWeight">Вес влияния контрольной точки в начале кривой</param>
+    /// <param name="endPoint">Конечная точка кривой</param>
+    /// <param name="endWeight">Вес влияния контрольной точки в конце кривой</param>
     public CurveDistribution(FVector2 startPoint, float startWeight, FVector2 endPoint, float endWeight)
     {
         StartPoint = startPoint;
@@ -21,7 +40,11 @@ public class CurveDistribution : IDistribution
         EndWeight = endWeight;
     }
 
-
+    /// <summary>
+    /// Вычисляет значение распределения в заданной точке x
+    /// </summary>
+    /// <param name="x">Точка, в которой вычисляется значение распределения</param>
+    /// <returns>Значение распределения в точке x</returns>
     public float Compute(float x)
     {
         var p0w = StartPoint.Y + StartWeight;
@@ -37,12 +60,17 @@ public class CurveDistribution : IDistribution
         var t02 = t * t;
         return t02 * (a * t + b) + c * t + d;
     }
-    
-    public float RandomValue(Random random)
-    {
-        return NewRandomValue(random);
-    }
-    
+    /// <summary>
+    /// Генерирует случайное значение на основе кривой распределения
+    /// </summary>
+    /// <param name="random">Генератор случайных чисел</param>
+    /// <returns>Случайное значение, сгенерированное на основе кривой распределения</returns>
+    public float RandomValue(Random random) => NewRandomValue(random);
+    /// <summary>
+    /// Генерирует случайное значение на основе кривой распределения
+    /// </summary>
+    /// <param name="random">Генератор случайных чисел</param>
+    /// <returns>Случайное значение, сгенерированное на основе кривой распределения</returns>
     private float NewRandomValue(Random random)
     {
         do {
@@ -73,12 +101,12 @@ public class CurveDistribution : IDistribution
                 roots = new[] { -ec / ed };
             else return random.NextFloat() * (EndPoint.X - StartPoint.X) + StartPoint.X;
             
-            var coef = roots.Where(x => x is >= 0 and <= 1).Select(
+            var coef = roots.Where(x => x is >= 0 and <= 1).Max(
                 x =>
                 {
                     var x2 = x * x;
                     return (x2 * (a * x + b) + c * x + d) * MathF.Exp(x);
-                }).Max();
+                });
             var t = random.NextFloat();
             var e = -MathF.Log(0.368f + random.NextFloat() * 0.632f);
             var e2 = e * e;
@@ -86,7 +114,12 @@ public class CurveDistribution : IDistribution
                 return e * (EndPoint.X - StartPoint.X) + StartPoint.X;
         } while (true);
     }
-
+    /// <summary>
+    /// Генерирует случайное значение на основе кривой распределения (старый метод)
+    /// </summary>
+    /// <param name="random">Генератор случайных чисел</param>
+    /// <returns>Случайное значение, сгенерированное на основе кривой распределения</returns>
+    [Obsolete("Use NewRandomValue instead for better performance and accuracy.")]
     private float OldRandomValue(Random random)
     {
         var results = new HashSet<float>();
@@ -314,18 +347,44 @@ public class CurveDistribution : IDistribution
 
         return results.ToArray()[random.NextUInt() % results.Count];
     }
+    /// <summary>
+    /// Итеративное приближение решения уравнения
+    /// </summary>
+    /// <param name="func">Функция, для которой ищется корень</param>
+    /// <param name="x0">Начальное приближение</param>
+    /// <param name="roundCount">Количество итераций</param>
+    /// <returns>Приближенное решение уравнения</returns>
     private static float IterativeSolving(Func<float, float> func, float x0, int roundCount)
     {
         for (var i = 0; i < roundCount; i++) 
             x0 = func.Invoke(x0);
         return x0;
     }
+    /// <summary>
+    /// Обратное приближение для квадратного уравнения
+    /// </summary>
+    /// <param name="y">Значение функции</param>
+    /// <param name="x0">Начальное приближение</param>
+    /// <param name="a">Коэффициент при x^2</param>
+    /// <param name="b">Коэффициент при x</param>
+    /// <param name="c">Свободный член</param>
+    /// <returns>Приближенное решение уравнения</returns>
     private static float InverseApprox2(float y, float x0, float a, float b, float c)
     {
         var f = x0 * (a * x0 + b) + c;
         var der = 2 * a * x0 + b;
         return x0 + (y - f) / der;
     }
+    /// <summary>
+    /// Обратное приближение для кубического уравнения
+    /// </summary>
+    /// <param name="y">Значение функции</param>
+    /// <param name="x0">Начальное приближение</param>
+    /// <param name="a">Коэффициент при x^3</param>
+    /// <param name="b">Коэффициент при x^2</param>
+    /// <param name="c">Коэффициент при x</param>
+    /// <param name="d">Свободный член</param>
+    /// <returns>Приближенное решение уравнения</returns>
     private static float InverseApprox3(float y, float x0, float a, float b, float c, float d)
     {
         var x02 = x0 * x0;
@@ -333,6 +392,17 @@ public class CurveDistribution : IDistribution
         var der = x0 * (3 * a * x0 + 2 * b) + c;
         return x0 + (y - f) / der;
     }
+    /// <summary>
+    /// Обратное приближение для четвертого уравнения
+    /// </summary>
+    /// <param name="y">Значение функции</param>
+    /// <param name="x0">Начальное приближение</param>
+    /// <param name="a">Коэффициент при x^4</param>
+    /// <param name="b">Коэффициент при x^3</param>
+    /// <param name="c">Коэффициент при x^2</param>
+    /// <param name="d">Коэффициент при x</param>
+    /// <param name="e">Свободный член</param>
+    /// <returns>Приближенное решение уравнения</returns>
     private static float InverseApprox4(float y, float x0, float a, float b, float c, float d, float e)
     {
         var x02 = x0 * x0;
@@ -340,7 +410,15 @@ public class CurveDistribution : IDistribution
         var der = x02 * (4 * a * x0 + 3 * b) + 2 * c * x0 + d;
         return x0 + (y - f) / der;
     }
-    
+    /// <summary>
+    /// Решает квадратное уравнение
+    /// </summary>
+    /// <param name="a">Коэффициент при x^4</param>
+    /// <param name="b">Коэффициент при x^3</param>
+    /// <param name="c">Коэффициент при x^2</param>
+    /// <param name="d">Коэффициент при x</param>
+    /// <param name="e">Свободный член</param>
+    /// <returns>Корни уравнения</returns>
     private static IEnumerable<(float, float)> SolveQuarticEquation(float a, float b, float c, float d, float e)
     {
         var a1 = b / a;
@@ -415,6 +493,14 @@ public class CurveDistribution : IDistribution
         
         return results;
     }
+    /// <summary>
+    /// Решает кубическое уравнение
+    /// </summary>
+    /// <param name="a">Коэффициент при x^3</param>
+    /// <param name="b">Коэффициент при x^2</param>
+    /// <param name="c">Коэффициент при x</param>
+    /// <param name="d">Свободный член</param>
+    /// <returns>Корни уравнения</returns>
     private static IEnumerable<float> SolveCubicEquation(float a, float b, float c, float d)
     {
         var a1 = b / a;
@@ -479,6 +565,13 @@ public class CurveDistribution : IDistribution
         results.Add(t);
         return results;
     }
+    /// <summary>
+    /// Решает квадратное уравнение
+    /// </summary>
+    /// <param name="a">Коэффициент при x^2</param>
+    /// <param name="b">Коэффициент при x</param>
+    /// <param name="c">Свободный член</param>
+    /// <returns>Корни уравнения</returns>
     private static IEnumerable<float> SolveSquareEquation(float a, float b, float c)
     {
         var D = b * b - 4 * a * c;

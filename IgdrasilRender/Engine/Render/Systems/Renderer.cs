@@ -2,6 +2,7 @@
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Runtime.Task;
+using IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
 namespace IgdrasilEngine.Engine.Render.Systems;
 
@@ -11,12 +12,21 @@ public class Renderer : Engine.ECS.System
     {
         var renderers = entity.GetComponents<RenderData>().ToArray();
         if (renderers.Length == 0) return;
-        TaskManager.AddRenderTask(CreateDrawables);
+        TaskManager.AddRenderTask(new SimpleTask(CreateDrawables, () => true, () => false, false)
+        {
+            Name = $"Renderer.CreateDrawables ({entity.Name ?? "unnamed"})",
+            Category = TaskCategory.Render,
+            Priority = TaskPriority.High
+        });
         return;
         void CreateDrawables()
         {
             foreach (var renderer in renderers)
+            {
                 renderer.GetDrawable()?.Create();
+                foreach (var material in renderer.Materials)
+                    material?.InitializeFromShader();
+            }
         }
     }
 
@@ -35,7 +45,12 @@ public class Renderer : Engine.ECS.System
     {
         var renderers = entity.GetComponents<RenderData>().ToArray();
         if (renderers.Length == 0) return;
-        TaskManager.AddRenderTask(DisposeDrawables);
+        TaskManager.AddRenderTask(new SimpleTask(DisposeDrawables, () => true, () => false, false)
+        {
+            Name = $"Renderer.DisposeDrawables ({entity.Name ?? "unnamed"})",
+            Category = TaskCategory.Render,
+            Priority = TaskPriority.High
+        });
         return;
         void DisposeDrawables()
         {

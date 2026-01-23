@@ -11,6 +11,21 @@ config:
   attributes:
     - StructLayout(LayoutKind.Sequential)
 variants:
+  HVector2:
+    dims: 2
+    type: Half
+    float_type: Half
+  
+  HVector3:
+    dims: 3
+    type: Half
+    float_type: Half
+  
+  HVector4:
+    dims: 4
+    type: Half
+    float_type: Half
+    
   FVector2:
     dims: 2
     type: float
@@ -55,6 +70,22 @@ variants:
     dims: 4
     type: int
     float_type: float
+  
+# TODO: Fix short vectors overflow issues
+#  SVector2:
+#    dims: 2
+#    type: short
+#    float_type: float
+#  
+#  SVector3:
+#    dims: 3
+#    type: short
+#    float_type: float
+#  
+#  SVector4:
+#    dims: 4
+#    type: short
+#    float_type: float
   
   LVector2:
     dims: 2

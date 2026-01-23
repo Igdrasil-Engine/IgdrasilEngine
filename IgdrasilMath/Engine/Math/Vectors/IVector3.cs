@@ -38,6 +38,7 @@ public struct IVector3
 
     /// <summary>
     /// Initializes a new instance of the <see cref="IVector3"/> struct.
+    /// </summary>
     /// 
     /// <param name="x">The X component of the vector.</param>
     /// 
@@ -45,7 +46,6 @@ public struct IVector3
     /// 
     /// <param name="z">The Z component of the vector.</param>
     /// 
-    /// </summary>
     public IVector3(int x, int y, int z) {
         X = x;
         Y = y;
@@ -53,8 +53,8 @@ public struct IVector3
     }
     /// <summary>
     /// Initializes a new instance of the <see cref="IVector3"/> struct by copying another vector.
-    /// <param name="other">The vector to copy.</param>
     /// </summary>
+    /// <param name="other">The vector to copy.</param>
     public IVector3(IVector3 other) {
         X = other.X;
         Y = other.Y;
@@ -62,8 +62,8 @@ public struct IVector3
     }
     /// <summary>
     /// Initializes a new instance of the <see cref="IVector3"/> struct from a IVector4 by dropping extra components.
-    /// <param name="other">The IVector4 to convert.</param>
     /// </summary>
+    /// <param name="other">The IVector4 to convert.</param>
     public IVector3(IVector4 other) {
         X = other.X;
         Y = other.Y;
@@ -72,10 +72,10 @@ public struct IVector3
     
     /// <summary>
     /// Initializes a new instance of the <see cref="IVector3"/> struct from a IVector2 by adding 2 component from parameter.
+    /// </summary>
     /// <param name="other">The IVector2 to convert.</param>
     /// <param name="z">The Z component of the vector.</param>
-    /// </summary>
-    public IVector3(IVector2 other, int z = 0) {
+    public IVector3(IVector2 other, int z = default) {
         X = other.X;
         Y = other.Y;
         Z = z;
@@ -96,58 +96,58 @@ public struct IVector3
     public int B => Z;
     /// <summary>
     /// Returns squared length of the vector.
-    /// <returns>The squared length of the vector.</returns>
     /// </summary>
+    /// <returns>The squared length of the vector.</returns>
     public int LengthSquared =>X * X + Y * Y + Z * Z;
     /// <summary>
     /// Returns length of the vector.
-    /// <returns>The length of the vector.</returns>
     /// </summary>
+    /// <returns>The length of the vector.</returns>
     public float Length => MathF.Sqrt(LengthSquared);
-    public FVector3 Normalized =>X == 0 && Y == 0 && Z == 0? FVector3.Zero : new FVector3(0, 1, 2) / Length;
+    public FVector3 Normalized =>X == (int)0 && Y == (int)0 && Z == (int)0? FVector3.Zero : new FVector3((float)0, (float)1, (float)2) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
-    /// <returns>A zero vector.</returns>
     /// </summary>
+    /// <returns>A zero vector.</returns>
     public static IVector3 Zero => new((int)0, (int)0, (int)0);
     /// <summary>
     /// Returns a vector with all components set to one.
-    /// <returns>A one vector.</returns>
     /// </summary>
+    /// <returns>A one vector.</returns>
     public static IVector3 One => new((int)1, (int)1, (int)1);
     /// <summary>
     /// Returns a unit vector pointing in the positive X direction.
-    /// <returns>A unit vector in the positive X direction.</returns>
     /// </summary>
+    /// <returns>A unit vector in the positive X direction.</returns>
     public static IVector3 Right => new((int)1, (int)0, (int)0);
     /// <summary>
     /// Returns a unit vector pointing in the negative X direction.
-    /// <returns>A unit vector in the negative X direction.</returns>
     /// </summary>
-    public static IVector3 Left => new((int)-1, (int)0, (int)0);
+    /// <returns>A unit vector in the negative X direction.</returns>
+    public static IVector3 Left => new(-(int)1, (int)0, (int)0);
     
     /// <summary>
     /// Returns a unit vector pointing in the positive Y direction.
-    /// <returns>A unit vector in the positive Y direction.</returns>
     /// </summary>
+    /// <returns>A unit vector in the positive Y direction.</returns>
     public static IVector3 Up => new((int)0, (int)1, (int)0);
     /// <summary>
     /// Returns a unit vector pointing in the negative Y direction.
-    /// <returns>A unit vector in the negative Y direction.</returns>
     /// </summary>
-    public static IVector3 Down => new((int)0, (int)-1, (int)0);
+    /// <returns>A unit vector in the negative Y direction.</returns>
+    public static IVector3 Down => new((int)0, -(int)1, (int)0);
     
     /// <summary>
     /// Returns a unit vector pointing in the positive Z direction.
-    /// <returns>A unit vector in the positive Z direction.</returns>
     /// </summary>
+    /// <returns>A unit vector in the positive Z direction.</returns>
     public static IVector3 Forward => new((int)0, (int)0, (int)1);
     /// <summary>
     /// Returns a unit vector pointing in the negative Z direction.
-    /// <returns>A unit vector in the negative Z direction.</returns>
     /// </summary>
-    public static IVector3 Backward => new((int)0, (int)0, (int)-1);
+    /// <returns>A unit vector in the negative Z direction.</returns>
+    public static IVector3 Backward => new((int)0, (int)0, -(int)1);
     
 
     public override string ToString() {
@@ -159,33 +159,33 @@ public struct IVector3
     
     /// <summary>
     /// Calculates the squared distance between two IVector3 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The squared distance between the two vectors.</returns>
-    /// </summary>
     public static int DistanceSquared(IVector3 a, IVector3 b) => (a - b).LengthSquared;
     
     /// <summary>
     /// Calculates the distance between two IVector3 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The distance between the two vectors.</returns>
-    /// </summary>
     public static float Distance(IVector3 a, IVector3 b) => (a - b).Length;
 
     /// <summary>
     /// Calculates the dot product of two IVector3 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The dot product of the two vectors.</returns>
-    /// </summary>
     public static int Dot(IVector3 a, IVector3 b) =>a.X * b.X + a.Y * b.Y + a.Z * b.Z;
     /// <summary>
     /// Calculates the cross product of two IVector3 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The cross product of the two vectors.</returns>
-    /// </summary>
     public static IVector3 Cross(IVector3 a, IVector3 b) {
         return new IVector3(
             a.Y * b.Z - a.Z * b.Y,
@@ -196,108 +196,108 @@ public struct IVector3
     
     /// <summary>
     /// Absolute value of a IVector3 vector.
+    /// </summary>
     /// <param name="v">The vector.</param>
     /// <returns>The vector with absolute component values.</returns>
-    /// </summary>
     public static IVector3 Abs(IVector3 v) => new((int)MathF.Abs(v.X), (int)MathF.Abs(v.Y), (int)MathF.Abs(v.Z));
     /// <summary>
     /// Returns the minimum components of two IVector3 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The vector with the minimum components.</returns>
-    /// </summary>
     public static IVector3 ComponentMin(IVector3 a, IVector3 b) => new((int)MathF.Min(a.X, b.X), (int)MathF.Min(a.Y, b.Y), (int)MathF.Min(a.Z, b.Z));
     /// <summary>
     /// Returns the maximum components of two IVector3 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The vector with the maximum components.</returns>
-    /// </summary>
     public static IVector3 ComponentMax(IVector3 a, IVector3 b) => new((int)MathF.Max(a.X, b.X), (int)MathF.Max(a.Y, b.Y), (int)MathF.Max(a.Z, b.Z));
     /// <summary>
     /// Returns linearly interpolated vector between two IVector3 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <param name="t">The interpolation factor (0.0 - 1.0).</param>
     /// <returns>The interpolated vector.</returns>
-    /// </summary>
     public static FVector3 Lerp(IVector3 a, IVector3 b, float t) => new(MathUtils.Lerp(a.X, b.X, t), MathUtils.Lerp(a.Y, b.Y, t), MathUtils.Lerp(a.Z, b.Z, t));
     
     /// <summary>
     /// Adds two IVector3 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The sum of the two vectors.</returns>
-    /// </summary>
     public static IVector3 operator +(IVector3 a, IVector3 b) => new(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
     /// <summary>
     /// Subtracts two IVector3 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The difference of the two vectors.</returns>
-    /// </summary>
     public static IVector3 operator -(IVector3 a, IVector3 b) => new(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
     /// <summary>
     /// Multiplies a IVector3 vector by a scalar.
+    /// </summary>
     /// <param name="v">The vector.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The scaled vector.</returns>
-    /// </summary>
     public static IVector3 operator *(IVector3 v, int scalar) => new(v.X * scalar, v.Y * scalar, v.Z * scalar);
     /// <summary>
     /// Multiplies a scalar by a IVector3 vector.
+    /// </summary>
     /// <param name="scalar">The scalar.</param>
     /// <param name="v">The vector.</param>
     /// <returns>The scaled vector.</returns>
-    /// </summary>
     public static IVector3 operator *(int scalar, IVector3 v) => v * scalar;
     /// <summary>
     /// Multiplies a IVector3 vector component-wise by another IVector3 vector.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The component-wise multiplied vector.</returns>
-    /// </summary>
     public static IVector3 operator *(IVector3 a, IVector3 b) => new(a.X * b.X, a.Y * b.Y, a.Z * b.Z);
     /// <summary>
     /// Divides a IVector3 vector by a scalar.
+    /// </summary>
     /// <param name="v">The vector.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The scaled vector.</returns>
-    /// </summary>
     public static IVector3 operator /(IVector3 v, int scalar) => new(v.X / scalar, v.Y / scalar, v.Z / scalar);
     /// <summary>
     /// Divides a scalar by a IVector3 vector.
+    /// </summary>
     /// <param name="scalar">The scalar.</param>
     /// <param name="v">The vector.</param>
     /// <returns>The scaled vector.</returns>
-    /// </summary>
     public static IVector3 operator /(int scalar, IVector3 v) => new(scalar / v.X, scalar / v.Y, scalar / v.Z);
     /// <summary>
     /// Divides a IVector3 vector component-wise by another IVector3 vector.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The component-wise divided vector.</returns>
-    /// </summary>
     public static IVector3 operator /(IVector3 a, IVector3 b) => new(a.X / b.X, a.Y / b.Y, a.Z / b.Z);
     /// <summary>
     /// Negates a IVector3 vector.
+    /// </summary>
     /// <param name="v">The vector.</param>
     /// <returns>The negated vector.</returns>
-    /// </summary>
     public static IVector3 operator -(IVector3 v) => new(-v.X, -v.Y, -v.Z);
 
     /// <summary>
     /// Checks if two IVector3 vectors are equal.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are equal, false otherwise.</returns>
-    /// </summary>
     public static bool operator ==(IVector3 a, IVector3 b) => a.X == b.X  &&  a.Y == b.Y  &&  a.Z == b.Z ;
     /// <summary>
     /// Checks if two IVector3 vectors are not equal.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
-    /// </summary>
     public static bool operator !=(IVector3 a, IVector3 b) => !(a == b);
 }

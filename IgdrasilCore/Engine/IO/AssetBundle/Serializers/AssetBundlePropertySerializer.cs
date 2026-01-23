@@ -2,12 +2,21 @@
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
-
+/// <summary>
+/// Сериализатор AssetBundle в формат свойств (key=value)
+/// </summary>
 public class AssetBundlePropertySerializer : IAssetBundleSerializer
 {
-
+    /// <summary>
+    /// Инициализирует сериализатор AssetBundle в формат свойств (key=value)
+    /// </summary>
     public AssetBundlePropertySerializer() {}
 
+    /// <summary>
+    /// Сериализует AssetBundle в массив байт в формате свойств (key=value)
+    /// </summary>
+    /// <param name="container">Контейнер AssetBundle для сериализации</param>
+    /// <returns>Массив байт, представляющий сериализованный контейнер в формате свойств (key=value)</returns>
     public byte[] Serialize(AssetBundle container)
     {
         using var stream = new MemoryStream();
@@ -29,7 +38,13 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
         }
         return stream.ToArray();
     }
-
+    /// <summary>
+    /// Сериализует ссылку IReference в поток в формате свойств (key=value)
+    /// </summary>
+    /// <param name="path">Путь к свойству</param>
+    /// <param name="value">Значение ссылки IReference</param>
+    /// <param name="writer">Писатель потока для записи</param>
+    /// <exception cref="IndexOutOfRangeException">Выбрасывается, если тип ссылки не поддерживается</exception>
     private static void SerializeReference(string path, IReference value, StreamWriter writer)
     {
         switch (value)
@@ -95,7 +110,12 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
                 throw new IndexOutOfRangeException("Reference type is not supported!");
         }
     }
-
+    /// <summary>
+    /// Десериализует массив байт в формате свойств (key=value) в контейнер AssetBundle
+    /// </summary>
+    /// <param name="data">Массив байт, представляющий сериализованный контейнер в формате свойств (key=value)</param>
+    /// <returns>Десериализованный контейнер AssetBundle</returns>
+    /// <exception cref="FormatException">Выбрасывается при ошибках формата данных</exception>
     public AssetBundle Deserialize(byte[] data)
     {
         var containerTree = new PropertiesUtils.PropertyTree();
@@ -152,7 +172,13 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
 
         return container;
     }
-
+    /// <summary>
+    /// Десериализует ссылку IReference из дерева свойств
+    /// </summary>
+    /// <param name="referenceTree">Дерево свойств, представляющее сериализованную ссылку</param>
+    /// <returns>Десериализованная ссылка IReference</returns>
+    /// <exception cref="FormatException">Выбрасывается при ошибках формата данных</exception>
+    /// <exception cref="IndexOutOfRangeException">Выбрасывается, если тип ссылки не поддерживается</exception>
     private static IReference DeserializeReference(PropertiesUtils.PropertyTree referenceTree)
     {
         return referenceTree["type"].Value switch
@@ -170,7 +196,11 @@ public class AssetBundlePropertySerializer : IAssetBundleSerializer
             _ => throw new IndexOutOfRangeException("Reference type is not supported!")
         };
     }
-
+    /// <summary>
+    /// Десериализует ArrayReference из дерева свойств
+    /// </summary>
+    /// <param name="tree">Дерево свойств, представляющее сериализованную ссылку массива</param>
+    /// <returns>Десериализованная ссылка ArrayReference</returns>
     private static ArrayReference DeserializeArrayReference(PropertiesUtils.PropertyTree tree)
     {
         var reference = new ArrayReference();

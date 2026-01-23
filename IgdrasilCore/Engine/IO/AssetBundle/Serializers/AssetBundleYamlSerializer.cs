@@ -4,9 +4,16 @@ using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
 
 namespace IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
-
+/// <summary>
+/// Сериализатор AssetBundle в формат YAML
+/// </summary>
 public class AssetBundleYamlSerializer : IAssetBundleSerializer
 {
+    /// <summary>
+    /// Сериализует контейнер AssetBundle в массив байт в формате YAML
+    /// </summary>
+    /// <param name="container">Контейнер AssetBundle для сериализации</param>
+    /// <returns>Массив байт, представляющий сериализованный контейнер в формате YAML</returns>
     public byte[] Serialize(AssetBundle container)
     {
         var typesYaml = new YamlMappingNode();
@@ -43,7 +50,12 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
             
         return memoryStream.ToArray();
     }
-
+    /// <summary>
+    /// Сериализует ссылку IReference в YamlNode
+    /// </summary>
+    /// <param name="reference">Ссылка IReference для сериализации</param>
+    /// <returns>YamlNode, представляющий сериализованную ссылку</returns>
+    /// <exception cref="IndexOutOfRangeException">Выбрасывается, если тип ссылки не поддерживается</exception>
     private static YamlNode SerializeReference(IReference reference)
     {
         return reference switch
@@ -114,7 +126,11 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
             _ => throw new IndexOutOfRangeException("Reference type is not supported!")
         };
     }
-
+    /// <summary>
+    /// Сериализует ArrayReference в YamlMappingNode
+    /// </summary>
+    /// <param name="reference">ArrayReference для сериализации</param>
+    /// <returns>YamlMappingNode, представляющий сериализованный ArrayReference</returns>
     private static YamlMappingNode SerializeArrayReference(ArrayReference reference)
     {
         var refs = new YamlSequenceNode();
@@ -132,7 +148,12 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
             }
         };
     }
-
+    /// <summary>
+    /// Десериализует массив байт в контейнер AssetBundle из формата YAML
+    /// </summary>
+    /// <param name="data">Массив байт, представляющий сериализованный контейнер в формате YAML</param>
+    /// <returns>Десериализованный контейнер AssetBundle</returns>
+    /// <exception cref="YamlException">Выбрасывается при ошибках формата YAML данных</exception>
     public AssetBundle? Deserialize(byte[] data)
     {
         var yaml = new YamlStream();
@@ -205,7 +226,14 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
 
         return decoded ? container : null;
     }
-
+    /// <summary>
+    /// Десериализует ссылку IReference из YamlNode
+    /// </summary>
+    /// <param name="referenceYaml">YamlNode, представляющий сериализованную ссылку</param>
+    /// <returns>Десериализованная ссылка IReference</returns>
+    /// <exception cref="YamlException">Выбрасывается при ошибках формата YAML данных</exception>
+    /// <exception cref="FormatException">Выбрасывается при ошибках формата данных внутри ссылки</exception>
+    /// <exception cref="IndexOutOfRangeException">Выбрасывается при ошибках формата данных внутри ссылки</exception>
     private static IReference DeserializeReference(YamlNode referenceYaml)
     {
         switch (referenceYaml)
@@ -235,7 +263,11 @@ public class AssetBundleYamlSerializer : IAssetBundleSerializer
                 throw new IndexOutOfRangeException("Reference type is not supported!");
         }
     }
-
+    /// <summary>
+    /// Десериализует ArrayReference из YamlSequenceNode
+    /// </summary>
+    /// <param name="node">YamlSequenceNode, представляющий сериализованную ArrayReference</param>
+    /// <returns>Десериализованная ArrayReference</returns>
     private static ArrayReference DeserializeArrayReference(YamlSequenceNode node)
     {
         var reference = new ArrayReference();

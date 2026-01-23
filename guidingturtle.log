@@ -1,0 +1,535 @@
+24-01-2026 00:34:33.532 - (DocGen) [GuidingTurtle] INFO: Loading configuration from: guidingturtle.yml
+24-01-2026 00:34:33.614 - (DocGen) [GuidingTurtle] INFO: ✓ Configuration loaded: Igdrasil Engine v1.0.0
+24-01-2026 00:34:33.615 - (DocGen) [GuidingTurtle] INFO: Cleaning output directory: D:\Projects\C#Projects\IgdrasilEngine\docs\test
+24-01-2026 00:34:33.618 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:33.712 - (DocGen) [GuidingTurtle] INFO: ╔════════════════════════════════════════════════════════════════╗
+24-01-2026 00:34:33.712 - (DocGen) [GuidingTurtle] INFO: ║           Starting Documentation Generation Pipeline           ║
+24-01-2026 00:34:33.713 - (DocGen) [GuidingTurtle] INFO: ╚════════════════════════════════════════════════════════════════╝
+24-01-2026 00:34:33.713 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:33.713 - (DocGen) [GuidingTurtle] INFO: ▶ Stage 0: Loading Projects
+24-01-2026 00:34:33.713 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:33.811 - (DocGen) [GuidingTurtle] INFO: ✓ Loaded 29 project(s)
+24-01-2026 00:34:33.812 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:33.812 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilNetworking
+24-01-2026 00:34:33.812 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:33.814 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:33.994 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 23 nodes
+24-01-2026 00:34:33.995 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:33.996 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.001 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.001 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.001 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.005 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 23 items
+24-01-2026 00:34:34.005 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.006 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.009 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.009 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.010 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilNetworking
+24-01-2026 00:34:34.010 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.010 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilDisco
+24-01-2026 00:34:34.010 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.010 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.011 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 1 nodes
+24-01-2026 00:34:34.011 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.011 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.011 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.011 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.012 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.012 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 0 items
+24-01-2026 00:34:34.012 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.012 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.012 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 0 search entries
+24-01-2026 00:34:34.012 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilDisco
+24-01-2026 00:34:34.012 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.012 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: EngineUnitTests
+24-01-2026 00:34:34.013 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.013 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.104 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 24 nodes
+24-01-2026 00:34:34.105 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.105 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.105 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.105 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.105 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.105 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 24 items
+24-01-2026 00:34:34.105 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.105 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.105 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 21 entries
+24-01-2026 00:34:34.106 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 21 search entries
+24-01-2026 00:34:34.106 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project EngineUnitTests
+24-01-2026 00:34:34.106 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.106 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilAuto
+24-01-2026 00:34:34.106 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.106 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.120 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 20 nodes
+24-01-2026 00:34:34.120 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.120 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.120 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.120 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.121 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.121 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 20 items
+24-01-2026 00:34:34.121 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.121 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.121 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 6 entries
+24-01-2026 00:34:34.121 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 6 search entries
+24-01-2026 00:34:34.121 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilAuto
+24-01-2026 00:34:34.121 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.121 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilUtilities
+24-01-2026 00:34:34.121 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.122 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.150 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 25 nodes
+24-01-2026 00:34:34.151 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.151 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.151 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.151 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.151 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.151 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 25 items
+24-01-2026 00:34:34.152 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.152 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.152 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 6 entries
+24-01-2026 00:34:34.152 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 6 search entries
+24-01-2026 00:34:34.152 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilUtilities
+24-01-2026 00:34:34.152 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.152 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilMath
+24-01-2026 00:34:34.152 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.153 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.445 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 99 nodes
+24-01-2026 00:34:34.445 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.450 - (DocGen) [GuidingTurtle] INFO:   ✓ Documentation loaded with 7 nodes
+24-01-2026 00:34:34.451 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.456 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 2 sections
+24-01-2026 00:34:34.456 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.456 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.457 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 106 items
+24-01-2026 00:34:34.457 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.457 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.458 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.458 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.458 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilMath
+24-01-2026 00:34:34.458 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.458 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilCore
+24-01-2026 00:34:34.458 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.458 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.585 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 73 nodes
+24-01-2026 00:34:34.585 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.587 - (DocGen) [GuidingTurtle] INFO:   ✓ Documentation loaded with 4 nodes
+24-01-2026 00:34:34.587 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.588 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 2 sections
+24-01-2026 00:34:34.588 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.588 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.589 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 77 items
+24-01-2026 00:34:34.589 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.589 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.590 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 10 entries
+24-01-2026 00:34:34.590 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 10 search entries
+24-01-2026 00:34:34.590 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilCore
+24-01-2026 00:34:34.590 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.590 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilECS
+24-01-2026 00:34:34.590 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.590 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.658 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 11 nodes
+24-01-2026 00:34:34.658 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.659 - (DocGen) [GuidingTurtle] INFO:   ✓ Documentation loaded with 3 nodes
+24-01-2026 00:34:34.659 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.660 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 2 sections
+24-01-2026 00:34:34.660 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.660 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.661 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.661 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.661 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.661 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.661 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilECS
+24-01-2026 00:34:34.661 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.661 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilRender
+24-01-2026 00:34:34.661 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.662 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.819 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 123 nodes
+24-01-2026 00:34:34.820 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.820 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.820 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.820 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.821 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.821 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 123 items
+24-01-2026 00:34:34.821 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.821 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.821 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 13 entries
+24-01-2026 00:34:34.822 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 13 search entries
+24-01-2026 00:34:34.822 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilRender
+24-01-2026 00:34:34.822 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.822 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilInput
+24-01-2026 00:34:34.822 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.822 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.842 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 36 nodes
+24-01-2026 00:34:34.842 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.842 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 36 items
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilInput
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilSceneSystem
+24-01-2026 00:34:34.843 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.844 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.854 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 15 nodes
+24-01-2026 00:34:34.855 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.855 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.855 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.855 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.855 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.855 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 15 items
+24-01-2026 00:34:34.856 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.856 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.856 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 5 entries
+24-01-2026 00:34:34.856 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 5 search entries
+24-01-2026 00:34:34.856 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilSceneSystem
+24-01-2026 00:34:34.856 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.856 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilCompute
+24-01-2026 00:34:34.856 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.857 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.870 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 16 nodes
+24-01-2026 00:34:34.870 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.870 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.870 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.870 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.871 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.871 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 16 items
+24-01-2026 00:34:34.871 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.871 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.871 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 6 entries
+24-01-2026 00:34:34.871 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 6 search entries
+24-01-2026 00:34:34.871 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilCompute
+24-01-2026 00:34:34.871 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.871 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilProjectBuilder
+24-01-2026 00:34:34.871 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.872 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.882 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 8 nodes
+24-01-2026 00:34:34.882 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.882 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 8 items
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilProjectBuilder
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: ModularEngineUnitTests
+24-01-2026 00:34:34.883 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.884 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.884 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 3 nodes
+24-01-2026 00:34:34.884 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.884 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 3 items
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 2 entries
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 2 search entries
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project ModularEngineUnitTests
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilOpenGL
+24-01-2026 00:34:34.885 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.886 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.897 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 14 nodes
+24-01-2026 00:34:34.897 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.897 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 14 items
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilOpenGL
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilVulkan
+24-01-2026 00:34:34.898 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.899 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.900 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 8 nodes
+24-01-2026 00:34:34.900 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.900 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 8 items
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilVulkan
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilScripting
+24-01-2026 00:34:34.901 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.902 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.905 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 10 nodes
+24-01-2026 00:34:34.905 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.905 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.905 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.905 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.906 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.906 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 10 items
+24-01-2026 00:34:34.906 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.906 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.906 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.906 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.906 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilScripting
+24-01-2026 00:34:34.906 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.907 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilLuaScripting
+24-01-2026 00:34:34.907 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.907 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.912 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 10 nodes
+24-01-2026 00:34:34.912 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.912 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 10 items
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilLuaScripting
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilJavaScriptScripting
+24-01-2026 00:34:34.913 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.914 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.919 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 9 nodes
+24-01-2026 00:34:34.919 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.919 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 9 items
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilJavaScriptScripting
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: TestEnvironment
+24-01-2026 00:34:34.920 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.921 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.925 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 3 nodes
+24-01-2026 00:34:34.925 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.925 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 3 items
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 2 entries
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 2 search entries
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project TestEnvironment
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilAudio
+24-01-2026 00:34:34.926 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.927 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.943 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 19 nodes
+24-01-2026 00:34:34.943 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.944 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.944 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.944 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.944 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.944 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 19 items
+24-01-2026 00:34:34.944 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.944 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.944 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 4 entries
+24-01-2026 00:34:34.945 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 4 search entries
+24-01-2026 00:34:34.945 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilAudio
+24-01-2026 00:34:34.945 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.945 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: AstraBakery
+24-01-2026 00:34:34.945 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.945 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.958 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 16 nodes
+24-01-2026 00:34:34.958 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.958 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.958 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.958 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.958 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.959 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 16 items
+24-01-2026 00:34:34.959 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.959 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.959 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 5 entries
+24-01-2026 00:34:34.959 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 5 search entries
+24-01-2026 00:34:34.959 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project AstraBakery
+24-01-2026 00:34:34.959 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.959 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilUI
+24-01-2026 00:34:34.959 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.959 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.975 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 16 nodes
+24-01-2026 00:34:34.976 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.976 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.976 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.976 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.976 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.976 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 16 items
+24-01-2026 00:34:34.976 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.976 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.977 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 4 entries
+24-01-2026 00:34:34.977 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 4 search entries
+24-01-2026 00:34:34.977 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilUI
+24-01-2026 00:34:34.977 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.977 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilLogging
+24-01-2026 00:34:34.977 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.977 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.982 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 9 nodes
+24-01-2026 00:34:34.982 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.982 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.982 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.982 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.982 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.982 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 9 items
+24-01-2026 00:34:34.982 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.982 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.983 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.983 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.983 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilLogging
+24-01-2026 00:34:34.983 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.983 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilPhysics
+24-01-2026 00:34:34.983 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.983 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.983 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 1 nodes
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 0 items
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 0 search entries
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilPhysics
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: IgdrasilProcedural
+24-01-2026 00:34:34.984 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.985 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:34.985 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 6 nodes
+24-01-2026 00:34:34.985 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:34.985 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 1 sections
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 6 items
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 3 entries
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 3 search entries
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project IgdrasilProcedural
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: SynLex
+24-01-2026 00:34:34.986 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:34.987 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:35.030 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 55 nodes
+24-01-2026 00:34:35.030 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:35.033 - (DocGen) [GuidingTurtle] INFO:   ✓ Documentation loaded with 9 nodes
+24-01-2026 00:34:35.033 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:35.034 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 2 sections
+24-01-2026 00:34:35.034 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:35.034 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:35.035 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 64 items
+24-01-2026 00:34:35.035 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:35.035 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:35.036 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 38 entries
+24-01-2026 00:34:35.036 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 38 search entries
+24-01-2026 00:34:35.036 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project SynLex
+24-01-2026 00:34:35.036 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:35.036 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: SapphireCodegen
+24-01-2026 00:34:35.036 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:35.037 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:35.052 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 11 nodes
+24-01-2026 00:34:35.052 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:35.054 - (DocGen) [GuidingTurtle] INFO:   ✓ Documentation loaded with 4 nodes
+24-01-2026 00:34:35.054 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:35.055 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 2 sections
+24-01-2026 00:34:35.055 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:35.055 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:35.055 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 15 items
+24-01-2026 00:34:35.055 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:35.055 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:35.056 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 10 entries
+24-01-2026 00:34:35.056 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 10 search entries
+24-01-2026 00:34:35.056 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project SapphireCodegen
+24-01-2026 00:34:35.056 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:35.056 - (DocGen) [GuidingTurtle] INFO: ▶ Processing Project: GuidingTurtle
+24-01-2026 00:34:35.056 - (DocGen) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:35.057 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 1: Building API Tree
+24-01-2026 00:34:35.169 - (DocGen) [GuidingTurtle] INFO:   ✓ API tree built with 54 nodes
+24-01-2026 00:34:35.169 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 2: Loading Project Documentation
+24-01-2026 00:34:35.172 - (DocGen) [GuidingTurtle] INFO:   ✓ Documentation loaded with 8 nodes
+24-01-2026 00:34:35.172 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 3: Linking API and Documentation
+24-01-2026 00:34:35.173 - (DocGen) [GuidingTurtle] INFO:   ✓ Linked with 2 sections
+24-01-2026 00:34:35.173 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 4: Building Navigation
+24-01-2026 00:34:35.173 - (DocGen) [GuidingTurtle] INFO: Building navigation tree from linked documentation
+24-01-2026 00:34:35.173 - (DocGen) [GuidingTurtle] INFO: Navigation tree built successfully with 62 items
+24-01-2026 00:34:35.174 - (DocGen) [GuidingTurtle] INFO:   ▶ Stage 5: Generating Search Index
+24-01-2026 00:34:35.174 - (DocGen) [GuidingTurtle] INFO: Starting search index generation
+24-01-2026 00:34:35.175 - (DocGen) [GuidingTurtle] INFO: ✓ Search index generated with 32 entries
+24-01-2026 00:34:35.175 - (DocGen) [GuidingTurtle] INFO:   ✓ Generated 32 search entries
+24-01-2026 00:34:35.175 - (DocGen) [GuidingTurtle] INFO: ✓ Finished processing project GuidingTurtle
+24-01-2026 00:34:35.176 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:35.176 - (DocGen) [GuidingTurtle] INFO: ▶ Stage 1: Building Global Navigation
+24-01-2026 00:34:35.177 - (DocGen) [GuidingTurtle] INFO: ✓ Global navigation built
+24-01-2026 00:34:35.178 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:35.178 - (DocGen) [GuidingTurtle] INFO: ▶ Stage 2: Generating HTML Documentation
+24-01-2026 00:34:35.660 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilPhysics
+24-01-2026 00:34:35.680 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilDisco
+24-01-2026 00:34:36.033 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\ModularEngineUnitTests
+24-01-2026 00:34:36.177 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\TestEnvironment
+24-01-2026 00:34:37.227 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilProcedural
+24-01-2026 00:34:37.506 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilVulkan
+24-01-2026 00:34:37.516 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilProjectBuilder
+24-01-2026 00:34:37.518 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilJavaScriptScripting
+24-01-2026 00:34:37.915 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilLogging
+24-01-2026 00:34:38.095 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilScripting
+24-01-2026 00:34:38.125 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilLuaScripting
+24-01-2026 00:34:38.750 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilECS
+24-01-2026 00:34:38.756 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilOpenGL
+24-01-2026 00:34:38.851 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\SapphireCodegen
+24-01-2026 00:34:38.908 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilSceneSystem
+24-01-2026 00:34:38.945 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilUI
+24-01-2026 00:34:39.096 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilCompute
+24-01-2026 00:34:39.117 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\AstraBakery
+24-01-2026 00:34:39.490 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilAudio
+24-01-2026 00:34:39.606 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilAuto
+24-01-2026 00:34:39.787 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilNetworking
+24-01-2026 00:34:39.914 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\EngineUnitTests
+24-01-2026 00:34:40.031 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilUtilities
+24-01-2026 00:34:40.746 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilInput
+24-01-2026 00:34:42.285 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\GuidingTurtle
+24-01-2026 00:34:42.314 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\SynLex
+24-01-2026 00:34:42.654 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilCore
+24-01-2026 00:34:43.114 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilMath
+24-01-2026 00:34:43.488 - (.NET TP Worker) [GuidingTurtle] INFO:   ✓ HTML generated to D:\Projects\C#Projects\IgdrasilEngine\docs\test\IgdrasilRender
+24-01-2026 00:34:43.488 - (DocGen) [GuidingTurtle] INFO: ✓ HTML Documentation generated
+24-01-2026 00:34:43.488 - (DocGen) [GuidingTurtle] INFO: 
+24-01-2026 00:34:43.488 - (DocGen) [GuidingTurtle] INFO: ▶ Stage 3: Generating Home Page
+24-01-2026 00:34:43.509 - (.NET TP Worker) [GuidingTurtle] INFO: 
+24-01-2026 00:34:43.509 - (.NET TP Worker) [GuidingTurtle] INFO: ▶ Stage 4: Generating Global Search Index
+24-01-2026 00:34:43.510 - (.NET TP Worker) [GuidingTurtle] INFO: Saving search index to D:\Projects\C#Projects\IgdrasilEngine\docs\test\search-index.json
+24-01-2026 00:34:43.529 - (.NET TP Worker) [GuidingTurtle] INFO: ✓ Search index saved (200 entries) to D:\Projects\C#Projects\IgdrasilEngine\docs\test\search-index.json
+24-01-2026 00:34:43.529 - (.NET TP Worker) [GuidingTurtle] INFO: ✓ Global search index generated at D:\Projects\C#Projects\IgdrasilEngine\docs\test\search-index.json
+24-01-2026 00:34:43.529 - (.NET TP Worker) [GuidingTurtle] INFO: 
+24-01-2026 00:34:43.529 - (.NET TP Worker) [GuidingTurtle] INFO: ▶ Stage 5: Generating Search Script
+24-01-2026 00:34:43.530 - (.NET TP Worker) [GuidingTurtle] INFO: Generating search script to D:\Projects\C#Projects\IgdrasilEngine\docs\test\search.js
+24-01-2026 00:34:43.531 - (.NET TP Worker) [GuidingTurtle] INFO: ✓ Search script generated at D:\Projects\C#Projects\IgdrasilEngine\docs\test\search.js
+24-01-2026 00:34:43.531 - (.NET TP Worker) [GuidingTurtle] INFO: ✓ Search script generated at D:\Projects\C#Projects\IgdrasilEngine\docs\test\search.js
+24-01-2026 00:34:43.531 - (.NET TP Worker) [GuidingTurtle] INFO: 
+24-01-2026 00:34:43.531 - (.NET TP Worker) [GuidingTurtle] INFO: ╔════════════════════════════════════════════════════════════════╗
+24-01-2026 00:34:43.531 - (.NET TP Worker) [GuidingTurtle] INFO: ║                   ✅ Pipeline Completed Successfully           ║
+24-01-2026 00:34:43.531 - (.NET TP Worker) [GuidingTurtle] INFO: ╚════════════════════════════════════════════════════════════════╝
+24-01-2026 00:34:43.531 - (.NET TP Worker) [GuidingTurtle] INFO: 
+24-01-2026 00:34:43.531 - (.NET TP Worker) [GuidingTurtle] INFO: Output directory: D:\Projects\C#Projects\IgdrasilEngine\docs\test
+24-01-2026 00:34:43.531 - (.NET TP Worker) [GuidingTurtle] INFO: 
+24-01-2026 00:34:43.531 - (.NET TP Worker) [GuidingTurtle] INFO: ▶ Starting Static Server
+24-01-2026 00:34:43.532 - (.NET TP Worker) [GuidingTurtle] INFO: ────────────────────────────────────────────────────────────────
+24-01-2026 00:34:43.549 - (.NET TP Worker) [GuidingTurtle] INFO: Static server started at http://localhost:7777/dev/

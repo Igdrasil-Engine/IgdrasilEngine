@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>{{ title }}</title>
+    <style>
+        {{ include '_colors.sbn' }}
+        {{ include '_sidebar-styles.sbn' }}
+        {{ include '_content-styles.sbn' }}
+        {{ include '_api-styles.sbn' }}
+    </style>
+</head>
+<body>
+    <div class="page-container">
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-title">
+            <span>{{ title }}</span>
+            <div class="sidebar-actions">
+                <button class="sidebar-collapse-toggle" title="Toggle sidebar" onclick="toggleSidebarCollapse()">⮜</button>
+                <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+            </div>
+        </div>
+        <nav>
+             {{~ func render_node(node) ~}}
+                {{~ if node == null ~}}
+                    {{~ ret ~}}
+                {{~ end ~}}
+                <li class="nav-item nav-{{ node.type | string.downcase }}">
+                    {{~ if node.children && node.children.size > 0 ~}}
+                        <div class="nav-item-with-children">
+                            <button class="nav-toggle collapsed" data-toggle="nav-{{ node.id }}" onclick="toggleNav(this)">▼</button>
+                            <a href="{{ node.href }}">
+                                {{~ if node.icon ~}}<span class="nav-icon">{{ node.icon }}</span>{{~ end ~}}
+                                <span class="nav-title">{{ node.title }}</span>
+                            </a>
+                        </div>
+                        <ul class="nav-list collapsed" id="nav-{{ node.id }}">
+                            {{~ for child in node.children ~}}
+                                {{~ render_node(child) ~}}
+                            {{~ end ~}}
+                        </ul>
+                    {{~ else ~}}
+                        <a href="{{ node.href }}">
+                            {{~ if node.icon ~}}<span class="nav-icon">{{ node.icon }}</span>{{~ end ~}}
+                            <span class="nav-title">{{ node.title }}</span>
+                        </a>
+                    {{~ end ~}}
+                </li>
+            {{~ end ~}}
+            
+            <ul class="nav-list">
+                {{~ if navigation && navigation.root && navigation.root.children ~}}
+                    {{~ render_node(navigation.root) ~}}
+                {{~ end ~}}
+            </ul>
+        </nav>
+    </div>
+    <div class="sidebar-resizer" id="sidebarResizer" title="Resize sidebar"></div>
+    
+    <div class="content">
+        <button class="back-button" onclick="history.back()" title="Go back">← Назад</button>
+        <h1>{{ title }}</h1>
+        {{ content }}
+    </div>
+    </div>
+    
+    {{ include '_scripts.sbn' }}
+</body>
+</html>

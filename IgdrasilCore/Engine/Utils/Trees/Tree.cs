@@ -3,7 +3,16 @@ using System.Diagnostics.CodeAnalysis;
 using IgdrasilEngine.Engine.Exceptions;
 
 namespace IgdrasilEngine.Engine.Utils.Trees;
-
+/// <summary>
+/// Дерево с возможностью добавления и удаления узлов и значений
+/// </summary>
+/// <typeparam name="TKey">Тип ключа узла дерева</typeparam>
+/// <typeparam name="TValue">Тип значения узла дерева</typeparam>
+/// <param name="pathSplitter">Функция для разбиения ключа на путь</param>
+/// <param name="pathCombiner">Функция для объединения пути в ключ</param>
+/// <param name="parent">Родительский узел дерева</param>
+/// <param name="canAddBranch">Предикат для проверки возможности добавления ветви</param>
+/// <param name="canAddValue">Предикат для проверки возможности добавления значения</param>
 public class Tree<TKey, TValue>(
     Func<TKey, IEnumerable<TKey>> pathSplitter,
     Func<IEnumerable<TKey>, TKey> pathCombiner,
@@ -11,17 +20,41 @@ public class Tree<TKey, TValue>(
     Predicate<IReadOnlyTree<TKey, TValue>>? canAddBranch = null,
     Predicate<IReadOnlyTree<TKey, TValue>>? canAddValue = null
 ) : IReadOnlyTree<TKey, TValue> where TKey : notnull {
+    /// <summary>
+    /// Ветви дерева
+    /// </summary>
     private readonly Dictionary<TKey, Tree<TKey, TValue>> _branches = [];
     
-    
+    /// <summary>
+    /// Значение узла дерева
+    /// </summary>
     public TValue? Value { get; set; }
+    /// <summary>
+    /// Тип узла дерева (ветвь или лист)
+    /// </summary>
     public TreeNodeType NodeType => Branches.Any() ? TreeNodeType.Branch : TreeNodeType.Leaf;
+    /// <summary>
+    /// Родительский узел дерева
+    /// </summary>
     public IReadOnlyTree<TKey, TValue>? Parent => parent;
-    
+    /// <summary>
+    /// Проверяет, содержит ли дерево указанную ветвь
+    /// </summary>
+    /// <param name="folder">Ключ ветви дерева</param>
+    /// <returns>True, если ветвь с указанным ключом существует, иначе False</returns>
     public bool ContainsBranch(TKey folder) => Branches.Contains(folder);
-
+    /// <summary>
+    /// Получает ветвь дерева по указанному ключу
+    /// </summary>
+    /// <param name="folder">Ключ ветви дерева</param>
+    /// <returns>Ветвь дерева с указанным ключом</returns>
     public IReadOnlyTree<TKey, TValue> GetBranch(TKey folder) => _branches[folder];
-
+    /// <summary>
+    /// Пытается получить ветвь дерева по указанному ключу
+    /// </summary>
+    /// <param name="folder">Ключ ветви дерева</param>
+    /// <param name="branch">Переменная для хранения найденной ветви</param>
+    /// <returns>True, если ветвь с указанным ключом найдена, иначе False</returns>
     public bool TryGetBranch(
         TKey folder, 
         [NotNullWhen(true)] out IReadOnlyTree<TKey, TValue>? branch
@@ -35,9 +68,15 @@ public class Tree<TKey, TValue>(
         branch = null;
         return false;
     }
-
+    /// <summary>
+    /// Ключи всех ветвей дерева
+    /// </summary>
     public IEnumerable<TKey> Branches => _branches.Keys;
-
+    /// <summary>
+    /// Получает путь к текущему узлу дерева
+    /// </summary>
+    /// <returns>Путь к текущему узлу дерева</returns>
+    /// <exception cref="WhatTheFuckException">Если вылетело данное исключение, значит данный узел находится в суперпозиции одновременного существования и не существования</exception>
     public TKey? GetPath()
     {
         if (Parent == null) return default;

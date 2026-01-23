@@ -71,8 +71,8 @@ public class GameWindow
 
     private void OnLoadCall()
     {
-        OnLoad?.Invoke();
         _pipeline?.OnLoad(this);
+        OnLoad?.Invoke(); // invoke user-defined load actions ONLY after pipeline is loaded
         TaskManager.WaitAll();
         _loaded = true;
         Igdrasil.Logger.Info("Window loaded!");

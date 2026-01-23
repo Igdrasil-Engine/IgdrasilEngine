@@ -19,4 +19,6 @@ public class Tile
         TextureName = textureName;
         UV = new FBox2(0, 0, 1, 1);
     }
+
+    public virtual int MaterialId() => 0;
 }

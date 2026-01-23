@@ -10,7 +10,7 @@ public class AudioTests
     [SetUp]
     public void Setup()
     {
-        Igdrasil.Level = LoggingLevel.All;
+        Igdrasil.LogLevel = LoggingLevel.All;
     }
     
     [Test]

@@ -4,6 +4,10 @@
         <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <Version>1.2.0</Version>
+        <Description>
+            Библиотека для синтаксического и лексического анализа, а также компиляции и интерпретации на основе гибких правил.
+        </Description>
     </PropertyGroup>
 
 </Project>

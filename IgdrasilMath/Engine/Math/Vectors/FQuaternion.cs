@@ -40,6 +40,7 @@ public struct FQuaternion
 
       /// <summary>
       /// Initializes a new instance of the <see cref="FQuaternion"/> struct.
+      /// </summary>
       /// 
       /// <param name="x">The X component of the vector.</param>
       /// 
@@ -49,7 +50,6 @@ public struct FQuaternion
       /// 
       /// <param name="w">The W component of the vector.</param>
       /// 
-      /// </summary>
       public FQuaternion(float x, float y, float z, float w) {
           X = x;
           Y = y;
@@ -58,8 +58,8 @@ public struct FQuaternion
       }
       /// <summary>
       /// Initializes a new instance of the <see cref="FQuaternion"/> struct by copying another vector.
-      /// <param name="other">The vector to copy.</param>
       /// </summary>
+      /// <param name="other">The vector to copy.</param>
       public FQuaternion(FQuaternion other) {
           X = other.X;
           Y = other.Y;
@@ -80,24 +80,24 @@ public struct FQuaternion
       }
       /// <summary>
       /// Returns squared length of the vector.
-      /// <returns>The squared length of the vector.</returns>
       /// </summary>
+      /// <returns>The squared length of the vector.</returns>
       public float LengthSquared =>X * X + Y * Y + Z * Z + W * W;
       /// <summary>
       /// Returns length of the vector.
-      /// <returns>The length of the vector.</returns>
       /// </summary>
+      /// <returns>The length of the vector.</returns>
       public float Length => MathF.Sqrt(LengthSquared);
 
       /// <summary>
       /// Returns the conjugate of the quaternion.
-      /// <returns>The conjugate quaternion.</returns>
       /// </summary>
+      /// <returns>The conjugate quaternion.</returns>
       public FQuaternion Сonjugate => new(-X, -Y, -Z, W);
       /// <summary>
       /// Returns the inverse of the quaternion.
-      /// <returns>The inverse quaternion.</returns>
       /// </summary>
+      /// <returns>The inverse quaternion.</returns>
       public FQuaternion Inverse
       {
           get
@@ -113,13 +113,13 @@ public struct FQuaternion
       }
       /// <summary>
       /// Returns the vector part of the quaternion.
-      /// <returns>The vector part.</returns>
       /// </summary>
+      /// <returns>The vector part.</returns>
       private FVector3 Vector => new(X, Y, Z);
       /// <summary>
       /// Returns the identity quaternion.
-      /// <returns>The identity quaternion.</returns>
       /// </summary>
+      /// <returns>The identity quaternion.</returns>
       public static FQuaternion Identity => new(0, 0, 0, 1);
 
       public static FQuaternion operator *(FQuaternion a, FQuaternion b)

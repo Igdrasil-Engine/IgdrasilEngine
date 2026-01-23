@@ -1,4 +1,15 @@
-﻿
+﻿void __attribute__((always_inline)) atomic_add_f(volatile global float* addr, const float val) {
+    union {
+        uint  u32;
+        float f32;
+    } next, expected, current;
+    current.f32 = *addr;
+    do {
+        next.f32 = (expected.f32=current.f32)+val; // ...*val for atomic_mul_f()
+        current.u32 = atomic_cmpxchg((volatile global uint*)addr, expected.u32, next.u32);
+    } while(current.u32!=expected.u32);
+}
+
 __kernel void toYUVA(
     __read_only image2d_t src,
     __global float* dst
@@ -37,21 +48,29 @@ __kernel void fromYUVA(
     ));
 }
 
+float compute_force(float x, float size) {
+    float x2 = 0.5 * x * x;
+    return 2 / (1 + x2) - 1;
+}
+
 __kernel void matmul_clamped(
     __global float* m1,
     __global float* m2,
+    __global float* factors,
     __global float* dst,
     uint depth,
     float min,
-    float max
+    float max,
 ) {
     int2 coord = (int2)(get_global_id(0), get_global_id(1));
     uint i = coord.x + coord.y * get_global_size(0);
     
     float sum = 0.0f;
-    for (uint j = 0; j < depth; j++)
-        sum += m1[coord.x + j * get_global_size(0)] * m2[j + coord.y * depth];
-    dst[i] = clamp(sum / depth, min, max);
+    for (uint j = 0; j < depth; j++) {
+        sum += m1[coord.x + j * get_global_size(0)] * m2[j + coord.y * depth] * factors[j];
+    }
+    
+    dst[i] = clamp(sum / count, min, max);
 }
 
 __kernel void subtract(
@@ -67,17 +86,24 @@ __kernel void subtract(
 __kernel void compute_correction(
     __global float* m1,
     __global float* m2,
+    __global float* factors,
     __global float* error,
-    float scale
+    float scale,
+    int index,
+    int size
 ) {
     int3 coord = (int3)(get_global_id(0), get_global_id(1), get_global_id(2));
     uint i = coord.x + coord.y * get_global_size(0);
     uint m1_i = coord.x + coord.z * get_global_size(0);
     uint m2_i = coord.z + coord.y * get_global_size(2);
     float m1_value = m1[m1_i];
-    m1[m1_i] = clamp(m1_value + error[i] * m2[m2_i] * scale, -1.0f, 1.0f);
-    m2[m2_i] = clamp(m2[m2_i] + error[i] * m1_value * scale, -1.0f, 1.0f);
+    float m2_value = m2[m2_i];
+    float corr = error[i] * scale;
+    m1[m1_i] = clamp(m1_value + m2_value * corr * factors[coord.z], -1.0f, 1.0f);
+    m2[m2_i] = clamp(m2_value + m1_value * corr * factors[coord.z], -1.0f, 1.0f);
+    factors[coord.z] = clamp(factors[coord.z] + m2_value * m1_value * corr, -1.0f, 1.0f);
 }
+
 
 
 

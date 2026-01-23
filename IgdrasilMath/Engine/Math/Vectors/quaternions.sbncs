@@ -23,10 +23,10 @@ public struct {{ "{{ math_name type 'Quaternion' [] }}" }}
 
       /// <summary>
       /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Quaternion' [] }}" }}"/> struct.
+      /// </summary>
       /// {{ for dim in dims }}
       /// <param name="{{ dim | string.downcase }}">The {{ dim }} component of the vector.</param>
       /// {{ end }}
-      /// </summary>
       public {{ "{{ math_name type 'Quaternion' [] }}" }}(
         {{- for d in dims -}}
         {{ type }} {{ d | string.downcase }}{{ if ! for.last }}, {{ end }}
@@ -38,8 +38,8 @@ public struct {{ "{{ math_name type 'Quaternion' [] }}" }}
       }
       /// <summary>
       /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Quaternion' [] }}" }}"/> struct by copying another vector.
-      /// <param name="other">The vector to copy.</param>
       /// </summary>
+      /// <param name="other">The vector to copy.</param>
       public {{ "{{ math_name type 'Quaternion' [] }}" }}({{ "{{ math_name type 'Quaternion' [] }}" }} other) {
       {{- for dim in dims }}
           {{ dim }} = other.{{ dim }};
@@ -59,8 +59,8 @@ public struct {{ "{{ math_name type 'Quaternion' [] }}" }}
       }
       /// <summary>
       /// Returns squared length of the vector.
-      /// <returns>The squared length of the vector.</returns>
       /// </summary>
+      /// <returns>The squared length of the vector.</returns>
       public {{ type }} LengthSquared => 
         {{- for dim in dims -}}
         {{ dim }} * {{ dim }}{{ if ! for.last }} + {{ end }}
@@ -68,19 +68,19 @@ public struct {{ "{{ math_name type 'Quaternion' [] }}" }}
         ;
       /// <summary>
       /// Returns length of the vector.
-      /// <returns>The length of the vector.</returns>
       /// </summary>
+      /// <returns>The length of the vector.</returns>
       public {{ type }} Length => {{ types[type].math }}.Sqrt(LengthSquared);
 
       /// <summary>
       /// Returns the conjugate of the quaternion.
-      /// <returns>The conjugate quaternion.</returns>
       /// </summary>
+      /// <returns>The conjugate quaternion.</returns>
       public {{ "{{ math_name type 'Quaternion' [] }}" }} Сonjugate => new(-X, -Y, -Z, W);
       /// <summary>
       /// Returns the inverse of the quaternion.
-      /// <returns>The inverse quaternion.</returns>
       /// </summary>
+      /// <returns>The inverse quaternion.</returns>
       public {{ "{{ math_name type 'Quaternion' [] }}" }} Inverse
       {
           get
@@ -96,13 +96,13 @@ public struct {{ "{{ math_name type 'Quaternion' [] }}" }}
       }
       /// <summary>
       /// Returns the vector part of the quaternion.
-      /// <returns>The vector part.</returns>
       /// </summary>
+      /// <returns>The vector part.</returns>
       private {{ "{{ math_name type 'Vector' [3] }}" }} Vector => new(X, Y, Z);
       /// <summary>
       /// Returns the identity quaternion.
-      /// <returns>The identity quaternion.</returns>
       /// </summary>
+      /// <returns>The identity quaternion.</returns>
       public static {{ "{{ math_name type 'Quaternion' [] }}" }} Identity => new(0, 0, 0, 1);
 
       public static {{ "{{ math_name type 'Quaternion' [] }}" }} operator *({{ "{{ math_name type 'Quaternion' [] }}" }} a, {{ "{{ math_name type 'Quaternion' [] }}" }} b)

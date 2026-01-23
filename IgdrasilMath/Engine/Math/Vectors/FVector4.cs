@@ -43,6 +43,7 @@ public struct FVector4
 
     /// <summary>
     /// Initializes a new instance of the <see cref="FVector4"/> struct.
+    /// </summary>
     /// 
     /// <param name="x">The X component of the vector.</param>
     /// 
@@ -52,7 +53,6 @@ public struct FVector4
     /// 
     /// <param name="w">The W component of the vector.</param>
     /// 
-    /// </summary>
     public FVector4(float x, float y, float z, float w) {
         X = x;
         Y = y;
@@ -61,8 +61,8 @@ public struct FVector4
     }
     /// <summary>
     /// Initializes a new instance of the <see cref="FVector4"/> struct by copying another vector.
-    /// <param name="other">The vector to copy.</param>
     /// </summary>
+    /// <param name="other">The vector to copy.</param>
     public FVector4(FVector4 other) {
         X = other.X;
         Y = other.Y;
@@ -71,10 +71,10 @@ public struct FVector4
     }
     /// <summary>
     /// Initializes a new instance of the <see cref="FVector4"/> struct from a FVector3 by adding 3 component from parameter.
+    /// </summary>
     /// <param name="other">The FVector3 to convert.</param>
     /// <param name="w">The W component of the vector.</param>
-    /// </summary>
-    public FVector4(FVector3 other, float w = 0) {
+    public FVector4(FVector3 other, float w = default) {
         X = other.X;
         Y = other.Y;
         Z = other.Z;
@@ -101,69 +101,69 @@ public struct FVector4
     public float A => W;
     /// <summary>
     /// Returns squared length of the vector.
-    /// <returns>The squared length of the vector.</returns>
     /// </summary>
+    /// <returns>The squared length of the vector.</returns>
     public float LengthSquared =>X * X + Y * Y + Z * Z + W * W;
     /// <summary>
     /// Returns length of the vector.
-    /// <returns>The length of the vector.</returns>
     /// </summary>
+    /// <returns>The length of the vector.</returns>
     public float Length => MathF.Sqrt(LengthSquared);
-    public FVector4 Normalized =>X == 0 && Y == 0 && Z == 0 && W == 0? FVector4.Zero : new FVector4(0, 1, 2, 3) / Length;
+    public FVector4 Normalized =>X == (float)0 && Y == (float)0 && Z == (float)0 && W == (float)0? FVector4.Zero : new FVector4((float)0, (float)1, (float)2, (float)3) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
-    /// <returns>A zero vector.</returns>
     /// </summary>
+    /// <returns>A zero vector.</returns>
     public static FVector4 Zero => new((float)0, (float)0, (float)0, (float)0);
     /// <summary>
     /// Returns a vector with all components set to one.
-    /// <returns>A one vector.</returns>
     /// </summary>
+    /// <returns>A one vector.</returns>
     public static FVector4 One => new((float)1, (float)1, (float)1, (float)1);
     /// <summary>
     /// Returns a unit vector pointing in the positive X direction.
-    /// <returns>A unit vector in the positive X direction.</returns>
     /// </summary>
+    /// <returns>A unit vector in the positive X direction.</returns>
     public static FVector4 Right => new((float)1, (float)0, (float)0, (float)0);
     /// <summary>
     /// Returns a unit vector pointing in the negative X direction.
-    /// <returns>A unit vector in the negative X direction.</returns>
     /// </summary>
-    public static FVector4 Left => new((float)-1, (float)0, (float)0, (float)0);
+    /// <returns>A unit vector in the negative X direction.</returns>
+    public static FVector4 Left => new(-(float)1, (float)0, (float)0, (float)0);
     
     /// <summary>
     /// Returns a unit vector pointing in the positive Y direction.
-    /// <returns>A unit vector in the positive Y direction.</returns>
     /// </summary>
+    /// <returns>A unit vector in the positive Y direction.</returns>
     public static FVector4 Up => new((float)0, (float)1, (float)0, (float)0);
     /// <summary>
     /// Returns a unit vector pointing in the negative Y direction.
-    /// <returns>A unit vector in the negative Y direction.</returns>
     /// </summary>
-    public static FVector4 Down => new((float)0, (float)-1, (float)0, (float)0);
+    /// <returns>A unit vector in the negative Y direction.</returns>
+    public static FVector4 Down => new((float)0, -(float)1, (float)0, (float)0);
     
     /// <summary>
     /// Returns a unit vector pointing in the positive Z direction.
-    /// <returns>A unit vector in the positive Z direction.</returns>
     /// </summary>
+    /// <returns>A unit vector in the positive Z direction.</returns>
     public static FVector4 Forward => new((float)0, (float)0, (float)1, (float)0);
     /// <summary>
     /// Returns a unit vector pointing in the negative Z direction.
-    /// <returns>A unit vector in the negative Z direction.</returns>
     /// </summary>
-    public static FVector4 Backward => new((float)0, (float)0, (float)-1, (float)0);
+    /// <returns>A unit vector in the negative Z direction.</returns>
+    public static FVector4 Backward => new((float)0, (float)0, -(float)1, (float)0);
     
     /// <summary>
     /// Returns a unit vector pointing in the positive W direction.
-    /// <returns>A unit vector in the positive W direction.</returns>
     /// </summary>
+    /// <returns>A unit vector in the positive W direction.</returns>
     public static FVector4 Ana => new((float)0, (float)0, (float)0, (float)1);
     /// <summary>
     /// Returns a unit vector pointing in the negative W direction.
-    /// <returns>A unit vector in the negative W direction.</returns>
     /// </summary>
-    public static FVector4 Kata => new((float)0, (float)0, (float)0, (float)-1);
+    /// <returns>A unit vector in the negative W direction.</returns>
+    public static FVector4 Kata => new((float)0, (float)0, (float)0, -(float)1);
     
 
     public override string ToString() {
@@ -175,139 +175,139 @@ public struct FVector4
     
     /// <summary>
     /// Calculates the squared distance between two FVector4 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The squared distance between the two vectors.</returns>
-    /// </summary>
     public static float DistanceSquared(FVector4 a, FVector4 b) => (a - b).LengthSquared;
     
     /// <summary>
     /// Calculates the distance between two FVector4 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The distance between the two vectors.</returns>
-    /// </summary>
     public static float Distance(FVector4 a, FVector4 b) => (a - b).Length;
 
     /// <summary>
     /// Calculates the dot product of two FVector4 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The dot product of the two vectors.</returns>
-    /// </summary>
     public static float Dot(FVector4 a, FVector4 b) =>a.X * b.X + a.Y * b.Y + a.Z * b.Z + a.W * b.W;
     /// <summary>
     /// Absolute value of a FVector4 vector.
+    /// </summary>
     /// <param name="v">The vector.</param>
     /// <returns>The vector with absolute component values.</returns>
-    /// </summary>
     public static FVector4 Abs(FVector4 v) => new((float)MathF.Abs(v.X), (float)MathF.Abs(v.Y), (float)MathF.Abs(v.Z), (float)MathF.Abs(v.W));
     /// <summary>
     /// Returns the minimum components of two FVector4 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The vector with the minimum components.</returns>
-    /// </summary>
     public static FVector4 ComponentMin(FVector4 a, FVector4 b) => new((float)MathF.Min(a.X, b.X), (float)MathF.Min(a.Y, b.Y), (float)MathF.Min(a.Z, b.Z), (float)MathF.Min(a.W, b.W));
     /// <summary>
     /// Returns the maximum components of two FVector4 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The vector with the maximum components.</returns>
-    /// </summary>
     public static FVector4 ComponentMax(FVector4 a, FVector4 b) => new((float)MathF.Max(a.X, b.X), (float)MathF.Max(a.Y, b.Y), (float)MathF.Max(a.Z, b.Z), (float)MathF.Max(a.W, b.W));
     /// <summary>
     /// Returns linearly interpolated vector between two FVector4 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <param name="t">The interpolation factor (0.0 - 1.0).</param>
     /// <returns>The interpolated vector.</returns>
-    /// </summary>
     public static FVector4 Lerp(FVector4 a, FVector4 b, float t) => new(MathUtils.Lerp(a.X, b.X, t), MathUtils.Lerp(a.Y, b.Y, t), MathUtils.Lerp(a.Z, b.Z, t), MathUtils.Lerp(a.W, b.W, t));
     
     /// <summary>
     /// Adds two FVector4 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The sum of the two vectors.</returns>
-    /// </summary>
     public static FVector4 operator +(FVector4 a, FVector4 b) => new(a.X + b.X, a.Y + b.Y, a.Z + b.Z, a.W + b.W);
     /// <summary>
     /// Subtracts two FVector4 vectors.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The difference of the two vectors.</returns>
-    /// </summary>
     public static FVector4 operator -(FVector4 a, FVector4 b) => new(a.X - b.X, a.Y - b.Y, a.Z - b.Z, a.W - b.W);
     /// <summary>
     /// Multiplies a FVector4 vector by a scalar.
+    /// </summary>
     /// <param name="v">The vector.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The scaled vector.</returns>
-    /// </summary>
     public static FVector4 operator *(FVector4 v, float scalar) => new(v.X * scalar, v.Y * scalar, v.Z * scalar, v.W * scalar);
     /// <summary>
     /// Multiplies a scalar by a FVector4 vector.
+    /// </summary>
     /// <param name="scalar">The scalar.</param>
     /// <param name="v">The vector.</param>
     /// <returns>The scaled vector.</returns>
-    /// </summary>
     public static FVector4 operator *(float scalar, FVector4 v) => v * scalar;
     /// <summary>
     /// Multiplies a FVector4 vector component-wise by another FVector4 vector.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The component-wise multiplied vector.</returns>
-    /// </summary>
     public static FVector4 operator *(FVector4 a, FVector4 b) => new(a.X * b.X, a.Y * b.Y, a.Z * b.Z, a.W * b.W);
     /// <summary>
     /// Divides a FVector4 vector by a scalar.
+    /// </summary>
     /// <param name="v">The vector.</param>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The scaled vector.</returns>
-    /// </summary>
     public static FVector4 operator /(FVector4 v, float scalar) => new(v.X / scalar, v.Y / scalar, v.Z / scalar, v.W / scalar);
     /// <summary>
     /// Divides a scalar by a FVector4 vector.
+    /// </summary>
     /// <param name="scalar">The scalar.</param>
     /// <param name="v">The vector.</param>
     /// <returns>The scaled vector.</returns>
-    /// </summary>
     public static FVector4 operator /(float scalar, FVector4 v) => new(scalar / v.X, scalar / v.Y, scalar / v.Z, scalar / v.W);
     /// <summary>
     /// Divides a FVector4 vector component-wise by another FVector4 vector.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>The component-wise divided vector.</returns>
-    /// </summary>
     public static FVector4 operator /(FVector4 a, FVector4 b) => new(a.X / b.X, a.Y / b.Y, a.Z / b.Z, a.W / b.W);
     /// <summary>
     /// Negates a FVector4 vector.
+    /// </summary>
     /// <param name="v">The vector.</param>
     /// <returns>The negated vector.</returns>
-    /// </summary>
     public static FVector4 operator -(FVector4 v) => new(-v.X, -v.Y, -v.Z, -v.W);
     /// <summary>
     /// Converts a <see cref="FVector4"/> to a <see cref="FQuaternion"/>.
+    /// </summary>
     /// <param name="v">The vector to convert.</param>
     /// <returns>The converted quaternion.</returns>
-    /// </summary>
     public static implicit operator FQuaternion(FVector4 v) => new(v.X, v.Y, v.Z, v.W);
     
     
 
     /// <summary>
     /// Checks if two FVector4 vectors are equal.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are equal, false otherwise.</returns>
-    /// </summary>
     public static bool operator ==(FVector4 a, FVector4 b) => MathF.Abs(a.X - b.X) < float.Epsilon  &&  MathF.Abs(a.Y - b.Y) < float.Epsilon  &&  MathF.Abs(a.Z - b.Z) < float.Epsilon  &&  MathF.Abs(a.W - b.W) < float.Epsilon ;
     /// <summary>
     /// Checks if two FVector4 vectors are not equal.
+    /// </summary>
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
-    /// </summary>
     public static bool operator !=(FVector4 a, FVector4 b) => !(a == b);
 }

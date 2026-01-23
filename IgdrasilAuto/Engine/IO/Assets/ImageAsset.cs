@@ -69,7 +69,7 @@ public struct ImageAsset
                 break;
             }
             case Codec.LRC:
-                Data = LoraCrunchImageCodec.Encode(image, 
+                Data = LoraCrunchImageCodec.Encode([image], 
                     Random.Shared, (uint)Parameters[0],
                     (uint)Parameters[2],
                     (float)Parameters[3] / 10_000,
@@ -104,7 +104,7 @@ public struct ImageAsset
                 return new RawImage(stream);
             }
             case Codec.LRC:
-                return LoraCrunchImageCodec.Decode(Data);
+                return LoraCrunchImageCodec.Decode(Data, 0);
             default:
                 throw new ArgumentOutOfRangeException(nameof(ImageCodec), ImageCodec, null);
         }

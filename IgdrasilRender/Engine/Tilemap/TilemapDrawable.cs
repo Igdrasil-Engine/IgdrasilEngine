@@ -33,20 +33,8 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         if (_task is not { Loaded: true }) return;
         if (Igdrasil.Context == null)
             throw new RenderContextException();
-        var material = state.Materials[0];
-        if (material == null || !material.IsShaderExists()) return;
         var textureBuffer = Igdrasil.Context.GetTextureBuffer();
         
-        var posAttr = material.GetAttributeLocation("Position");
-        if (!posAttr.HasValue) return;
-        var uvAttr = material.GetAttributeLocation("UV");
-        if (!uvAttr.HasValue) return;
-        _task.Vertices.Bind();
-        _task.Attributes.AddAttribute(posAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 0);
-        _task.Attributes.AddAttribute(uvAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float), 2 * sizeof(float));
-
-        _task.Attributes.EnableAttribute(posAttr.Value);
-        _task.Attributes.EnableAttribute(uvAttr.Value);
 
         var positions = _tilemap.GetTakenPositions(viewport.View);
         foreach (var position in positions)
@@ -57,6 +45,9 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             _generator[id].Enqueue(position);
         }
 
+        var materialId = -1;
+        Material? material = null;
+        uint? posAttr = null, uvAttr = null;
         Igdrasil.Context.SetActiveTexture(TextureUnit.Texture0);
         foreach (var id in _generator.Keys)
         {
@@ -67,6 +58,28 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             var queue = _generator[id];
             uint count = 0;
             uint index = 0;
+
+            // Prepare material
+            if (materialId != tile.MaterialId())
+            {
+                materialId = tile.MaterialId();
+                material = state.Materials[tile.MaterialId()];
+                if (material == null || !material.IsShaderExists()) continue;
+                posAttr = material.GetAttributeLocation("Position");
+                if (!posAttr.HasValue) continue;
+                uvAttr = material.GetAttributeLocation("UV");
+                if (!uvAttr.HasValue) continue;
+                _task.Vertices.Bind();
+                _task.Attributes.AddAttribute(posAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float),
+                    0);
+                _task.Attributes.AddAttribute(uvAttr.Value, 2, VertexAttribPointerType.Float, false, 4 * sizeof(float),
+                    2 * sizeof(float));
+            }
+
+            if (!posAttr.HasValue || !uvAttr.HasValue || material == null)
+                throw new WhatTheFuckException("HOW?? TilemapDrawable material attributes are null");
+            _task.Attributes.EnableAttribute(posAttr.Value);
+            _task.Attributes.EnableAttribute(uvAttr.Value);
 
             _task.Vertices.ResetIndex();
             _task.Triangles.ResetIndex();
@@ -83,6 +96,7 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
                         (pos.Y + (by ? 0 : 1) - 0.5f) * _tilemap.GridSize.Y,
                         pos.Z
                     );
+                    // TODO: Rewrite frustum culling to GPU side
                     var tp = new FVector3(state.Transform * new FVector4(p));
                     tp = viewport.WorldToView(tp);
                     if (outside
@@ -112,18 +126,17 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             }
 
             Igdrasil.Context.SetBlend(_tilemap.SourceBlend, _tilemap.DestinationBlend);
-            material.ApplyBaseProperties(viewport, state.Transform);
-            material.Apply();
+            if (!material.Apply()) continue;
+            if (!material.ApplyBaseProperties(viewport, state.Transform)) continue;
 
 
             _task.Attributes.Bind();
             
             Igdrasil.Context.DrawElements(PrimitiveType.Triangles, 0, count, DrawElementsType.UnsignedInt);
+            
+            _task.Attributes.DisableAttribute(posAttr.Value);
+            _task.Attributes.DisableAttribute(uvAttr.Value);
         }
-        
-        _task.Attributes.DisableAttribute(posAttr.Value);
-        _task.Attributes.DisableAttribute(uvAttr.Value);
-
         // positions.Dispose();
         //
         // positions = _tilemap.GetTakenPositions();

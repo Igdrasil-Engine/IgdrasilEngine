@@ -6,6 +6,7 @@ using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime.Task;
+using IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
@@ -30,16 +31,40 @@ public class Collection : GameObject
     {
         foreach (var system in Systems)
         {
-            TaskManager.AddTask(() => system.OnStartScene(), true);
+            var systemStartTask = new SimpleTask(
+                () => system.OnStartScene(),
+                () => true,
+                () => false,
+                true)
+            {
+                Name = $"System.OnStartScene ({system.GetType().Name})",
+                Category = TaskCategory.General,
+                Priority = TaskPriority.High
+            };
+            TaskManager.AddTask(systemStartTask);
+            
             ExecuteForAllEntities(
-                entity => TaskManager.AddTask(() =>
+                entity =>
                 {
-                    var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
-                    if (_status.TryGetValue(tuple, out var value) && value) return;
-                    _status[tuple] = true;
-                    system.OnStart(entity);
-                    _status[tuple] = false;
-                }, true), false);
+                    var entityStartTask = new SimpleTask(
+                        () =>
+                        {
+                            var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
+                            if (_status.TryGetValue(tuple, out var value) && value) return;
+                            _status[tuple] = true;
+                            system.OnStart(entity);
+                            _status[tuple] = false;
+                        },
+                        () => true,
+                        () => false,
+                        true)
+                    {
+                        Name = $"Entity.OnStart ({entity.Name ?? "unnamed"}, {system.GetType().Name})",
+                        Category = TaskCategory.General,
+                        Priority = TaskPriority.High
+                    };
+                    TaskManager.AddTask(entityStartTask);
+                }, false);
         }
 
         foreach (var entity in Entities)
@@ -58,16 +83,40 @@ public class Collection : GameObject
     {
         foreach (var system in Systems)
         {
-            TaskManager.AddTask(() => system.OnUpdateScene(delta), true);
+            var systemUpdateTask = new SimpleTask(
+                () => system.OnUpdateScene(delta),
+                () => true,
+                () => false,
+                true)
+            {
+                Name = $"System.OnUpdateScene ({system.GetType().Name})",
+                Category = TaskCategory.General,
+                Priority = TaskPriority.Normal
+            };
+            TaskManager.AddTask(systemUpdateTask);
+            
             ExecuteForAllEntities(
-                entity => TaskManager.AddTask(() =>
+                entity =>
                 {
-                    var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
-                    if (_status.TryGetValue(tuple, out var value) && value) return;
-                    _status[tuple] = true;
-                    system.OnUpdate(entity, delta);
-                    _status[tuple] = false;
-                }, true), false);
+                    var entityUpdateTask = new SimpleTask(
+                        () =>
+                        {
+                            var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
+                            if (_status.TryGetValue(tuple, out var value) && value) return;
+                            _status[tuple] = true;
+                            system.OnUpdate(entity, delta);
+                            _status[tuple] = false;
+                        },
+                        () => true,
+                        () => false,
+                        true)
+                    {
+                        Name = $"Entity.OnUpdate ({entity.Name ?? "unnamed"}, {system.GetType().Name})",
+                        Category = TaskCategory.General,
+                        Priority = TaskPriority.Normal
+                    };
+                    TaskManager.AddTask(entityUpdateTask);
+                }, false);
         }
 
         foreach (var (_, collection) in Collections)
@@ -83,25 +132,38 @@ public class Collection : GameObject
         foreach (var system in Systems)
             if (system is Renderer renderer)
                 ExecuteForAllEntities(
-                    entity => TaskManager.AddRenderTask(() => {
-                        var transform = entity.GetComponent<Transform>();
-                        if (transform == null) return;
-                        foreach (var renderData in entity.GetComponents<RenderData>())
-                        {
-                            var entityRenderData = (entity, renderer, renderData);
-                            switch (renderData.Layer)
+                    entity =>
+                    {
+                        var renderQueueTask = new SimpleTask(
+                            () =>
                             {
-                                case RenderLayer.Transparent:
-                                    transparencyRenderOrder.Enqueue(entityRenderData, orderingFunction(transform));
-                                    break;
-                                case RenderLayer.Default:
-                                default:
-                                    defaultRenderOrder.Enqueue(entityRenderData);
-                                    break;
-                            }
-                        }
-
-                    }), true);
+                                var transform = entity.GetComponent<Transform>();
+                                if (transform == null) return;
+                                foreach (var renderData in entity.GetComponents<RenderData>())
+                                {
+                                    var entityRenderData = (entity, renderer, renderData);
+                                    switch (renderData.Layer)
+                                    {
+                                        case RenderLayer.Transparent:
+                                            transparencyRenderOrder.Enqueue(entityRenderData, orderingFunction(transform));
+                                            break;
+                                        case RenderLayer.Default:
+                                        default:
+                                            defaultRenderOrder.Enqueue(entityRenderData);
+                                            break;
+                                    }
+                                }
+                            },
+                            () => true,
+                            () => false,
+                            false)
+                        {
+                            Name = $"Collection.LoadRenderQueue ({GetType().Name})",
+                            Category = TaskCategory.Render,
+                            Priority = TaskPriority.High
+                        };
+                        TaskManager.AddTask(renderQueueTask);
+                    }, true);
         foreach (var (_, collection) in Collections)
             collection.LoadRenderQueue(orderingFunction, defaultRenderOrder, transparencyRenderOrder);
     }
@@ -110,8 +172,31 @@ public class Collection : GameObject
     {
         foreach (var system in Systems)
         {
-            ExecuteForAllEntities(entity => TaskManager.AddTask(() => system.OnEnd(entity), true), false);
-            TaskManager.AddTask(() => system.OnEndScene(),true);
+            ExecuteForAllEntities(
+                entity =>
+                {
+                    var entityEndTask = new SimpleTask(
+                        () => system.OnEnd(entity),
+                        () => true,
+                        () => false,
+                        true)
+                    {
+                        Category = TaskCategory.General,
+                        Priority = TaskPriority.High
+                    };
+                    TaskManager.AddTask(entityEndTask);
+                }, false);
+            
+            var systemEndTask = new SimpleTask(
+                () => system.OnEndScene(),
+                () => true,
+                () => false,
+                true)
+            {
+                Category = TaskCategory.General,
+                Priority = TaskPriority.High
+            };
+            TaskManager.AddTask(systemEndTask);
         }
 
         foreach (var entity in Entities)

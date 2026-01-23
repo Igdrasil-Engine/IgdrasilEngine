@@ -4,16 +4,29 @@ using IgdrasilEngine.Engine.Attributes;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Math.Noises.Perlin;
-
+/// <summary>
+/// Двумерный шум Перлина
+/// </summary>
 public class PerlinNoise2D : INoise<Vector2, float>
 {
+    /// <summary>
+    /// Сид для генерации шума
+    /// </summary>
     [SerializableField, ShowInInspector] private readonly ulong _seed;
 
+    /// <summary>
+    /// Конструктор шума Перлина с указанным сидом
+    /// </summary>
+    /// <param name="seed">Сид для генерации шума</param>
     public PerlinNoise2D(ulong seed)
     {
         _seed = seed;
     }
-
+    /// <summary>
+    /// Генерирует значение шума Перлина для заданной 2D точки
+    /// </summary>
+    /// <param name="value">2D точка для генерации шума</param>
+    /// <returns>Значение шума Перлина в заданной точке</returns>
     public float Generate(Vector2 value)
     {
         var cx = (int) value.X;
@@ -31,9 +44,10 @@ public class PerlinNoise2D : INoise<Vector2, float>
         var p1 = p10 + (p11 - p10) * Curve(fy);
         return p0 + (p1 - p0) * Curve(fx);
     }
-
-    private static float Curve(float t)
-    {
-        return t * t * (3 - 2 * t);
-    }
+    /// <summary>
+    /// Кривая сглаживания для интерполяции
+    /// </summary>
+    /// <param name="t">Параметр интерполяции</param>
+    /// <returns>Значение кривой сглаживания в точке t</returns>
+    private static float Curve(float t) => t * t * (3 - 2 * t);
 }
