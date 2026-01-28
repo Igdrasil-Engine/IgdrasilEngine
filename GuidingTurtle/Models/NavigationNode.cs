@@ -6,6 +6,10 @@
 public class NavigationNode
 {
     /// <summary>
+    /// Имя дерева контента, к которому принадлежит узел
+    /// </summary>
+    public string ContentTreeName { get; set; } = string.Empty;
+    /// <summary>
     /// Уникальный идентификатор узла
     /// </summary>
     public string Id { get; set; } = Guid.NewGuid().ToString();

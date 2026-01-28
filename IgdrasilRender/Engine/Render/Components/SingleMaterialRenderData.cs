@@ -9,12 +9,30 @@ namespace IgdrasilEngine.Engine.Render.Components;
 
 public class SingleMaterialRenderData : RenderData
 {
+    /// <summary>
+    /// Сущность, к которой прикреплен этот компонент
+    /// </summary>
     public override Entity? Entity { get; protected set; }
+    /// <summary>
+    /// Отрисовываемый объект
+    /// </summary>
     [SerializableField, ShowInInspector] public IDrawable? Drawable;
-    [SerializableField, ShowInInspector]  public Material Material { get; set; } = new("Default");
-
+    /// <summary>
+    /// Материал рендеринга
+    /// </summary>
+    [SerializableField, ShowInInspector]  public Material Material { get; set; } = new("DefaultUnlit");
+    /// <summary>
+    /// Материалы рендеринга
+    /// </summary>
     protected internal override Material?[] Materials => [Material];
+    /// <summary>
+    /// Получает отрисовываемый объект
+    /// </summary>
+    /// <returns>Отрисовываемый объект</returns>
     public override IDrawable? GetDrawable() => Drawable;
-
+    /// <summary>
+    /// Получает размер отрисовываемого объекта
+    /// </summary>
+    /// <returns>Размер отрисовываемого объекта</returns>
     public override FBox3 GetDrawableSize() => Drawable?.GetBounds() ?? default;
 }

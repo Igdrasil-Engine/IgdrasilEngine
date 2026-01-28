@@ -1,39 +1,19 @@
 namespace GuidingTurtle.Models;
 
 /// <summary>
-/// Тип проекта, определяется по структуре и расширениям файлов
+/// Тип проекта, определяется по структуре файлов
 /// </summary>
 public enum ProjectType
 {
     /// <summary>
-    /// .NET проект (Solution или csproj файл)
+    /// .NET проект (наличие Solution или csproj файла)
     /// </summary>
     DotNet,
 
     /// <summary>
-    /// Python проект (наличие .py файлов и setup.py / pyproject.toml)
+    /// Обычная директория с файлами (Python, Lua, JavaScript и любые другие)
     /// </summary>
-    Python,
-
-    /// <summary>
-    /// Lua проект (наличие .lua файлов)
-    /// </summary>
-    Lua,
-
-    /// <summary>
-    /// JavaScript/TypeScript проект (наличие package.json или .js/.ts файлов)
-    /// </summary>
-    JavaScript,
-
-    /// <summary>
-    /// Java проект (наличие .java файлов и pom.xml / build.gradle)
-    /// </summary>
-    Java,
-
-    /// <summary>
-    /// Rust проект (наличие Cargo.toml)
-    /// </summary>
-    Rust,
+    Directory,
 
     /// <summary>
     /// Неизвестный тип проекта

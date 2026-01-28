@@ -8,17 +8,35 @@ using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine;
 
+/// <summary>
+/// Компонент трансформации для 3D объектов
+/// </summary>
 [Serializable, LimitCount]
 public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
 {
+    /// <summary>
+    /// Родительский трансформ
+    /// </summary>
     private Transform? _parent;
+    /// <summary>
+    /// Локальная позиция
+    /// </summary>
     private FVector3 _position = FVector3.Zero;
+    /// <summary>
+    /// Локальный масштаб
+    /// </summary>
     private FVector3 _scale = FVector3.One;
-    
+    /// <summary>
+    /// Локальное вращение
+    /// </summary>
     private FQuaternion _rotation = FQuaternion.Identity;
-    
+    /// <summary>
+    /// Дочерние трансформы
+    /// </summary>
     private readonly List<Transform> _children = [];
-    
+    /// <summary>
+    /// Родительский трансформ
+    /// </summary>
     [SerializableField, ShowInInspector] public Transform? Parent
     {
         get => _parent;
@@ -39,8 +57,14 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             }
         }
     }
+    /// <summary>
+    /// Сущность, к которой прикреплен этот компонент
+    /// </summary>
     [SerializableField, ShowInInspector] public override Entity? Entity { get; protected set; }
 
+    /// <summary>
+    /// Позиция трансформа
+    /// </summary>
     [SerializableField, ShowInInspector] public FVector3 Position
     {
         get => _position;
@@ -50,6 +74,9 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             OnChangeInvoker();
         }
     }
+    /// <summary>
+    /// Масштаб трансформа
+    /// </summary>
     [SerializableField, ShowInInspector] public FVector3 Scale
     {
         get => _scale;
@@ -59,6 +86,9 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             OnChangeInvoker();
         }
     }
+    /// <summary>
+    /// Вращение трансформа
+    /// </summary>
     [SerializableField, ShowInInspector] public FQuaternion Rotation
     {
         get => _rotation;
@@ -69,8 +99,13 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             OnChangeInvoker();
         }
     }
-
+    /// <summary>
+    /// Граничная коробка трансформа в локальных координатах
+    /// </summary>
     private FBox3 _boundaryBox = new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
+    /// <summary>
+    /// Граничная коробка трансформа в локальных координатах
+    /// </summary>
     [SerializableField, ShowInInspector] public FBox3 BoundaryBox
     {
         get => _boundaryBox;
@@ -80,7 +115,9 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             OnChangeInvoker();
         }
     }
-
+    /// <summary>
+    /// Ограничивающая коробка трансформа в глобальных координатах
+    /// </summary>
     public override FBox3 AABB
     {
         get
@@ -123,19 +160,26 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
             // Do on demand
         }
     }
-
+    /// <summary>
+    /// Конструктор трансформа
+    /// </summary>
     private Transform() { }
-
-    public Transform(Transform? parent = null)
-    {
-        Parent = parent;
-    }
-
+    /// <summary>
+    /// Конструктор трансформа
+    /// </summary>
+    /// <param name="parent">Родительский трансформ</param>
+    public Transform(Transform? parent = null) => Parent = parent;
+    /// <summary>
+    /// Количество дочерних трансформов
+    /// </summary>
+    /// <returns>Количество дочерних трансформов</returns>
     public int GetChildCount() => _children.Count;
-    public Transform GetChild(int index)
-    {
-        return _children[index];
-    }
+    /// <summary>
+    /// Получает дочерний трансформ по индексу
+    /// </summary>
+    /// <param name="index">Индекс дочернего трансформа</param>
+    /// <returns>Дочерний трансформ</returns>
+    public Transform GetChild(int index) => _children[index];
 
     // [ShowInInspector(false)] public FVector3 GlobalPosition
     // {
@@ -162,6 +206,10 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
     //     }
     // }
 
+    /// <summary>
+    /// Применяет трансформацию к матрице
+    /// </summary>
+    /// <param name="transform">Матрица трансформации</param>
     public void Apply(ref FMatrix4x4 transform)
     { 
         _parent?.Apply(ref transform);
@@ -169,15 +217,19 @@ public class Transform : RectBVH3DTransform<Transform>, ITransformable3D
         FMatrix4x4.Rotate(ref transform, Rotation);
         FMatrix4x4.Scale(ref transform, Scale);
     }
-
+    /// <summary>
+    /// Преобразует трансформ в матрицу
+    /// </summary>
+    /// <returns>Матрица трансформации</returns>
     public FMatrix4x4 ToMatrix()
     {
         var matrix = FMatrix4x4.Identity;
         Apply(ref matrix);
         return matrix;
     }
-    
-
+    /// <summary>
+    /// Вызывает событие изменения трансформа
+    /// </summary>
     private void OnChangeInvoker()
     {
         Location?.Relocate();

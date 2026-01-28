@@ -8,9 +8,14 @@ namespace GuidingTurtle.Models.Code;
 public class CodeItem
 {
     /// <summary>
+    /// Стабильный идентификатор элемента (детерминированный GUID)
+    /// </summary>
+    public required Guid Id { get; set; }
+    /// <summary>
     /// Имя элемента кода
     /// </summary>
     public required string Name { get; set; }
+    
     /// <summary>
     /// Тип элемента (класс, метод, свойство и т.д.)
     /// </summary>

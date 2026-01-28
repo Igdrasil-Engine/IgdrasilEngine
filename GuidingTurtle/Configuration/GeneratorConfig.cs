@@ -41,6 +41,11 @@ public class GeneratorConfig
     public bool IncludePrivateDocs { get; set; } = false;
 
     /// <summary>
+    /// Включить режим отладки генератора.
+    /// </summary>
+    public bool Debug { get; set; } = false;
+
+    /// <summary>
     /// Название корневой страницы директории.
     /// </summary>
     public string[] IndexPageNames { get; set; } = ["index.md"];

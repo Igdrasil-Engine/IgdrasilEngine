@@ -91,7 +91,7 @@ public class DotNetProjectLoader : IProjectLoader
         var sourceFiles = new List<string>();
 
         // Ищем все .cs файлы только в директории этого проекта (исключая bin и obj)
-        sourceFiles.AddRange(Directory.GetFiles(projectDir, "*.cs", SearchOption.AllDirectories)
+        sourceFiles.AddRange(Directory.GetFiles(projectDir, "*", SearchOption.AllDirectories)
             .Where(f => !f.Contains(Path.Combine("bin", "")) && !f.Contains(Path.Combine("obj", ""))));
 
         // Load project metadata from .csproj

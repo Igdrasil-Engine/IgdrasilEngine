@@ -6,9 +6,23 @@ using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.Utils;
 
+/// <summary>
+/// Генератор атласов текстур
+/// </summary>
 public static class AtlasGenerator
 {
+    /// <summary>
+    /// Логгер для вывода информации о процессе генерации атласа
+    /// </summary>
     public static ILogger? Logger = Igdrasil.Logger;
+    /// <summary>
+    /// Генерирует атлас из переданных изображений
+    /// </summary>
+    /// <param name="images">Список изображений для генерации атласа.</param>
+    /// <param name="remappers">Список ремапперов для каждого изображения в атласе.</param>
+    /// <param name="margin">Отступ между изображениями в атласе.</param>
+    /// <returns>Сгенерированный атлас в виде RawImage.</returns>
+    /// <exception cref="ArgumentException">Выбрасывается, если список изображений пуст.</exception>
     public static RawImage GenerateAtlas(IReadOnlyList<RawImage> images, out IReadOnlyList<Remapper> remappers, int margin = 0)
     {
         if (images.Count == 0)
@@ -158,21 +172,37 @@ public static class AtlasGenerator
         return new RawImage((uint)size.X, (uint)size.Y, data);
     }
 
+    /// <summary>
+    /// Ремаппер координат текстуры в атласе
+    /// </summary>
     public class Remapper
     {
+        /// <summary>
+        /// Глобальное пространство UV в атласе
+        /// </summary>
         private readonly FBox2 _globalSpace;
 
+        /// <summary>
+        /// Инициализирует новый экземпляр <see cref="Remapper"/>
+        /// </summary>
+        /// <param name="globalSpace">Глобальное пространство UV в атласе.</param>
         protected internal Remapper(FBox2 globalSpace)
         {
             _globalSpace = globalSpace;
         }
-
+        /// <summary>
+        /// Преобразует локальные UV координаты в глобальные UV координаты атласа
+        /// </summary>
+        /// <param name="uv">Локальные UV координаты.</param>
+        /// <returns>Глобальные UV координаты в атласе.</returns>
         public FVector2 Remap(FVector2 uv) =>
             new(
                 MathUtils.Lerp(_globalSpace.Min.X, _globalSpace.Max.X, uv.X),
                 MathUtils.Lerp(_globalSpace.Min.Y, _globalSpace.Max.Y, uv.Y)
             );
-        
+        /// <summary>
+        /// Глобальное пространство UV в атласе
+        /// </summary>
         public FBox2 UV => _globalSpace;
     }
 }

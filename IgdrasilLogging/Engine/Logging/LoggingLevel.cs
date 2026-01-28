@@ -1,5 +1,7 @@
 ﻿namespace IgdrasilLogging.Engine.Logging;
-
+/// <summary>
+/// Уровни логирования
+/// </summary>
 [Flags]
 public enum LoggingLevel
 {

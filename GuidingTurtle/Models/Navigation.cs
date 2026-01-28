@@ -14,4 +14,9 @@ public class Navigation
         Type = NavigationNodeType.Root,
         Children = []
     };
+
+    /// <summary>
+    /// Идентификатор текущей страницы
+    /// </summary>
+    public string CurrentPageId { get; set; } = string.Empty; // TODO: Fix this
 }

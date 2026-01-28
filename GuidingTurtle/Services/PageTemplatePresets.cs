@@ -21,7 +21,7 @@ public static partial class PageTemplatePresets
         var configClone = new ApiDocConfig
         {
             Layout = config.Layout,
-            Title = title ?? config.Title,
+            Title = Escapers.EscapeMarkdown(title ?? config.Title),
             Description = config.Description
         };
         var metadata = YamlHelper.SerializeToString(configClone);
@@ -35,7 +35,7 @@ public static partial class PageTemplatePresets
         var configClone = new
         {
             Layout = layout,
-            Title = title ?? ""
+            Title = Escapers.EscapeMarkdown(title ?? "")
         };
         var metadata = YamlHelper.SerializeToString(configClone);
         return $"---\n{metadata}---\n{content}";
@@ -51,7 +51,7 @@ public static partial class PageTemplatePresets
     ) {
         var metadata = new ProjectPageMetadata
         {
-            Title = title ?? "Unnamed Project",
+            Title = Escapers.EscapeMarkdown(title ?? "Unnamed Project"),
             DocsLink = $"{navigationConfig.BaseUrl}/{baseUrl}/{linkerConfig.DocsPath}/",
             ApiLink = $"{navigationConfig.BaseUrl}/{baseUrl}/{linkerConfig.ApiPath}/",
             DocsPath = linkerConfig.DocsPath,

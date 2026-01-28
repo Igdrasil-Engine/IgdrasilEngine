@@ -138,7 +138,7 @@ public class SearchIndexBuilder
         entries.Add(new SearchEntry
         {
             Title = itemName,
-            Url = $"/api/{SanitizeNamespace(namespaceName)}/{SanitizeItemName(itemName)}.html",
+            Url = $"{BaseUrl}/api/{SanitizeNamespace(namespaceName)}/{SanitizeItemName(itemName)}.html",
             Type = "api",
             Project = namespaceName,
             Content = contentPreview,
@@ -172,7 +172,7 @@ public class SearchIndexBuilder
         entries.Add(new SearchEntry
         {
             Title = $"{itemName}.{memberName}",
-            Url = $"/api/{SanitizeNamespace(namespaceName)}/{SanitizeItemName(itemName)}.html#{SanitizeItemName(memberName)}",
+            Url = $"{BaseUrl}/api/{SanitizeNamespace(namespaceName)}/{SanitizeItemName(itemName)}.html#{SanitizeItemName(memberName)}",
             Type = "api-member",
             Project = namespaceName,
             Content = contentPreview,

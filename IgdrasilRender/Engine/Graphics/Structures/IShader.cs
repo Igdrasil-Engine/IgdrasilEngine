@@ -54,34 +54,152 @@ public record UniformInfo(string Name, GLEnum Type, int Size)
     public bool IsSampler => Type is GLEnum.Sampler2D or GLEnum.SamplerCube or GLEnum.Sampler3D;
 }
 
+/// <summary>
+/// Интерфейс шейдера.
+/// </summary>
 public interface IShader : IDisposable, IPointable<uint>
 {
+    /// <summary>
+    /// Применить шейдер для рендеринга. 
+    /// </summary>
     public void Apply();
+    /// <summary>
+    /// Экспортировать шейдер в компилированную программу.
+    /// </summary>
+    /// <returns>Компилированная программа шейдера</returns>
     public CompiledShaderProgram Export();
+    /// <summary>
+    /// Получить локацию атрибута по имени.
+    /// </summary>
+    /// <param name="name">Имя атрибута</param>
+    /// <returns>Локация атрибута</returns>
     public uint GetAttributeLocation(string name);
     
     /// <summary>
     /// Получить информацию обо всех активных uniforms в шейдере.
     /// </summary>
     public IReadOnlyDictionary<string, UniformInfo> GetUniformsInfo();
-    
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="val">Значение uniform переменной</param>
     public void SetUniform(string name, uint val);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="val">Значение uniform переменной</param>
     public void SetUniform(string name, int val);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="val">Значение uniform переменной</param>
     public void SetUniform(string name, float val);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="val">Значение uniform переменной</param>
     public void SetUniform(string name, double val);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="vec">Значение uniform переменной</param>
     public void SetUniform(string name, FVector2 vec);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="vec">Значение uniform переменной</param>
     public void SetUniform(string name, IVector2 vec);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="vec">Значение uniform переменной</param>
     public void SetUniform(string name, FVector3 vec);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="vec">Значение uniform переменной</param>
     public void SetUniform(string name, IVector3 vec);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="vec">Значение uniform переменной</param>
     public void SetUniform(string name, FVector4 vec);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="vec">Значение uniform переменной</param>
     public void SetUniform(string name, IVector4 vec);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="mtx">Значение uniform переменной</param>
+    /// <param name="transpose">Транспонировать матрицу при установке</param>
     public void SetUniform(string name, FMatrix2x2 mtx, bool transpose);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="mtx">Значение uniform переменной</param>
+    /// <param name="transpose">Транспонировать матрицу при установке</param>
     public void SetUniform(string name, FMatrix2x3 mtx, bool transpose);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="mtx">Значение uniform переменной</param>
+    /// <param name="transpose">Транспонировать матрицу при установке</param>
     public void SetUniform(string name, FMatrix2x4 mtx, bool transpose);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="mtx">Значение uniform переменной</param>
+    /// <param name="transpose">Транспонировать матрицу при установке</param>
     public void SetUniform(string name, FMatrix3x2 mtx, bool transpose);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="mtx">Значение uniform переменной</param>
+    /// <param name="transpose">Транспонировать матрицу при установке</param>
     public void SetUniform(string name, FMatrix3x3 mtx, bool transpose);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="mtx">Значение uniform переменной</param>
+    /// <param name="transpose">Транспонировать матрицу при установке</param>
     public void SetUniform(string name, FMatrix3x4 mtx, bool transpose);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="mtx">Значение uniform переменной</param>
+    /// <param name="transpose">Транспонировать матрицу при установке</param>
     public void SetUniform(string name, FMatrix4x2 mtx, bool transpose);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="mtx">Значение uniform переменной</param>
+    /// <param name="transpose">Транспонировать матрицу при установке</param>
     public void SetUniform(string name, FMatrix4x3 mtx, bool transpose);
+    /// <summary>
+    /// Установить значение uniform переменной по имени.
+    /// </summary>
+    /// <param name="name">Имя uniform переменной</param>
+    /// <param name="mtx">Значение uniform переменной</param>
+    /// <param name="transpose">Транспонировать матрицу при установке</param>
     public void SetUniform(string name, FMatrix4x4 mtx, bool transpose);
 }

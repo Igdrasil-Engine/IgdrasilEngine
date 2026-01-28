@@ -2,9 +2,16 @@
 using IgdrasilEngine.Engine.Math.Matrices;
 
 namespace IgdrasilEngine.Engine.Graphics.Projections;
-
+/// <summary>
+/// Проекция бесконечной перспективы
+/// </summary>
 public class InfinitePerspectiveProjection : ICameraProjection
 {
+    /// <summary>
+    /// Вычисляет матрицу проекции камеры на основе заданной ограничивающей коробки
+    /// </summary>
+    /// <param name="box">Ограничивающая коробка</param>
+    /// <returns>Матрица проекции камеры</returns>
     public FMatrix4x4 ComputeTransform(FBox3 box)
     {
         var n2 = -2f * box.Min.Z;

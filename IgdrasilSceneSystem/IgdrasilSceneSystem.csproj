@@ -9,10 +9,17 @@
         <LangVersion>latest</LangVersion>
         <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
         <ProduceReferenceAssemblyInOutDir>true</ProduceReferenceAssemblyInOutDir>
+        <Description>
+            Igdrasil Scene System - Система управления сценами и их содержимым для Igdrasil Engine.
+        </Description>
     </PropertyGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
+      <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj">
+        <Private>false</Private>
+      </ProjectReference>
     </ItemGroup>
 
     <ItemGroup>

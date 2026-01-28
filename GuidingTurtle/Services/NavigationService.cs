@@ -34,7 +34,7 @@ public class NavigationService(ILogger logger, LinkerConfig linkerConfig, Genera
         logger.Info("Building navigation tree from linked documentation");
         var navigation = new NavigationNode
         {
-            Title = projectName,
+            Title = Escapers.EscapeMarkdown(projectName),
             Type = NavigationNodeType.Project,
             Icon = "📁",
             Href = $"{navigationConfig.BaseUrl}/{projectName}/"
@@ -100,10 +100,10 @@ public class NavigationService(ILogger logger, LinkerConfig linkerConfig, Genera
 
     private NavigationNode BuildNamespaceNode(string namespaceName, ContentTree namespaceTree, string projectPath)
     {
-        var path = $"{projectPath}/{SanitizeNamespace(namespaceName)}";
+        var path = $"{projectPath}/{Escapers.SanitizePath(namespaceName)}";
         var node = new NavigationNode
         {
-            Title = namespaceName,
+            Title = Escapers.EscapeMarkdown(namespaceName),
             Type = NavigationNodeType.Api,
             Href = $"{path}/"
         };
@@ -140,7 +140,8 @@ public class NavigationService(ILogger logger, LinkerConfig linkerConfig, Genera
                 continue;
             }
             var namespaceNode = BuildDocsNode(docName, docTree, rootPath);
-            docsNode.Children.Add(namespaceNode);
+            if (namespaceNode != null)
+                docsNode.Children.Add(namespaceNode);
         }
 
         if (docsNode.Children.Count > 0 || hasIndexPage)
@@ -159,51 +160,40 @@ public class NavigationService(ILogger logger, LinkerConfig linkerConfig, Genera
     /// <param name="docTree">Дерево с насодительными документами</param>
     /// <param name="projectPath">Базовый путь для построения ссылок</param>
     /// <returns>Остроенный узел навигации</returns>
-    private NavigationNode BuildDocsNode(string docName, ContentTree docTree, string projectPath)
+    private NavigationNode? BuildDocsNode(string docName, ContentTree docTree, string projectPath)
     {
-        var path = $"{projectPath}/{SanitizeNamespace(docName)}";
+        var path = $"{projectPath}/{Escapers.SanitizePath(docName)}";
+        if (docTree.Content == null && docTree.Children.Count == 0)
+        {
+            logger.Warning($"Document '{docName}' has no content and no children, skipping");
+            return null;
+        }
         var docContent = docTree.Content ?? string.Empty;
         var properties = YamlHelper.ExtractAndLoadFromText(ref docContent, false);
         var node = new NavigationNode
         {
-            Title = properties["title"] as string ?? docName,
+            Title = Escapers.EscapeMarkdown(properties.TryGetValue("title", out var titleObj) 
+                && titleObj is string titleStr 
+                && !string.IsNullOrWhiteSpace(titleStr)
+                ? titleStr
+                : docName),
             Type = docTree.Children.Count == 0 ? NavigationNodeType.Page : NavigationNodeType.Section,
             Href = $"{path}/"
         };
 
         // Добавляем элементы в namespace
         foreach (var (itemName, itemTree) in TreeChildOrdering(docTree))
-            node.Children.Add(BuildDocsNode(itemName, itemTree, path));
+        {
+            var childNode = BuildDocsNode(itemName, itemTree, path);
+            if (childNode != null)
+                node.Children.Add(childNode);
+        }
         return node;
     }
 
     private static IOrderedEnumerable<KeyValuePair<string, ContentTree>> TreeChildOrdering(
         ContentTree docTree
     ) => docTree.Children.OrderBy(x => x.Value.Order);
-
-    /// <summary>
-    /// Оставляет namespace для безопасного обработки одиночных событий
-    /// </summary>
-    /// <param name="ns">Namespace для очистки</param>
-    /// <returns>Очистенные namespace</returns>
-    private string SanitizeNamespace(string ns)
-    {
-        return ns.Replace('.', '-').ToLower();
-    }
-
-    /// <summary>
-    /// Очищает имя элемента для безопасности
-    /// </summary>
-    /// <param name="name">Неочистенное имя</param>
-    /// <returns>Очищенное имя</returns>
-    private static string SanitizeItemName(string name)
-    {
-        return name.Replace('<', '_')
-                   .Replace('>', '_')
-                   .Replace('.', '_')
-                   .Replace(' ', '-')
-                   .ToLower();
-    }
 
     /// <summary>
     /// Посчитывает общее количество элементов в дереве навигации

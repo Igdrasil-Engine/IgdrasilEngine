@@ -483,4 +483,11 @@ await File.WriteAllBytesAsync("player.json", data);
 
 ---
 
-© 2026 Igdrasil Project. Все права защищены.
+**Проект:** Igdrasil Engine  
+**Автор:** Alexander Izmailov  
+**Собственность:** Igdrasil Project  
+**Версия:** 1.0  
+**Лицензия:** [Proprietary License](license)
+
+© 2026 Alexander Izmailov. Все права защищены.  
+Этот программный продукт является собственностью студии Igdrasil Project.

@@ -6,23 +6,41 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
-using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
 
-#pragma warning disable CS8618
+#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
+/// <summary>
+/// 2D спрайт для рендеринга текстурированных прямоугольников
+/// </summary>
 public class Sprite : GameObject, IDrawable, ITransformable3D
 {
+    /// <summary>
+    /// UV координаты спрайта
+    /// </summary>
     private FBox2 _uv = new(0, 0, 1, 1);
+    /// <summary>
+    /// Масштаб спрайта
+    /// </summary>
     public FVector3 Scale { get; set; } = FVector3.One;
+    /// <summary>
+    /// Позиция спрайта
+    /// </summary>
     public FVector3 Position { get; set; }
+    /// <summary>
+    /// Вращение спрайта
+    /// </summary>
     public FQuaternion Rotation { get; set; } = FQuaternion.Identity;
-    public FVector3 Center { get; set; }
 
-
+    /// <summary>
+    /// Имя текстуры спрайта
+    /// </summary>
     [SerializableField, ShowInInspector] public string? TextureName;
+    /// <summary>
+    /// UV координаты спрайта
+    /// </summary>
     [SerializableField, ShowInInspector] public FBox2 UV
     {
         get => _uv;
@@ -36,10 +54,21 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
         }
     }
     
+    /// <summary>
+    /// Цвет исходного материала
+    /// </summary>
     [SerializableField, ShowInInspector] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
+    /// <summary>
+    /// Цвет целевого материала
+    /// </summary>
     [SerializableField, ShowInInspector] public BlendingFactor DestinationBlend = BlendingFactor.OneMinusSrcAlpha;
-
+    /// <summary>
+    /// Задача загрузки спрайта
+    /// </summary>
     private SpriteLoadingTask _task;
+    /// <summary>
+    /// Создает задачу загрузки спрайта
+    /// </summary>
     public void Create()
     {
         _task = new SpriteLoadingTask
@@ -48,7 +77,12 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
         };
         Igdrasil.AddLoadingTask(_task);
     }
-
+    /// <summary>
+    /// Рисует спрайт
+    /// </summary>
+    /// <param name="viewport">Видовой порт для рендеринга</param>
+    /// <param name="state">Состояние рендеринга</param>
+    /// <exception cref="RenderContextException">Если контекст рендеринга не инициализирован</exception>
     public void Draw(Viewport viewport, RenderState state)
     {
         if (_task is not { Loaded: true }) return;
@@ -86,23 +120,45 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
         _task.Attributes.DisableAttribute(posAttr.Value);
         _task.Attributes.DisableAttribute(uvAttr.Value);
     }
-
+    /// <summary>
+    /// Освобождает ресурсы задачи загрузки спрайта
+    /// </summary>
     public void Dispose()
     {
         if (_task == null) return;
         _task.Unload();
         Igdrasil.RemoveLoadingTask(_task);
     }
-
+    /// <summary>
+    /// Получает габариты спрайта
+    /// </summary>
+    /// <returns>Габариты спрайта</returns>
     public FBox3 GetBounds() => new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
-
+    /// <summary>
+    /// Задача загрузки спрайта
+    /// </summary>
     private class SpriteLoadingTask : GraphicsLoadingTask
     {
+        /// <summary>
+        /// Вершины спрайта
+        /// </summary>
         public IVertexBuffer<float> Vertices;
+        /// <summary>
+        /// Треугольники спрайта
+        /// </summary>
         public IVertexBuffer<uint> Triangles;
+        /// <summary>
+        /// Атрибуты вершины спрайта
+        /// </summary>
         public IVertexAttributes Attributes;
+        /// <summary>
+        /// UV координаты спрайта
+        /// </summary>
         public FBox2 UV;
 
+        /// <summary>
+        /// Загружает ресурсы задачи
+        /// </summary>
         protected override void OnLoad()
         {
             if (Igdrasil.Context == null) return;
@@ -122,7 +178,9 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
                 1, 2, 3    // second triangle
             ], BufferUsageARB.StaticDraw);
         }
-
+        /// <summary>
+        /// Освобождает ресурсы задачи
+        /// </summary>
         protected override void OnUnload()
         {
             if (Igdrasil.Context == null) return;
@@ -130,7 +188,10 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
             Triangles.Dispose();
             Attributes.Dispose();
         }
-
+        /// <summary>
+        /// Возвращает строковое представление задачи
+        /// </summary>
+        /// <returns>Строковое представление задачи</returns>
         public override string ToString() => "SpriteLoadingTask";
     }
 }

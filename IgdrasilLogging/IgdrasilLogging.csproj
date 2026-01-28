@@ -4,6 +4,10 @@
         <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <Version>0.9.0</Version>
+        <Description>
+            Igdrasil Logging - Лёгкая и настраиваемая система логирования для Igdrasil Engine.
+        </Description>
     </PropertyGroup>
 
     <ItemGroup>

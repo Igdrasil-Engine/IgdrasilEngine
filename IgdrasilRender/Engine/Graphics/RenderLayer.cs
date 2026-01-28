@@ -1,5 +1,8 @@
 ﻿namespace IgdrasilEngine.Engine.Graphics;
 
+/// <summary>
+/// Слои рендеринга для объектов сцены
+/// </summary>
 [Flags]
 public enum RenderLayer
 {

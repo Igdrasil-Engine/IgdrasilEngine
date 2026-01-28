@@ -6,21 +6,46 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Utils.BVH.Rect;
 
+/// <summary>
+/// 2D Bounding Volume Hierarchy (BVH) структура для эффективного пространственного поиска и организации прямоугольных объектов.
+/// Использует двоичное дерево для организации объектов и поддерживает потокобезопасные операции добавления, удаления и запросов.
+/// </summary>
+/// <typeparam name="T">Тип хранимых объектов, должен наследоваться от <see cref="RectBVH2DTransform{T}"/></typeparam>
 public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T>
 {
+    /// <summary>
+    /// Стек узлов для оптимизации обхода дерева. Используется в некоторых алгоритмах для избежания рекурсии.
+    /// </summary>
     private readonly Stack<Node> _stack = new();
+    
+    /// <summary>
+    /// Корневой узел BVH дерева. Это ветвь (Branch), которая содержит все остальные узлы.
+    /// </summary>
     private readonly Branch _root;
 
+    /// <summary>
+    /// Инициализирует новый экземпляр BVH структуры с пустым корневым узлом.
+    /// </summary>
     public RectBVH2D()
     {
         _root = new Branch(null, null!);
         _root.Root = _root;
     }
 
+    /// <summary>
+    /// Получает глубину BVH дерева (количество уровней от корня до самого глубокого листа).
+    /// </summary>
+    /// <returns>Глубина дерева. Пустое дерево имеет глубину 1.</returns>
     public uint Depth()
     {
         return _root.Depth();
     }
+    
+    /// <summary>
+    /// Добавляет новый объект в BVH структуру. Объект будет вставлен в соответствующее место в дереве на основе его AABB.
+    /// Операция потокобезопасна.
+    /// </summary>
+    /// <param name="value">Объект для добавления</param>
     public void Add(T value)
     {
         lock (_root)
@@ -33,6 +58,11 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
 
+    /// <summary>
+    /// Оптимизированное добавление объекта в BVH структуру. Этот метод может перестроить часть дерева для лучшей балансировки.
+    /// Использует балансировку для поддержания производительности структуры. Операция потокобезопасна.
+    /// </summary>
+    /// <param name="value">Объект для добавления</param>
     public void OptimizedAdd(T value)
     {
         lock (_root)
@@ -45,6 +75,10 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
     
+    /// <summary>
+    /// Удаляет объект из BVH структуры. Операция потокобезопасна.
+    /// </summary>
+    /// <param name="value">Объект для удаления</param>
     public void Remove(T value)
     {
         lock (_root)
@@ -57,6 +91,10 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
 
+    /// <summary>
+    /// Полностью очищает BVH структуру, удаляя все объекты.
+    /// Операция потокобезопасна.
+    /// </summary>
     public void Clear()
     {
         lock (_root)
@@ -71,6 +109,13 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
 
+    /// <summary>
+    /// Находит все объекты в пределах заданного радиуса от позиции и добавляет их в список результатов.
+    /// Операция потокобезопасна.
+    /// </summary>
+    /// <param name="position">2D позиция для поиска</param>
+    /// <param name="radius">Радиус поиска</param>
+    /// <param name="result">Список для добавления найденных объектов</param>
     public void FindNearest(FVector2 position, float radius, List<T> result)
     {
         lock (_root)
@@ -83,6 +128,12 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
 
+    /// <summary>
+    /// Выполняет трассировку 2D луча через BVH структуру и находит все объекты, которые пересекает луч.
+    /// Операция потокобезопасна.
+    /// </summary>
+    /// <param name="ray">2D луч для трассировки</param>
+    /// <param name="result">Список для добавления найденных объектов</param>
     public void Raycast(FRay2 ray, List<T> result)
     {
         lock (_root)
@@ -95,6 +146,12 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
 
+    /// <summary>
+    /// Выполняет трассировку 2D линии через BVH структуру и находит все объекты, которые пересекает линия.
+    /// Операция потокобезопасна.
+    /// </summary>
+    /// <param name="line">2D линия для трассировки</param>
+    /// <param name="result">Список для добавления найденных объектов</param>
     public void Linecast(FLine2 line, List<T> result)
     {
         lock (_root)
@@ -107,6 +164,13 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
     
+    /// <summary>
+    /// Находит все объекты в пределах заданного радиуса от позиции и возвращает новый список результатов.
+    /// Операция потокобезопасна.
+    /// </summary>
+    /// <param name="position">2D позиция для поиска</param>
+    /// <param name="radius">Радиус поиска</param>
+    /// <returns>Новый список найденных объектов</returns>
     public List<T> FindNearest(FVector2 position, float radius)
     {
         var result = new List<T>();
@@ -115,6 +179,12 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
     }
     
 
+    /// <summary>
+    /// Отрисовывает структуру BVH дерева в виде прямоугольников в буферы вершин и треугольников.
+    /// Каждый узел дерева отображается как 2D прямоугольник. Операция потокобезопасна.
+    /// </summary>
+    /// <param name="vertices">Буфер вершин для сохранения координат вершин</param>
+    /// <param name="triangles">Буфер индексов для сохранения треугольников</param>
     public void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
     {
         lock (_root)
@@ -126,6 +196,13 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             Monitor.Exit(_root);
         }
     }
+    
+    /// <summary>
+    /// Находит все объекты, которые пересекаются с заданным 2D прямоугольником (AABB), и добавляет их в список результатов.
+    /// Операция потокобезопасна.
+    /// </summary>
+    /// <param name="aabb">2D прямоугольник для проверки столкновения</param>
+    /// <param name="result">Список для добавления найденных объектов</param>
     public void Collisions(FBox2 aabb, List<T> result)
     {
         lock (_root)
@@ -137,6 +214,13 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             Monitor.Exit(_root);
         }
     }
+    
+    /// <summary>
+    /// Находит все объекты, которые пересекаются с заданным 2D прямоугольником (AABB), и возвращает новый список результатов.
+    /// Операция потокобезопасна.
+    /// </summary>
+    /// <param name="aabb">2D прямоугольник для проверки столкновения</param>
+    /// <returns>Новый список найденных объектов</returns>
     public List<T> Collisions(FBox2 aabb)
     {
         var result = new List<T>();
@@ -144,15 +228,40 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         return result;
     }
 
+    /// <summary>
+    /// Получает граничный прямоугольник (AABB), который охватывает все объекты в BVH структуре.
+    /// </summary>
+    /// <returns>2D прямоугольник, охватывающий всё содержимое BVH</returns>
     public FBox2 GetBoundaryBox() => _root.AABB;
 
 
+    /// <summary>
+    /// Абстрактный базовый класс для узлов BVH дерева. Представляет узел в иерархии.
+    /// Может быть либо внутренней ветвью (Branch), либо листом (Leaf).
+    /// </summary>
     public abstract class Node
     {
+        /// <summary>
+        /// Ссылка на корневой узел дерева. Используется для потокобезопасных операций и синхронизации.
+        /// </summary>
         protected internal Branch Root;
+        
+        /// <summary>
+        /// Ссылка на родительский узел. Null для корневого узла.
+        /// </summary>
         protected internal Branch? Parent;
+        
+        /// <summary>
+        /// Ограничивающий прямоугольник (AABB) этого узла. Охватывает все объекты в этом поддереве.
+        /// </summary>
         protected internal FBox2 AABB;
 
+        /// <summary>
+        /// Инициализирует узел с заданными параметрами.
+        /// </summary>
+        /// <param name="aabb">Ограничивающий прямоугольник узла</param>
+        /// <param name="parent">Родительский узел</param>
+        /// <param name="root">Корневой узел дерева</param>
         protected Node(FBox2 aabb, Branch? parent, Branch root)
         {
             AABB = aabb;
@@ -160,19 +269,89 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             Root = root;
         }
 
+        /// <summary>
+        /// Получает глубину поддерева, rooted в этом узле.
+        /// </summary>
+        /// <returns>Глубина поддерева (листовой узел имеет глубину 1)</returns>
         public abstract uint Depth();
         
+        /// <summary>
+        /// Добавляет объект в поддерево с рекурсией.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
         public abstract void Add(T value);
+        
+        /// <summary>
+        /// Добавляет объект в поддерево с использованием стека (итеративно).
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
+        /// <param name="stack">Стек узлов для итеративного обхода</param>
         public abstract void Add(T value, Stack<Node> stack);
+        
+        /// <summary>
+        /// Оптимизированное добавление объекта с балансировкой дерева.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
         public abstract void OptimizedAdd(T value);
+        
+        /// <summary>
+        /// Оптимизированное добавление объекта с использованием стека.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
+        /// <param name="stack">Стек узлов для итеративного обхода</param>
         public abstract void OptimizedAdd(T value, Stack<Node> stack);
+        
+        /// <summary>
+        /// Удаляет объект из поддерева с рекурсией.
+        /// </summary>
+        /// <param name="value">Объект для удаления</param>
         public abstract void Remove(T value);
+        
+        /// <summary>
+        /// Удаляет объект из поддерева с использованием стека.
+        /// </summary>
+        /// <param name="value">Объект для удаления</param>
+        /// <param name="stack">Стек узлов для итеративного обхода</param>
         public abstract void Remove(T value, Stack<Node> stack);
+        
+        /// <summary>
+        /// Рекурсивный поиск объектов в пределах радиуса от позиции (прямое направление - от корня к листьям).
+        /// </summary>
+        /// <param name="position">2D позиция поиска</param>
+        /// <param name="radius">Радиус поиска</param>
+        /// <param name="result">Список результатов</param>
         public abstract void FindNearestFwd(FVector2 position, float radius, List<T> result);
+        
+        /// <summary>
+        /// Итеративный поиск объектов в пределах радиуса от позиции (прямое направление).
+        /// </summary>
+        /// <param name="position">2D позиция поиска</param>
+        /// <param name="radius">Радиус поиска</param>
+        /// <param name="result">Список результатов</param>
+        /// <param name="stack">Стек узлов для итеративного обхода</param>
         public abstract void FindNearestFwd(FVector2 position, float radius, List<T> result, Stack<Node> stack);
+        
+        /// <summary>
+        /// Трассировка луча через поддерево (прямое направление).
+        /// </summary>
+        /// <param name="ray">2D луч для трассировки</param>
+        /// <param name="result">Список результатов</param>
         public abstract void Raycast(FRay2 ray, List<T> result);
+        
+        /// <summary>
+        /// Отрисовка узла и всего его поддерева.
+        /// </summary>
+        /// <param name="vertices">Буфер вершин</param>
+        /// <param name="triangles">Буфер индексов</param>
         public abstract void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles);
         
+        /// <summary>
+        /// Поиск объектов в обратном направлении (от листа к корню) в пределах радиуса.
+        /// Используется для поиска соседей объекта, начиная от его листа.
+        /// </summary>
+        /// <param name="position">2D позиция поиска</param>
+        /// <param name="radius">Радиус поиска</param>
+        /// <param name="result">Список результатов</param>
         public void FindNearestBwd(FVector2 position, float radius, List<T> result)
         {
             lock (Root)
@@ -190,8 +369,18 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             }
         }
 
+        /// <summary>
+        /// Проверяет столкновения с AABB прямоугольником (прямое направление).
+        /// </summary>
+        /// <param name="aabb">2D прямоугольник для проверки столкновения</param>
+        /// <param name="result">Список результатов</param>
         public abstract void CollisionsFwd(FBox2 aabb, List<T> result);
 
+        /// <summary>
+        /// Проверяет столкновения в обратном направлении (от листа к корню) с AABB прямоугольником.
+        /// </summary>
+        /// <param name="aabb">2D прямоугольник для проверки столкновения</param>
+        /// <param name="result">Список результатов</param>
         public void CollisionsBwd(FBox2 aabb, List<T> result)
         {
             lock (Root)
@@ -209,8 +398,16 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             }
         }
 
+        /// <summary>
+        /// Трассировка линии через поддерево.
+        /// </summary>
+        /// <param name="line">2D линия для трассировки</param>
+        /// <param name="result">Список результатов</param>
         public abstract void Linecast(FLine2 line, List<T> result);
         
+        /// <summary>
+        /// Удаляет текущий узел из дерева, переоргонизовав структуру при необходимости.
+        /// </summary>
         protected void RemoveCurrentNode()
         {
             if (Parent == null) return;
@@ -233,6 +430,10 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             }
         }
 
+        /// <summary>
+        /// Заменяет текущий узел на другой узел в структуре дерева.
+        /// </summary>
+        /// <param name="node">Узел для замены</param>
         protected void Replace(Node node)
         {
             if (Parent == null) return;
@@ -245,12 +446,33 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
     
+    /// <summary>
+    /// Внутренний узел BVH дерева, который содержит два подузла (левый и правый).
+    /// Используется для организации иерархии объектов.
+    /// </summary>
     public class Branch : Node
     {
+        /// <summary>
+        /// Левый подузел (может быть Branch или Leaf).
+        /// </summary>
         protected internal Node? Left;
+        
+        /// <summary>
+        /// Правый подузел (может быть Branch или Leaf).
+        /// </summary>
         protected internal Node? Right;
         
+        /// <summary>
+        /// Инициализирует ветвь с заданными родителем и корневым узлом.
+        /// </summary>
+        /// <param name="parent">Родительская ветвь</param>
+        /// <param name="root">Корневая ветвь дерева</param>
         public Branch(Branch? parent, Branch root) : base(new FBox2(FVector2.Zero, FVector2.Zero), parent, root) { }
+        
+        /// <summary>
+        /// Получает глубину поддерева этой ветви.
+        /// </summary>
+        /// <returns>Максимальная глубина левого и правого поддеревьев плюс 1</returns>
         public override uint Depth()
         {
             var left = Left?.Depth() ?? 0;
@@ -258,6 +480,10 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             return System.Math.Max(left, right) + 1;
         }
 
+        /// <summary>
+        /// Добавляет объект в ветвь, выбирая левый или правый путь на основе расстояния.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
         public override void Add(T value)
         {
             var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.AABB);
@@ -278,6 +504,11 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             UpdateAABB();
         }
 
+        /// <summary>
+        /// Добавляет объект итеративно через стек.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
+        /// <param name="stack">Стек узлов</param>
         public override void Add(T value, Stack<Node> stack)
         {
             var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.AABB);
@@ -297,6 +528,10 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             }
         }
 
+        /// <summary>
+        /// Оптимизированное добавление с балансировкой дерева для улучшения структуры.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
         public override void OptimizedAdd(T value)
         {
             var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.AABB);
@@ -347,6 +582,11 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             UpdateAABB();
         }
 
+        /// <summary>
+        /// Оптимизированное добавление итеративно через стек.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
+        /// <param name="stack">Стек узлов</param>
         public override void OptimizedAdd(T value, Stack<Node> stack)
         { 
             var left = Left == null ? 0 : FBox2.Distance(Left.AABB, value.AABB);
@@ -388,11 +628,17 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             }
         }
 
+        /// <summary>
+        /// Балансирует дерево путём удаления пустых мест.
+        /// </summary>
         private void Balance()
         {
             RemoveHoles();
         }
 
+        /// <summary>
+        /// Удаляет узлы, которые не содержат объектов (пустые места).
+        /// </summary>
         private void RemoveHoles()
         {
             if (Left == null)
@@ -421,6 +667,10 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             }
         }
 
+        /// <summary>
+        /// Удаляет объект из поддерева, рекурсивно проверяя левый и правый подузлы.
+        /// </summary>
+        /// <param name="value">Объект для удаления</param>
         public override void Remove(T value)
         {
             Left?.Remove(value);
@@ -430,12 +680,24 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             else UpdateAABB();
         }
 
+        /// <summary>
+        /// Удаляет объект итеративно через стек.
+        /// </summary>
+        /// <param name="value">Объект для удаления</param>
+        /// <param name="stack">Стек узлов</param>
         public override void Remove(T value, Stack<Node> stack)
         {
             if (Left != null) stack.Push(Left);
             if (Right != null) stack.Push(Right);
         }
 
+        /// <summary>
+        /// Рекурсивно ищет объекты в пределах радиуса (прямое направление).
+        /// Проверяет пересечение с AABB перед переходом к подузлам.
+        /// </summary>
+        /// <param name="position">2D позиция поиска</param>
+        /// <param name="radius">Радиус поиска</param>
+        /// <param name="result">Список результатов</param>
         public override void FindNearestFwd(FVector2 position, float radius, List<T> result)
         {
             if (!FBox2.SphereIntersection(AABB, position, radius)) return;
@@ -443,6 +705,13 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             Right?.FindNearestFwd(position, radius, result);
         }
 
+        /// <summary>
+        /// Итеративно ищет объекты в пределах радиуса через стек.
+        /// </summary>
+        /// <param name="position">2D позиция поиска</param>
+        /// <param name="radius">Радиус поиска</param>
+        /// <param name="result">Список результатов</param>
+        /// <param name="stack">Стек узлов</param>
         public override void FindNearestFwd(FVector2 position, float radius, List<T> result, Stack<Node> stack)
         {
             if (!FBox2.SphereIntersection(AABB, position, radius)) return;
@@ -450,6 +719,11 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             if (Right != null) stack.Push(Right);
         }
 
+        /// <summary>
+        /// Трассирует луч через поддерево, проверяя пересечение с AABB и рекурсивно переходя к подузлам.
+        /// </summary>
+        /// <param name="ray">2D луч для трассировки</param>
+        /// <param name="result">Список результатов</param>
         public override void Raycast(FRay2 ray, List<T> result)
         {
             if (MathUtils.Intersection(ray, AABB) == null) return;
@@ -457,6 +731,11 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             Right?.Raycast(ray, result);
         }
 
+        /// <summary>
+        /// Трассирует линию через поддерево, проверяя пересечение с AABB и рекурсивно переходя к подузлам.
+        /// </summary>
+        /// <param name="line">2D линия для трассировки</param>
+        /// <param name="result">Список результатов</param>
         public override void Linecast(FLine2 line, List<T> result)
         { 
             if (MathUtils.Intersection(line, AABB) == null) return;
@@ -464,6 +743,10 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             Right?.Linecast(line, result);
         }
 
+        /// <summary>
+        /// Обновляет AABB этой ветви на основе AABB её подузлов.
+        /// Вызывается после добавления или удаления объектов для поддержания корректности AABB.
+        /// </summary>
         protected internal void UpdateAABB()
         {
             if (Left == null && Right == null) return;
@@ -472,6 +755,11 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             AABB = FBox2.Union(left, right);
         }
 
+        /// <summary>
+        /// Перемещает объект в подходящую позицию в дереве при изменении его AABB.
+        /// Эффективно обновляет расположение объекта без полного пересоздания структуры.
+        /// </summary>
+        /// <param name="value">Объект для перемещения</param>
         public void Relocate(T value)
         {
             if (Parent == null)
@@ -489,6 +777,12 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             Parent.Relocate(value);
         }
 
+        /// <summary>
+        /// Отрисовывает эту ветвь и все её подузлы в буферы вершин и индексов.
+        /// Каждая ветвь отображается как прямоугольник с координатами и UV координатами.
+        /// </summary>
+        /// <param name="vertices">Буфер вершин для сохранения координат</param>
+        /// <param name="triangles">Буфер индексов для сохранения треугольников</param>
         public override void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
         {
             Left?.Render(vertices, triangles);
@@ -508,6 +802,11 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             });
         }
 
+        /// <summary>
+        /// Проверяет столкновения с AABB и рекурсивно переходит к подузлам для сбора результатов.
+        /// </summary>
+        /// <param name="aabb">2D прямоугольник для проверки столкновения</param>
+        /// <param name="result">Список результатов</param>
         public override void CollisionsFwd(FBox2 aabb, List<T> result)
         {
             if (!AABB.Collides(aabb)) return;
@@ -516,30 +815,62 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
         }
     }
 
+    /// <summary>
+    /// Листовой узел BVH дерева, который содержит конкретный объект.
+    /// Листовой узел не имеет подузлов и служит конечной точкой в иерархии.
+    /// </summary>
     public class Leaf : Node
     {
+        /// <summary>
+        /// Объект, хранящийся в этом листовом узле.
+        /// </summary>
         private readonly T _value;
+        
+        /// <summary>
+        /// Инициализирует листовой узел с объектом и ассоциирует себя с объектом.
+        /// </summary>
+        /// <param name="parent">Родительская ветвь</param>
+        /// <param name="root">Корневая ветвь дерева</param>
+        /// <param name="value">Объект для хранения в листе</param>
         public Leaf(Branch? parent, Branch root, T value) : base(value.AABB, parent, root)
         {
             _value = value;
             _value.Location = this;
         }
 
+        /// <summary>
+        /// Листовой узел всегда имеет глубину 1.
+        /// </summary>
+        /// <returns>Всегда возвращает 1</returns>
         public override uint Depth()
         {
             return 1;
         }
 
+        /// <summary>
+        /// Добавляет новый объект рядом с текущим объектом в дереве.
+        /// Листовой узел делегирует это к оптимизированному добавлению.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
         public override void Add(T value)
         {
             OptimizedAdd(value);
         }
 
+        /// <summary>
+        /// Добавляет новый объект итеративно через стек.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
+        /// <param name="stack">Стек узлов</param>
         public override void Add(T value, Stack<Node> stack)
         {
             OptimizedAdd(value);
         }
 
+        /// <summary>
+        /// Перемещает объект в дереве при изменении его AABB.
+        /// Удаляет объект из текущего положения и добавляет его заново в оптимальное место.
+        /// </summary>
         public void Relocate()
         {
             lock (Root)
@@ -565,6 +896,11 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             }
         }
 
+        /// <summary>
+        /// Оптимизированное добавление нового объекта рядом с текущим.
+        /// Создаёт новую ветвь для содержания обоих объектов.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
         public override void OptimizedAdd(T value)
         {
             if (Parent == null) return;
@@ -588,45 +924,87 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             }
         }
 
+        /// <summary>
+        /// Оптимизированное добавление итеративно через стек.
+        /// </summary>
+        /// <param name="value">Объект для добавления</param>
+        /// <param name="stack">Стек узлов</param>
         public override void OptimizedAdd(T value, Stack<Node> stack)
         {
             OptimizedAdd(value);
         }
 
+        /// <summary>
+        /// Удаляет объект, если он совпадает с объектом этого листового узла.
+        /// </summary>
+        /// <param name="value">Объект для удаления</param>
         public override void Remove(T value)
         { 
             if (_value.Equals(value))
                 RemoveCurrentNode();
         }
 
+        /// <summary>
+        /// Удаляет объект итеративно через стек.
+        /// </summary>
+        /// <param name="value">Объект для удаления</param>
+        /// <param name="stack">Стек узлов</param>
         public override void Remove(T value, Stack<Node> stack)
         {
             Remove(value);
         }
 
+        /// <summary>
+        /// Проверяет, находится ли объект в пределах радиуса от позиции поиска.
+        /// </summary>
+        /// <param name="position">2D позиция поиска</param>
+        /// <param name="radius">Радиус поиска</param>
+        /// <param name="result">Список результатов</param>
         public override void FindNearestFwd(FVector2 position, float radius, List<T> result)
         {
             if (FBox2.Distance(_value.AABB, position) > radius) return;
             result.Add(_value);
         }
 
+        /// <summary>
+        /// Проверяет, находится ли объект в пределах радиуса итеративно.
+        /// </summary>
+        /// <param name="position">2D позиция поиска</param>
+        /// <param name="radius">Радиус поиска</param>
+        /// <param name="result">Список результатов</param>
+        /// <param name="stack">Стек узлов</param>
         public override void FindNearestFwd(FVector2 position, float radius, List<T> result, Stack<Node> stack)
         {
             FindNearestFwd(position, radius, result);
         }
 
+        /// <summary>
+        /// Проверяет пересечение луча с AABB объекта и добавляет объект в результаты при пересечении.
+        /// </summary>
+        /// <param name="ray">2D луч для трассировки</param>
+        /// <param name="result">Список результатов</param>
         public override void Raycast(FRay2 ray, List<T> result)
         {
             if (MathUtils.Intersection(ray, AABB) != null)
                 result.Add(_value);
         }
 
+        /// <summary>
+        /// Проверяет пересечение линии с AABB объекта и добавляет объект в результаты при пересечении.
+        /// </summary>
+        /// <param name="line">2D линия для трассировки</param>
+        /// <param name="result">Список результатов</param>
         public override void Linecast(FLine2 line, List<T> result)
         {
             if (MathUtils.Intersection(line, AABB) != null)
                 result.Add(_value);
         }
 
+        /// <summary>
+        /// Отрисовывает листовой узел как прямоугольник с координатами и UV координатами.
+        /// </summary>
+        /// <param name="vertices">Буфер вершин для сохранения координат</param>
+        /// <param name="triangles">Буфер индексов для сохранения треугольников</param>
         public override void Render(IVertexBuffer<float> vertices, IVertexBuffer<uint> triangles)
         {
             var i = vertices.Index >>> 2;
@@ -644,6 +1022,11 @@ public class RectBVH2D<T> : IReadOnlyRectBVH2D<T> where T : RectBVH2DTransform<T
             });
         }
 
+        /// <summary>
+        /// Проверяет столкновение с AABB и добавляет объект в результаты при столкновении.
+        /// </summary>
+        /// <param name="aabb">2D прямоугольник для проверки столкновения</param>
+        /// <param name="result">Список результатов</param>
         public override void CollisionsFwd(FBox2 aabb, List<T> result)
         {
             if (AABB.Collides(aabb))

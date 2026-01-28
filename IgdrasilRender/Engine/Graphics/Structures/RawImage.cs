@@ -6,17 +6,38 @@ using ColorComponents = StbImageWriteSharp.ColorComponents;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
 
+/// <summary>
+/// Структура для хранения необработанного изображения
+/// </summary>
 [Serializable]
 public struct RawImage
 {
+    /// <summary>
+    /// Ширина изображения в пикселях
+    /// </summary>
     [SerializableField] public uint Width { get; private set; }
+    /// <summary>
+    /// Высота изображения в пикселях
+    /// </summary>
     [SerializableField] public uint Height { get; private set;  }
+    /// <summary>
+    /// Данные изображения в формате RGBA
+    /// </summary>
     [SerializableField] public byte[] Data { get; private set;  }
-
+    /// <summary>
+    /// Параметры текстуры
+    /// </summary>
     [SerializableField] public List<Parameter> Parameters { get; private set; }
-
+    /// <summary>
+    /// Создает пустое изображение
+    /// </summary>
     public RawImage() { }
-
+    /// <summary>
+    /// Создает изображение с заданными параметрами
+    /// </summary>
+    /// <param name="width">Ширина изображения в пикселях</param>
+    /// <param name="height">Высота изображения в пикселях</param>
+    /// <param name="data">Данные изображения в формате RGBA</param>
     public RawImage(uint width, uint height, byte[] data)
     {
         Parameters = [];
@@ -24,6 +45,11 @@ public struct RawImage
         Height = height;
         Data = data;
     }
+    /// <summary>
+    /// Создает пустое изображение с заданными размерами
+    /// </summary>
+    /// <param name="width">Ширина изображения в пикселях</param>
+    /// <param name="height">Высота изображения в пикселях</param>
     public RawImage(uint width, uint height)
     {
         Parameters = [];
@@ -31,52 +57,90 @@ public struct RawImage
         Height = height;
         Data = new byte[width * height * 4];
     }
-
+    /// <summary>
+    /// Создает изображение, загруженное из потока
+    /// </summary>
+    /// <param name="stream">Поток, из которого загружается изображение</param>
+    /// <exception cref="IOException">Если не удалось загрузить изображение</exception>
     public RawImage(Stream stream)
     {
-        var image = ImageResult.FromStream(stream, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
-        if (image == null)
-            throw new IOException("Failed to load image!");
+        var image = ImageResult.FromStream(stream, StbImageSharp.ColorComponents.RedGreenBlueAlpha)
+            ?? throw new IOException("Failed to load image!");
         Parameters = [];
         Width = (uint)image.Width;
         Height = (uint)image.Height;
         Data = image.Data;
     }
-
-    public void SaveBmp(Stream stream)
+    /// <summary>
+    /// Сохраняет изображение в поток в формате BMP
+    /// </summary>
+    /// <param name="stream">Поток, в который сохраняется изображение</param>
+    public readonly void SaveBmp(Stream stream)
     {
         var writer = new ImageWriter();
         writer.WriteBmp(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream);
     }
-    public void SavePng(Stream stream)
+    /// <summary>
+    /// Сохраняет изображение в поток в формате PNG
+    /// </summary>
+    /// <param name="stream">Поток, в который сохраняется изображение</param>
+    public readonly void SavePng(Stream stream)
     {
         var writer = new ImageWriter();
         writer.WritePng(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream);
     }
-    public void SaveJpg(Stream stream, int quality)
+    /// <summary>
+    /// Сохраняет изображение в поток в формате JPG с заданным качеством
+    /// </summary>
+    /// <param name="stream">Поток, в который сохраняется изображение</param>
+    /// <param name="quality">Качество изображения</param>
+    public readonly void SaveJpg(Stream stream, int quality)
     {
         var writer = new ImageWriter();
         writer.WriteJpg(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream, quality);
     }
-    public void SaveHdr(Stream stream)
+    /// <summary>
+    /// Сохраняет изображение в поток в формате HDR
+    /// </summary>
+    /// <param name="stream">Поток, в который сохраняется изображение</param>
+    public readonly void SaveHdr(Stream stream)
     {
         var writer = new ImageWriter();
         writer.WriteHdr(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream);
     }
-    public void SaveTga(Stream stream)
+    /// <summary>
+    /// Сохраняет изображение в поток в формате TGA
+    /// </summary>
+    /// <param name="stream">Поток, в который сохраняется изображение</param>
+    public readonly void SaveTga(Stream stream)
     {
         var writer = new ImageWriter();
         writer.WriteTga(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream);
     }
+    /// <summary>
+    /// Количество цветовых каналов
+    /// </summary>
+    public readonly int ColorBits => (int)(Data.Length / (Width * Height));
     
-    public int ColorBits => (int)(Data.Length / (Width * Height));
-    
+    /// <summary>
+    /// Параметр текстуры
+    /// </summary>
     [Serializable]
     public class Parameter
     {
+        /// <summary>
+        /// Имя параметра текстуры
+        /// </summary>
         [SerializableField] public TextureParameterName Name { get; private set; }
+        /// <summary>
+        /// Значение параметра текстуры
+        /// </summary>
         [SerializableField] public int Value { get; private set; }
-
+        /// <summary>
+        /// Создает параметр текстуры с заданным именем и значением
+        /// </summary>
+        /// <param name="name">Имя параметра текстуры</param>
+        /// <param name="value">Значение параметра текстуры</param>
         public Parameter(TextureParameterName name, int value)
         {
             Name = name;

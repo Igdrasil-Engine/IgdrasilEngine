@@ -2,12 +2,24 @@
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
-
+/// <summary>
+/// Скомпилированная программа шейдера
+/// </summary>
 public struct CompiledShaderProgram
 {
+    /// <summary>
+    /// Формат скомпилированного шейдера
+    /// </summary>
     [SerializableField] public int Format { get; private set; }
+    /// <summary>
+    /// Бинарные данные скомпилированного шейдера
+    /// </summary>
     [SerializableField] public byte[] Binary { get; private set; }
 
+    /// <summary>
+    /// Инициализирует скомпилированную программу шейдера из потока
+    /// </summary>
+    /// <param name="stream">Поток для чтения данных</param>
     public CompiledShaderProgram(Stream stream)
     {
         using var reader = new BinaryReader(stream);
@@ -15,12 +27,20 @@ public struct CompiledShaderProgram
         var len = reader.ReadInt32();
         Binary = reader.ReadBytes(len);
     }
+    /// <summary>
+    /// Инициализирует скомпилированную программу шейдера из бинарных данных
+    /// </summary>
+    /// <param name="binary">Бинарные данные скомпилированного шейдера</param>
+    /// <param name="format">Формат скомпилированного шейдера</param>
     public CompiledShaderProgram(byte[] binary, int format)
     {
         Binary = binary;
         Format = format;
     }
-
+    /// <summary>
+    /// Сохраняет скомпилированную программу шейдера в поток
+    /// </summary>
+    /// <param name="stream">Поток для записи данных</param>
     public void Save(Stream stream)
     {
         using var writer = new BinaryWriter(stream);
@@ -28,7 +48,12 @@ public struct CompiledShaderProgram
         writer.Write(Binary.Length);
         writer.Write(Binary);
     }
-
+    /// <summary>
+    /// Компилирует шейдерную программу из заданных шейдеров
+    /// </summary>
+    /// <param name="gl">Объект OpenGL для выполнения операций</param>
+    /// <param name="shaders">Список шейдеров для компиляции</param>
+    /// <returns>Скомпилированная программа шейдера</returns>
     public static CompiledShaderProgram Compile(GL gl, IReadOnlyList<ShaderScript> shaders)
     {
         var program = gl.CreateProgram();
@@ -53,7 +78,7 @@ public struct CompiledShaderProgram
         var linkStatus = gl.GetProgram(program, ProgramPropertyARB.LinkStatus);
         if (linkStatus == 0)
         {
-            gl.GetShaderInfoLog(program, out var info);
+            gl.GetProgramInfoLog(program, out var info);
             Console.WriteLine(info);
         }
 

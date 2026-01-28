@@ -36,6 +36,7 @@ internal class SimpleContextLogger(string tag, LoggingContext context) : ILogger
     public void Error([StringSyntax(StringSyntaxAttribute.CompositeFormat)] string message, params object[] data) => 
         Error(string.Format(message, data));
 
+    
     public void Debug(string message)
     {
         if ((context.Level & LoggingLevel.Debug) == LoggingLevel.Debug)

@@ -6,14 +6,22 @@ using static System.Text.Encoding;
 
 namespace IgdrasilEngine.Engine.IO.Codecs;
 
+/// <summary>
+/// Кодек для кодирования и декодирования изображений в формате Nighthogg Image (NHI)
+/// </summary>
 public static class NighthoggImageCodec
 {
+    /// <summary>
+    /// Имя формата изображения Nighthogg Image (NHI)
+    /// </summary>
     public const string FormatName = "nhi";
+    /// <summary>
+    /// Проверочный массив байт для формата Nighthogg Image (NHI)
+    /// </summary>
     private static readonly byte[] Verifier = UTF8.GetBytes(FormatName);
-    private const int PatternCount = 15;
-    private static readonly int PatternBits = (int) MathF.Ceiling(
-        MathF.Log2(PatternCount));
-
+    /// <summary>
+    /// Количество шаблонов кодирования
+    /// </summary>
     private static readonly int[,] Patterns = {
         {0, 0, 0, 0},
         {1, 0, 0, 0},
@@ -33,9 +41,26 @@ public static class NighthoggImageCodec
         {0, 1, 2, 1},
         {0, 2, 0, 1}
     };
-    
+
+    /// <summary>
+    /// Количество битов для хранения индекса шаблона
+    /// </summary>
+    private static readonly int PatternBits = (int) MathF.Ceiling(
+        MathF.Log2(Patterns.Length));
+    /// <summary>
+    /// Количество шаблонов кодирования
+    /// </summary>
     public static ILogger? Logger = Igdrasil.Logger;
-    
+    /// <summary>
+    /// Количество шаблонов кодирования
+    /// </summary>
+    /// <param name="image">Входное изображение</param>
+    /// <param name="colorBits">Биты для хранения цветовой информации</param>
+    /// <param name="luminanceBits">Биты для хранения информации о яркости</param>
+    /// <param name="alphaBits">Биты для хранения альфа-канала</param>
+    /// <param name="alphaMultiplierBits">Биты для хранения множителя альфа-канала</param>
+    /// <param name="compressionMethod">Метод сжатия</param>
+    /// <returns>Закодированные данные изображения</returns>
     public static byte[] Encode(RawImage image, 
         byte colorBits = 6, byte luminanceBits = 8, 
         byte alphaBits = 4, byte alphaMultiplierBits = 2, 
@@ -130,7 +155,13 @@ public static class NighthoggImageCodec
         if (buff != 0) stream.WriteByte((byte)(buff & 0b1111_1111));
         return CompressionHelper.Compress(stream.ToArray(), CompressionLevel.Optimal, compressionMethod);
     }
-
+    /// <summary>
+    /// Декодирует изображение из формата Nighthogg Image (NHI)
+    /// </summary>
+    /// <param name="imageData">Закодированные данные изображения</param>
+    /// <param name="compressionMethod">Метод сжатия</param>
+    /// <returns>Декодированное изображение</returns>
+    /// <exception cref="FormatException">Ошибка формата данных</exception>
     public static RawImage Decode(byte[] imageData, CompressionMethod compressionMethod =CompressionMethod.Deflate)
     {
         using var stream = new MemoryStream(CompressionHelper.Decompress(imageData, compressionMethod));
@@ -203,7 +234,14 @@ public static class NighthoggImageCodec
         return new RawImage(width, height, data);
     }
     
-    
+    /// <summary>
+    /// Записывает данные сдвинутыми битами в поток
+    /// </summary>
+    /// <param name="stream">Поток для записи</param>
+    /// <param name="value">Значение для записи</param>
+    /// <param name="shift">Количество бит для сдвига</param>
+    /// <param name="buff">Буфер для хранения данных</param>
+    /// <param name="pos">Позиция в буфере</param>
     private static void WriteDataWithShift(BinaryWriter stream, 
         long value, int shift, ref long buff, ref int pos)
     {
@@ -218,6 +256,14 @@ public static class NighthoggImageCodec
         
         // stream.Write(BitConverter.GetBytes(value));
     }
+    /// <summary>
+    /// Читает данные заданного размера из потока
+    /// </summary>
+    /// <param name="stream">Поток для чтения</param>
+    /// <param name="size">Размер данных в битах</param>
+    /// <param name="buff">Буфер для хранения данных</param>
+    /// <param name="pos">Позиция в буфере</param>
+    /// <returns>Прочитанные данные</returns>
     private static long ReadDataOfSize(BinaryReader stream,
         int size, ref long buff, ref int pos)
     {
@@ -235,7 +281,11 @@ public static class NighthoggImageCodec
         // stream.Read(data);
         // return BitConverter.ToInt64(data, 0);
     }
-
+    /// <summary>
+    /// Получает шаблон по индексу
+    /// </summary>
+    /// <param name="index">Индекс шаблона</param>
+    /// <returns>Шаблон и максимальное значение + 1</returns>
     private static (int[,], int) Pattern(int index)
     {
         var max = 0;
@@ -250,7 +300,11 @@ public static class NighthoggImageCodec
 
         return (pattern, max + 1);
     }
-
+    /// <summary>
+    /// Выбирает лучший шаблон для блока пикселей
+    /// </summary>
+    /// <param name="block">Блок пикселей</param>
+    /// <returns>Индекс лучшего шаблона</returns>
     private static int SelectBestPattern((float, float, float, float)[,] block)
     {
         // return 0;
@@ -259,7 +313,7 @@ public static class NighthoggImageCodec
 
         var min = float.MaxValue;
         var iMin = -1;
-        for (var i = 0; i < PatternCount; i++)
+        for (var i = 0; i < Patterns.Length; i++)
         {
             for (var j = 0; j < 3; j++)
             for (var k = 0; k < 5; k++)

@@ -10,6 +10,9 @@
         <LangVersion>latest</LangVersion>
         <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
         <ProduceReferenceAssemblyInOutDir>true</ProduceReferenceAssemblyInOutDir>
+        <Description>
+            Igdrasil Compute Library - Библиотека для работы с вычислениями на GPU с использованием OpenCL в рамках Igdrasil Engine.
+        </Description>
     </PropertyGroup>
 
     <ItemGroup>

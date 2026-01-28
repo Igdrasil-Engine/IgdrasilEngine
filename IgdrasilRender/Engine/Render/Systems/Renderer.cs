@@ -5,9 +5,15 @@ using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
 namespace IgdrasilEngine.Engine.Render.Systems;
-
+/// <summary>
+/// Система рендеринга сущностей с компонентами RenderData
+/// </summary>
 public class Renderer : Engine.ECS.System
 {
+    /// <summary>
+    /// Вызывается при старте сущности с компонентом RenderData
+    /// </summary>
+    /// <param name="entity">Сущность, для которой вызывается метод</param>
     public override void OnStart(Entity entity)
     {
         var renderers = entity.GetComponents<RenderData>().ToArray();
@@ -30,6 +36,13 @@ public class Renderer : Engine.ECS.System
         }
     }
 
+    /// <summary>
+    /// Вызывается при рендеринге сущности с компонентом RenderData
+    /// </summary>
+    /// <param name="entity">Сущность, для которой вызывается метод</param>
+    /// <param name="data">Данные рендеринга</param>
+    /// <param name="viewport">Область просмотра для рендеринга</param>
+    /// <param name="delta">Время, прошедшее с последнего кадра</param>
     public void OnRender(Entity entity, RenderData data, Viewport viewport, float delta)
     {
         var transform = entity.GetComponent<Transform>();
@@ -41,6 +54,10 @@ public class Renderer : Engine.ECS.System
         transform.BoundaryBox = data.GetDrawableSize();
     }
 
+    /// <summary>
+    /// Вызывается при остановке сущности с компонентом RenderData
+    /// </summary>
+    /// <param name="entity">Сущность, для которой вызывается метод</param>
     public override void OnEnd(Entity entity)
     {
         var renderers = entity.GetComponents<RenderData>().ToArray();

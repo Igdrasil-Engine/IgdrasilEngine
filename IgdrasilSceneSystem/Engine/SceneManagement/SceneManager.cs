@@ -8,17 +8,45 @@ using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
-
+/// <summary>
+/// Менеджер сцен
+/// </summary>
 public static class SceneManager
 {
+    /// <summary>
+    /// Логгер менеджера сцен
+    /// </summary>
     private static ILogger? _logger;
+    /// <summary>
+    /// Текущая сцена
+    /// </summary>
     public static Scene? Current { get; private set; }
+    /// <summary>
+    /// Имя текущей сцены
+    /// </summary>
     public static string? CurrentName { get; private set; }
+    /// <summary>
+    /// Все доступные сцены
+    /// </summary>
     private static readonly Dictionary<string, Scene> Scenes = new();
+    /// <summary>
+    /// Буфер для копирования сцен
+    /// </summary>
     private static readonly AssetBundle CopyBuffer = [];
+    /// <summary>
+    /// Пути к сценам по именам
+    /// </summary>
     public static Dictionary<string, string> ScenePaths = [];
+    /// <summary>
+    /// Таймаут ожидания загрузки сцены
+    /// </summary>
     private static TimeSpan _sceneLoadingTimeout = TimeSpan.FromSeconds(10);
-
+    /// <summary>
+    /// Инициализация менеджера сцен
+    /// </summary>
+    /// <param name="scenesPaths">Пути к сценам по именам</param>
+    /// <param name="sceneLoadingTimeout">Таймаут ожидания загрузки сцены</param>
+    /// <exception cref="NullReferenceException"> </exception>
     public static void Initialize(
         Dictionary<string, string>? scenesPaths = null, 
         TimeSpan? sceneLoadingTimeout = null
@@ -32,7 +60,11 @@ public static class SceneManager
         if (scenesPaths != null) ScenePaths = scenesPaths;
         if (sceneLoadingTimeout.HasValue) _sceneLoadingTimeout = sceneLoadingTimeout.Value;
     }
-
+    /// <summary>
+    /// Рендеринг текущей сцены
+    /// </summary>
+    /// <param name="context">Контекст рендеринга</param>
+    /// <param name="delta">Время с последнего кадра</param>
     private static void Render(IRenderContext context, float delta)
     {
         var scene = Current;
@@ -54,14 +86,28 @@ public static class SceneManager
         }
     }
 
-
+    /// <summary>
+    /// Получить сцену по имени
+    /// </summary>
+    /// <param name="name">Имя сцены</param>
+    /// <returns>Сцена</returns>
     public static Scene GetScene(string name) => Scenes[name];
-
+    /// <summary>
+    /// Добавить сцену в менеджер
+    /// </summary>
+    /// <param name="name">Имя сцены</param>
+    /// <param name="scene">Сцена</param>
     public static void Add(string name, Scene scene)
     {
         Scenes.Add(name, scene);
         _logger?.Info("Scene {0} added!", name);
     }
+    /// <summary>
+    /// Заменить сцену в менеджере
+    /// </summary>
+    /// <param name="name">Имя сцены</param>
+    /// <param name="scene">Сцена</param>
+    /// <returns>Успешность замены</returns>
     public static bool Replace(string name, Scene scene)
     {
         if (!Scenes.ContainsKey(name)) return false;
@@ -69,6 +115,10 @@ public static class SceneManager
         _logger?.Info("Scene {0} replaced!", name);
         return true;
     }
+    /// <summary>
+    /// Удалить сцену из менеджера
+    /// </summary>
+    /// <param name="name">Имя сцены</param>
     public static void Remove(string name) 
     {
         if (!Scenes.TryGetValue(name, out var scene)) return;
@@ -76,7 +126,11 @@ public static class SceneManager
         Scenes.Remove(name);
         _logger?.Info("Scene {0} removed!", name);
     }
-    
+    /// <summary>
+    /// Загрузить сцену по её идентификатору
+    /// </summary>
+    /// <param name="id">Идентификатор сцены</param>
+    /// <returns>Успешность загрузки</returns>
     [Obsolete("Id of scenes change based on load order! In dynamic resource loading ALL scenes loads on demand by NAME!")]
     public static bool Load(int id)
     {
@@ -97,6 +151,11 @@ public static class SceneManager
         Load(scene, name);
         return true;
     }
+    /// <summary>
+    /// Загрузить копию сцены по её идентификатору
+    /// </summary>
+    /// <param name="id">Идентификатор сцены</param>
+    /// <returns>Успешность загрузки</returns>
     [Obsolete("Id of scenes change based on load order! In dynamic resource loading ALL scenes loads on demand by NAME!")]
     public static bool LoadCopy(int id)
     {
@@ -117,7 +176,12 @@ public static class SceneManager
         LoadCopy(scene, name);
         return true;
     }
-
+    /// <summary>
+    /// Асинхронная загрузка сцены по имени
+    /// </summary>
+    /// <param name="name">Имя сцены</param>
+    /// <param name="autoSwapScene">Автоматическая замена сцены после загрузки</param>
+    /// <returns>Статус загрузки сцены</returns>
     public static SceneLoadingStatus? LoadAsync(string name, bool autoSwapScene = true)
     {
         var status = new SceneLoadingStatus(autoSwapScene);
@@ -135,6 +199,12 @@ public static class SceneManager
         status.CompleteSceneLoading(() => Load(scene, name));
         return status;
     }
+    /// <summary>
+    /// Загрузить сцену по имени
+    /// </summary>
+    /// <param name="name">Имя сцены</param>
+    /// <returns>Успешность загрузки</returns>
+    /// <exception cref="SceneLoadingException">Загрузка сцены не удалась</exception>
     public static bool Load(string name)
     {
         if (!Scenes.TryGetValue(name, out var scene))
@@ -150,6 +220,12 @@ public static class SceneManager
         Load(scene, name);
         return true;
     }
+    /// <summary>
+    /// Загрузить копию сцены по имени
+    /// </summary>
+    /// <param name="name">Имя сцены</param>
+    /// <returns>Успешность загрузки</returns>
+    /// <exception cref="SceneLoadingException">Загрузка сцены не удалась</exception>
     public static bool LoadCopy(string name)
     {
         if (!Scenes.TryGetValue(name, out var scene))
@@ -164,7 +240,12 @@ public static class SceneManager
         LoadCopy(scene, name);
         return true;
     }
-    
+    /// <summary>
+    /// Асинхронная загрузка копии сцены по имени
+    /// </summary>
+    /// <param name="name">Имя сцены</param>
+    /// <param name="autoSwapScene">Автоматическая замена сцены после загрузки</param>
+    /// <returns>Статус загрузки сцены</returns>
     public static SceneLoadingStatus? LoadCopyAsync(string name, bool autoSwapScene = true)
     {
         var status = new SceneLoadingStatus(autoSwapScene);
@@ -182,7 +263,11 @@ public static class SceneManager
         status.CompleteSceneLoading(() => LoadCopy(scene, name));
         return status;
     }
-    
+    /// <summary>
+    /// Загрузить сцену
+    /// </summary>
+    /// <param name="scene">Сцена</param>
+    /// <param name="name">Имя сцены</param>
     private static void Load(Scene scene, string name)
     {
         Unload();
@@ -194,6 +279,11 @@ public static class SceneManager
         TaskManager.RenderUpdate();
         _logger?.Info("Scene {0} loaded!", name);
     }
+    /// <summary>
+    /// Загрузить копию сцены
+    /// </summary>
+    /// <param name="scene">Сцена</param>
+    /// <param name="name">Имя сцены</param>
     private static void LoadCopy(Scene scene, string name)
     {
         Unload();
@@ -207,6 +297,9 @@ public static class SceneManager
         Current.Start();
         _logger?.Info("Copy of scene {0} loaded!", name);
     }
+    /// <summary>
+    /// Выгрузить текущую сцену
+    /// </summary>
     public static void Unload()
     {
         if (Current == null) return;
@@ -218,13 +311,20 @@ public static class SceneManager
         _logger?.Info("Scene {0} unloaded!", CurrentName ?? "unnamed");
         CurrentName = null;
     }
-
+    /// <summary>
+    /// Очистить менеджер сцен
+    /// </summary>
     public static void Clear()
     {
         Unload();
         Scenes.Clear();
     }
-    
+    /// <summary>
+    /// Событие загрузки сцены
+    /// </summary>
     public static event Action<Scene>? OnSceneLoaded;
+    /// <summary>
+    /// Событие выгрузки сцены
+    /// </summary>
     public static event Action<Scene>? OnSceneUnloaded;
 }

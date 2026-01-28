@@ -1,11 +1,27 @@
 ﻿namespace IgdrasilLogging.Engine.Logging;
-
+/// <summary>
+/// Контекст логирования
+/// </summary>
+/// <param name="writers">Писатели для вывода логов</param>
 public class LoggingContext(params TextWriter[] writers) : IDisposable
 {
+    /// <summary>
+    /// Писатели для вывода логов
+    /// </summary>
     private readonly List<TextWriter> _writers = [..writers];
+    /// <summary>
+    /// Уровень логирования
+    /// </summary>
     public LoggingLevel Level { get; set; } = LoggingLevel.Default;
-    
+    /// <summary>
+    /// Добавляет писатель для логирования
+    /// </summary>
+    /// <param name="writer">Писатель для логирования</param>
     public void AddWriter(TextWriter writer) => _writers.Add(writer);
+    /// <summary>
+    /// Записывает строку в лог
+    /// </summary>
+    /// <param name="message">Сообщение для записи</param>
     public void WriteLine(string message)
     {
         foreach (var writer in _writers)
@@ -14,7 +30,10 @@ public class LoggingContext(params TextWriter[] writers) : IDisposable
             writer.Flush();
         }
     }
-    
+    /// <summary>
+    /// Записывает сообщение в лог без перехода на новую строку
+    /// </summary>
+    /// <param name="message">Сообщение для записи</param>
     public void Write(string message)
     {
         foreach (var writer in _writers)
@@ -23,10 +42,13 @@ public class LoggingContext(params TextWriter[] writers) : IDisposable
             writer.Flush();
         }
     }
-
+    /// <summary>
+    /// Освобождает ресурсы контекста логирования
+    /// </summary>
     public void Dispose()
     {
         foreach (var writer in _writers)
             writer.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

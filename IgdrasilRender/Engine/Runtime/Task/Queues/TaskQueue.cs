@@ -3,17 +3,46 @@ using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.Runtime.Task.Queues;
 
+/// <summary>
+/// Очередь задач с приоритетами и пулом рабочих потоков.
+/// </summary>
 internal class TaskQueue : IDisposable
 {
+    /// <summary>
+    /// Очередь задач с приоритетами.
+    /// </summary>
     private readonly PriorityQueue<TaskWrapper, TaskPriority> _queue = new();
+    /// <summary>
+    /// Семафор для управления рабочими потоками.
+    /// </summary>
     private readonly SemaphoreSlim _semaphore;
+    /// <summary>
+    /// Рабочие потоки очереди задач.
+    /// </summary>
     private readonly Thread[] _workers;
+    /// <summary>
+    /// Блокировка для потокобезопасного доступа к очереди.
+    /// </summary>
     private readonly object _lock = new();
+    /// <summary>
+    /// Логгер для очереди задач.
+    /// </summary>
     private readonly ILogger _logger;
+    /// <summary>
+    /// Флаг, указывающий на то, что очередь была освобождена.
+    /// </summary>
     private volatile bool _disposed;
     
+    /// <summary>
+    /// Количество активных задач в очереди.
+    /// </summary>
     public int ActiveTaskCount { get; private set; }
     
+    /// <summary>
+    /// Создает очередь задач с указанным количеством рабочих потоков.
+    /// </summary>
+    /// <param name="maxThreads">Максимальное количество рабочих потоков.</param>
+    /// <param name="threadPrefix">Префикс имени для рабочих потоков.</param>
     public TaskQueue(int maxThreads, string threadPrefix)
     {
         _logger = Igdrasil.GetLogger($"TaskQueue-{threadPrefix}");
@@ -31,6 +60,11 @@ internal class TaskQueue : IDisposable
         }
     }
     
+    /// <summary>
+    /// Добавляет задачу в очередь на выполнение.
+    /// </summary>
+    /// <param name="task">Задача для выполнения.</param>
+    /// <param name="onComplete">Действие, вызываемое после завершения задачи.</param>
     public void Enqueue(ITask task, Action<ITask>? onComplete = null)
     {
         if (_disposed) return;
@@ -39,6 +73,9 @@ internal class TaskQueue : IDisposable
         _semaphore.Release();
     }
     
+    /// <summary>
+    /// Основной цикл рабочего потока для выполнения задач из очереди.
+    /// </summary>
     private void WorkerLoop()
     {
         while (!_disposed)
@@ -62,6 +99,10 @@ internal class TaskQueue : IDisposable
         }
     }
     
+    /// <summary>
+    /// Выполняет задачу из очереди.
+    /// </summary>
+    /// <param name="wrapper">Обертка задачи для выполнения.</param>
     private void ExecuteTask(TaskWrapper wrapper)
     {
         try
@@ -76,6 +117,7 @@ internal class TaskQueue : IDisposable
             {
                 // Re-enqueue if not expired
                 if (!task.IsExpired()) Enqueue(task, wrapper.OnComplete);
+                else wrapper.Task.OnCancel();
                 return;
             }
             
@@ -103,6 +145,9 @@ internal class TaskQueue : IDisposable
         }
     }
     
+    /// <summary>
+    /// Освобождает ресурсы очереди задач.
+    /// </summary>
     public void Dispose()
     {
         if (_disposed) return;
@@ -123,5 +168,10 @@ internal class TaskQueue : IDisposable
         _semaphore.Dispose();
     }
     
+    /// <summary>
+    /// Обертка задачи с колбэком по завершении.
+    /// </summary>
+    /// <param name="Task">Задача для выполнения.</param>
+    /// <param name="OnComplete">Действие, вызываемое после завершения задачи.</param>
     private record TaskWrapper(ITask Task, Action<ITask>? OnComplete);
 }

@@ -26,6 +26,7 @@ public class MarkdownLoader(GeneratorConfig config)
             if (File.Exists(path) && Path.GetExtension(path).Equals(".md", StringComparison.OrdinalIgnoreCase))
             {
                 return BuildTree(
+                    path,
                     File.ReadAllText(path), 
                     Path.GetFileNameWithoutExtension(path), 
                     []
@@ -47,24 +48,44 @@ public class MarkdownLoader(GeneratorConfig config)
         var children = LoadChildren(path); 
 
         // Добавляем автоматически сгенерированную страницу со списком содержимого если нет индексной страницы
-        content ??= GenerateContentPage(name, children);
+        content ??= GenerateContentPage(path, name, children);
         
         return BuildTree(
+            path,
             content,
             name, 
             children
         );
     }
 
-    private string GenerateContentPage(string name, Dictionary<string, ContentTree> children)
+    private string GenerateContentPage(string path, string name, Dictionary<string, ContentTree> children)
     {
         string content;
         var sb = new StringBuilder();
         sb.AppendLine($"# {name}");
         sb.AppendLine();
         sb.AppendLine("## Содержание");
-        foreach (var child in children.Keys.OrderBy(x => x))
-            sb.AppendLine($"- [{child}]({child}/)");
+        foreach (var child in children.Keys.OrderBy(x => x)) {
+            var contentNonNull = children[child].Content ?? string.Empty;
+            var dataPre = YamlHelper.ExtractAndLoadFromText(ref contentNonNull, false);
+            if (dataPre.TryGetValue("private", out var privateObj)) {
+                if (privateObj is bool isPrivate && isPrivate) {
+                    if (!config.IncludePrivateDocs) continue;
+                } else if (privateObj is string privateStr && bool.TryParse(privateStr, out var isPrivateStr) && isPrivateStr) {
+                    if (!config.IncludePrivateDocs) continue;
+                }
+            }
+            
+            var childName = children[child].Name ?? child;
+            childName = dataPre.TryGetValue("title", out var titleObj) ? titleObj?.ToString() ?? childName : childName;
+            sb.AppendLine($"- [{childName}]({child}/)");
+        }
+        var pathIndex = Path.Combine(path, "index.yml");
+        if (File.Exists(pathIndex))
+        {
+            var defaultConfig = YamlHelper.LoadFromFile(pathIndex);
+            name = defaultConfig.TryGetValue("title", out var titleObj) ? titleObj?.ToString() ?? name : name;
+        }
         content = PageTemplatePresets.GenerateDocPage(
             config.DefaultTemplateName,
             name,
@@ -73,7 +94,7 @@ public class MarkdownLoader(GeneratorConfig config)
         return content;
     }
 
-    private ContentTree BuildTree(string? content, string name, Dictionary<string, ContentTree> children)
+    private ContentTree BuildTree(string path, string? content, string name, Dictionary<string, ContentTree> children)
     {
         var contentNonNull = content ?? string.Empty;
         var dataPre = YamlHelper.ExtractAndLoadFromText(ref contentNonNull, false);
@@ -89,9 +110,9 @@ public class MarkdownLoader(GeneratorConfig config)
         // Если страница помечена как приватная, подменяем её содержимое на пустое или генерируемое
         if (!config.IncludePrivateDocs && dataPre.TryGetValue("private", out var privateObj)) {
             if (privateObj is bool isPrivate && isPrivate) {
-                content = children.Count > 0 ? GenerateContentPage(name, children) : null;
+                content = children.Count > 0 ? GenerateContentPage(path, name, children) : null;
             } else if (privateObj is string privateStr && bool.TryParse(privateStr, out var isPrivateStr) && isPrivateStr) {
-                content = children.Count > 0 ? GenerateContentPage(name, children) : null;
+                content = children.Count > 0 ? GenerateContentPage(path, name, children) : null;
             }
         }
         return new ContentTree // Load single markdown file

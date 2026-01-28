@@ -4,8 +4,16 @@ using IgdrasilEngine.Engine.Math.Matrices;
 
 namespace IgdrasilEngine.Engine.Graphics.Projections;
 
+/// <summary>
+/// Ортографическая проекция
+/// </summary>
 public class OrthographicProjection : ICameraProjection
 {
+    /// <summary>
+    /// Вычисляет матрицу проекции камеры на основе заданной ограничивающей коробки
+    /// </summary>
+    /// <param name="box">Ограничивающая коробка</param>
+    /// <returns>Матрица проекции камеры</returns>
     public FMatrix4x4 ComputeTransform(FBox3 box)
     {
         var sum = box.Min + box.Max;

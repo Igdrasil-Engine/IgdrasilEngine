@@ -30,6 +30,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\IgdrasilLogging\IgdrasilLogging.csproj" />
+        <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
     </ItemGroup>
 
     <ItemGroup>

@@ -1,5 +1,7 @@
 ﻿namespace IgdrasilEngine.Engine.Graphics.Projections;
-
+/// <summary>
+/// Типы проекций камеры
+/// </summary>
 public enum CameraProjections
 {
     Orthographic = 0,

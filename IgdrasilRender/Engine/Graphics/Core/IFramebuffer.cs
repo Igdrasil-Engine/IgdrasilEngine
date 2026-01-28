@@ -3,8 +3,14 @@ using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Engine.Graphics.Core;
 
+/// <summary>
+/// Интерфейс фреймбуфера для графического контекста
+/// </summary>
 public interface IFramebuffer : IDisposable, IPointable<uint>
 {
+    /// <summary>
+    /// Фреймбуфер экрана
+    /// </summary>
     public static IFramebuffer? Screen
     {
         get
@@ -13,7 +19,12 @@ public interface IFramebuffer : IDisposable, IPointable<uint>
                 new IVector2(Igdrasil.Window.Window.Size.X, Igdrasil.Window.Window.Size.Y));
         }
     }
-
+    /// <summary>
+    /// Текстура, связанная с фреймбуфером
+    /// </summary>
     public ITexture? Texture { get; }
+    /// <summary>
+    /// Привязывает фреймбуфер к графическому контексту
+    /// </summary>
     public void Bind();
 }

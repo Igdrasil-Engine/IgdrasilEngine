@@ -10,23 +10,45 @@ using IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
+/// <summary>
+/// Коллекция сущностей и систем ECS для управления ими в сцене
+/// </summary>
 public class Collection : GameObject
 {
+    /// <summary>
+    /// Выполнять ли системы родительской коллекции для сущностей этой коллекции
+    /// </summary>
     [SerializableField] [ShowInInspector] public bool ExecuteParentSystems;
+    /// <summary>
+    /// Вложенные коллекции
+    /// </summary>
     [SerializableField] public readonly Dictionary<string, Collection> Collections = new();
     
+    /// <summary>
+    /// Сущности в этой коллекции
+    /// </summary>
     [SerializableField] public readonly List<Entity> Entities = [];
+    /// <summary>
+    /// Системы в этой коллекции
+    /// </summary>
     [SerializableField] public readonly List<ECS.System> Systems = [];
-    
+    /// <summary>
+    /// Статус выполнения систем для сущностей (чтобы избежать многократного вызова)
+    /// </summary>
     private readonly ConcurrentDictionary<(Entity, ECS.System), bool> _status = new();
-
+    /// <summary>
+    /// Создает коллекцию
+    /// </summary>
     protected internal Collection() { }
+    /// <summary>
+    /// Создает коллекцию
+    /// </summary>
+    /// <param name="executeParentSystems">Выполнять ли системы родительской коллекции для сущностей этой коллекции</param>
+    public Collection(bool executeParentSystems = true) => ExecuteParentSystems = executeParentSystems;
 
-    public Collection(bool executeParentSystems = true)
-    {
-        ExecuteParentSystems = executeParentSystems;
-    }
-
+    /// <summary>
+    /// Запускает коллекцию и все ее системы и сущности
+    /// </summary>
     public void Start()
     {
         foreach (var system in Systems)
@@ -78,7 +100,10 @@ public class Collection : GameObject
         foreach (var (_, collection) in Collections) 
             collection.Start();
     }
-
+    /// <summary>
+    /// Обновляет коллекцию и все ее системы и сущности
+    /// </summary>
+    /// <param name="delta">Время, прошедшее с последнего обновления</param>
     public void Update(float delta)
     {
         foreach (var system in Systems)
@@ -122,7 +147,12 @@ public class Collection : GameObject
         foreach (var (_, collection) in Collections)
             collection.Update(delta);
     }
-
+    /// <summary>
+    /// Загружает очередь рендеринга для всех систем и сущностей коллекции
+    /// </summary>
+    /// <param name="orderingFunction">Функция, определяющая порядок рендеринга на основе Transform</param>
+    /// <param name="defaultRenderOrder">Очередь для рендеринга объектов с непрозрачным слоем</param>
+    /// <param name="transparencyRenderOrder">Приоритетная очередь для рендеринга объектов с прозрачным слоем</param>
     public void LoadRenderQueue(
         Func<Transform, float> orderingFunction,  
         Queue<(Entity, Renderer, RenderData)> defaultRenderOrder,
@@ -167,7 +197,9 @@ public class Collection : GameObject
         foreach (var (_, collection) in Collections)
             collection.LoadRenderQueue(orderingFunction, defaultRenderOrder, transparencyRenderOrder);
     }
-
+    /// <summary>
+    /// Завершает коллекцию и все ее системы и сущности
+    /// </summary>
     public void End()
     {
         foreach (var system in Systems)
@@ -210,7 +242,11 @@ public class Collection : GameObject
         foreach (var (_, collection) in Collections)
             collection.End();
     }
-
+    /// <summary>
+    /// Выполняет действие для всех сущностей в этой коллекции и вложенных коллекциях
+    /// </summary>
+    /// <param name="action">Действие, которое нужно выполнить для каждой сущности</param>
+    /// <param name="alwaysForChild">Если true, действие будет выполнено для всех вложенных коллекций независимо от их настроек</param>
     private void ExecuteForAllEntities(Action<Entity> action, bool alwaysForChild)
     {
         Entities.ForEach(action.Invoke);
@@ -218,13 +254,19 @@ public class Collection : GameObject
         foreach (var (key, collection) in Collections.Where(pair => alwaysForChild || pair.Value.ExecuteParentSystems))
             collection.ExecuteForAllEntities(action, alwaysForChild);
     }
-
+    /// <summary>
+    /// Добавляет Transform в буфер трансформов сцены при добавлении компонента
+    /// </summary>
+    /// <param name="component">Компонент, который был добавлен</param>
     private static void AddTransformMount(Component component)
     {
         if (component is Transform transform)
             SceneManager.Current?.TransformBuffer.OptimizedAdd(transform);
     }
-
+    /// <summary>
+    /// Удаляет Transform из буфера трансформов сцены при удалении компонента
+    /// </summary>
+    /// <param name="component">Компонент, который был удален</param>
     private static void RemoveTransformMount(Component component)
     {
         if (component is Transform transform)

@@ -11,6 +11,18 @@ project:
   private-projects:
     - SapphireCodegen
     - GuidingTurtle
+    - IgdrasilUtilities # Технический проект для функций которые еще не готовы к публичному релизу
+    - ModularEngineUnitTests
+    - TestEnvironment
+    - EngineUnitTests
+    # Приватны пока в процессе разработки
+    - IgdrasilNetworking
+    - IgdrasilDisco
+    - AstraBakery
+    - IgdrasilUI
+    - IgdrasilPhysics
+    - IgdrasilProcedural
+    - IgdrasilVulkan
   include-private-projects: false
 
 # Параметры входной документации и структуры
@@ -19,6 +31,7 @@ generator:
   default-template-name: "page"
   error-template-name: "error"
   content-path: "Docs"
+  include-private-docs: false
   index-page-names:
     - "index.md"
 
@@ -26,6 +39,7 @@ generator:
 api:
   enable-api-extraction: true
   include-non-public-members: false
+  include-remarks: false
   doc-config:
     layout: "api"
 

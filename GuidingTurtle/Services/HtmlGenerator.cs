@@ -158,6 +158,7 @@ public class HtmlGenerator
     /// Строит объект глобальных переменных для Scriban контекста
     /// </summary>
     /// <param name="content">HTML содержимое страницы</param>
+    /// <param name="url">URL страницы</param>
     /// <param name="navigation">Объект навигации</param>
     /// <param name="config">Конфигурация страницы из frontmatter</param>
     /// <returns>ScriptObject с глобальными переменными</returns>
@@ -168,9 +169,6 @@ public class HtmlGenerator
         foreach (var (k, v) in config) obj[k] = v;
         obj["navigation"] = navigation;
         obj["content"] = content;
-        obj["root_path"] = config.TryGetValue("baseUrl", out var baseUrl) && baseUrl is string s && !string.IsNullOrWhiteSpace(s)
-            ? s.TrimEnd('/')
-            : string.Empty;
         return obj;
     }
 

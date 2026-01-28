@@ -6,6 +6,9 @@
         <Nullable>enable</Nullable>
         <RootNamespace>IgdrasilEngine.Engine.Scripting.Lua</RootNamespace>
         <Version>1.0.0</Version>
+        <Description>
+            Igdrasil Lua Scripting - Интеграция языка Lua и его диалектов (MoonScript) в Igdrasil Engine.
+        </Description>
     </PropertyGroup>
 
     <ItemGroup>

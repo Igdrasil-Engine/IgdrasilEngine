@@ -14,9 +14,8 @@ public class ProjectLoaderFactory
     {
         _loaders = [
             new DotNetProjectLoader(),
-            new PythonProjectLoader(),
-            new LuaProjectLoader()
-            // Здесь можно добавить лоадеры для других языков
+            new DirectoryProjectLoader()
+            // DotNetProjectLoader должен быть первым, чтобы .sln/.csproj обрабатывались как .NET проекты
         ];
     }
 

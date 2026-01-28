@@ -1,6 +1,7 @@
 using GuidingTurtle.Configuration;
 using GuidingTurtle.Models;
 using GuidingTurtle.Services.Code;
+using GuidingTurtle.Utils;
 using IgdrasilLogging.Engine.Logging;
 
 namespace GuidingTurtle.Services;
@@ -168,12 +169,13 @@ public class DocumentationPipeline
             List<Task> tasks = [];
             foreach (var (render, _) in projectRenderers)
                 tasks.Add(render(navigation));
-            Task.WaitAll(tasks.ToArray());
+            Task.WaitAll([.. tasks]);
             _logger.Info("✓ HTML Documentation generated");
             
             _logger.Info("");
             _logger.Info("▶ Stage 3: Generating Home Page");
             var homePagePath = Path.Combine(outputPath, "index.html");
+            navigation.CurrentPageId = navigation.Root.Id;
             var homePageContent = await _htmlGenerator.RenderPage(
                 PageTemplatePresets.GenerateHomePage(
                     projects,
@@ -365,7 +367,8 @@ public class DocumentationPipeline
 
         try {
             // Генерируем HTML страницы
-            await GenerateHtmlPagesAsync(linkedTree, navigation, outputPath);
+            var nav = navigation.Root.Children.FirstOrDefault(n => n.ContentTreeName == linkedTree.Name);
+            await GenerateHtmlPagesAsync(linkedTree, navigation, nav, outputPath);
         }
         catch (Exception ex)
         {
@@ -377,7 +380,7 @@ public class DocumentationPipeline
     /// <summary>
     /// Рекурсивно генерирует HTML страницы из дерева
     /// </summary>
-    private async Task GenerateHtmlPagesAsync(ContentTree tree, Navigation navigation, string outputPath)
+    private async Task GenerateHtmlPagesAsync(ContentTree tree, Navigation navigation, NavigationNode? nav, string outputPath)
     {
         _logger.Debug("Rendering HTML pages from content tree");
 
@@ -390,11 +393,16 @@ public class DocumentationPipeline
         try
         {
             // Генерируем главную страницу
+            navigation.CurrentPageId = nav?.Id ?? string.Empty;
             var htmlContent = await _htmlGenerator.RenderPage(tree.Content, navigation);
 
             var mainPagePath = Path.Combine(outputPath, "index.html");
             Directory.CreateDirectory(outputPath);
             await File.WriteAllTextAsync(mainPagePath, htmlContent);
+            if (_generatorConfig.Debug) {
+                var debugPath = Path.Combine(outputPath, "index.md");
+                await File.WriteAllTextAsync(debugPath, tree.Content);
+            }
 
             _logger.Debug($"Generated main page: {mainPagePath}");
 
@@ -404,7 +412,8 @@ public class DocumentationPipeline
             {
                 nodeIndex++;
                 _logger.Debug($"Generating section {nodeIndex}/{tree.Children.Count}: {sectionName}");
-                await GenerateSectionPagesAsync(sectionTree, sectionName, navigation, outputPath);
+                nav = nav?.Children.FirstOrDefault(n => n.ContentTreeName == sectionName);
+                await GenerateSectionPagesAsync(sectionTree, sectionName, navigation, nav, outputPath);
             }
         }
         catch (Exception ex)
@@ -418,9 +427,9 @@ public class DocumentationPipeline
     /// Генерирует страницы для раздела документации
     /// </summary>
     private async Task GenerateSectionPagesAsync(ContentTree sectionTree, string sectionName, 
-        Navigation navigation, string outputPath)
+        Navigation navigation, NavigationNode? nav, string outputPath)
     {
-        var sectionPath = Path.Combine(outputPath, SanitizePath(sectionName));
+        var sectionPath = Path.Combine(outputPath, Escapers.SanitizePath(sectionName));
         Directory.CreateDirectory(sectionPath);
 
         // Генерируем главную страницу раздела
@@ -428,9 +437,14 @@ public class DocumentationPipeline
         {
             try
             {
+                navigation.CurrentPageId = nav?.Id ?? string.Empty;
                 var htmlContent = await _htmlGenerator.RenderPage(sectionTree.Content, navigation);
                 var pagePath = Path.Combine(sectionPath, "index.html");
                 await File.WriteAllTextAsync(pagePath, htmlContent);
+                if (_generatorConfig.Debug) {
+                    var debugPath = Path.Combine(sectionPath, "index.md");
+                    await File.WriteAllTextAsync(debugPath, sectionTree.Content);
+                }
                 _logger.Debug($"Generated section page: {pagePath}");
             }
             catch (Exception ex)
@@ -445,7 +459,8 @@ public class DocumentationPipeline
         {
             itemIndex++;
             _logger.Debug($"  Generating item {itemIndex}/{sectionTree.Children.Count}: {itemName}");
-            await GenerateSectionPagesAsync(itemTree, itemName, navigation, sectionPath);
+            nav = nav?.Children.FirstOrDefault(n => n.ContentTreeName == itemName);
+            await GenerateSectionPagesAsync(itemTree, itemName, navigation, nav, sectionPath);
         }
     }
 
@@ -460,19 +475,5 @@ public class DocumentationPipeline
             count += CountTreeNodes(child);
         }
         return count;
-    }
-
-    /// <summary>
-    /// Санитизирует имя пути/файла
-    /// </summary>
-    private string SanitizePath(string name)
-    {
-        return name.Replace('<', '_')
-                   .Replace('>', '_')
-                   .Replace('.', '_')
-                   .Replace(' ', '-')
-                   .Replace('/', '-')
-                   .Replace('\\', '-')
-                   .ToLower();
     }
 }

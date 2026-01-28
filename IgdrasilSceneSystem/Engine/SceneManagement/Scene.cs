@@ -7,22 +7,56 @@ using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.Utils.BVH.Rect;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
-
+/// <summary>
+/// Сцена, содержащая сущности и управляющая их рендерингом
+/// </summary>
 public class Scene : Collection
 {
+    /// <summary>
+    /// Буфер камер сцены
+    /// </summary>
     internal readonly List<Entity> CameraBuffer = [];
+    /// <summary>
+    /// Буфер трансформов сцены
+    /// </summary>
     internal readonly RectBVH3D<Transform> TransformBuffer = new();
+    /// <summary>
+    /// Коллекция камер сцены
+    /// </summary>
     public IReadOnlyCollection<Entity> Cameras => CameraBuffer;
-    public Entity? ScreenCamera => Cameras.LastOrDefault(entity => entity.GetComponents<Camera>().Any(state => state.Texture == null), null);
+    /// <summary>
+    /// Основная камера сцены (первая попавшаяся без текстуры)
+    /// </summary>
+    public Entity? ScreenCamera => Cameras.LastOrDefault(entity => entity?.GetComponents<Camera>().Any(state => state.Texture == null) ?? false, null);
 
+    /// <summary>
+    /// Коллекция трансформов сцены
+    /// </summary>
     public IReadOnlyRectBVH3D<Transform> Transforms => TransformBuffer;
+    /// <summary>
+    /// Очереди рендеринга сцены
+    /// </summary>
     private readonly Queue<(Entity, Renderer, RenderData)> _defaultRenderQueue = new();
+    /// <summary>
+    /// Очереди прозрачного рендеринга сцены
+    /// </summary>
     private readonly PriorityQueue<(Entity, Renderer, RenderData), float> _transparencyRenderQueue = new();
 
+    /// <summary>
+    /// Конструктор сцены (приватный для предотвращения создания без параметров)
+    /// </summary>
     private Scene() {}
 
+    /// <summary>
+    /// Конструктор сцены
+    /// </summary>
+    /// <param name="executeParentSystems">Выполнять ли системы родительской коллекции</param>
     public Scene(bool executeParentSystems = false) : base(executeParentSystems) { }
-
+    /// <summary>
+    /// Выполняет рендеринг сцены
+    /// </summary>
+    /// <param name="viewport">Область просмотра для рендеринга</param>
+    /// <param name="delta">Время, прошедшее с последнего кадра</param>
     public void Render(Viewport viewport, float delta)
     {
         LoadRenderQueue(transform => {

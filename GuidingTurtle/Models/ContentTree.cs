@@ -19,6 +19,17 @@ public class ContentTree
     /// Текстовое содержимое узла
     /// </summary>
     public string? Content { get; set; }
+
+    /// <summary>
+    /// Теги узла контента
+    /// </summary>
+    public List<string> Tags { get; } = [];
+
+    /// <summary>
+    /// Пути к файлам, связанным с этим узлом
+    /// </summary>
+    public List<string> Paths { get; } = [];
+
     /// <summary>
     /// Дочерние узлы дерева
     /// </summary>

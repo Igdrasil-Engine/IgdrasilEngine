@@ -3,22 +3,62 @@ using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.Runtime.Task.Queues;
-
+/// <summary>
+/// Очередь задач рендеринга с поддержкой однопоточного и многопоточного режимов.
+/// </summary>
 internal class RenderTaskQueue : IDisposable
 {
+    /// <summary>
+    /// Внутренняя очередь задач для однопоточного режима
+    /// </summary>
     private readonly Queue<TaskWrapper> _queue = new();
+    /// <summary>
+    /// Список пропущенных задач для повторной постановки в очередь
+    /// </summary>
     private readonly List<ITask> _skippedTasks = new();
+    /// <summary>
+    /// Приоритетная очередь задач для многопоточного режима
+    /// </summary>
     private readonly PriorityQueue<TaskWrapper, TaskPriority> _priorityQueue = new();
+    /// <summary>
+    /// Семафор для управления рабочими потоками
+    /// </summary>
     private readonly SemaphoreSlim _semaphore;
+    /// <summary>
+    /// Рабочие потоки для выполнения задач
+    /// </summary>
     private readonly Thread[] _workers;
+    /// <summary>
+    /// Блокировка для синхронизации доступа к очередям
+    /// </summary>
     private readonly object _lock = new();
+    /// <summary>
+    /// Флаг, указывающий, что очередь была освобождена
+    /// </summary>
     private volatile bool _disposed;
+    /// <summary>
+    /// Флаг многопоточности
+    /// </summary>
     private volatile bool _isMultiThreaded;
-    private static ILogger? _logger;
-    
+    /// <summary>
+    /// Логгер для сообщений очереди задач
+    /// </summary>
+    private ILogger _logger;
+
+    /// <summary>
+    /// Количество активных задач в очереди
+    /// </summary>
     public int ActiveTaskCount { get; private set; }
+    /// <summary>
+    /// Является ли очередь многопоточной
+    /// </summary>
     public bool IsMultiThreaded => _isMultiThreaded;
     
+    /// <summary>
+    /// Создает очередь задач рендеринга
+    /// </summary>
+    /// <param name="multiThreaded">Флаг, указывающий, будет ли очередь работать в многопоточном режиме</param>
+    /// <param name="maxThreads">Максимальное количество потоков для многопоточного режима</param>
     public RenderTaskQueue(bool multiThreaded, int maxThreads = 1)
     {
         _logger = Igdrasil.GetLogger("TaskQueue-Render");
@@ -46,6 +86,11 @@ internal class RenderTaskQueue : IDisposable
         }
     }
     
+    /// <summary>
+    /// Ставит задачу в очередь на выполнение
+    /// </summary>
+    /// <param name="task">Задача для выполнения</param>
+    /// <param name="onComplete">Действие, вызываемое после завершения задачи</param>
     public void Enqueue(ITask task, Action<ITask>? onComplete = null)
     {
         if (_disposed) return;
@@ -64,6 +109,10 @@ internal class RenderTaskQueue : IDisposable
         }
     }
     
+    /// <summary>
+    /// Обрабатывает задачи в однопоточном режиме
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Вызывается, если очередь настроена на многопоточный режим</exception>
     public void ProcessSingleThreaded()
     {
         if (_isMultiThreaded)
@@ -78,13 +127,9 @@ internal class RenderTaskQueue : IDisposable
                 if (wrapper.Task.IsExpired()) continue;
                 
                 if (wrapper.Task.CanExecute())
-                {
                     ExecuteTaskOnCurrentThread(wrapper);
-                }
-                else
-                {
-                    _skippedTasks.Add(wrapper.Task);
-                }
+                else if (!wrapper.Task.IsExpired()) _skippedTasks.Add(wrapper.Task);
+                else wrapper.Task.OnCancel();
             }
             
             // Re-enqueue skipped tasks
@@ -96,6 +141,9 @@ internal class RenderTaskQueue : IDisposable
         }
     }
     
+    /// <summary>
+    /// Рабочий цикл для многопоточного режима
+    /// </summary>
     private void WorkerLoop()
     {
         while (!_disposed)
@@ -127,6 +175,10 @@ internal class RenderTaskQueue : IDisposable
         }
     }
     
+    /// <summary>
+    /// Выполняет задачу в текущем потоке
+    /// </summary>
+    /// <param name="wrapper">Обертка задачи для выполнения</param>
     private void ExecuteTaskOnCurrentThread(TaskWrapper wrapper)
     {
         try
@@ -156,6 +208,10 @@ internal class RenderTaskQueue : IDisposable
         }
     }
     
+    /// <summary>
+    /// Выполняет задачу в рабочем потоке
+    /// </summary>
+    /// <param name="wrapper">Обертка задачи для выполнения</param>
     private void ExecuteTask(TaskWrapper wrapper)
     {
         try
@@ -169,10 +225,8 @@ internal class RenderTaskQueue : IDisposable
             if (!task.CanExecute())
             {
                 // Re-enqueue if not expired
-                if (!task.IsExpired())
-                {
-                    Enqueue(task, wrapper.OnComplete);
-                }
+                if (!task.IsExpired()) Enqueue(task, wrapper.OnComplete);
+                else wrapper.Task.OnCancel();
                 return;
             }
             
@@ -200,8 +254,12 @@ internal class RenderTaskQueue : IDisposable
             }
         }
     }
-    
-    public void SwitchMode(bool multiThreaded, int maxThreads = 1)
+    /// <summary>
+    /// Переключает режим очереди между однопоточным и многопоточным
+    /// </summary>
+    /// <param name="multiThreaded">Флаг, указывающий, использовать ли многопоточный режим</param>
+    /// <exception cref="InvalidOperationException">Если попытаться переключиться в многопоточный режим после инициализации</exception>
+    public void SwitchMode(bool multiThreaded)
     {
         if (_isMultiThreaded == multiThreaded) return;
         
@@ -222,6 +280,9 @@ internal class RenderTaskQueue : IDisposable
         }
     }
     
+    /// <summary>
+    /// Освобождает ресурсы очереди задач
+    /// </summary>
     public void Dispose()
     {
         if (_disposed) return;
@@ -243,5 +304,8 @@ internal class RenderTaskQueue : IDisposable
         _semaphore.Dispose();
     }
     
+    /// <summary>
+    /// Вспомогательная структура для обертки задачи с колбэком
+    /// </summary>
     private record TaskWrapper(ITask Task, Action<ITask>? OnComplete);
 }

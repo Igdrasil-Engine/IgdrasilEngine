@@ -10,21 +10,57 @@ using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.Runtime.Task;
 
+/// <summary>
+/// Менеджер задач для управления асинхронными задачами в движке
+/// </summary>
 public static class TaskManager
 {
+    /// <summary>
+    /// Активные задачи в системе
+    /// </summary>
     private static readonly ConcurrentDictionary<ITask, TaskExecutionInfo> _activeTasks = new();
-    private static readonly Dictionary<TaskCategory, TaskQueue> _categoryQueues = new();
+    /// <summary>
+    /// Очереди задач по категориям
+    /// </summary>
+    private static readonly Dictionary<TaskCategory, TaskQueue> _categoryQueues = [];
+    /// <summary>
+    /// Очередь рендер задач
+    /// </summary>
     private static RenderTaskQueue? _renderQueue;
+    /// <summary>
+    /// Логгер менеджера задач
+    /// </summary>
     private static ILogger? _logger;
     
+    /// <summary>
+    /// Метрики выполнения задач
+    /// </summary>
     public static TaskMetrics Metrics { get; } = new();
+    /// <summary>
+    /// Событие изменения прогресса задачи
+    /// </summary>
     public static event Action<IProgressReportingTask>? OnTaskProgressChanged;
     
+    /// <summary>
+    /// Инициализирован ли менеджер задач
+    /// </summary>
     private static bool _initialized;
+    /// <summary>
+    /// Рендерится ли в многопоточном режиме
+    /// </summary>
     private static bool _renderMultiThreaded;
     
+    /// <summary>
+    /// Вызывает событие изменения прогресса задачи
+    /// </summary>
+    /// <param name="task">Задача, прогресс которой изменился</param>
     internal static void ChangeTaskProgress(IProgressReportingTask task) =>
         OnTaskProgressChanged?.Invoke(task);
+    /// <summary>
+    /// Инициализирует менеджер задач
+    /// </summary>
+    /// <param name="renderMultiThreaded">Флаг, указывающий, использовать ли многопоточный режим рендеринга</param>
+    /// <param name="renderThreadCount">Количество потоков для рендеринга в многопоточном режиме</param>
     public static void Initialize(bool renderMultiThreaded = false, int renderThreadCount = 1)
     {
         if (_initialized) return;
@@ -49,6 +85,10 @@ public static class TaskManager
         _logger.Info($"Task Manager initialized! Render mode: {(renderMultiThreaded ? "Multi-threaded" : "Single-threaded")}");
     }
 
+    /// <summary>
+    /// Добавляет задачу в менеджер задач
+    /// </summary>
+    /// <param name="task">Задача для добавления</param>
     public static void AddTask(ITask task)
     {
         if (!_initialized) Initialize();
@@ -69,6 +109,12 @@ public static class TaskManager
         }
     }
     
+    /// <summary>
+    /// Добавляет задачу в менеджер задач и возвращает ожидатель результата
+    /// </summary>
+    /// <typeparam name="T">Тип результата задачи</typeparam>
+    /// <param name="task">Задача для добавления</param>
+    /// <returns>Ожидатель результата задачи</returns>
     public static TaskAwaiter<T> AddTask<T>(ITask<T> task)
     {
         if (!_initialized) Initialize();
@@ -106,6 +152,13 @@ public static class TaskManager
         return awaiter;
     }
     
+    /// <summary>
+    /// Добавляет асинхронную задачу и возвращает ожидатель её завершения
+    /// </summary>
+    /// <param name="action">Действие для выполнения</param>
+    /// <param name="category">Категория задачи</param>
+    /// <param name="priority">Приоритет задачи</param>
+    /// <returns>Ожидатель завершения задачи</returns>
     public static TaskAwaiter AddTaskAsync(Action action, TaskCategory category = TaskCategory.General, TaskPriority priority = TaskPriority.Normal)
     {
         var awaiter = new TaskAwaiter();
@@ -135,6 +188,14 @@ public static class TaskManager
         return awaiter;
     }
     
+    /// <summary>
+    /// Добавляет асинхронную задачу с результатом и возвращает ожидатель результата
+    /// </summary>
+    /// <typeparam name="T">Тип результата задачи</typeparam>
+    /// <param name="work">Функция, выполняющая задачу</param>
+    /// <param name="category">Категория задачи</param>
+    /// <param name="priority">Приоритет задачи</param>
+    /// <returns>Ожидатель результата задачи</returns>
     public static async Task<T> RunAsync<T>(Func<T> work, TaskCategory category = TaskCategory.General, TaskPriority priority = TaskPriority.Normal)
     {
         var tcs = new TaskCompletionSource<T>();
@@ -167,6 +228,10 @@ public static class TaskManager
         return await tcs.Task;
     }
     
+    /// <summary>
+    /// Обрабатывает завершение задачи
+    /// </summary>
+    /// <param name="task">Завершённая задача</param>
     private static void OnTaskComplete(ITask task)
     {
         var removed = _activeTasks.TryRemove(task, out var info);
@@ -177,20 +242,43 @@ public static class TaskManager
         Metrics.RecordExecution(task, duration, true);
     }
 
+    /// <summary>
+    /// Добавляет простую задачу в менеджер задач
+    /// </summary>
+    /// <param name="task">Действие для выполнения</param>
+    /// <param name="condition">Условие выполнения задачи</param>
+    /// <param name="expires">Условие истечения срока задачи</param>
     public static void AddTask(Action task, Func<bool> condition, Func<bool> expires) => 
         AddTask(new SimpleTask(task, condition, expires, false));
 
+    /// <summary>
+    /// Добавляет простую задачу в менеджер задач
+    /// </summary>
+    /// <param name="task">Действие для выполнения</param>
+    /// <param name="condition">Условие выполнения задачи</param>
     public static void AddTask(Action task, Func<bool> condition) => 
         AddTask(new SimpleTask(task, condition, () => false, false));
 
+    /// <summary>
+    /// Добавляет простую задачу в менеджер задач
+    /// </summary>
+    /// <param name="task">Действие для выполнения</param>
+    /// <param name="needWait">Флаг, указывающий, нужно ли ждать завершения задачи</param>
     public static void AddTask(Action task, bool needWait = false) => 
         AddTask(new SimpleTask(task, () => true, () => false, needWait));
-    
-    public static void AddTaskWithRetry(ITask task, RetryPolicy? retryPolicy = null)
-    {
-        AddTask(new RetryableTask(task, retryPolicy));
-    }
 
+    /// <summary>
+    /// Добавляет задачу с политикой повторных попыток в менеджер задач
+    /// </summary>
+    /// <param name="task">Задача для выполнения</param>
+    /// <param name="retryPolicy">Политика повторных попыток</param>
+    public static void AddTaskWithRetry(ITask task, RetryPolicy? retryPolicy = null) => 
+        AddTask(new RetryableTask(task, retryPolicy));
+
+    /// <summary>
+    /// Добавляет рендер задачу в менеджер задач
+    /// </summary>
+    /// <param name="task">Задача для выполнения</param>
     public static void AddRenderTask(ITask task)
     {
         if (!_initialized) Initialize();
@@ -209,9 +297,17 @@ public static class TaskManager
         AddTask(renderTask);
     }
 
+    /// <summary>
+    /// Добавляет рендер задачу в менеджер задач
+    /// </summary>
+    /// <param name="task">Действие для выполнения</param>
     public static void AddRenderTask(Action task) => 
         AddRenderTask(new SimpleTask(task, () => true, () => false, false) { Category = TaskCategory.Render });
 
+    /// <summary>
+    /// Отменяет все активные задачи или задачи определённой категории
+    /// </summary>
+    /// <param name="category">Категория задач для отмены. Если null, отменяются все задачи.</param>
     public static void CancelAllTasks(TaskCategory? category = null)
     {
         foreach (var kvp in _activeTasks)
@@ -224,28 +320,36 @@ public static class TaskManager
             }
         }
     }
-    
-    public static bool IsTaskActive(ITask task)
-    {
-        return _activeTasks.ContainsKey(task);
-    }
-    
-    public static IEnumerable<TaskInfo> GetActiveTasks()
-    {
-        return _activeTasks.Select(kvp => new TaskInfo
+
+    /// <summary>
+    /// Проверяет, активна ли задача
+    /// </summary>
+    /// <param name="task">Задача для проверки</param>
+    /// <returns>True, если задача активна, иначе false</returns>
+    public static bool IsTaskActive(ITask task) => 
+        _activeTasks.ContainsKey(task);
+
+    /// <summary>
+    /// Получает список всех активных задач
+    /// </summary>
+    /// <returns>Список информации об активных задачах</returns>
+    public static IEnumerable<TaskInfo> GetActiveTasks() => 
+        _activeTasks.Select(kvp => new TaskInfo
         {
             Type = kvp.Key.GetType().Name,
             Priority = kvp.Key.Priority,
             Category = kvp.Key.Category,
             StartTime = kvp.Value.StartTime
         });
-    }
 
+    /// <summary>
+    /// Ожидает завершения всех активных задач
+    /// </summary>
     public static void WaitAll()
     {
         _logger?.Debug($"WaitAll started, active tasks: {_activeTasks.Count}");
         var pingTime = DateTime.Now;
-        while (_activeTasks.Count > 0)
+        while (!_activeTasks.IsEmpty)
         {
             // Process render tasks in single-threaded mode to prevent deadlock
             if (!_renderMultiThreaded) RenderUpdate();
@@ -260,12 +364,20 @@ public static class TaskManager
         _logger?.Debug("WaitAll completed!");
     }
 
+    /// <summary>
+    /// Ожидает завершения всех задач, требующих ожидания
+    /// </summary>
     public static void Wait()
     {
         while (_activeTasks.Any(kvp => kvp.Key.NeedWait))
             Thread.Sleep(1);
     }
     
+    /// <summary>
+    /// Ожидает завершения всех задач, требующих ожидания, с таймаутом
+    /// </summary>
+    /// <param name="timeout">Максимальное время ожидания</param>
+    /// <returns>True, если все задачи завершились до истечения таймаута, иначе false</returns>
     public static bool Wait(TimeSpan timeout)
     {
         var stopwatch = Stopwatch.StartNew();
@@ -278,6 +390,10 @@ public static class TaskManager
         return true;
     }
 
+    /// <summary>
+    /// Обновляет рендер задачи в однопоточном режиме
+    /// </summary>
+    /// <exception cref="EngineTaskException">Если возникает исключение при обновлении рендера</exception>
     public static void RenderUpdate()
     {
         if (!_initialized) return;
@@ -293,6 +409,9 @@ public static class TaskManager
         // In multi-threaded mode, render tasks are processed automatically by worker threads
     }
     
+    /// <summary>
+    /// Завершает работу менеджера задач и освобождает ресурсы
+    /// </summary>
     public static void Shutdown()
     {
         CancelAllTasks();
@@ -310,6 +429,12 @@ public static class TaskManager
         _initialized = false;
     }
     
+    /// <summary>
+    /// Устанавливает режим рендеринга (однопоточный или многопоточный)
+    /// </summary>
+    /// <param name="multiThreaded">Если true, устанавливается многопоточный режим рендеринга</param>
+    /// <param name="threadCount">Количество потоков для многопоточного режима</param>
+    /// <exception cref="InvalidOperationException">Если TaskManager не инициализирован перед изменением режима рендеринга</exception>
     public static void SetRenderMode(bool multiThreaded, int threadCount = 1)
     {
         if (!_initialized)
@@ -331,31 +456,67 @@ public static class TaskManager
         _logger?.Info("Render mode switched successfully");
     }
 
+    /// <summary>
+    /// Информация о выполнении задачи
+    /// </summary>
+    /// <param name="Task">Задача</param>
+    /// <param name="StartTime">Время начала выполнения</param>
     private record TaskExecutionInfo(ITask Task, DateTime StartTime);
 
+    /// <summary>
+    /// Исключение, связанное с выполнением задачи в движке
+    /// </summary>
     private class EngineTaskException : IgdrasilException
     {
+        /// <summary>
+        /// Задача, вызвавшая исключение
+        /// </summary>
         private readonly ITask? _task;
+        /// <summary>
+        /// Происходит ли исключение в рендер потоке
+        /// </summary>
         private readonly bool _inRenderThread;
 
+        /// <summary>
+        /// Создает исключение, связанное с выполнением задачи
+        /// </summary>
+        /// <param name="task">Задача, вызвавшая исключение</param>
+        /// <param name="inRenderThread">Происходит ли исключение в рендер потоке</param>
         public EngineTaskException(ITask? task, bool inRenderThread)
         {
             _task = task;
             _inRenderThread = inRenderThread;
         }
 
+        /// <summary>
+        /// Создает исключение, связанное с выполнением задачи
+        /// </summary>
+        /// <param name="task">Задача, вызвавшая исключение</param>
+        /// <param name="inRenderThread">Происходит ли исключение в рендер потоке</param>
+        /// <param name="message">Сообщение исключения</param>
         public EngineTaskException(ITask? task, bool inRenderThread, string? message) : base(message)
         {
             _task = task;
             _inRenderThread = inRenderThread;
         }
 
+        /// <summary>
+        /// Создает исключение, связанное с выполнением задачи
+        /// </summary>
+        /// <param name="task">Задача, вызвавшая исключение</param>
+        /// <param name="inRenderThread">Происходит ли исключение в рендер потоке</param>
+        /// <param name="message">Сообщение исключения</param>
+        /// <param name="innerException">Внутреннее исключение</param>
         public EngineTaskException(ITask? task, bool inRenderThread, string? message, Exception? innerException) : base(message, innerException)
         {
             _task = task;
             _inRenderThread = inRenderThread;
         }
-
+        
+        /// <summary>
+        /// Записывает дополнительные данные об исключении
+        /// </summary>
+        /// <param name="builder">Строковый строитель для записи данных</param>
         public override void WriteAdditionalData(StringBuilder builder)
         {
             if (_inRenderThread)
@@ -391,12 +552,15 @@ public static class TaskManager
 
             if (_task == null) return;
             builder.AppendLine("### Task:");
-            builder.AppendLine($"#### Type: {_task.GetType().AssemblyQualifiedName}");
+            builder.AppendLine($"#### Type: {_task.Name} ({_task.GetType().AssemblyQualifiedName})");
             builder.AppendLine($"#### Need Wait: {_task.NeedWait}");
             builder.AppendLine($"#### Priority: {_task.Priority}");
             builder.AppendLine($"#### Category: {_task.Category}");
         }
 
+        /// <summary>
+        /// Дополнительные теги для исключения
+        /// </summary>
         public override string[] AdditionalTags => ["Task System"];
     }
 }

@@ -12,7 +12,7 @@ var result = await Parser.Default.ParseArguments<Options>(args)
     .WithParsedAsync(async options =>
     {
         // Настраиваем уровень логгирования
-        loggingContext.Level = options.Verbose ? LoggingLevel.All : LoggingLevel.Info;
+        loggingContext.Level = options.Verbose ? LoggingLevel.All : LoggingLevel.Default;
 
         var logger = LoggerFactory.CreateLogger("GuidingTurtle", loggingContext);
         Thread.CurrentThread.Name = "DocGen";

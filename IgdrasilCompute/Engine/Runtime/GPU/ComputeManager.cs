@@ -2,18 +2,38 @@
 
 namespace IgdrasilEngine.Engine.Runtime.GPU;
 
+/// <summary>
+/// Менеджер вычислений на GPU с использованием OpenCL
+/// </summary>
 public static class ComputeManager
 {
+    /// <summary>
+    /// API OpenCL для управления контекстом и командами
+    /// </summary>
     internal static readonly CL Cl;
+    /// <summary>
+    /// Контекст OpenCL для выполнения вычислений
+    /// </summary>
     internal static nint Context;
-    internal static nint CommandQueue;
+    /// <summary>
+    /// Устройство OpenCL для выполнения вычислений
+    /// </summary>
     internal static nint Device;
+    /// <summary>
+    /// Статический конструктор для инициализации OpenCL API и создания контекста и очереди команд
+    /// </summary>
     static ComputeManager()
     {
         Cl = CL.GetApi();
         Initialize();
     }
 
+    /// <summary>
+    /// Инициализирует контекст и очередь команд OpenCL
+    /// </summary>
+    /// <param name="preferredType">Предпочитаемый тип устройства</param>
+    /// <param name="secondaryType">Вторичный тип устройства</param>
+    /// <exception cref="Exception">Ошибка инициализации OpenCL</exception>
     public static void Initialize(DeviceType preferredType = DeviceType.Gpu, DeviceType secondaryType = DeviceType.Cpu)
     {
         if (Context != IntPtr.Zero)
@@ -21,21 +41,15 @@ public static class ComputeManager
             Cl.ReleaseContext(Context);
             Context = IntPtr.Zero;
         }
-
-        if (CommandQueue != IntPtr.Zero)
-        {
-            Cl.ReleaseCommandQueue(CommandQueue);
-            CommandQueue = IntPtr.Zero;
-        }
         CreateContext(preferredType, secondaryType);
         if (Context == IntPtr.Zero)
             throw new Exception("Failed to create OpenCL context.");
-        
-        CreateCommandQueue();
-        if (CommandQueue == IntPtr.Zero)
-            throw new Exception("Failed to create OpenCL command queue.");
     }
-
+    /// <summary>
+    /// Создает контекст OpenCL с указанными типами устройств
+    /// </summary>
+    /// <param name="preferredType">Предпочитаемый тип устройства</param>
+    /// <param name="secondaryType">Вторичный тип устройства</param>
     private static unsafe void CreateContext(DeviceType preferredType = DeviceType.Gpu, DeviceType secondaryType = DeviceType.Cpu)
     {
         var errNum = Cl.GetPlatformIDs(1, out nint firstPlatformId, out uint numPlatforms);
@@ -75,20 +89,22 @@ public static class ComputeManager
             Context = context;
         }
     }
-
-    private static unsafe void CreateCommandQueue()
+    /// <summary>
+    /// Создает очередь команд OpenCL для контекста
+    /// </summary>
+    internal static unsafe nint CreateCommandQueue()
     {
         int errNum = Cl.GetContextInfo(Context, ContextInfo.Devices, 0, null, out nuint deviceBufferSize);
         if (errNum != (int) ErrorCodes.Success)
         {
             Console.WriteLine($"Failed call to clGetContextInfo(...,GL_CONTEXT_DEVICES,...) Code: {(ErrorCodes) errNum}");
-            CommandQueue = IntPtr.Zero;
+            return IntPtr.Zero;
         }
 
         if (deviceBufferSize <= 0)
         {
             Console.WriteLine("No devices available.");
-            CommandQueue = IntPtr.Zero;
+            return IntPtr.Zero;
         }
 
         nint[] devices = new nint[deviceBufferSize / (nuint) sizeof(nuint)];
@@ -100,7 +116,7 @@ public static class ComputeManager
         {
             devices = null;
             Console.WriteLine($"Failed to get device IDs. Code: {(ErrorCodes) errNum}");
-            CommandQueue =  IntPtr.Zero;
+            return IntPtr.Zero;
         }
 
         // In this example, we just choose the first available device.  In a
@@ -110,10 +126,10 @@ public static class ComputeManager
         if (commandQueue == IntPtr.Zero)
         {
             Console.WriteLine("Failed to create commandQueue for device 0.");
-            CommandQueue =  IntPtr.Zero;
+            return IntPtr.Zero;
         }
 
         Device = devices[0];
-        CommandQueue =  commandQueue;
+        return commandQueue;
     }
 }

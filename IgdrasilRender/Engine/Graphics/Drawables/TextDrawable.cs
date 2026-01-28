@@ -11,17 +11,40 @@ using Silk.NET.OpenGL;
 #pragma warning disable CS8618
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
-
+/// <summary>
+/// Отрисовываемый текстовый объект
+/// </summary>
 public class TextDrawable : GameObject, IDrawable, ITransformable3D
 {
+    /// <summary>
+    /// Масштаб, позиция, вращение текста
+    /// </summary>
     public FVector3 Scale { get; set; } = FVector3.One;
+    /// <summary>
+    /// Позиция, вращение и центр текста
+    /// </summary>
     public FVector3 Position { get; set; }
+    /// <summary>
+    /// Вращение текста
+    /// </summary>
     public FQuaternion Rotation { get; set; } = FQuaternion.Identity;
+    /// <summary>
+    /// Центр трансформации текста
+    /// </summary>
     public FVector3 Center { get; set; }
 
+    /// <summary>
+    /// Текст для отрисовки
+    /// </summary>
     private string _text = "";
+    /// <summary>
+    /// Шрифт для отрисовки текста
+    /// </summary>
     private Font? _font;
 
+    /// <summary>
+    /// Шрифт для отрисовки текста
+    /// </summary>
     [SerializableField, ShowInInspector]
     public Font? Font
     {
@@ -35,8 +58,9 @@ public class TextDrawable : GameObject, IDrawable, ITransformable3D
             _task?.Load();
         }
     }
-    public void SetFont(Font font) => Font = font;
-
+    /// <summary>
+    /// Текст для отрисовки
+    /// </summary>
     [SerializableField, ShowInInspector]
     public string Text
     {
@@ -50,12 +74,22 @@ public class TextDrawable : GameObject, IDrawable, ITransformable3D
             _task.Load();
         }
     }
-    public void SetText(string text) => Text = text;
-    
+    /// <summary>
+    /// Режим смешивания текста
+    /// </summary>
     [SerializableField, ShowInInspector] public BlendingFactor SourceBlend = BlendingFactor.SrcAlpha;
+    /// <summary>
+    /// Режим смешивания текста
+    /// </summary>
     [SerializableField, ShowInInspector] public BlendingFactor DestinationBlend = BlendingFactor.OneMinusSrcAlpha;
 
+    /// <summary>
+    /// Задача загрузки текста
+    /// </summary>
     private TextLoadingTask _task;
+    /// <summary>
+    /// Создает задачу загрузки текста
+    /// </summary>
     public void Create()
     {
         _task = new TextLoadingTask
@@ -65,7 +99,12 @@ public class TextDrawable : GameObject, IDrawable, ITransformable3D
         };
         Igdrasil.AddLoadingTask(_task);
     }
-
+    /// <summary>
+    /// Рисует текстовый объект
+    /// </summary>
+    /// <param name="viewport">Текущий видовой экран</param>
+    /// <param name="state">Текущее состояние рендеринга</param>
+    /// <exception cref="RenderContextException">Если контекст рендеринга не инициализирован</exception>
     public void Draw(Viewport viewport, RenderState state)
     {
         if (_task is not { Loaded: true }) return;
@@ -103,24 +142,52 @@ public class TextDrawable : GameObject, IDrawable, ITransformable3D
         _task.Attributes.DisableAttribute(posAttr.Value);
         _task.Attributes.DisableAttribute(uvAttr.Value);
     }
-
+    /// <summary>
+    /// Освобождает ресурсы задачи загрузки текста
+    /// </summary>
     public void Dispose()
     {
         _task.Unload();
         Igdrasil.RemoveLoadingTask(_task);
     }
-
+    /// <summary>
+    /// Получает габариты текстового объекта
+    /// </summary>
+    /// <returns>Габариты текстового объекта</returns>
     public FBox3 GetBounds() => new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
-
+    /// <summary>
+    /// Задача загрузки текста
+    /// </summary>
     private class TextLoadingTask : GraphicsLoadingTask
     {
+        /// <summary>
+        /// Загружен ли текст
+        /// </summary>
         public bool Loaded;
+        /// <summary>
+        /// Вершины текста
+        /// </summary>
         public IVertexBuffer<float> Vertices;
+        /// <summary>
+        /// Треугольники текста
+        /// </summary>
         public IVertexBuffer<uint> Triangles;
+        /// <summary>
+        /// Атрибуты вершины текста
+        /// </summary>
         public IVertexAttributes Attributes;
+        /// <summary>
+        /// Шрифт для отрисовки текста
+        /// </summary>
         public Font? Font;
+        /// <summary>
+        /// Текст для отрисовки
+        /// </summary>
         public string Text;
 
+        /// <summary>
+        /// Загружает ресурсы задачи
+        /// </summary>
         protected override void OnLoad()
         {
             if (Igdrasil.Context == null || Font == null) return;
@@ -156,7 +223,9 @@ public class TextDrawable : GameObject, IDrawable, ITransformable3D
             Triangles.Load(triangles, BufferUsageARB.StaticDraw);
             Loaded = true;
         }
-
+        /// <summary>
+        /// Освобождает ресурсы задачи
+        /// </summary>
         protected override void OnUnload()
         {
             if (Igdrasil.Context == null) return;
@@ -165,6 +234,10 @@ public class TextDrawable : GameObject, IDrawable, ITransformable3D
             Attributes.Dispose();
             Loaded = false;
         }
+        /// <summary>
+        /// Возвращает строковое представление задачи
+        /// </summary>
+        /// <returns>Строковое представление задачи</returns>
         public override string ToString() => $"TextLoading task for '{Text}' with font '{Font?.Name}'";
     }
 }

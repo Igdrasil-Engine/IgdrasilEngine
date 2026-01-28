@@ -2,10 +2,12 @@ using System.Text;
 using GuidingTurtle.Configuration;
 using GuidingTurtle.Models;
 using GuidingTurtle.Models.Code;
+using GuidingTurtle.Utils;
+using IgdrasilLogging.Engine.Logging;
 
 namespace GuidingTurtle.Services.Code;
 
-public class CodeSummarizer(ApiConfig apiConfig)
+public class CodeSummarizer(ILogger logger, ApiConfig apiConfig)
 {
     /// <summary>
     /// Проверяет, включено ли извлечение API в конфигурации
@@ -87,32 +89,52 @@ public class CodeSummarizer(ApiConfig apiConfig)
         if (!apiConfig.IncludeNonPublicMembers && !item.AccessModifiers.Contains("public")) return;
         if (item.NestedExtractor == null)
         {
-            content.AppendLine($"#### {item.Signature}");
+            content.AppendLine($"#### {Escapers.EscapeMarkdown(item.Signature ?? item.Name)}");
             TryPrintSummary(content, extractor, item);
             return;
         }
-        content.AppendLine($"#### [{item.Signature}](./{item.Name.ToLower()}/)");
+        content.AppendLine($"#### [{Escapers.EscapeMarkdown(item.Signature ?? item.Name)}](./{Escapers.SanitizePath(item.Name)}/)");
         TryPrintSummary(content, extractor, item);
         children[item.Name] = Summarize(item.NestedExtractor, item.Name);
     }
 
-    private static void TryPrintSummary(StringBuilder content, ICodeExtractor extractor, CodeItem item)
+    private void TryPrintSummary(StringBuilder content, ICodeExtractor extractor, CodeItem item)
     {
-        var summary = extractor.TryGetCodeItemSummary(item.Name);
-        if (summary == null) {
-             summary = extractor.TryGetCodeItemSummary($"{item.Namespace}.{item.Name}");
-            if (summary == null) return;
+        content.AppendLine($"> **Language:** {extractor.Language}");
+        content.AppendLine("> ");
+        var returnValue = extractor.GetReturnValue(item.Id);
+        if (!string.IsNullOrWhiteSpace(returnValue))
+        {
+            content.AppendLine($"> **Return Value:** {returnValue}");
+            content.AppendLine("> ");
         }
-        if (!string.IsNullOrWhiteSpace(summary.Description))
+        var summary = extractor.TryGetCodeItemDocumentation(item.Id);
+        if (summary == null) {
+            logger.Warning($"No documentation found for code item {item.Name} ({item.Id})");
+            return;
+        }
+        if (!string.IsNullOrWhiteSpace(summary.Summary))
         {
             content.AppendLine(string.Join(
                 Environment.NewLine, 
-                summary.Description.Replace("///", Environment.NewLine)
+                summary.Summary.Replace("///", Environment.NewLine)
                     .Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)
                     .Select(s => $"> {s.Trim()}  ")
             ));
             content.AppendLine("> ");
         }
+        if (!string.IsNullOrWhiteSpace(summary.Remarks) && apiConfig.IncludeRemarks)
+        {
+            content.AppendLine("> **Remarks:**");
+            content.AppendLine(string.Join(
+                Environment.NewLine, 
+                summary.Remarks.Replace("///", Environment.NewLine)
+                    .Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => $"> {s.Trim()}  ")
+            ));
+            content.AppendLine("> ");
+        }
+
         if (summary.TypeParameters.Count > 0)
         {
             content.AppendLine("> **Type Parameters:**");
@@ -130,7 +152,19 @@ public class CodeSummarizer(ApiConfig apiConfig)
         if (!string.IsNullOrWhiteSpace(summary.Returns))
         {
             content.AppendLine($"> **Returns:** {summary.Returns}");
-            content.AppendLine();
+            content.AppendLine("> ");
+        }
+        if (!string.IsNullOrWhiteSpace(summary.Example))
+        {
+            content.AppendLine("> **Example:**");
+            content.AppendLine(">");
+            content.AppendLine(string.Join(
+                Environment.NewLine, 
+                summary.Example.Replace("///", Environment.NewLine)
+                    .Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => $"> {s.Trim()}  ")
+            ));
+            content.AppendLine("> ");
         }
     }
 }

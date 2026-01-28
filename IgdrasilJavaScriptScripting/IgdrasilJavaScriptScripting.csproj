@@ -6,6 +6,9 @@
         <Nullable>enable</Nullable>
         <RootNamespace>IgdrasilEngine.Engine.Scripting.JS</RootNamespace>
         <Version>1.0.0</Version>
+        <Description>
+            Igdrasil JavaScript Scripting - Интеграция языка JavaScript в Igdrasil Engine.
+        </Description>
     </PropertyGroup>
 
     <ItemGroup>

@@ -2,7 +2,6 @@
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math;
 using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
@@ -12,14 +11,31 @@ using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Drawables;
 
+/// <summary>
+/// Отрисовка линии по набору точек
+/// </summary>
 public class LineDrawable : GameObject, IDrawable, ITransformable3D
 {
+    /// <summary>
+    /// Масштаб, позиция и вращение линии
+    /// </summary>
     public FVector3 Scale { get; set; } = FVector3.One;
+    /// <summary>
+    /// Позиция линии
+    /// </summary>
     public FVector3 Position { get; set; }
+    /// <summary>
+    /// Вращение линии
+    /// </summary>
     public FQuaternion Rotation { get; set; } = FQuaternion.Identity;
-
+    /// <summary>
+    /// Набор точек линии
+    /// </summary>
     private FVector2[]? _line;
 
+    /// <summary>
+    /// Набор точек линии
+    /// </summary>
     [SerializableField]
     public FVector2[]? Line
     {
@@ -34,11 +50,26 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
         }
     }
 
+    /// <summary>
+    /// Толщина линии
+    /// </summary>
     [SerializableField] public float Thickness = 0.01f;
-    private readonly uint[] _triangles = new uint[6];
-    private readonly float[] _data = new float[4];
 
+    /// <summary>
+    /// Временные данные для отрисовки линии
+    /// </summary>
+    private readonly uint[] _triangles = new uint[6];
+    /// <summary>
+    /// Временные данные для отрисовки линии
+    /// </summary>
+    private readonly float[] _data = new float[4];
+    /// <summary>
+    /// Задача загрузки кривой
+    /// </summary>
     private CurveLoadingTask _task;
+    /// <summary>
+    /// Создает задачу загрузки линии
+    /// </summary>
     public void Create()
     {
         _task = new CurveLoadingTask();
@@ -46,7 +77,12 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
             _task.Quality = _line.Length;
         Igdrasil.AddLoadingTask(_task);
     }
-
+    /// <summary>
+    /// Отрисовывает линию
+    /// </summary>
+    /// <param name="viewport">Видовая область для отрисовки</param>
+    /// <param name="state">Состояние рендеринга</param>
+    /// <exception cref="RenderContextException">Если контекст рендеринга не инициализирован</exception>
     public void Draw(Viewport viewport, RenderState state)
     {
         if (Igdrasil.Context == null)
@@ -114,23 +150,44 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
         
         _task.Attributes.DisableAttribute(posAttr.Value);
     }
-
+    /// <summary>
+    /// Освобождает ресурсы задачи загрузки линии
+    /// </summary>
     public void Dispose()
     {
         _task.Unload();
         Igdrasil.RemoveLoadingTask(_task);
     }
-
+    /// <summary>
+    /// Получает габариты линии
+    /// </summary>
+    /// <returns>Габариты линии</returns>
     public FBox3 GetBounds() => new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
-
+    /// <summary>
+    /// Задача загрузки кривой
+    /// </summary>
     private class CurveLoadingTask : GraphicsLoadingTask
     {
+        /// <summary>
+        /// Качество кривой (количество точек)
+        /// </summary>
         public IVertexBuffer<float> Vertices;
+        /// <summary>
+        /// Треугольники кривой
+        /// </summary>
         public IVertexBuffer<uint> Triangles;
+        /// <summary>
+        /// Атрибуты вершины кривой
+        /// </summary>
         public IVertexAttributes Attributes;
+        /// <summary>
+        /// Качество кривой (количество точек)
+        /// </summary>
         public int Quality;
 
-
+        /// <summary>
+        /// Загружает ресурсы задачи
+        /// </summary>
         protected override void OnLoad()
         {
             Attributes = Igdrasil.Context.CreateVertexAttributes();
@@ -140,13 +197,19 @@ public class LineDrawable : GameObject, IDrawable, ITransformable3D
             Triangles = Igdrasil.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
             Triangles.Load(new uint[Quality * 6], BufferUsageARB.StaticDraw);
         }
-
+        /// <summary>
+        /// Освобождает ресурсы задачи
+        /// </summary>
         protected override void OnUnload()
         {
             Vertices.Dispose();
             Triangles.Dispose();
             Attributes.Dispose();
         }
+        /// <summary>
+        /// Возвращает строковое представление задачи
+        /// </summary>
+        /// <returns>Строковое представление задачи</returns>
         public override string ToString() => "CurveLoadingTask";
     }
 }

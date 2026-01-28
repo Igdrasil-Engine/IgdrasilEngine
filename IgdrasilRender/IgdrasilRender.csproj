@@ -10,6 +10,9 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
         <ProduceReferenceAssemblyInOutDir>true</ProduceReferenceAssemblyInOutDir>
+        <Description>
+            Igdrasil Render - Модуль рендеринга и графического вывода для Igdrasil Engine.
+        </Description>
     </PropertyGroup>
 
     <ItemGroup>

@@ -1,89 +1,269 @@
-﻿using Silk.NET.OpenCL;
+﻿using System.Runtime.InteropServices;
+using IgdrasilEngine.Engine.Exceptions;
+using Silk.NET.OpenCL;
 
 namespace IgdrasilEngine.Engine.Runtime.GPU;
 
+/// <summary>
+/// Объект памяти OpenCL для хранения данных на GPU
+/// </summary>
+/// <typeparam name="T">Тип данных, хранящихся в объекте памяти</typeparam>
 public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
 {
-    private nint Pointer { get; }
+    /// <summary>
+    /// Указатель на объект памяти OpenCL
+    /// </summary>
+    private nint Pointer { get; set; }
 
+    /// <summary>
+    /// Количество элементов в буфере
+    /// </summary>
+    public uint Count { get; private set; }
+
+    /// <summary>
+    /// Размер буфера в байтах
+    /// </summary>
+    public nuint SizeInBytes => (nuint)(Count * Marshal.SizeOf<T>());
+
+    /// <summary>
+    /// Флаги памяти этого объекта
+    /// </summary>
+    public MemFlags Flags { get; private set; }
+
+    private bool _disposed = false;
+
+    /// <summary>
+    /// Инициализирует объект памяти OpenCL с заданным буфером и флагами
+    /// </summary>
+    /// <param name="buffer">Массив данных для инициализации объекта памяти</param>
+    /// <param name="flags">Флаги памяти OpenCL</param>
+    /// <exception cref="ComputeException">Ошибка создания объекта памяти OpenCL</exception>
     public unsafe MemoryObject(T[] buffer, MemFlags flags)
     {
+        Count = (uint)buffer.Length;
+        Flags = flags;
+        
         fixed (void* ptr = buffer)
         {
             Pointer = ComputeManager.Cl.CreateBuffer(
                 ComputeManager.Context,
                 flags | MemFlags.CopyHostPtr,
-                (nuint)(sizeof(T) * buffer.Length),
+                SizeInBytes,
                 ptr,
                 null
             );
         }
         if (Pointer == IntPtr.Zero)
-            throw new Exception("Error creating memory object.");
-        
+            throw new ComputeException(ErrorCodes.MemObjectAllocationFailure, "CreateBuffer");
     }
+
+    /// <summary>
+    /// Инициализирует объект памяти OpenCL с заданным размером и флагами
+    /// </summary>
+    /// <param name="size">Размер объекта памяти в элементах типа T</param>
+    /// <param name="flags">Флаги памяти OpenCL</param>
+    /// <exception cref="ComputeException">Ошибка создания объекта памяти OpenCL</exception>
     public unsafe MemoryObject(uint size, MemFlags flags)
     {
+        Count = size;
+        Flags = flags;
+        
         Pointer = ComputeManager.Cl.CreateBuffer(
             ComputeManager.Context,
             flags,
-            (nuint)(sizeof(T) * size),
+            SizeInBytes,
             null,
             null
         );
         if (Pointer == IntPtr.Zero)
-            throw new Exception("Error creating memory object.");
+            throw new ComputeException(ErrorCodes.MemObjectAllocationFailure, "CreateBuffer");
     }
 
-    public unsafe void Read(uint offset, T[] buffer)
+    /// <summary>
+    /// Создает буфер только для чтения с данными
+    /// </summary>
+    public static MemoryObject<T> CreateReadOnly(T[] data) => new(data, MemFlags.ReadOnly);
+
+    /// <summary>
+    /// Создает буфер для чтения и записи
+    /// </summary>
+    public static MemoryObject<T> CreateReadWrite(uint size) => new(size, MemFlags.ReadWrite);
+
+    /// <summary>
+    /// Создает буфер только для записи
+    /// </summary>
+    public static MemoryObject<T> CreateWriteOnly(uint size) => new(size, MemFlags.WriteOnly);
+    /// <summary>
+    /// Проверяет, был ли объект памяти освобожден
+    /// </summary>
+    private void ThrowIfDisposed() =>
+        ObjectDisposedException.ThrowIf(_disposed, nameof(MemoryObject<>));
+
+    /// <summary>
+    /// Читает данные из объекта памяти в указанный буфер
+    /// </summary>
+    /// <param name="queue">Очередь команд для выполнения операции чтения</param>
+    /// <param name="offset">Смещение в объекте памяти в элементах типа T</param>
+    /// <param name="buffer">Буфер для чтения данных</param>
+    /// <exception cref="ComputeException">Ошибка чтения данных из объекта памяти</exception>
+    public unsafe void Read(CommandQueue queue, uint offset, T[] buffer)
     {
+        ThrowIfDisposed();
         fixed (void* ptr = buffer)
         {
             var errNum = ComputeManager.Cl.EnqueueReadBuffer(
-                ComputeManager.CommandQueue, 
+                ((IPointable<nint>)queue).Pointer, 
                 Pointer, 
                 true, 
-                (nuint)(offset * sizeof(T)), 
-                (nuint)(buffer.Length * sizeof(T)), 
+                (nuint)(offset * Marshal.SizeOf<T>()), 
+                (nuint)(buffer.Length * Marshal.SizeOf<T>()), 
                 ptr, 
                 0, 
                 null, 
                 null
             );
-            if (errNum != (int) ErrorCodes.Success)
-                throw new Exception("Error reading buffer. Code: " + (ErrorCodes)errNum);
-            
+            if (errNum != (int)ErrorCodes.Success)
+                throw new ComputeException((ErrorCodes)errNum, "EnqueueReadBuffer");
         }
     }
-    public unsafe void Write(uint offset, T[] buffer)
+
+    /// <summary>
+    /// Читает данные из объекта памяти в Span
+    /// </summary>
+    /// <param name="queue">Очередь команд для выполнения операции чтения</param>
+    /// <param name="offset">Смещение в объекте памяти в элементах типа T</param>
+    /// <param name="buffer">Span для чтения данных</param>
+    /// <exception cref="ComputeException">Ошибка чтения данных из объекта памяти</exception>
+    public unsafe void Read(CommandQueue queue, uint offset, Span<T> buffer)
     {
+        ThrowIfDisposed();
+        fixed (T* ptr = buffer)
+        {
+            var errNum = ComputeManager.Cl.EnqueueReadBuffer(
+                ((IPointable<nint>)queue).Pointer,
+                Pointer,
+                true,
+                (nuint)(offset * Marshal.SizeOf<T>()),
+                (nuint)(buffer.Length * Marshal.SizeOf<T>()),
+                ptr,
+                0,
+                null,
+                null
+            );
+            if (errNum != (int)ErrorCodes.Success)
+                throw new ComputeException((ErrorCodes)errNum, "EnqueueReadBuffer");
+        }
+    }
+
+    /// <summary>
+    /// Записывает данные из указанного буфера в объект памяти
+    /// </summary>
+    /// <param name="queue">Очередь команд для выполнения операции записи</param>
+    /// <param name="offset">Смещение в объекте памяти в элементах типа T</param>
+    /// <param name="buffer">Буфер с данными для записи</param>
+    /// <exception cref="ComputeException">Ошибка записи данных в объект памяти</exception>
+    public unsafe void Write(CommandQueue queue, uint offset, T[] buffer)
+    {
+        ThrowIfDisposed();
         fixed (void* ptr = buffer)
         {
             var errNum = ComputeManager.Cl.EnqueueWriteBuffer(
-                ComputeManager.CommandQueue, 
+                ((IPointable<nint>)queue).Pointer, 
                 Pointer, 
                 true, 
-                (nuint)(offset * sizeof(T)), 
-                (nuint)(buffer.Length * sizeof(T)), 
+                (nuint)(offset * Marshal.SizeOf<T>()), 
+                (nuint)(buffer.Length * Marshal.SizeOf<T>()), 
                 ptr, 
                 0, 
                 null, 
                 null
             );
-            if (errNum != (int) ErrorCodes.Success)
-                throw new Exception("Error writing buffer. Code: " + (ErrorCodes)errNum);
-            
+            if (errNum != (int)ErrorCodes.Success)
+                throw new ComputeException((ErrorCodes)errNum, "EnqueueWriteBuffer");
         }
     }
-    public unsafe void GetProperty<T1>(MemInfo info, out T1 value) where T1 : unmanaged => 
-        ComputeManager.Cl.GetMemObjectInfo(
+
+    /// <summary>
+    /// Записывает данные из ReadOnlySpan в объект памяти
+    /// </summary>
+    /// <param name="queue">Очередь команд для выполнения операции записи</param>
+    /// <param name="offset">Смещение в объекте памяти в элементах типа T</param>
+    /// <param name="data">Данные для записи</param>
+    /// <exception cref="ComputeException">Ошибка записи данных в объект памяти</exception>
+    public unsafe void Write(CommandQueue queue, uint offset, ReadOnlySpan<T> data)
+    {
+        ThrowIfDisposed();
+        fixed (T* ptr = data)
+        {
+            var errNum = ComputeManager.Cl.EnqueueWriteBuffer(
+                ((IPointable<nint>)queue).Pointer,
+                Pointer,
+                true,
+                (nuint)(offset * Marshal.SizeOf<T>()),
+                (nuint)(data.Length * Marshal.SizeOf<T>()),
+                ptr,
+                0,
+                null,
+                null
+            );
+            if (errNum != (int)ErrorCodes.Success)
+                throw new ComputeException((ErrorCodes)errNum, "EnqueueWriteBuffer");
+        }
+    }
+
+    /// <summary>
+    /// Получает свойство объекта памяти OpenCL
+    /// </summary>
+    /// <typeparam name="T1">Тип свойства</typeparam>
+    /// <param name="info">Параметр запрашиваемого свойства</param>
+    /// <param name="value">Переменная для хранения значения свойства</param>
+    /// <exception cref="ComputeException">Ошибка получения свойства</exception>
+    public unsafe void GetProperty<T1>(MemInfo info, out T1 value) where T1 : unmanaged
+    {
+        ThrowIfDisposed();
+        var errNum = ComputeManager.Cl.GetMemObjectInfo(
             Pointer, 
             info, 
             (nuint)sizeof(T1),
             out value, 
             out _
         );
+        if (errNum != (int)ErrorCodes.Success)
+            throw new ComputeException((ErrorCodes)errNum, "GetMemObjectInfo");
+    }
 
-    public void Dispose() => ComputeManager.Cl.ReleaseMemObject(Pointer);
-    IntPtr IPointable<IntPtr>.Pointer => Pointer;
+    private void ThrowIfDisposedForPointer()
+    {
+        if (_disposed)
+            throw new ObjectDisposedException(nameof(MemoryObject<T>));
+    }
+
+    /// <summary>
+    /// Освобождает объект памяти OpenCL
+    /// </summary>
+    public void Dispose()
+    {
+        if (_disposed) return;
+
+        if (Pointer != IntPtr.Zero)
+            ComputeManager.Cl.ReleaseMemObject(Pointer);
+        
+        Pointer = IntPtr.Zero;
+        _disposed = true;
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Деструктор для освобождения объекта памяти
+    /// </summary>
+    ~MemoryObject() => Dispose();
+
+    nint IPointable<nint>.Pointer
+    {
+        get
+        {
+            ThrowIfDisposedForPointer();
+            return Pointer;
+        }
+    }
 }

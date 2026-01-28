@@ -12,15 +12,21 @@ namespace IgdrasilEngine.Engine.Graphics.Structures;
 [Serializable]
 public class Material
 {
+    // Встроенные имена uniforms, которые не нужно инициализировать из шейдера
     private static readonly string[] BaseUniformNames = 
     [
         "world_to_view", "view_to_world", "view_to_screen", "screen_to_view",
         "object_to_world", "world_to_object", "screen_size"
     ];
-
+    /// <summary>
+    /// Имя шейдера материала.
+    /// </summary>
     [SerializableField, ShowInInspector] 
     public string ShaderName { get; private set; }
 
+    /// <summary>
+    /// Свойства материала (uniforms).
+    /// </summary>
     [SerializableField, ShowInInspector] 
     public Dictionary<string, object?> Properties { get; private set; }
 
@@ -36,7 +42,7 @@ public class Material
     public Material(string shaderName)
     {
         ShaderName = shaderName;
-        Properties = new Dictionary<string, object?>();
+        Properties = [];
     }
 
     /// <summary>
@@ -109,6 +115,10 @@ public class Material
         _ => default
     };
 
+    /// <summary>
+    /// Проверить, существует ли шейдер для материала.
+    /// </summary>
+    /// <returns>True, если шейдер существует, иначе false</returns>
     public bool IsShaderExists()
     {
         var buffer = Igdrasil.Context?.GetShaderBuffer();
@@ -180,6 +190,12 @@ public class Material
     private bool GetTranspose(string uniformName) 
         => Properties.TryGetValue($"{uniformName}_transpose", out var val) && val is true;
 
+    /// <summary>
+    /// Применить базовые свойства материала (матрицы трансформации) к шейдеру.
+    /// </summary>
+    /// <param name="viewport">Вьюпорт для получения матриц преобразования</param>
+    /// <param name="transform">Матрица трансформации объекта</param>
+    /// <returns>True, если шейдер существует и свойства применены, иначе false</returns>
     public bool ApplyBaseProperties(Viewport? viewport, FMatrix4x4 transform)
     {
         var shader = GetShader();
@@ -194,7 +210,11 @@ public class Material
         shader.SetUniform("screen_size", viewport?.ViewRect ?? new IVector2(1280, 720));
         return true;
     }
-
+    /// <summary>
+    /// Получить локацию атрибута в шейдере по имени.
+    /// </summary>
+    /// <param name="name">Имя атрибута</param>
+    /// <returns>Локация атрибута или null, если атрибут не найден</returns>
     public uint? GetAttributeLocation(string name)
     {
         var shader = GetShader();
@@ -210,57 +230,178 @@ public class Material
         Properties[name] = value;
     }
 
-    // Типизированные методы для удобства
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="val">Значение uniform свойства</param>
     public void SetValue(string name, uint val) => Properties[name] = val;
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="val">Значение uniform свойства</param>
     public void SetValue(string name, int val) => Properties[name] = val;
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="val">Значение uniform свойства</param>
     public void SetValue(string name, float val) => Properties[name] = val;
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="val">Значение uniform свойства</param>
     public void SetValue(string name, double val) => Properties[name] = val;
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="vec">Значение uniform свойства</param>
     public void SetValue(string name, FVector2 vec) => Properties[name] = vec;
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="vec">Значение uniform свойства</param>
     public void SetValue(string name, IVector2 vec) => Properties[name] = vec;
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="vec">Значение uniform свойства</param>
     public void SetValue(string name, FVector3 vec) => Properties[name] = vec;
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="vec">Значение uniform свойства</param>
     public void SetValue(string name, IVector3 vec) => Properties[name] = vec;
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="vec">Значение uniform свойства</param>
     public void SetValue(string name, FVector4 vec) => Properties[name] = vec;
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="vec">Значение uniform свойства</param>
     public void SetValue(string name, IVector4 vec) => Properties[name] = vec;
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="mtx">Значение uniform свойства</param>
+    /// <param name="transpose">Флаг транспонирования матрицы</param>
     public void SetValue(string name, FMatrix2x2 mtx, bool transpose = false)
     {
         Properties[name] = mtx;
         if (transpose) Properties[$"{name}_transpose"] = true;
     }
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="mtx">Значение uniform свойства</param>
+    /// <param name="transpose">Флаг транспонирования матрицы</param>
     public void SetValue(string name, FMatrix2x3 mtx, bool transpose = false)
     {
         Properties[name] = mtx;
         if (transpose) Properties[$"{name}_transpose"] = true;
     }
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="mtx">Значение uniform свойства</param>
+    /// <param name="transpose">Флаг транспонирования матрицы</param>
     public void SetValue(string name, FMatrix2x4 mtx, bool transpose = false)
     {
         Properties[name] = mtx;
         if (transpose) Properties[$"{name}_transpose"] = true;
     }
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="mtx">Значение uniform свойства</param>
+    /// <param name="transpose">Флаг транспонирования матрицы</param>
     public void SetValue(string name, FMatrix3x2 mtx, bool transpose = false)
     {
         Properties[name] = mtx;
         if (transpose) Properties[$"{name}_transpose"] = true;
     }
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="mtx">Значение uniform свойства</param>
+    /// <param name="transpose">Флаг транспонирования матрицы</param>
     public void SetValue(string name, FMatrix3x3 mtx, bool transpose = false)
     {
         Properties[name] = mtx;
         if (transpose) Properties[$"{name}_transpose"] = true;
     }
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="mtx">Значение uniform свойства</param>
+    /// <param name="transpose">Флаг транспонирования матрицы</param>
     public void SetValue(string name, FMatrix3x4 mtx, bool transpose = false)
     {
         Properties[name] = mtx;
         if (transpose) Properties[$"{name}_transpose"] = true;
     }
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="mtx">Значение uniform свойства</param>
+    /// <param name="transpose">Флаг транспонирования матрицы</param>
     public void SetValue(string name, FMatrix4x2 mtx, bool transpose = false)
     {
         Properties[name] = mtx;
         if (transpose) Properties[$"{name}_transpose"] = true;
     }
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="mtx">Значение uniform свойства</param>
+    /// <param name="transpose">Флаг транспонирования матрицы</param>
     public void SetValue(string name, FMatrix4x3 mtx, bool transpose = false)
     {
         Properties[name] = mtx;
         if (transpose) Properties[$"{name}_transpose"] = true;
     }
+
+    /// <summary>
+    /// Установить значение uniform свойства с типизацией.
+    /// </summary>
+    /// <param name="name">Имя uniform свойства</param>
+    /// <param name="mtx">Значение uniform свойства</param>
+    /// <param name="transpose">Флаг транспонирования матрицы</param>
     public void SetValue(string name, FMatrix4x4 mtx, bool transpose = false)
     {
         Properties[name] = mtx;
@@ -270,26 +411,18 @@ public class Material
     /// <summary>
     /// Получить информацию об uniforms в шейдере (для отладки и редактора).
     /// </summary>
-    public IReadOnlyDictionary<string, UniformInfo> GetShaderUniforms()
-    {
-        var shader = GetShader();
-        return shader?.GetUniformsInfo() ?? new Dictionary<string, UniformInfo>();
-    }
+    public IReadOnlyDictionary<string, UniformInfo> GetShaderUniforms() => 
+        GetShader()?.GetUniformsInfo() ?? new Dictionary<string, UniformInfo>();
 
     /// <summary>
     /// Проверить, существует ли uniform с указанным именем в шейдере.
     /// </summary>
-    public bool HasUniform(string name)
-    {
-        var shader = GetShader();
-        return shader?.GetUniformsInfo().ContainsKey(name) ?? false;
-    }
+    public bool HasUniform(string name) => 
+        GetShader()?.GetUniformsInfo().ContainsKey(name) ?? false;
 
     /// <summary>
     /// Получить значение uniform свойства.
     /// </summary>
-    public object? GetValue(string name)
-    {
-        return Properties.TryGetValue(name, out var value) ? value : null;
-    }
+    public object? GetValue(string name) => 
+        Properties.TryGetValue(name, out var value) ? value : null;
 }

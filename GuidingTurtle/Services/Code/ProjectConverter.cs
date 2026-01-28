@@ -23,7 +23,7 @@ public class ProjectConverter(
     /// <summary>
     /// Сервис для преобразования исходного кода в сводки API
     /// </summary>
-    private readonly CodeSummarizer _codeSummarizer = new(apiConfig);
+    private readonly CodeSummarizer _codeSummarizer = new(logger, apiConfig);
 
     /// <summary>
     /// Загружает один или несколько проектов (из .sln или отдельный .csproj)
@@ -54,9 +54,8 @@ public class ProjectConverter(
             projectConfig.Homepage
         );
         if (projectConfig.IncludePrivateProjects) return projects;
-        return projects
-            .Where(p => !projectConfig.PrivateProjects.Contains(p.Name))
-            .ToList();
+        return [.. projects
+            .Where(p => !projectConfig.PrivateProjects.Contains(p.Name))];
     }
 
     /// <summary>
@@ -85,7 +84,7 @@ public class ProjectConverter(
 
         foreach (var sourceFile in loadedProject.SourceFiles)
         {
-            var extractor = CreateExtractorForFile(sourceFile);
+            var extractor = CreateExtractorForFile(sourceFile, loadedProject.RootPath);
             if (extractor == null)
                 continue;
             var namespaces = _codeSummarizer.SummarizeByNamespace(extractor);
@@ -111,6 +110,16 @@ public class ProjectConverter(
     private void CreateNamespacePages(ContentTree tree, HashSet<ContentTree> classes, string name = "API")
     {
         var sb = new StringBuilder();
+        foreach (var path in tree.Paths)
+        {
+            var indexPath = Path.Combine(
+                Path.GetDirectoryName(path) ?? path, 
+                "index.md"
+            );
+            if (File.Exists(indexPath))
+                sb.AppendLine(File.ReadAllText(indexPath));
+        }
+        
         var namespaces = tree.Children
             .Where(c => !classes.Contains(c.Value)).ToList();
         if (namespaces.Count > 0)
@@ -119,7 +128,7 @@ public class ProjectConverter(
             foreach (var (childName, childTree) in namespaces)
             {
                 sb.AppendLine($"#### [{childName}](./{childName.ToLower()}/)");
-                CreateNamespacePages(childTree, classes);
+                CreateNamespacePages(childTree, classes, childName);
             }
             sb.AppendLine();
         }
@@ -183,12 +192,18 @@ public class ProjectConverter(
     /// <summary>
     /// Создаёт подходящий экстрактор для файла на основе расширения
     /// </summary>
-    private ICodeExtractor? CreateExtractorForFile(string? filePath)
+    private ICodeExtractor? CreateExtractorForFile(string? filePath, string projectPath)
     {
         if (string.IsNullOrEmpty(filePath))
             return null;
 
         var factory = new CodeExtractorFactory();
-        return factory.CreateExtractor(filePath);
+        try {
+            return factory.CreateExtractor(filePath, projectPath, apiConfig.UseExternalTools);
+        } catch (Exception e)
+        {
+            logger.Warning($"Code extractor creation failed for file '{filePath}': {e}");
+            return null;
+        }
     }
 }

@@ -3,12 +3,12 @@ namespace GuidingTurtle.Models.Code;
 /// <summary>
 /// Представляет XML-документацию элемента кода
 /// </summary>
-public class Summary
+public class CodeDocumentation
 {
     /// <summary>
     /// Описание элемента
     /// </summary>
-    public required string Description { get; set; }
+    public required string? Summary { get; set; }
     /// <summary>
     /// Описания параметров метода
     /// </summary>
@@ -21,4 +21,14 @@ public class Summary
     /// Описание возвращаемого значения
     /// </summary>
     public string? Returns { get; set; }
+
+    /// <summary>
+    /// Дополнительные замечания
+    /// </summary>
+    public string? Remarks { get; set; }
+    /// <summary>
+    /// Пример использования
+    /// </summary>
+    public string? Example { get; set; }
+
 }

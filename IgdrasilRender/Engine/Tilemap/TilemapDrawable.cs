@@ -8,26 +8,57 @@ using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Tilemap;
 
+/// <summary>
+/// Класс, представляющий отрисовываемый тайлмап.
+/// </summary>
+/// <typeparam name="T">Тип тайла.</typeparam>
 public class TilemapDrawable<T> : IDrawable where T : Tile
 {
+    /// <summary>
+    /// Тайлмап для отрисовки.
+    /// </summary>
     private readonly Tilemap<T> _tilemap;
-    
-    private readonly Dictionary<int, Queue<IVector3>> _generator = new();
+    /// <summary>
+    /// Генератор позиций тайлов по их ID.
+    /// </summary>
+    private readonly Dictionary<int, Queue<IVector3>> _generator = [];
+    /// <summary>
+    /// Массив индексов для отрисовки одного квадрата тайла.
+    /// </summary>
     private readonly uint[] _triangles = new uint[6];
+    /// <summary>
+    /// Временный массив данных для отрисовки одного квадрата тайла.
+    /// </summary>
     private readonly float[] _data = new float[16];
 
+    /// <summary>
+    /// Создает новый отрисовываемый тайлмап.
+    /// </summary>
+    /// <param name="tilemap">Тайлмап для отрисовки.</param>
     public TilemapDrawable(Tilemap<T> tilemap)
     {
         _tilemap = tilemap;
     }
-
+    /// <summary>
+    /// Задача загрузки ресурсов тайлмапа.
+    /// </summary>
     private TilemapLoadingTask _task;
+    /// <summary>
+    /// Создает задачу загрузки ресурсов тайлмапа.
+    /// </summary>
     public void Create()
     {
         _task = new TilemapLoadingTask();
         Igdrasil.AddLoadingTask(_task);
     }
 
+    /// <summary>
+    /// Отрисовывает тайлмап.
+    /// </summary>
+    /// <param name="viewport">Видимая область для отрисовки.</param>
+    /// <param name="state">Состояние рендеринга.</param>
+    /// <exception cref="RenderContextException">Контекст рендеринга не инициализирован.</exception>
+    /// <exception cref="WhatTheFuckException">Как вообще это случилось?</exception>
     public void Draw(Viewport viewport, RenderState state)
     {
         if (_task is not { Loaded: true }) return;
@@ -63,7 +94,8 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             if (materialId != tile.MaterialId())
             {
                 materialId = tile.MaterialId();
-                material = state.Materials[tile.MaterialId()];
+                if (materialId >= state.Materials.Length) continue;
+                material = state.Materials[materialId];
                 if (material == null || !material.IsShaderExists()) continue;
                 posAttr = material.GetAttributeLocation("Position");
                 if (!posAttr.HasValue) continue;
@@ -154,20 +186,41 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
         //     context.Draw(SpriteBuffer.Get(tile.Texture), tileState);
         // }
     }
-
+    /// <summary>
+    /// Освобождает ресурсы тайлмапа.
+    /// </summary>
     public void Dispose()
     {
         _task.Unload();
         Igdrasil.RemoveLoadingTask(_task);
     }
 
+    /// <summary>
+    /// Получает габариты тайлмапа.
+    /// </summary>
+    /// <returns>Габариты тайлмапа в виде трехмерного ограничивающего параллелепипеда.</returns>
     public FBox3 GetBounds() => _tilemap.GetDrawableSize();
 
+    /// <summary>
+    /// Задача загрузки ресурсов тайлмапа.
+    /// </summary>
     private class TilemapLoadingTask : GraphicsLoadingTask
     {
+        /// <summary>
+        /// Вершинный буфер тайлмапа.
+        /// </summary>
         public IVertexBuffer<float> Vertices;
+        /// <summary>
+        /// Индексный буфер тайлмапа.
+        /// </summary>
         public IVertexBuffer<uint> Triangles;
+        /// <summary>
+        /// Атрибуты вершин тайлмапа.
+        /// </summary>
         public IVertexAttributes Attributes;
+        /// <summary>
+        /// Загружает ресурсы тайлмапа.
+        /// </summary>
         protected override void OnLoad()
         {
             Attributes = Igdrasil.Context.CreateVertexAttributes();
@@ -177,7 +230,9 @@ public class TilemapDrawable<T> : IDrawable where T : Tile
             Triangles = Igdrasil.Context.CreateVertexBuffer<uint>(BufferTargetARB.ElementArrayBuffer);
             Triangles.Load(new uint[256 * 6], BufferUsageARB.StaticDraw);
         }
-
+        /// <summary>
+        /// Освобождает ресурсы тайлмапа.
+        /// </summary>
         protected override void OnUnload()
         {
             Vertices.Dispose();
