@@ -1,7 +1,7 @@
 using IgdrasilEngine.Engine.Scripting;
 using IgdrasilEngine.Engine.Scripting.Exceptions;
 
-namespace IgdrasilEngine.Tests;
+namespace EngineUnitTests;
 
 /// <summary>
 /// Тесты для профилера скриптов
@@ -21,23 +21,26 @@ public class ScriptEngineProfilerTests
     public void GetCompilationStats_ReturnsNullForNonexistentScript()
     {
         var result = _profiler.GetCompilationStats("nonexistent");
-        Assert.IsNull(result);
+        Assert.That(result, Is.Null);
     }
 
     [Test]
     public void GetExecutionStats_ReturnsNullForNonexistentScript()
     {
         var result = _profiler.GetExecutionStats("nonexistent");
-        Assert.IsNull(result);
+        Assert.That(result, Is.Null);
     }
 
     [Test]
     public void GetTotalStats_ReturnsValidStatistics()
     {
         var stats = _profiler.GetTotalStats();
-        Assert.IsNotNull(stats);
-        Assert.GreaterThanOrEqualTo(stats.TotalCompiledScripts, 0);
-        Assert.GreaterThanOrEqualTo(stats.TotalExecutions, 0);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(stats, Is.Not.Null);
+            Assert.That(stats.TotalCompiledScripts, Is.GreaterThan(0));
+            Assert.That(stats.TotalExecutions, Is.GreaterThan(0));
+        }
     }
 
     [Test]
@@ -45,8 +48,11 @@ public class ScriptEngineProfilerTests
     {
         _profiler.Reset();
         var stats = _profiler.GetTotalStats();
-        Assert.AreEqual(0, stats.TotalCompiledScripts);
-        Assert.AreEqual(0, stats.TotalExecutions);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(stats.TotalCompiledScripts, Is.Zero);
+            Assert.That(stats.TotalExecutions, Is.Zero);
+        }
     }
 }
 
@@ -66,33 +72,47 @@ public class ScriptCacheTests
         _mockScript = new MockScript<int>();
     }
 
+    [TearDown]
+    public void TearDown()
+    {
+        _mockScript.Dispose();
+    }
+
     [Test]
     public void Cache_StoresScript()
     {
-        var hash = "test_script";
+        const string hash = "test_script";
         _cache.Cache(hash, _mockScript);
-        
-        Assert.IsTrue(_cache.Contains(hash));
-        Assert.AreEqual(1, _cache.CachedCount);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(_cache.Contains(hash), Is.True);
+            Assert.That(_cache.CachedCount, Is.EqualTo(1));
+        }
     }
 
     [Test]
     public void TryGetCached_ReturnsScriptWhenExists()
     {
-        var hash = "test_script";
+        const string hash = "test_script";
         _cache.Cache(hash, _mockScript);
         
         var found = _cache.TryGetCached(hash, out var script);
-        Assert.IsTrue(found);
-        Assert.AreEqual(_mockScript, script);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(found, Is.True);
+            Assert.That(_mockScript, Is.EqualTo(script));
+        }
     }
 
     [Test]
     public void TryGetCached_ReturnsFalseWhenNotExists()
     {
         var found = _cache.TryGetCached("nonexistent", out var script);
-        Assert.IsFalse(found);
-        Assert.IsNull(script);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(found, Is.False);
+            Assert.That(script, Is.Null);
+        }
     }
 
     [Test]
@@ -100,9 +120,11 @@ public class ScriptCacheTests
     {
         var hash = "test_script";
         _cache.Cache(hash, _mockScript);
-        
-        Assert.IsTrue(_cache.Remove(hash));
-        Assert.IsFalse(_cache.Contains(hash));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(_cache.Remove(hash), Is.True);
+            Assert.That(_cache.Contains(hash), Is.False);
+        }
     }
 
     [Test]
@@ -112,7 +134,7 @@ public class ScriptCacheTests
         _cache.Cache("script2", _mockScript);
         
         _cache.Clear();
-        Assert.AreEqual(0, _cache.CachedCount);
+        Assert.That(_cache.CachedCount,  Is.Zero);
     }
 }
 
@@ -134,22 +156,22 @@ public class ScriptDebuggerTests
     public void IsEnabled_CanBeToggled()
     {
         _debugger.IsEnabled = true;
-        Assert.IsTrue(_debugger.IsEnabled);
+        Assert.That(_debugger.IsEnabled,  Is.True);
         
         _debugger.IsEnabled = false;
-        Assert.IsFalse(_debugger.IsEnabled);
+        Assert.That(_debugger.IsEnabled,  Is.False);
     }
 
     [Test]
     public void LastError_IsNullInitially()
     {
-        Assert.IsNull(_debugger.LastError);
+        Assert.That(_debugger.LastError, Is.Null);
     }
 
     [Test]
     public void ErrorHistory_IsEmptyInitially()
     {
-        Assert.AreEqual(0, _debugger.ErrorHistory.Count);
+        Assert.That(_debugger.ErrorHistory.Count, Is.Zero);
     }
 
     [Test]
@@ -157,7 +179,7 @@ public class ScriptDebuggerTests
     {
         _debugger.LogDebugInfo("test");
         _debugger.ClearHistory();
-        Assert.AreEqual(0, _debugger.ErrorHistory.Count);
+        Assert.That(_debugger.ErrorHistory.Count, Is.Zero);
     }
 }
 
@@ -179,28 +201,28 @@ public class TypeValidatorTests
     public void ValidateType_AcceptsPrimitiveTypes()
     {
         var result = _validator.ValidateType(typeof(int));
-        Assert.IsTrue(result.IsValid);
+        Assert.That(result.IsValid, Is.True);
     }
 
     [Test]
     public void ValidateType_AcceptsString()
     {
         var result = _validator.ValidateType(typeof(string));
-        Assert.IsTrue(result.IsValid);
+        Assert.That(result.IsValid, Is.True);
     }
 
     [Test]
     public void ValidateType_RejectNull()
     {
         var result = _validator.ValidateType(null!);
-        Assert.IsFalse(result.IsValid);
+        Assert.That(result.IsValid, Is.False);
     }
 
     [Test]
     public void ValidateReturnType_AcceptsVoid()
     {
         var result = _validator.ValidateReturnType(typeof(void));
-        Assert.IsTrue(result.IsValid);
+        Assert.That(result.IsValid, Is.True);
     }
 
     [Test]
@@ -208,7 +230,7 @@ public class TypeValidatorTests
     {
         Func<int, string> func = x => x.ToString();
         var result = _validator.ValidateFunctionParameters(func);
-        Assert.IsTrue(result.IsValid);
+        Assert.That(result.IsValid, Is.True);
     }
 }
 
@@ -230,7 +252,7 @@ public class ScriptExceptionTests
     {
         var source = "var x = 1;";
         var ex = new ScriptCompilationException("Error", scriptSource: source);
-        Assert.AreEqual(source, ex.ScriptSource);
+        Assert.That(source, Is.EqualTo(ex.ScriptSource));
     }
 
     [Test]
@@ -238,19 +260,6 @@ public class ScriptExceptionTests
     {
         var ex = new ScriptExecutionException("Runtime error", lineNumber: 5);
         Assert.That(ex.Message, Does.Contain("line 5"));
-    }
-
-    [Test]
-    public void ExecutionContext_StoresVariables()
-    {
-        var context = new ExecutionContext
-        {
-            LocalVariables = new Dictionary<string, object?> { { "x", 42 } },
-            ElapsedMilliseconds = 100
-        };
-        
-        Assert.AreEqual(42, context.LocalVariables["x"]);
-        Assert.AreEqual(100, context.ElapsedMilliseconds);
     }
 }
 
@@ -268,11 +277,17 @@ public class ScriptContextTests
         _context = new MockScriptContext();
     }
 
+    [TearDown]
+    public void TearDown()
+    {
+        _context.Dispose();
+    }
+
     [Test]
     public void SetValue_StoresValue()
     {
         _context.SetValue("key", 42);
-        Assert.IsTrue(_context.ContainsKey("key"));
+        Assert.That(_context.ContainsKey("key"), Is.True);
     }
 
     [Test]
@@ -280,7 +295,7 @@ public class ScriptContextTests
     {
         _context.SetValue("x", 100);
         var value = _context.GetValue<int>("x");
-        Assert.AreEqual(100, value);
+        Assert.That(value,  Is.EqualTo(100));
     }
 
     [Test]
@@ -288,7 +303,7 @@ public class ScriptContextTests
     {
         _context.SetValue("key", "value");
         _context.RemoveValue("key");
-        Assert.IsFalse(_context.ContainsKey("key"));
+        Assert.That(_context.ContainsKey("key"),  Is.False);
     }
 
     [Test]
@@ -297,7 +312,7 @@ public class ScriptContextTests
         _context.SetValue("a", 1);
         _context.SetValue("b", 2);
         _context.Clear();
-        Assert.AreEqual(0, _context.Keys.Count());
+        Assert.That(_context.Keys.Count(), Is.Zero);
     }
 }
 

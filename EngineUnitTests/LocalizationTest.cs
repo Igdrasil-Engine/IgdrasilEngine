@@ -27,21 +27,23 @@ public class LocalizationTest
             }
         };
     }
-    
+
     [Test]
     public void TestLocalization()
     {
-        Assert.Multiple(() =>
+        _table.AutoChangeLanguage();
+        using (Assert.EnterMultipleScope())
         {
-            _table.AutoChangeLanguage();
             Assert.That(_table["slime"].Value, Is.EqualTo("Слизь"));
             Assert.That(_table["stone"].Value, Is.EqualTo("Камень"));
-        });
+        }
+
     }
+
     [Test]
     public void TestLocalizationSwitch()
     {
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             _table.AutoChangeLanguage();
             Assert.That(_table["slime"].Value, Is.EqualTo("Слизь"));
@@ -49,6 +51,6 @@ public class LocalizationTest
             _table.ChangeLanguage(CultureInfo.GetCultureInfo("en"));
             Assert.That(_table["slime"].Value, Is.EqualTo("Slime"));
             Assert.That(_table["stone"].Value, Is.EqualTo("Stone"));
-        });
+        }
     }
 }

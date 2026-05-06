@@ -109,7 +109,7 @@ public struct IVector4
     /// </summary>
     /// <returns>The length of the vector.</returns>
     public float Length => MathF.Sqrt(LengthSquared);
-    public FVector4 Normalized =>X == (int)0 && Y == (int)0 && Z == (int)0 && W == (int)0? FVector4.Zero : new FVector4((float)0, (float)1, (float)2, (float)3) / Length;
+    public FVector4 Normalized =>X == (int)0 && Y == (int)0 && Z == (int)0 && W == (int)0? FVector4.Zero : new FVector4((float)X, (float)Y, (float)Z, (float)W) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
@@ -282,6 +282,20 @@ public struct IVector4
     /// <returns>The component-wise divided vector.</returns>
     public static IVector4 operator /(IVector4 a, IVector4 b) => new(a.X / b.X, a.Y / b.Y, a.Z / b.Z, a.W / b.W);
     /// <summary>
+    /// Finds a remainder of IVector4 vector by a scalar.
+    /// </summary>
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    public static IVector4 operator %(IVector4 v, int scalar) => new(v.X % scalar, v.Y % scalar, v.Z % scalar, v.W % scalar);
+    /// <summary>
+    /// Finds a remainder of IVector4 vector component-wise by another IVector4 vector.
+    /// </summary>
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    public static IVector4 operator %(IVector4 a, IVector4 b) => new(a.X % b.X, a.Y % b.Y, a.Z % b.Z, a.W % b.W);
+    /// <summary>
     /// Negates a IVector4 vector.
     /// </summary>
     /// <param name="v">The vector.</param>
@@ -302,4 +316,7 @@ public struct IVector4
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
     public static bool operator !=(IVector4 a, IVector4 b) => !(a == b);
+    
+    public bool Equals(IVector4 other) => this == other;
+    public override bool Equals(object? obj) => obj is FVector2 other && Equals(other);
 }

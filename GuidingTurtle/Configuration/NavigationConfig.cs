@@ -1,12 +1,13 @@
-﻿namespace GuidingTurtle.Configuration;
-
-/// <summary>
-/// Конфигурация построения навигации (зарезервировано для будущих функций)
-/// </summary>
-public class NavigationConfig
+﻿namespace GuidingTurtle.Configuration
 {
     /// <summary>
-    /// Базовый URL для всех ссылок в сгенерированных HTML файлах.
+    /// Конфигурация построения навигации (зарезервировано для будущих функций)
     /// </summary>
-    public string BaseUrl { get; set; } = "";
+    public class NavigationConfig
+    {
+        /// <summary>
+        /// Базовый URL для всех ссылок в сгенерированных HTML файлах.
+        /// </summary>
+        public string BaseUrl { get; set; } = "";
+    }
 }

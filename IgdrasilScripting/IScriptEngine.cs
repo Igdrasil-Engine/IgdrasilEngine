@@ -10,6 +10,10 @@ namespace IgdrasilEngine.Engine.Scripting;
 public interface IScriptEngine<TResult, TInterface> : IDisposable where TInterface : IModuleInterface
 {
     /// <summary>
+    /// Язык движка скриптинга
+    /// </summary>
+    public string LanguageName { get; }
+    /// <summary>
     /// Компилирует скрипт и возвращает объект IScript<TResult>
     /// </summary>
     /// <param name="script">Текст скрипта</param>

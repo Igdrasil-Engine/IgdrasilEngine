@@ -78,7 +78,7 @@ public struct HVector2
     /// </summary>
     /// <returns>The length of the vector.</returns>
     public Half Length => Half.Sqrt(LengthSquared);
-    public HVector2 Normalized =>X == (Half)0 && Y == (Half)0? HVector2.Zero : new HVector2((Half)0, (Half)1) / Length;
+    public HVector2 Normalized =>X == (Half)0 && Y == (Half)0? HVector2.Zero : new HVector2((Half)X, (Half)Y) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
@@ -117,7 +117,7 @@ public struct HVector2
         return $"({X:E4}, {Y:E4})";
     }
     public override int GetHashCode() {
-        return HashCode.Combine(X, Y);
+        return HashCode.Combine(Half.Floor(X * (Half)1e2), Half.Floor(Y * (Half)1e2));
     }
     
     /// <summary>
@@ -239,6 +239,20 @@ public struct HVector2
     /// <returns>The component-wise divided vector.</returns>
     public static HVector2 operator /(HVector2 a, HVector2 b) => new(a.X / b.X, a.Y / b.Y);
     /// <summary>
+    /// Finds a remainder of HVector2 vector by a scalar.
+    /// </summary>
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    public static HVector2 operator %(HVector2 v, Half scalar) => new(v.X % scalar, v.Y % scalar);
+    /// <summary>
+    /// Finds a remainder of HVector2 vector component-wise by another HVector2 vector.
+    /// </summary>
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    public static HVector2 operator %(HVector2 a, HVector2 b) => new(a.X % b.X, a.Y % b.Y);
+    /// <summary>
     /// Negates a HVector2 vector.
     /// </summary>
     /// <param name="v">The vector.</param>
@@ -259,4 +273,7 @@ public struct HVector2
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
     public static bool operator !=(HVector2 a, HVector2 b) => !(a == b);
+    
+    public bool Equals(HVector2 other) => this == other;
+    public override bool Equals(object? obj) => obj is FVector2 other && Equals(other);
 }

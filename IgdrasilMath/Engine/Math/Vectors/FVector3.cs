@@ -104,7 +104,7 @@ public struct FVector3
     /// </summary>
     /// <returns>The length of the vector.</returns>
     public float Length => MathF.Sqrt(LengthSquared);
-    public FVector3 Normalized =>X == (float)0 && Y == (float)0 && Z == (float)0? FVector3.Zero : new FVector3((float)0, (float)1, (float)2) / Length;
+    public FVector3 Normalized =>X == (float)0 && Y == (float)0 && Z == (float)0? FVector3.Zero : new FVector3((float)X, (float)Y, (float)Z) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
@@ -154,7 +154,7 @@ public struct FVector3
         return $"({X:E4}, {Y:E4}, {Z:E4})";
     }
     public override int GetHashCode() {
-        return HashCode.Combine(X, Y, Z);
+        return HashCode.Combine(MathF.Floor(X * 1e4f), MathF.Floor(Y * 1e4f), MathF.Floor(Z * 1e4f));
     }
     
     /// <summary>
@@ -280,6 +280,20 @@ public struct FVector3
     /// <returns>The component-wise divided vector.</returns>
     public static FVector3 operator /(FVector3 a, FVector3 b) => new(a.X / b.X, a.Y / b.Y, a.Z / b.Z);
     /// <summary>
+    /// Finds a remainder of FVector3 vector by a scalar.
+    /// </summary>
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    public static FVector3 operator %(FVector3 v, float scalar) => new(v.X % scalar, v.Y % scalar, v.Z % scalar);
+    /// <summary>
+    /// Finds a remainder of FVector3 vector component-wise by another FVector3 vector.
+    /// </summary>
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    public static FVector3 operator %(FVector3 a, FVector3 b) => new(a.X % b.X, a.Y % b.Y, a.Z % b.Z);
+    /// <summary>
     /// Negates a FVector3 vector.
     /// </summary>
     /// <param name="v">The vector.</param>
@@ -292,7 +306,7 @@ public struct FVector3
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are equal, false otherwise.</returns>
-    public static bool operator ==(FVector3 a, FVector3 b) => MathF.Abs(a.X - b.X) < float.Epsilon  &&  MathF.Abs(a.Y - b.Y) < float.Epsilon  &&  MathF.Abs(a.Z - b.Z) < float.Epsilon ;
+    public static bool operator ==(FVector3 a, FVector3 b) => MathF.Abs(a.X - b.X) < 1e-4f  &&  MathF.Abs(a.Y - b.Y) < 1e-4f  &&  MathF.Abs(a.Z - b.Z) < 1e-4f ;
     /// <summary>
     /// Checks if two FVector3 vectors are not equal.
     /// </summary>
@@ -300,4 +314,7 @@ public struct FVector3
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
     public static bool operator !=(FVector3 a, FVector3 b) => !(a == b);
+    
+    public bool Equals(FVector3 other) => this == other;
+    public override bool Equals(object? obj) => obj is FVector2 other && Equals(other);
 }

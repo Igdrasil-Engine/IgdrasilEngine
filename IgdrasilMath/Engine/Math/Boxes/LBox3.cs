@@ -98,6 +98,16 @@ public struct LBox3
         );
     }
     /// <summary>
+    /// Creates the union of box and vector.
+    /// </summary>
+    public static LBox3 Union(LBox3 a, LVector3 b)
+    {
+        return new LBox3(
+            LVector3.ComponentMin(a.Min, b),
+            LVector3.ComponentMax(a.Max, b)
+        );
+    }
+    /// <summary>
     /// Creates the intersection of two boxes.
     /// </summary>
     public static LBox3 Intersection(LBox3 a, LBox3 b)

@@ -1,7 +1,4 @@
-using System;
-using IgdrasilEngine.Engine.Scripting;
-
-namespace IgdrasilEngine.Engine.Scripting.Modules.SceneManagement;
+namespace IgdrasilEngine.Engine.Scripting.Modules.Scene;
 
 /// <summary>
 /// Convenience bundle to register scene modules (scene + events).

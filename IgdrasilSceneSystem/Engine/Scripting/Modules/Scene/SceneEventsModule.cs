@@ -1,8 +1,6 @@
-using System;
 using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Engine.Scripting;
 
-namespace IgdrasilEngine.Engine.Scripting.Modules.SceneManagement;
+namespace IgdrasilEngine.Engine.Scripting.Modules.Scene;
 
 /// <summary>
 /// Сценовые события SceneManager для скриптов.
@@ -16,28 +14,28 @@ public class SceneEventsModule<T> : Module<T> where T : IModuleInterface
 
     public override void Initialize(T moduleInterface)
     {
-        moduleInterface.RegisterFunction("onSceneLoaded", (Action<Scene> callback) =>
+        moduleInterface.RegisterFunction("onSceneLoaded", (Action<SceneManagement.Scene> callback) =>
         {
             if (callback == null) throw new ArgumentNullException(nameof(callback));
             SceneManager.OnSceneLoaded += callback;
             return callback;
         });
 
-        moduleInterface.RegisterFunction("offSceneLoaded", (Action<Scene> callback) =>
+        moduleInterface.RegisterFunction("offSceneLoaded", (Action<SceneManagement.Scene> callback) =>
         {
             if (callback == null) throw new ArgumentNullException(nameof(callback));
             SceneManager.OnSceneLoaded -= callback;
             return true;
         });
 
-        moduleInterface.RegisterFunction("onSceneUnloaded", (Action<Scene> callback) =>
+        moduleInterface.RegisterFunction("onSceneUnloaded", (Action<SceneManagement.Scene> callback) =>
         {
             if (callback == null) throw new ArgumentNullException(nameof(callback));
             SceneManager.OnSceneUnloaded += callback;
             return callback;
         });
 
-        moduleInterface.RegisterFunction("offSceneUnloaded", (Action<Scene> callback) =>
+        moduleInterface.RegisterFunction("offSceneUnloaded", (Action<SceneManagement.Scene> callback) =>
         {
             if (callback == null) throw new ArgumentNullException(nameof(callback));
             SceneManager.OnSceneUnloaded -= callback;

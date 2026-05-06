@@ -1,22 +1,23 @@
-﻿namespace GuidingTurtle.Models;
-
-/// <summary>
-/// Навигационное дерево документации
-/// </summary>
-public class Navigation
+﻿namespace GuidingTurtle.Models
 {
     /// <summary>
-    /// Корневой узел навигации
+    /// Навигационное дерево документации
     /// </summary>
-    public NavigationNode Root { get; set; } = new()
+    public class Navigation
     {
-        Title = "Documentation",
-        Type = NavigationNodeType.Root,
-        Children = []
-    };
+        /// <summary>
+        /// Корневой узел навигации
+        /// </summary>
+        public NavigationNode Root { get; set; } = new()
+        {
+            Title = "Documentation",
+            Type = NavigationNodeType.Root,
+            Children = []
+        };
 
-    /// <summary>
-    /// Идентификатор текущей страницы
-    /// </summary>
-    public string CurrentPageId { get; set; } = string.Empty; // TODO: Fix this
+        /// <summary>
+        /// Идентификатор текущей страницы
+        /// </summary>
+        public string CurrentPageId { get; set; } = string.Empty; // TODO: Fix this
+    }
 }

@@ -15,7 +15,7 @@
       <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="JavaScriptEngineSwitcher.V8" Version="3.24.2" />
-        <PackageReference Include="Microsoft.ClearScript" Version="7.4.5" />
+        <PackageReference Include="JavaScriptEngineSwitcher.V8" Version="3.31.0" />
+        <PackageReference Include="Microsoft.ClearScript" Version="7.5.0" />
     </ItemGroup>
 </Project>

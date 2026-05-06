@@ -19,11 +19,16 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
     /// Количество элементов в буфере
     /// </summary>
     public uint Count { get; private set; }
+    
+    /// <summary>
+    /// Количество байт у типа
+    /// </summary>
+    public int TypeBytes { get; } = Marshal.SizeOf(typeof(T));
 
     /// <summary>
     /// Размер буфера в байтах
     /// </summary>
-    public nuint SizeInBytes => (nuint)(Count * Marshal.SizeOf<T>());
+    public nuint SizeInBytes => (nuint)(Count * TypeBytes);
 
     /// <summary>
     /// Флаги памяти этого объекта
@@ -38,7 +43,7 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
     /// <param name="buffer">Массив данных для инициализации объекта памяти</param>
     /// <param name="flags">Флаги памяти OpenCL</param>
     /// <exception cref="ComputeException">Ошибка создания объекта памяти OpenCL</exception>
-    public unsafe MemoryObject(T[] buffer, MemFlags flags)
+    public unsafe MemoryObject(ComputeContext context, T[] buffer, MemFlags flags)
     {
         Count = (uint)buffer.Length;
         Flags = flags;
@@ -46,7 +51,7 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
         fixed (void* ptr = buffer)
         {
             Pointer = ComputeManager.Cl.CreateBuffer(
-                ComputeManager.Context,
+                ((IPointable<nint>)context).Pointer,
                 flags | MemFlags.CopyHostPtr,
                 SizeInBytes,
                 ptr,
@@ -60,16 +65,17 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
     /// <summary>
     /// Инициализирует объект памяти OpenCL с заданным размером и флагами
     /// </summary>
+    /// <param name="context">Контекст OpenCL для выполнения вычислений</param>
     /// <param name="size">Размер объекта памяти в элементах типа T</param>
     /// <param name="flags">Флаги памяти OpenCL</param>
     /// <exception cref="ComputeException">Ошибка создания объекта памяти OpenCL</exception>
-    public unsafe MemoryObject(uint size, MemFlags flags)
+    public unsafe MemoryObject(ComputeContext context, uint size, MemFlags flags)
     {
         Count = size;
         Flags = flags;
         
         Pointer = ComputeManager.Cl.CreateBuffer(
-            ComputeManager.Context,
+            ((IPointable<nint>)context).Pointer,
             flags,
             SizeInBytes,
             null,
@@ -82,22 +88,22 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
     /// <summary>
     /// Создает буфер только для чтения с данными
     /// </summary>
-    public static MemoryObject<T> CreateReadOnly(T[] data) => new(data, MemFlags.ReadOnly);
+    public static MemoryObject<T> CreateReadOnly(ComputeContext context, T[] data) => new(context, data, MemFlags.ReadOnly);
 
     /// <summary>
     /// Создает буфер для чтения и записи
     /// </summary>
-    public static MemoryObject<T> CreateReadWrite(uint size) => new(size, MemFlags.ReadWrite);
+    public static MemoryObject<T> CreateReadWrite(ComputeContext context, uint size) => new(context, size, MemFlags.ReadWrite);
 
     /// <summary>
     /// Создает буфер только для записи
     /// </summary>
-    public static MemoryObject<T> CreateWriteOnly(uint size) => new(size, MemFlags.WriteOnly);
+    public static MemoryObject<T> CreateWriteOnly(ComputeContext context, uint size) => new(context, size, MemFlags.WriteOnly);
     /// <summary>
     /// Проверяет, был ли объект памяти освобожден
     /// </summary>
     private void ThrowIfDisposed() =>
-        ObjectDisposedException.ThrowIf(_disposed, nameof(MemoryObject<>));
+        ObjectDisposedException.ThrowIf(_disposed, nameof(MemoryObject<T>));
 
     /// <summary>
     /// Читает данные из объекта памяти в указанный буфер
@@ -115,8 +121,8 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
                 ((IPointable<nint>)queue).Pointer, 
                 Pointer, 
                 true, 
-                (nuint)(offset * Marshal.SizeOf<T>()), 
-                (nuint)(buffer.Length * Marshal.SizeOf<T>()), 
+                (nuint)(offset * TypeBytes), 
+                (nuint)(buffer.Length * TypeBytes), 
                 ptr, 
                 0, 
                 null, 
@@ -143,8 +149,8 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
                 ((IPointable<nint>)queue).Pointer,
                 Pointer,
                 true,
-                (nuint)(offset * Marshal.SizeOf<T>()),
-                (nuint)(buffer.Length * Marshal.SizeOf<T>()),
+                (nuint)(offset * TypeBytes),
+                (nuint)(buffer.Length * TypeBytes),
                 ptr,
                 0,
                 null,
@@ -171,8 +177,8 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
                 ((IPointable<nint>)queue).Pointer, 
                 Pointer, 
                 true, 
-                (nuint)(offset * Marshal.SizeOf<T>()), 
-                (nuint)(buffer.Length * Marshal.SizeOf<T>()), 
+                (nuint)(offset * TypeBytes), 
+                (nuint)(buffer.Length * TypeBytes), 
                 ptr, 
                 0, 
                 null, 
@@ -199,8 +205,8 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
                 ((IPointable<nint>)queue).Pointer,
                 Pointer,
                 true,
-                (nuint)(offset * Marshal.SizeOf<T>()),
-                (nuint)(data.Length * Marshal.SizeOf<T>()),
+                (nuint)(offset * TypeBytes),
+                (nuint)(data.Length * TypeBytes),
                 ptr,
                 0,
                 null,
@@ -209,6 +215,22 @@ public class MemoryObject<T> : IDisposable, IPointable<nint> where T : unmanaged
             if (errNum != (int)ErrorCodes.Success)
                 throw new ComputeException((ErrorCodes)errNum, "EnqueueWriteBuffer");
         }
+    }
+
+    public unsafe void CopyTo(CommandQueue queue, MemoryObject<T> destination, nint srcOffset, nint dstOffset, uint size)
+    {
+        ThrowIfDisposed();
+        ComputeManager.Cl.EnqueueCopyBuffer(
+            ((IPointable<nint>)queue).Pointer,
+            Pointer,
+            ((IPointable<nint>)destination).Pointer,
+            (nuint)(srcOffset * TypeBytes),
+            (nuint)(dstOffset * TypeBytes),
+            (nuint)(size * TypeBytes),
+            0,
+            null,
+            null
+        );
     }
 
     /// <summary>

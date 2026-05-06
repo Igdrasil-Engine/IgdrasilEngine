@@ -388,3 +388,54 @@ InvalidWorkGroupSize: Work group size 999 is not valid
 ```
 
 Используйте для мониторинга GPU в production.
+
+## Автоматический debug-лог из kernel
+
+Если нужен аналог `printf`, который библиотека сама подключает к `ILogger`, используйте встроенный debug buffer:
+
+```csharp
+using var queue = new CommandQueue(device);
+queue.EnableKernelDebug(logger, maxMessages: 512, messageBytes: 128);
+
+using var program = Program.FromFile(device, "kernels.cl");
+using var kernel = program.CreateKernel("simulate");
+
+kernel.SetArgs(bodyBuffer, accelerationBuffer, deltaTime);
+kernel.SetDebugArguments(queue, 3u); // args 3 и 4: counter + message buffer
+
+kernel.Run1D(queue, (nuint)bodyCount);
+queue.Wait(); // после Wait() сообщения автоматически попадут в logger.Debug(...)
+```
+
+Сигнатура kernel должна принять два дополнительных аргумента:
+
+```c
+__kernel void simulate(
+    __global Body* bodies,
+    __global Acceleration* accelerations,
+    double delta_time,
+    __global int* debug_count,
+    __global uchar* debug_messages)
+{
+    // ...
+}
+```
+
+Простейший helper для OpenCL:
+
+```c
+#define IG_DEBUG_MESSAGE_BYTES 128
+
+inline void ig_debug_log(__global int* debug_count,
+                         __global uchar* debug_messages,
+                         const char* text)
+{
+    int slot = atomic_inc(debug_count);
+    int base_index = slot * IG_DEBUG_MESSAGE_BYTES;
+    for (int i = 0; i < IG_DEBUG_MESSAGE_BYTES - 1 && text[i] != '\0'; ++i)
+        debug_messages[base_index + i] = (uchar)text[i];
+    debug_messages[base_index + IG_DEBUG_MESSAGE_BYTES - 1] = 0;
+}
+```
+
+Это не настоящий OpenCL `printf`, но зато работает предсказуемо, не зависит от stdout драйвера и автоматически подключается на уровне `IgdrasilCompute` после `queue.EnableKernelDebug(...)`.

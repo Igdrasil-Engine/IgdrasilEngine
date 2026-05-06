@@ -1,5 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.ECS;
+using IgdrasilEngine.Engine.ECS.Events;
 
 namespace IgdrasilEngine.Engine.Story;
 

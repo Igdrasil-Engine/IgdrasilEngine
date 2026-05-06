@@ -100,7 +100,7 @@ public struct {{ "{{ math_name type 'Vector' [dims] }}" }}
     public {{ "{{ math_name float_type 'Vector' [dims] }}" }} Normalized => {{- for dim in (0..<dims) -}}
         {{ dim_names[dim] }} == ({{ type }})0{{ if ! for.last }} && {{ end }}
     {{- end -}} ? {{ "{{ math_name float_type 'Vector' [dims] }}" }}.Zero : new {{ "{{ math_name float_type 'Vector' [dims] }}" }}(
-    {{- for dim in (0..<dims) -}}({{ float_type }}){{ dim }}{{ if ! for.last }}, {{ end }} {{- end -}}
+    {{- for dim in (0..<dims) -}}({{ float_type }}){{ dim_names[dim] }}{{ if ! for.last }}, {{ end }} {{- end -}}
     ) / Length;
 
     /// <summary>
@@ -159,7 +159,11 @@ public struct {{ "{{ math_name type 'Vector' [dims] }}" }}
     public override int GetHashCode() {
         return HashCode.Combine(
             {{- for dim in (0..<dims) -}}
-            {{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+                {{- if types[type].epsilons -}}
+                    {{types[type].math}}.Floor({{ dim_names[dim] }} * {{types[type].epsilons[1]}})
+                {{- else -}}
+                    {{ dim_names[dim] }}
+                {{- end -}}{{ if ! for.last }}, {{ end }}
             {{- end -}}
         );
     }
@@ -347,6 +351,28 @@ public struct {{ "{{ math_name type 'Vector' [dims] }}" }}
         {{- end -}}
     );
     /// <summary>
+    /// Finds a remainder of {{ "{{ math_name type 'Vector' [dims] }}" }} vector by a scalar.
+    /// </summary>
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator %({{ "{{ math_name type 'Vector' [dims] }}" }} v, {{ type }} scalar) => new(
+        {{- for dim in (0..<dims) -}}
+        v.{{ dim_names[dim] }} % scalar{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
+    /// Finds a remainder of {{ "{{ math_name type 'Vector' [dims] }}" }} vector component-wise by another {{ "{{ math_name type 'Vector' [dims] }}" }} vector.
+    /// </summary>
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    public static {{ "{{ math_name type 'Vector' [dims] }}" }} operator %({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => new(
+        {{- for dim in (0..<dims) -}}
+        a.{{ dim_names[dim] }} % b.{{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+    );
+    /// <summary>
     /// Negates a {{ "{{ math_name type 'Vector' [dims] }}" }} vector.
     /// </summary>
     /// <param name="v">The vector.</param>
@@ -373,7 +399,7 @@ public struct {{ "{{ math_name type 'Vector' [dims] }}" }}
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are equal, false otherwise.</returns>
     public static bool operator ==({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => {{- for dim in (0..<dims) -}}
-        {{ if ['float', 'double'] | array.contains type }} {{types[type].math}}.Abs(a.{{ dim_names[dim] }} - b.{{ dim_names[dim] }}) < {{type}}.Epsilon {{ else }} a.{{ dim_names[dim] }} == b.{{ dim_names[dim] }} {{ end }}{{ if ! for.last }} && {{ end }}
+        {{ if ['float', 'double'] | array.contains type }} {{types[type].math}}.Abs(a.{{ dim_names[dim] }} - b.{{ dim_names[dim] }}) < {{types[type].epsilons[0]}} {{ else }} a.{{ dim_names[dim] }} == b.{{ dim_names[dim] }} {{ end }}{{ if ! for.last }} && {{ end }}
     {{- end -}};
     /// <summary>
     /// Checks if two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors are not equal.
@@ -382,4 +408,7 @@ public struct {{ "{{ math_name type 'Vector' [dims] }}" }}
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
     public static bool operator !=({{ "{{ math_name type 'Vector' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b) => !(a == b);
+    
+    public bool Equals({{ "{{ math_name type 'Vector' [dims] }}" }} other) => this == other;
+    public override bool Equals(object? obj) => obj is FVector2 other && Equals(other);
 }

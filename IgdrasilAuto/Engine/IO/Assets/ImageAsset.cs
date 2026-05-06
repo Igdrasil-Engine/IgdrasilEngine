@@ -68,13 +68,13 @@ public struct ImageAsset
                 Data = stream.ToArray();
                 break;
             }
-            case Codec.LRC:
-                Data = LoraCrunchImageCodec.Encode([image], 
-                    Random.Shared, (uint)Parameters[0],
-                    (uint)Parameters[2],
-                    (float)Parameters[3] / 10_000,
-                    (byte) Parameters[4]);
-                break;
+            // case Codec.LRC:
+            //     Data = LoraCrunchImageCodec.Encode([image], 
+            //         Random.Shared, (uint)Parameters[0],
+            //         (uint)Parameters[2],
+            //         (float)Parameters[3] / 10_000,
+            //         (byte) Parameters[4]);
+            //     break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(codec), codec, null);
         }
@@ -103,8 +103,8 @@ public struct ImageAsset
                 using var stream = new MemoryStream(Data);
                 return new RawImage(stream);
             }
-            case Codec.LRC:
-                return LoraCrunchImageCodec.Decode(Data, 0);
+            // case Codec.LRC:
+            //     return LoraCrunchImageCodec.Decode(Data, 0);
             default:
                 throw new ArgumentOutOfRangeException(nameof(ImageCodec), ImageCodec, null);
         }

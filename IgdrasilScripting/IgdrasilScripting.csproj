@@ -13,7 +13,7 @@
         </Description>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Pastel" Version="6.0.1" />
+        <PackageReference Include="Pastel" Version="7.0.1" />
     </ItemGroup>
     <ItemGroup>
       <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />

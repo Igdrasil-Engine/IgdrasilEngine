@@ -19,6 +19,7 @@ import re
 import os
 import sys
 import argparse
+import humps
 
 
 # Регулярное выражение для поиска именованных структур: struct Name { ... };
@@ -47,15 +48,15 @@ DEFAULT_MAPPINGS = {
     "float3": {"cs": "FVector3", "import": "IgdrasilEngine.Engine.Math.Vectors"},
     "float4": {"cs": "FVector4", "import": "IgdrasilEngine.Engine.Math.Vectors"},
     "double2": {"cs": "DVector2", "import": "IgdrasilEngine.Engine.Math.Vectors"},
-    "double3": {"cs": "DVector3", "import": "IgdrasilEngine.Engine.Math.Vectors"},
+    "double3": {"cs": "DVector4", "import": "IgdrasilEngine.Engine.Math.Vectors"},
     "double4": {"cs": "DVector4", "import": "IgdrasilEngine.Engine.Math.Vectors"},
     
     # Целочисленные векторные типы
     "int2": {"cs": "IVector2", "import": "IgdrasilEngine.Engine.Math.Vectors"},
-    "int3": {"cs": "IVector3", "import": "IgdrasilEngine.Engine.Math.Vectors"},
+    "int3": {"cs": "IVector4", "import": "IgdrasilEngine.Engine.Math.Vectors"},
     "int4": {"cs": "IVector4", "import": "IgdrasilEngine.Engine.Math.Vectors"},
     "long2": {"cs": "LVector2", "import": "IgdrasilEngine.Engine.Math.Vectors"},
-    "long3": {"cs": "LVector3", "import": "IgdrasilEngine.Engine.Math.Vectors"},
+    "long3": {"cs": "LVector4", "import": "IgdrasilEngine.Engine.Math.Vectors"},
     "long4": {"cs": "LVector4", "import": "IgdrasilEngine.Engine.Math.Vectors"},
     
     # Матричные типы
@@ -171,6 +172,31 @@ def parse_structs(content: str) -> list:
     
     return structs
 
+def parse_enums(content: str) -> list:
+    """
+    Парсит все перечисления из содержимого OpenCL файла.
+    
+    Поддерживает:
+    - Именованные перечисления: enum Name { values };
+    - Typedef перечисления: typedef enum { values } Name;
+    
+    Args:
+        content: Содержимое OpenCL файла
+        
+    Returns:
+        Список кортежей (имя_перечисления, тело_перечисления)
+    """
+    enums = []
+    
+    # Ищем именованные перечисления
+    for name, body in re.findall(r"enum\s+(\w+)\s*\{([^}]*)\}\s*;", content, re.DOTALL | re.MULTILINE):
+        enums.append((name, body))
+    
+    # Ищем typedef перечисления
+    for body, name in re.findall(r"typedef\s+enum\s*\{([^}]*)\}\s*(\w+)\s*;", content, re.DOTALL | re.MULTILINE):
+        enums.append((name, body))
+    
+    return enums
 
 
 def parse_field(line: str) -> tuple:
@@ -246,8 +272,18 @@ def map_type(var_type: str, mappings: dict, imports: set, unsafe_vectors: bool) 
     return t, None
 
 
-
-def generate_cs(struct_name: str, struct_body: str, namespace: str, pack: int | None, mappings: dict, unsafe_vectors: bool) -> tuple:
+special_tags = ["const ", "struct ", "union ", "enum ", "typedef ", "typedef enum ", "typedef struct ", "typedef union "]
+def generate_struct_cs(
+    struct_name: str,
+    struct_body: str,
+    namespace: str,
+    pack: int | None,
+    mappings: dict,
+    unsafe_vectors: bool,
+    case: str,
+    single: bool,
+    struct_size: int | None
+) -> tuple:
     """
     Генерирует C# код структуры из OpenCL структуры.
     
@@ -282,6 +318,21 @@ def generate_cs(struct_name: str, struct_body: str, namespace: str, pack: int | 
             continue
         
         var_type, var_name, array_size = parsed
+        for tag in special_tags:
+            if var_type.startswith(tag):
+                var_type = var_type[len(tag):]
+                break
+                
+        if case == "pascal":
+            var_name = humps.pascalize(var_name)
+        elif case == "camel":
+            var_name = humps.camelize(var_name)
+        elif case == "snake":
+            var_name = humps.decamelize(var_name)
+        elif case == "kebab":
+            var_name = humps.kebabize(var_name)
+            
+                
         cs_type, vector_components = map_type(var_type, mappings, imports, unsafe_vectors)
 
         # Обработка расширенных векторных типов (float2 -> float x, float y)
@@ -304,13 +355,21 @@ def generate_cs(struct_name: str, struct_body: str, namespace: str, pack: int | 
 
     # Формируем итоговый C# код
     pack_attr = f", Pack = {pack}" if pack else ""
+    size_attr = f", Size = {struct_size}" if struct_size else ""
     using_block = "\n".join([f"using {imp};" for imp in sorted(i for i in imports if i)])
-    header = f"{using_block}\n\nnamespace {namespace};\n[StructLayout(LayoutKind.Sequential{pack_attr})]\npublic struct {struct_name}\n{{"
+    starter = f"{using_block}\n\nnamespace {namespace};\n"
+    header = f"[StructLayout(LayoutKind.Sequential{pack_attr}{size_attr})]\npublic struct {struct_name}\n{{"
     body = "\n".join(fields_cs)
     footer = "\n}"
     
-    return f"{header}\n{body}{footer}\n", imports
+    return f"{starter if not single else ""}{header}\n{body}{footer}\n", imports
 
+def generate_enum_cs(enum_name: str, body: str, namespace: str, single: bool):
+    starter = f"namespace {namespace};\n"
+    header = f"public enum {enum_name}\n{{"
+    footer = "\n}"
+
+    return f"{starter if not single else ""}{header}\n{body}{footer}\n"
 
 
 def ensure_dir(path: str):
@@ -324,6 +383,7 @@ def ensure_dir(path: str):
     """
     if not os.path.exists(path):
         os.makedirs(path)
+
 
 
 
@@ -354,10 +414,12 @@ def main():
     output_cfg = cfg.get("output", {})
     output_folder = output_cfg.get("folder") or args.output
     namespace = cfg.get("namespace") or args.namespace
+    case = cfg.get("case", "pascal").lower()
     pack = cfg.get("pack") if cfg.get("pack") is not None else args.pack
     unsafe_vectors = bool(cfg.get("unsafe_vectors", False) or args.unsafe_vectors)
     single_file = bool(output_cfg.get("single_file", False) or args.single_file)
     file_name = args.file_name or output_cfg.get("file_name") or "ClTypes.cs"
+    struct_sizes = cfg.get("struct_sizes", {})
 
     # Валидация обязательных параметров
     if not input_path or not output_folder or not namespace:
@@ -379,6 +441,7 @@ def main():
 
     # Парсим структуры
     structs = parse_structs(content)
+    enums = parse_enums(content)
     
     # Генерируем код
     if single_file:
@@ -387,9 +450,23 @@ def main():
         all_imports = {"System.Runtime.InteropServices"}
         
         for name, body in structs:
-            cs, imports = generate_cs(name, body, namespace, pack, mappings, unsafe_vectors)
+            cs, imports = generate_struct_cs(
+                name,
+                body,
+                namespace,
+                pack,
+                mappings,
+                unsafe_vectors,
+                case,
+                True,
+                struct_sizes.get(name)
+            )
             combined.append(cs)
             all_imports.update(imports)
+            
+        for name, body in enums:
+            cs = generate_enum_cs(name, body, namespace, True)
+            combined.append(cs)
         
         # Собираем финальный файл со всеми импортами
         using_block = "\n".join([f"using {imp};" for imp in sorted(i for i in all_imports if i)])
@@ -403,7 +480,23 @@ def main():
 
     # Режим раздельных файлов
     for name, body in structs:
-        cs, _ = generate_cs(name, body, namespace, pack, mappings, unsafe_vectors)
+        cs, _ = generate_struct_cs(
+            name,
+            body,
+            namespace,
+            pack,
+            mappings,
+            unsafe_vectors,
+            case,
+            False,
+            struct_sizes.get(name)
+        )
+        out_path = os.path.join(output_folder, f"{name}.cs")
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(cs)
+        print(f"Generated: {out_path}")
+    for name, body in enums:
+        cs = generate_enum_cs(name, body, namespace, False)
         out_path = os.path.join(output_folder, f"{name}.cs")
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(cs)

@@ -1,72 +1,73 @@
 using GuidingTurtle.Models;
 using GuidingTurtle.Services.Code.ProjectLoaders;
 
-namespace GuidingTurtle.Services.Code;
-
-/// <summary>
-/// Фабрика для выбора подходящего лоадера проекта по его структуре
-/// </summary>
-public class ProjectLoaderFactory
+namespace GuidingTurtle.Services.Code
 {
-    private readonly IProjectLoader[] _loaders;
-
-    public ProjectLoaderFactory()
-    {
-        _loaders = [
-            new DotNetProjectLoader(),
-            new DirectoryProjectLoader()
-            // DotNetProjectLoader должен быть первым, чтобы .sln/.csproj обрабатывались как .NET проекты
-        ];
-    }
-
     /// <summary>
-    /// Определяет тип проекта по пути
+    /// Фабрика для выбора подходящего лоадера проекта по его структуре
     /// </summary>
-    public ProjectType DetectProjectType(string path)
+    public class ProjectLoaderFactory
     {
-        if (!Directory.Exists(path) && !File.Exists(path))
-            return ProjectType.Unknown;
+        private readonly IProjectLoader[] _loaders;
 
-        var loader = _loaders.FirstOrDefault(l => l.CanLoad(path));
-        return loader?.ProjectType ?? ProjectType.Unknown;
-    }
+        public ProjectLoaderFactory()
+        {
+            _loaders = [
+                new DotNetProjectLoader(),
+                new DirectoryProjectLoader()
+                // DotNetProjectLoader должен быть первым, чтобы .sln/.csproj обрабатывались как .NET проекты
+            ];
+        }
 
-    /// <summary>
-    /// Получает лоадер для указанного типа проекта
-    /// </summary>
-    public IProjectLoader? GetLoader(ProjectType projectType)
-    {
-        return _loaders.FirstOrDefault(l => l.ProjectType == projectType);
-    }
+        /// <summary>
+        /// Определяет тип проекта по пути
+        /// </summary>
+        public ProjectType DetectProjectType(string path)
+        {
+            if (!Directory.Exists(path) && !File.Exists(path))
+                return ProjectType.Unknown;
 
-    /// <summary>
-    /// Получает лоадер на основе пути к проекту
-    /// </summary>
-    public IProjectLoader? GetLoaderForPath(string path)
-    {
-        return _loaders.FirstOrDefault(l => l.CanLoad(path));
-    }
+            var loader = _loaders.FirstOrDefault(l => l.CanLoad(path));
+            return loader?.ProjectType ?? ProjectType.Unknown;
+        }
 
-    /// <summary>
-    /// Загружает проект автоматически определяя его тип
-    /// </summary>
-    public async Task<LoadedProject?> LoadProjectAsync(string path, string projectName, string? version = null, string? description = null, string? homepage = null)
-    {
-        var loader = GetLoaderForPath(path);
-        if (loader == null)
-            return null;
+        /// <summary>
+        /// Получает лоадер для указанного типа проекта
+        /// </summary>
+        public IProjectLoader? GetLoader(ProjectType projectType)
+        {
+            return _loaders.FirstOrDefault(l => l.ProjectType == projectType);
+        }
 
-        return await loader.LoadAsync(path, projectName, version, description, homepage);
-    }
+        /// <summary>
+        /// Получает лоадер на основе пути к проекту
+        /// </summary>
+        public IProjectLoader? GetLoaderForPath(string path)
+        {
+            return _loaders.FirstOrDefault(l => l.CanLoad(path));
+        }
 
-    /// <summary>
-    /// Загружает множество проектов (используется для .sln и других составных структур)
-    /// </summary>
-    public async Task<List<LoadedProject>> LoadProjectsAsync(string path, string projectName, string? version = null, string? description = null, string? homepage = null)
-    {
-        var loader = GetLoaderForPath(path);
-        if (loader == null) return [];
+        /// <summary>
+        /// Загружает проект автоматически определяя его тип
+        /// </summary>
+        public async Task<LoadedProject?> LoadProjectAsync(string path, string projectName, string? version = null, string? description = null, string? homepage = null)
+        {
+            var loader = GetLoaderForPath(path);
+            if (loader == null)
+                return null;
 
-        return await loader.LoadMultipleAsync(path, projectName, version, description, homepage);
+            return await loader.LoadAsync(path, projectName, version, description, homepage);
+        }
+
+        /// <summary>
+        /// Загружает множество проектов (используется для .sln и других составных структур)
+        /// </summary>
+        public async Task<List<LoadedProject>> LoadProjectsAsync(string path, string projectName, string? version = null, string? description = null, string? homepage = null)
+        {
+            var loader = GetLoaderForPath(path);
+            if (loader == null) return [];
+
+            return await loader.LoadMultipleAsync(path, projectName, version, description, homepage);
+        }
     }
 }

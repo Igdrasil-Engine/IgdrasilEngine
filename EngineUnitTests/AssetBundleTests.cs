@@ -50,11 +50,11 @@ public class AssetBundleTests
         bundle = _serializer.Deserialize(_serializer.Serialize(bundle));
         Console.WriteLine(bundle.ToString(_serializer));
         
-        Assert.Multiple(() =>
+        Assert.Multiple((Action)(() =>
         {
             Assert.That(bundle.Deserialize(binary), Is.EqualTo(binaryTest));
             Assert.That(bundle.Deserialize(asset), Is.EqualTo(assetTest));
-        });
+        }));
     }
 
     private class BinaryTest : IBinarySerializable
@@ -246,7 +246,7 @@ public class AssetBundleTests
         });
         var tilemap = new Tilemap<Tile>
         {
-            Material = material,
+            TileMaterials = [material],
             GridSize = new FVector2(1, 1)
         };
         tilemap.AddTileToTilemap("coin", new Tile("coin"));

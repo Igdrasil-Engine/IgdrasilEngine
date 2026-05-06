@@ -1,15 +1,16 @@
-﻿namespace IgdrasilEngine.Engine.Utils.Compression;
-
-
-/// <summary>
-/// Методы сжатия данных
-/// </summary>
-public enum CompressionMethod
+﻿namespace IgdrasilEngine.Engine.Utils.Compression
 {
-    Deflate,
-    GZip,
-    Brotli,
-    ZLib,
-    LZMA,
-    LZHAM
+    /// <summary>
+    /// Методы сжатия данных
+    /// </summary>
+    public enum CompressionMethod
+    {
+        None = 0,
+        Deflate,
+        GZip,
+        Brotli,
+        ZLib,
+        LZMA,
+        LZHAM
+    }
 }

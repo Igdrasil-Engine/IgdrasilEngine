@@ -1,11 +1,13 @@
-﻿namespace IgdrasilEngine.Engine.Utils.Structures;
+﻿using System.Collections;
+
+namespace IgdrasilEngine.Engine.Utils.Structures;
 /// <summary>
 /// Масштабируемый массив
 /// </summary>
 /// <typeparam name="T">Тип элементов массива</typeparam>
 /// <param name="startBatch">Начальный размер массива</param>
 /// <param name="scalingFactor">Коэффициент масштабирования при расширении массива</param>
-public class ScalableArray<T>(int startBatch, float scalingFactor = 2)
+public class ScalableArray<T>(int startBatch, float scalingFactor = 2) : IReadOnlyList<T>
 {
     /// <summary>
     /// Коэффициент масштабирования массива
@@ -77,11 +79,11 @@ public class ScalableArray<T>(int startBatch, float scalingFactor = 2)
     /// Метод для безопасного удаления элемента по индексу
     /// </summary>
     /// <param name="index">Индекс элемента для удаления</param>
-    public void RemoveSafe(int index)
+    public void RemoveSafe(int index, int count = 1)
     {
-        Count--;
-        for (var i = index; i < Count; i++) 
-            Buffer[i] = Buffer[i + 1];
+        Count -= count;
+        for (var i = index; i <= Count; i++) 
+            Buffer[i] = Buffer[i + count];
     }
     /// <summary>
     /// Метод для быстрого удаления элемента по индексу без сохранения порядка
@@ -117,4 +119,15 @@ public class ScalableArray<T>(int startBatch, float scalingFactor = 2)
         OnResize?.Invoke();
         return true;
     }
+    public T this[int index] => index < Count ? Buffer[index] : throw new IndexOutOfRangeException();
+    public IEnumerable<T> Values => Buffer.AsSpan(0, Count).ToArray();
+    public IEnumerator<T> GetEnumerator() => Values.Cast<T>().GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => Values.GetEnumerator();
+
+    public void Clear()
+    {
+        Count = 0;
+    }
+
 }

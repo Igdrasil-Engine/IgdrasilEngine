@@ -104,7 +104,7 @@ public struct IVector3
     /// </summary>
     /// <returns>The length of the vector.</returns>
     public float Length => MathF.Sqrt(LengthSquared);
-    public FVector3 Normalized =>X == (int)0 && Y == (int)0 && Z == (int)0? FVector3.Zero : new FVector3((float)0, (float)1, (float)2) / Length;
+    public FVector3 Normalized =>X == (int)0 && Y == (int)0 && Z == (int)0? FVector3.Zero : new FVector3((float)X, (float)Y, (float)Z) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
@@ -280,6 +280,20 @@ public struct IVector3
     /// <returns>The component-wise divided vector.</returns>
     public static IVector3 operator /(IVector3 a, IVector3 b) => new(a.X / b.X, a.Y / b.Y, a.Z / b.Z);
     /// <summary>
+    /// Finds a remainder of IVector3 vector by a scalar.
+    /// </summary>
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    public static IVector3 operator %(IVector3 v, int scalar) => new(v.X % scalar, v.Y % scalar, v.Z % scalar);
+    /// <summary>
+    /// Finds a remainder of IVector3 vector component-wise by another IVector3 vector.
+    /// </summary>
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    public static IVector3 operator %(IVector3 a, IVector3 b) => new(a.X % b.X, a.Y % b.Y, a.Z % b.Z);
+    /// <summary>
     /// Negates a IVector3 vector.
     /// </summary>
     /// <param name="v">The vector.</param>
@@ -300,4 +314,7 @@ public struct IVector3
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
     public static bool operator !=(IVector3 a, IVector3 b) => !(a == b);
+    
+    public bool Equals(IVector3 other) => this == other;
+    public override bool Equals(object? obj) => obj is FVector2 other && Equals(other);
 }

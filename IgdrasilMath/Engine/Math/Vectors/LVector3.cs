@@ -104,7 +104,7 @@ public struct LVector3
     /// </summary>
     /// <returns>The length of the vector.</returns>
     public double Length => System.Math.Sqrt(LengthSquared);
-    public DVector3 Normalized =>X == (long)0 && Y == (long)0 && Z == (long)0? DVector3.Zero : new DVector3((double)0, (double)1, (double)2) / Length;
+    public DVector3 Normalized =>X == (long)0 && Y == (long)0 && Z == (long)0? DVector3.Zero : new DVector3((double)X, (double)Y, (double)Z) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
@@ -280,6 +280,20 @@ public struct LVector3
     /// <returns>The component-wise divided vector.</returns>
     public static LVector3 operator /(LVector3 a, LVector3 b) => new(a.X / b.X, a.Y / b.Y, a.Z / b.Z);
     /// <summary>
+    /// Finds a remainder of LVector3 vector by a scalar.
+    /// </summary>
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    public static LVector3 operator %(LVector3 v, long scalar) => new(v.X % scalar, v.Y % scalar, v.Z % scalar);
+    /// <summary>
+    /// Finds a remainder of LVector3 vector component-wise by another LVector3 vector.
+    /// </summary>
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    public static LVector3 operator %(LVector3 a, LVector3 b) => new(a.X % b.X, a.Y % b.Y, a.Z % b.Z);
+    /// <summary>
     /// Negates a LVector3 vector.
     /// </summary>
     /// <param name="v">The vector.</param>
@@ -300,4 +314,7 @@ public struct LVector3
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
     public static bool operator !=(LVector3 a, LVector3 b) => !(a == b);
+    
+    public bool Equals(LVector3 other) => this == other;
+    public override bool Equals(object? obj) => obj is FVector2 other && Equals(other);
 }

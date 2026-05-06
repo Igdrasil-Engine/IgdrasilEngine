@@ -16,11 +16,11 @@ public class RenderScene
     public ScalableMemoryObject<uint> Light { get; }
     public ScalableMemoryObject<float> Properties { get; }
 
-    public RenderScene()
+    public RenderScene(CommandQueue queue)
     {
-        Geometry = new ScalableMemoryObject<Geometry>(_geometry, MemFlags.ReadOnly);
-        Light = new ScalableMemoryObject<uint>(_lightId, MemFlags.ReadOnly);
-        Properties = new ScalableMemoryObject<float>(_properties, MemFlags.ReadOnly);
+        Geometry = new ScalableMemoryObject<Geometry>(queue, _geometry, MemFlags.ReadOnly);
+        Light = new ScalableMemoryObject<uint>(queue, _lightId, MemFlags.ReadOnly);
+        Properties = new ScalableMemoryObject<float>(queue, _properties, MemFlags.ReadOnly);
     }
 
     /// <summary>

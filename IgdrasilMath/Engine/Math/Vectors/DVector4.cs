@@ -109,7 +109,7 @@ public struct DVector4
     /// </summary>
     /// <returns>The length of the vector.</returns>
     public double Length => System.Math.Sqrt(LengthSquared);
-    public DVector4 Normalized =>X == (double)0 && Y == (double)0 && Z == (double)0 && W == (double)0? DVector4.Zero : new DVector4((double)0, (double)1, (double)2, (double)3) / Length;
+    public DVector4 Normalized =>X == (double)0 && Y == (double)0 && Z == (double)0 && W == (double)0? DVector4.Zero : new DVector4((double)X, (double)Y, (double)Z, (double)W) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
@@ -170,7 +170,7 @@ public struct DVector4
         return $"({X:E4}, {Y:E4}, {Z:E4}, {W:E4})";
     }
     public override int GetHashCode() {
-        return HashCode.Combine(X, Y, Z, W);
+        return HashCode.Combine(System.Math.Floor(X * 1e10), System.Math.Floor(Y * 1e10), System.Math.Floor(Z * 1e10), System.Math.Floor(W * 1e10));
     }
     
     /// <summary>
@@ -282,6 +282,20 @@ public struct DVector4
     /// <returns>The component-wise divided vector.</returns>
     public static DVector4 operator /(DVector4 a, DVector4 b) => new(a.X / b.X, a.Y / b.Y, a.Z / b.Z, a.W / b.W);
     /// <summary>
+    /// Finds a remainder of DVector4 vector by a scalar.
+    /// </summary>
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    public static DVector4 operator %(DVector4 v, double scalar) => new(v.X % scalar, v.Y % scalar, v.Z % scalar, v.W % scalar);
+    /// <summary>
+    /// Finds a remainder of DVector4 vector component-wise by another DVector4 vector.
+    /// </summary>
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    public static DVector4 operator %(DVector4 a, DVector4 b) => new(a.X % b.X, a.Y % b.Y, a.Z % b.Z, a.W % b.W);
+    /// <summary>
     /// Negates a DVector4 vector.
     /// </summary>
     /// <param name="v">The vector.</param>
@@ -302,7 +316,7 @@ public struct DVector4
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are equal, false otherwise.</returns>
-    public static bool operator ==(DVector4 a, DVector4 b) => System.Math.Abs(a.X - b.X) < double.Epsilon  &&  System.Math.Abs(a.Y - b.Y) < double.Epsilon  &&  System.Math.Abs(a.Z - b.Z) < double.Epsilon  &&  System.Math.Abs(a.W - b.W) < double.Epsilon ;
+    public static bool operator ==(DVector4 a, DVector4 b) => System.Math.Abs(a.X - b.X) < 1e-10  &&  System.Math.Abs(a.Y - b.Y) < 1e-10  &&  System.Math.Abs(a.Z - b.Z) < 1e-10  &&  System.Math.Abs(a.W - b.W) < 1e-10 ;
     /// <summary>
     /// Checks if two DVector4 vectors are not equal.
     /// </summary>
@@ -310,4 +324,7 @@ public struct DVector4
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
     public static bool operator !=(DVector4 a, DVector4 b) => !(a == b);
+    
+    public bool Equals(DVector4 other) => this == other;
+    public override bool Equals(object? obj) => obj is FVector2 other && Equals(other);
 }

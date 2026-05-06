@@ -12,51 +12,25 @@ public static class ComputeManager
     /// </summary>
     internal static readonly CL Cl;
     /// <summary>
-    /// Контекст OpenCL для выполнения вычислений
-    /// </summary>
-    internal static nint Context;
-    /// <summary>
-    /// Устройство OpenCL для выполнения вычислений
-    /// </summary>
-    internal static nint Device;
-    /// <summary>
     /// Статический конструктор для инициализации OpenCL API и создания контекста и очереди команд
     /// </summary>
     static ComputeManager()
     {
         Cl = CL.GetApi();
-        Initialize();
-    }
-
-    /// <summary>
-    /// Инициализирует контекст и очередь команд OpenCL
-    /// </summary>
-    /// <param name="preferredType">Предпочитаемый тип устройства</param>
-    /// <param name="secondaryType">Вторичный тип устройства</param>
-    /// <exception cref="Exception">Ошибка инициализации OpenCL</exception>
-    public static void Initialize(DeviceType preferredType = DeviceType.Gpu, DeviceType secondaryType = DeviceType.Cpu)
-    {
-        if (Context != IntPtr.Zero)
-        {
-            Cl.ReleaseContext(Context);
-            Context = IntPtr.Zero;
-        }
-        CreateContext(preferredType, secondaryType);
-        if (Context == IntPtr.Zero)
-            throw new Exception("Failed to create OpenCL context.");
+        
     }
     /// <summary>
     /// Создает контекст OpenCL с указанными типами устройств
     /// </summary>
     /// <param name="preferredType">Предпочитаемый тип устройства</param>
     /// <param name="secondaryType">Вторичный тип устройства</param>
-    private static unsafe void CreateContext(DeviceType preferredType = DeviceType.Gpu, DeviceType secondaryType = DeviceType.Cpu)
+    internal static unsafe nint CreateContext(DeviceType preferredType = DeviceType.Gpu, DeviceType secondaryType = DeviceType.Cpu)
     {
         var errNum = Cl.GetPlatformIDs(1, out nint firstPlatformId, out uint numPlatforms);
         if (errNum != (int) ErrorCodes.Success || numPlatforms <= 0)
         {
             Console.WriteLine("Failed to find any OpenCL platforms.");
-            Context = IntPtr.Zero;
+            return IntPtr.Zero;
         }
 
         // Next, create an OpenCL context on the platform.  Attempt to
@@ -71,30 +45,25 @@ public static class ComputeManager
         fixed (nint* p = contextProperties)
         {
             var context = Cl.CreateContextFromType(p, preferredType, null, null, out errNum);
-            if (errNum != (int) ErrorCodes.Success)
-            {
-                Console.WriteLine($"Could not create preferred type context(code: {(ErrorCodes) errNum}), trying secondary type...");
+            if (errNum == (int)ErrorCodes.Success) return context;
+            Console.WriteLine($"Could not create preferred type context(code: {(ErrorCodes) errNum}), trying secondary type...");
 
-                context = Cl.CreateContextFromType(p, secondaryType, null, null, out errNum);
+            context = Cl.CreateContextFromType(p, secondaryType, null, null, out errNum);
 
-                if (errNum != (int) ErrorCodes.Success)
-                {
-                    Console.WriteLine($"Failed to create an OpenCL preferred or secondary type context. Code: {(ErrorCodes) errNum}");
-                    Context = IntPtr.Zero;
-                }
-
-                Context = context;
-            }
-
-            Context = context;
+            if (errNum == (int)ErrorCodes.Success) return context;
+            Console.WriteLine($"Failed to create an OpenCL preferred or secondary type context. Code: {(ErrorCodes) errNum}");
+            return IntPtr.Zero;
         }
     }
+    
+    
     /// <summary>
     /// Создает очередь команд OpenCL для контекста
     /// </summary>
-    internal static unsafe nint CreateCommandQueue()
+    internal static unsafe nint CreateDevice(ComputeContext context, int index = 0)
     {
-        int errNum = Cl.GetContextInfo(Context, ContextInfo.Devices, 0, null, out nuint deviceBufferSize);
+        var contextPtr = ((IPointable<nint>)context).Pointer;
+        var errNum = Cl.GetContextInfo(contextPtr, ContextInfo.Devices, 0, null, out var deviceBufferSize);
         if (errNum != (int) ErrorCodes.Success)
         {
             Console.WriteLine($"Failed call to clGetContextInfo(...,GL_CONTEXT_DEVICES,...) Code: {(ErrorCodes) errNum}");
@@ -107,29 +76,33 @@ public static class ComputeManager
             return IntPtr.Zero;
         }
 
-        nint[] devices = new nint[deviceBufferSize / (nuint) sizeof(nuint)];
+        var deviceCount = deviceBufferSize / (nuint)sizeof(nuint);
+        if (index >= (int)deviceCount)
+        {
+            Console.WriteLine($"Invalid device index {index} (there are only {deviceCount} devices available). Defaulting to device 0.");
+            index = 0;
+        }
+        var devices = new nint[deviceCount];
         fixed (void* pValue = devices)
         {
-            errNum = Cl.GetContextInfo(Context, ContextInfo.Devices, deviceBufferSize, pValue, null);
-        }
-        if (errNum != (int) ErrorCodes.Success)
-        {
-            devices = null;
-            Console.WriteLine($"Failed to get device IDs. Code: {(ErrorCodes) errNum}");
-            return IntPtr.Zero;
+            errNum = Cl.GetContextInfo(contextPtr, ContextInfo.Devices, deviceBufferSize, pValue, null);
         }
 
-        // In this example, we just choose the first available device.  In a
-        // real program, you would likely use all available devices or choose
-        // the highest performance device based on OpenCL device queries
-        var commandQueue = Cl.CreateCommandQueue(Context, devices[0], CommandQueueProperties.None, null);
-        if (commandQueue == IntPtr.Zero)
-        {
-            Console.WriteLine("Failed to create commandQueue for device 0.");
-            return IntPtr.Zero;
-        }
-
-        Device = devices[0];
-        return commandQueue;
+        if (errNum == (int)ErrorCodes.Success) return devices[index];
+        Console.WriteLine($"Failed to get device IDs. Code: {(ErrorCodes) errNum}");
+        return  IntPtr.Zero;
+    }
+    
+    /// <summary>
+    /// Создает очередь команд OpenCL для контекста
+    /// </summary>
+    internal static unsafe nint CreateCommandQueue(ComputeDevice device)
+    {
+        var contextPtr = ((IPointable<nint>)device.Context).Pointer;
+        var devicePtr = ((IPointable<nint>)device).Pointer;
+        var commandQueue = Cl.CreateCommandQueue(contextPtr, devicePtr, CommandQueueProperties.None, null);
+        if (commandQueue != IntPtr.Zero) return commandQueue;
+        Console.WriteLine("Failed to create commandQueue for device 0.");
+        return IntPtr.Zero;
     }
 }

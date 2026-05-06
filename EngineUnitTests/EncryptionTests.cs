@@ -26,11 +26,11 @@ public class EncryptionTests
         var key = RealTimePacketCipher.GenerateKey(_random);
         _encoder.SetKey(key);
         _decoder.SetKey(key);
-        Assert.Multiple(() => {
+        Assert.Multiple((Action)(() => {
             for (var i = 0; i < PackageCount; i++)
                 CheckStream(i);
             
-        });
+        }));
     }
     [Test]
     public void TestRtpcStreamWithSkips()
@@ -38,13 +38,13 @@ public class EncryptionTests
         var key = RealTimePacketCipher.GenerateKey(_random);
         _encoder.SetKey(key);
         _decoder.SetKey(key);
-        Assert.Multiple(() => {
+        Assert.Multiple((Action)(() => {
             for (var i = 0; i < PackageCount; i++)
                 if (_random.NextFloat() < 0.1f)
                     CheckSkippedStream(i);
                 else
                     CheckStream(i);
-        });
+        }));
     }
     [Test]
     public void TestRtpcStreamWithSwaps()
@@ -52,13 +52,13 @@ public class EncryptionTests
         var key = RealTimePacketCipher.GenerateKey(_random);
         _encoder.SetKey(key);
         _decoder.SetKey(key);
-        Assert.Multiple(() => {
+        Assert.Multiple((Action)(() => {
             for (var i = 0; i < PackageCount; i++)
                 if (_random.NextFloat() < 0.1f)
                     CheckSwappedStream(i);
                 else
                     CheckStream(i);
-        });
+        }));
     }
     [Test]
     public void TestRtpcBytes()
@@ -66,11 +66,11 @@ public class EncryptionTests
         var key = RealTimePacketCipher.GenerateKey(_random);
         _encoder.SetKey(key);
         _decoder.SetKey(key);
-        Assert.Multiple(() => {
+        Assert.Multiple((Action)(() => {
             for (var i = 0; i < PackageCount; i++)
                 CheckBytes(i);
             
-        });
+        }));
     }
     [Test]
     public void TestRtpcBytesWithSkips()
@@ -78,13 +78,13 @@ public class EncryptionTests
         var key = RealTimePacketCipher.GenerateKey(_random);
         _encoder.SetKey(key);
         _decoder.SetKey(key);
-        Assert.Multiple(() => {
+        Assert.Multiple((Action)(() => {
             for (var i = 0; i < PackageCount; i++)
                 if (_random.NextFloat() < 0.1f)
                     CheckSkippedBytes(i);
                 else
                     CheckBytes(i);
-        });
+        }));
     }
     [Test]
     public void TestRtpcBytesWithSwaps()
@@ -92,13 +92,13 @@ public class EncryptionTests
         var key = RealTimePacketCipher.GenerateKey(_random);
         _encoder.SetKey(key);
         _decoder.SetKey(key);
-        Assert.Multiple(() => {
+        Assert.Multiple((Action)(() => {
             for (var i = 0; i < PackageCount; i++)
                 if (_random.NextFloat() < 0.1f)
                     CheckSwappedBytes(i);
                 else
                     CheckBytes(i);
-        });
+        }));
     }
 
     private void CheckStream(int index)
@@ -116,13 +116,13 @@ public class EncryptionTests
         Assert.That(
             decrypted,
             Is.Not.Null, 
-            "Error in {0}", index
+            $"Error in {index}"
         );
         for (var i = 0; i < PackageSize; i++)
             Assert.That(
                 decrypted.ReadByte(), 
-                Is.EqualTo(data.ReadByte()), 
-                "Error on {0} in {1}", i, index
+                Is.EqualTo(data.ReadByte()),
+                $"Error in {i}"
             );
         
     }
@@ -144,13 +144,13 @@ public class EncryptionTests
         Assert.That(
             decrypted,
             Is.Not.Null, 
-            "Error in {0}", index
+            $"Error in {index}"
         );
         for (var i = 0; i < PackageSize; i++)
             Assert.That(
                 decrypted.ReadByte(), 
                 Is.EqualTo(data.ReadByte()), 
-                "Error on {0} in {1}", i, index
+                $"Error on {i} in {index}"
             );
     }
     private void CheckSwappedStream(int index)
@@ -170,7 +170,7 @@ public class EncryptionTests
         Assert.That(
             decrypted,
             Is.Null, 
-            "Error in {0}", index
+            $"Error in {index}"
         );
     }
     private void CheckBytes(int index)
@@ -185,13 +185,13 @@ public class EncryptionTests
         Assert.That(
             decrypted,
             Is.Not.Null, 
-            "Error in {0}", index
+            $"Error in {index}"
         );
         for (var i = 0; i < PackageSize; i++)
             Assert.That(
                 decrypted[i], 
                 Is.EqualTo(data[i]), 
-                "Error on {0} in {1}", i, index
+                $"Error on {i} in {index}"
             );
         
     }
@@ -209,13 +209,13 @@ public class EncryptionTests
         Assert.That(
             decrypted,
             Is.Not.Null, 
-            "Error in {0}", index
+            $"Error in {index}"
         );
         for (var i = 0; i < PackageSize; i++)
             Assert.That(
                 decrypted[i], 
                 Is.EqualTo(data[i]), 
-                "Error on {0} in {1}", i, index
+                $"Error on {i} in {index}"
             );
     }
     private void CheckSwappedBytes(int index)
@@ -232,7 +232,7 @@ public class EncryptionTests
         Assert.That(
             decrypted,
             Is.Null, 
-            "Error in {0}", index
+            $"Error in {index}"
         );
     }
 }

@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using IgdrasilEngine.Engine.Contexts;
+using IgdrasilEngine.Engine.Scripting.Contexts;
 
 namespace IgdrasilEngine.Engine.Scripting.Lua;
 
@@ -23,6 +23,10 @@ public class LuaEngine : IScriptEngine<object[], LuaModuleInterface>
     private readonly NLua.Lua _lua = new();
     private readonly ResourceRequire _require = new();
 
+    /// <summary>
+    /// Язык движка скриптинга
+    /// </summary>
+    public string LanguageName => "Lua";
     /// <summary>
     /// Создает новый экземпляр Lua движка с настройками по умолчанию.
     /// </summary>

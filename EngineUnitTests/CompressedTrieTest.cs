@@ -9,7 +9,7 @@ public class CompressedTrieTest
     public void TestTrie()
     {
         var trie = new CompressedTrie<string>();
-        Assert.Multiple(() =>
+        Assert.Multiple((Action)(() =>
         {
             Assert.That(trie.Add("test11", "value1"), Is.True, "Adding 'test11' should succeed");
             Assert.That(trie.Add("testing", "value2"), Is.True, "Adding 'testing' should succeed");
@@ -33,7 +33,7 @@ public class CompressedTrieTest
             trie.Remove("test11");
             Assert.That(trie.Contains("test11"), Is.False, "Trie should not contain 'test11' after removal");
             Assert.That(trie.Contains("testing"), Is.True, "Trie should still contain 'testing' after removing 'test11'");
-        });
+        }));
 
     }
 }

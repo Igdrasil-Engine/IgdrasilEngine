@@ -19,13 +19,15 @@ public class ComputeImage<T> : IDisposable, IPointable<nint> where T : unmanaged
     /// <summary>
     /// Инициализирует изображение в OpenCL
     /// </summary>
+    /// <param name="context">Контекст OpenCL для выполнения вычислений</param>
     /// <param name="flags">Флаги памяти для изображения</param>
     /// <param name="format">Формат изображения</param>
     /// <param name="description">Описание изображения</param>
     /// <exception cref="ComputeException">Ошибка создания изображения</exception>
-    public unsafe ComputeImage(MemFlags flags, in ImageFormat format, in ImageDesc description)
+    public unsafe ComputeImage(ComputeContext context, MemFlags flags, in ImageFormat format, in ImageDesc description)
     {
-        Pointer = ComputeManager.Cl.CreateImage(ComputeManager.Context, 
+        Pointer = ComputeManager.Cl.CreateImage(
+            ((IPointable<nint>)context).Pointer, 
             flags, 
             in format, 
             in description, 
@@ -38,16 +40,18 @@ public class ComputeImage<T> : IDisposable, IPointable<nint> where T : unmanaged
     /// <summary>
     /// Инициализирует изображение в OpenCL с данными из массива
     /// </summary>
+    /// <param name="context">Контекст OpenCL для выполнения вычислений</param>
     /// <param name="data">Массив данных для инициализации изображения</param>
     /// <param name="flags">Флаги памяти для изображения</param>
     /// <param name="format">Формат изображения</param>
     /// <param name="description">Описание изображения</param>
     /// <exception cref="ComputeException">Ошибка создания изображения</exception>
-    public unsafe ComputeImage(T[] data, MemFlags flags,  in ImageFormat format, in ImageDesc description)
+    public unsafe ComputeImage(ComputeContext context, T[] data, MemFlags flags,  in ImageFormat format, in ImageDesc description)
     {
         fixed (T* ptr = data)
         {
-            Pointer = ComputeManager.Cl.CreateImage(ComputeManager.Context,
+            Pointer = ComputeManager.Cl.CreateImage(
+                ((IPointable<nint>)context).Pointer,
                 flags | MemFlags.CopyHostPtr,
                 in format,
                 in description,
@@ -61,7 +65,7 @@ public class ComputeImage<T> : IDisposable, IPointable<nint> where T : unmanaged
     /// Проверяет, был ли объект изображения освобожден
     /// </summary>
     private void ThrowIfDisposed() => 
-        ObjectDisposedException.ThrowIf(_disposed, nameof(ComputeImage<>));
+        ObjectDisposedException.ThrowIf(_disposed, nameof(ComputeImage<T>));
 
     /// <summary>
     /// Читает данные из изображения в массив

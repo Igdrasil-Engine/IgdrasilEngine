@@ -98,6 +98,16 @@ public struct DBox3
         );
     }
     /// <summary>
+    /// Creates the union of box and vector.
+    /// </summary>
+    public static DBox3 Union(DBox3 a, DVector3 b)
+    {
+        return new DBox3(
+            DVector3.ComponentMin(a.Min, b),
+            DVector3.ComponentMax(a.Max, b)
+        );
+    }
+    /// <summary>
     /// Creates the intersection of two boxes.
     /// </summary>
     public static DBox3 Intersection(DBox3 a, DBox3 b)

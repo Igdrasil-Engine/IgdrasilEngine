@@ -94,6 +94,16 @@ public struct DBox2
         );
     }
     /// <summary>
+    /// Creates the union of box and vector.
+    /// </summary>
+    public static DBox2 Union(DBox2 a, DVector2 b)
+    {
+        return new DBox2(
+            DVector2.ComponentMin(a.Min, b),
+            DVector2.ComponentMax(a.Max, b)
+        );
+    }
+    /// <summary>
     /// Creates the intersection of two boxes.
     /// </summary>
     public static DBox2 Intersection(DBox2 a, DBox2 b)

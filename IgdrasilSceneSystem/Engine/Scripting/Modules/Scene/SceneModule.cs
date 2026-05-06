@@ -1,11 +1,8 @@
-using System;
-using System.Linq;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.SceneManagement;
-using IgdrasilEngine.Engine.Scripting;
 using ECSSystem = IgdrasilEngine.Engine.ECS.System;
 
-namespace IgdrasilEngine.Engine.Scripting.Modules.SceneManagement;
+namespace IgdrasilEngine.Engine.Scripting.Modules.Scene;
 
 /// <summary>
 /// Модуль интеграции SceneManager для скриптов. Работает с текущей сценой
@@ -20,7 +17,7 @@ public class SceneModule<T> : Module<T> where T : IModuleInterface
 
     public override void Initialize(T moduleInterface)
     {
-        moduleInterface.RegisterClass("Scene", typeof(Scene));
+        moduleInterface.RegisterClass("Scene", typeof(SceneManagement.Scene));
 
         moduleInterface.RegisterFunction("getCurrentScene", () => RequireScene());
         moduleInterface.RegisterFunction("getSceneName", () => SceneManager.CurrentName ?? "no-scene");
@@ -75,7 +72,7 @@ public class SceneModule<T> : Module<T> where T : IModuleInterface
         });
     }
 
-    private static Scene RequireScene()
+    private static SceneManagement.Scene RequireScene()
     {
         return SceneManager.Current ?? throw new InvalidOperationException("No scene loaded");
     }

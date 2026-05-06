@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using IgdrasilEngine.Engine.Contexts;
+using IgdrasilEngine.Engine.Scripting.Contexts;
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.JavaScript;
 using Microsoft.ClearScript.V8;
@@ -12,6 +12,10 @@ namespace IgdrasilEngine.Engine.Scripting.JS;
 /// </summary>
 public class JavaScriptEngine : IScriptEngine<object, JavaScriptModuleInterface>
 {
+    /// <summary>
+    /// Язык движка скриптинга
+    /// </summary>
+    public string LanguageName => "JavaScript";
     /// <summary>
     /// Основной экземпляр V8 скриптового движка.
     /// </summary>

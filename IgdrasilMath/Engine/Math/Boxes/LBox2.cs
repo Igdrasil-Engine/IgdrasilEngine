@@ -94,6 +94,16 @@ public struct LBox2
         );
     }
     /// <summary>
+    /// Creates the union of box and vector.
+    /// </summary>
+    public static LBox2 Union(LBox2 a, LVector2 b)
+    {
+        return new LBox2(
+            LVector2.ComponentMin(a.Min, b),
+            LVector2.ComponentMax(a.Max, b)
+        );
+    }
+    /// <summary>
     /// Creates the intersection of two boxes.
     /// </summary>
     public static LBox2 Intersection(LBox2 a, LBox2 b)

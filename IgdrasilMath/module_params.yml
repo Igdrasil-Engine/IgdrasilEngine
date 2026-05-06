@@ -28,14 +28,17 @@ types:
     code: H
     math: Half
     signed: true
+    epsilons: [(Half)1e-2, (Half)1e2]
   float:
     code: F
     math: MathF
     signed: true
+    epsilons: [1e-4f, 1e4f]
   double:
     code: D
     math: System.Math
     signed: true
+    epsilons: [1e-10, 1e10]
   long:
     code: L
     math: long
@@ -63,7 +66,7 @@ types:
   byte:
     code: B
     math: byte
-    signed: false
+    signed: fals
   sbyte:
     code: SB
     math: sbyte

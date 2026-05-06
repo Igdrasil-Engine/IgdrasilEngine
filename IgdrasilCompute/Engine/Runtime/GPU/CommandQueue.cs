@@ -1,4 +1,5 @@
 using IgdrasilEngine.Engine.Exceptions;
+using IgdrasilLogging.Engine.Logging;
 using Silk.NET.OpenCL;
 
 namespace IgdrasilEngine.Engine.Runtime.GPU;
@@ -16,22 +17,21 @@ public class CommandQueue : IDisposable, IPointable<nint>
     /// <summary>
     /// Устройство, на котором выполняется очередь
     /// </summary>
-    public nint Device => ComputeManager.Device;
-    
-    /// <summary>
-    /// Контекст OpenCL
-    /// </summary>
-    public nint Context => ComputeManager.Context;
+    public ComputeDevice Device { get; private init; }
+    internal KernelDebugSession? KernelDebugSession { get; private set; }
 
     private bool _disposed = false;
 
     /// <summary>
     /// Создает новую очередь команд OpenCL
     /// </summary>
+    /// <param name="device">Устройство OpenCL, на котором будет выполняться очередь команд</param>
     /// <exception cref="ComputeException">Ошибка создания очереди команд</exception>
-    public CommandQueue()
+    public CommandQueue(ComputeDevice device)
     {
-        Pointer = ComputeManager.CreateCommandQueue();
+        var ptr = ComputeManager.CreateCommandQueue(device);
+        Device = device;
+        Pointer = ptr;
         if (Pointer == IntPtr.Zero)
             throw new ComputeException(ErrorCodes.InvalidCommandQueue, "CreateCommandQueue");
     }
@@ -51,6 +51,7 @@ public class CommandQueue : IDisposable, IPointable<nint>
         var errNum = ComputeManager.Cl.Finish(Pointer); 
         if (errNum != (int)ErrorCodes.Success)
             throw new ComputeException((ErrorCodes)errNum, "Finish");
+        KernelDebugSession?.FlushToLogger();
     }
 
     /// <summary>
@@ -66,11 +67,39 @@ public class CommandQueue : IDisposable, IPointable<nint>
     }
 
     /// <summary>
+    /// Включает автоматический сбор GPU debug-сообщений из пользовательского буфера ядра.
+    /// </summary>
+    /// <param name="logger">Логгер, в который будут сливаться сообщения после Wait()</param>
+    /// <param name="maxMessages">Максимальное число сообщений за один проход</param>
+    /// <param name="messageBytes">Размер одного сообщения в байтах</param>
+    /// <param name="messagePrefix">Префикс для сообщений в логе</param>
+    public void EnableKernelDebug(ILogger logger, uint maxMessages = 256, uint messageBytes = 160)
+    {
+        ThrowIfDisposed();
+        DisableKernelDebug();
+        KernelDebugSession = new KernelDebugSession(this, logger, maxMessages, messageBytes);
+    }
+
+    /// <summary>
+    /// Отключает автоматический сбор GPU debug-сообщений.
+    /// </summary>
+    public void DisableKernelDebug()
+    {
+        if (KernelDebugSession == null)
+            return;
+
+        KernelDebugSession.Dispose();
+        KernelDebugSession = null;
+    }
+
+    /// <summary>
     /// Освобождает ресурсы, связанные с очередью команд OpenCL
     /// </summary>
     public void Dispose()
     {
         if (_disposed) return;
+
+        DisableKernelDebug();
 
         if (Pointer != IntPtr.Zero)
             ComputeManager.Cl.ReleaseCommandQueue(Pointer);

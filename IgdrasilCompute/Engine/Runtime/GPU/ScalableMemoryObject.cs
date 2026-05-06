@@ -62,7 +62,7 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
     /// Проверяет, был ли объект памяти освобожден
     /// </summary>
     private void ThrowIfDisposed() => 
-        ObjectDisposedException.ThrowIf(_disposed, nameof(ScalableMemoryObject<>));
+        ObjectDisposedException.ThrowIf(_disposed, nameof(ScalableMemoryObject<T>));
 
     /// <summary>
     /// Изменяет размер объекта памяти OpenCL в соответствии с размером связанного массива
@@ -79,7 +79,7 @@ public class ScalableMemoryObject<T> : IDisposable, IPointable<nint> where T : u
         fixed (void* ptr = Data.Buffer)
         {
             _pointer = ComputeManager.Cl.CreateBuffer(
-                ComputeManager.Context,
+                ((IPointable<nint>)_queue.Device.Context).Pointer,
                 flags,
                 (nuint)(System.Runtime.InteropServices.Marshal.SizeOf<T>() * Data.Buffer.Length),
                 ptr,

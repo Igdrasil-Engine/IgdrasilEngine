@@ -110,6 +110,23 @@ public class Kernel : IDisposable, IPointable<nint>
         }
     }
 
+    /// <summary>
+    /// Подключает стандартные debug-аргументы библиотеки к ядру, если они включены на очереди.
+    /// </summary>
+    /// <param name="queue">Очередь, на которой включен kernel debug</param>
+    /// <param name="firstArgumentIndex">Индекс первого debug-аргумента в сигнатуре ядра</param>
+    /// <exception cref="InvalidOperationException">Kernel debug не включен для указанной очереди</exception>
+    public void SetDebugArguments(CommandQueue queue, uint firstArgumentIndex)
+    {
+        ThrowIfDisposed();
+        var debugSession = queue.KernelDebugSession ??
+                           throw new InvalidOperationException("Kernel debug is not enabled for this command queue.");
+        
+        SetArgument(firstArgumentIndex, 1);
+        SetArgument(firstArgumentIndex + 1, debugSession.CountBuffer);
+        SetArgument(firstArgumentIndex + 2, debugSession.MessageBuffer);
+    }
+
     private unsafe void SetArrayArg(uint index, Array array)
     {
         var elementType = array.GetType().GetElementType();

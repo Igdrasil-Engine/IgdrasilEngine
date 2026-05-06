@@ -109,7 +109,7 @@ public struct HVector4
     /// </summary>
     /// <returns>The length of the vector.</returns>
     public Half Length => Half.Sqrt(LengthSquared);
-    public HVector4 Normalized =>X == (Half)0 && Y == (Half)0 && Z == (Half)0 && W == (Half)0? HVector4.Zero : new HVector4((Half)0, (Half)1, (Half)2, (Half)3) / Length;
+    public HVector4 Normalized =>X == (Half)0 && Y == (Half)0 && Z == (Half)0 && W == (Half)0? HVector4.Zero : new HVector4((Half)X, (Half)Y, (Half)Z, (Half)W) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
@@ -170,7 +170,7 @@ public struct HVector4
         return $"({X:E4}, {Y:E4}, {Z:E4}, {W:E4})";
     }
     public override int GetHashCode() {
-        return HashCode.Combine(X, Y, Z, W);
+        return HashCode.Combine(Half.Floor(X * (Half)1e2), Half.Floor(Y * (Half)1e2), Half.Floor(Z * (Half)1e2), Half.Floor(W * (Half)1e2));
     }
     
     /// <summary>
@@ -282,6 +282,20 @@ public struct HVector4
     /// <returns>The component-wise divided vector.</returns>
     public static HVector4 operator /(HVector4 a, HVector4 b) => new(a.X / b.X, a.Y / b.Y, a.Z / b.Z, a.W / b.W);
     /// <summary>
+    /// Finds a remainder of HVector4 vector by a scalar.
+    /// </summary>
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    public static HVector4 operator %(HVector4 v, Half scalar) => new(v.X % scalar, v.Y % scalar, v.Z % scalar, v.W % scalar);
+    /// <summary>
+    /// Finds a remainder of HVector4 vector component-wise by another HVector4 vector.
+    /// </summary>
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    public static HVector4 operator %(HVector4 a, HVector4 b) => new(a.X % b.X, a.Y % b.Y, a.Z % b.Z, a.W % b.W);
+    /// <summary>
     /// Negates a HVector4 vector.
     /// </summary>
     /// <param name="v">The vector.</param>
@@ -302,4 +316,7 @@ public struct HVector4
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
     public static bool operator !=(HVector4 a, HVector4 b) => !(a == b);
+    
+    public bool Equals(HVector4 other) => this == other;
+    public override bool Equals(object? obj) => obj is FVector2 other && Equals(other);
 }

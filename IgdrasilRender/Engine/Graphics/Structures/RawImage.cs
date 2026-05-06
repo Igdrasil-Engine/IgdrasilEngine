@@ -1,4 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
+using IgdrasilEngine.Engine.Math;
+using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
 using StbImageSharp;
 using StbImageWriteSharp;
@@ -71,6 +73,34 @@ public struct RawImage
         Height = (uint)image.Height;
         Data = image.Data;
     }
+
+    /// <summary>
+    /// Allows drawing a pixel at the specified position with the given color.
+    /// </summary>
+    /// <param name="x">The horizontal position of the pixel.</param>
+    /// <param name="y">The vertical position of the pixel.</param>
+    /// <param name="color">The color of the pixel, represented as an FVector4.</param>
+    public void DrawPixel(int x, int y, FVector4 color)
+    {
+        var pos = (x + y * (int)Width) * 4;
+        Data[pos + 0] = (byte)(color.X.Clamp(0, 1) * 255);
+        Data[pos + 1] = (byte)(color.Y.Clamp(0, 1) * 255);
+        Data[pos + 2] = (byte)(color.Z.Clamp(0, 1) * 255);
+        Data[pos + 3] = (byte)(color.W.Clamp(0, 1) * 255);
+    }
+
+    /// <summary>
+    /// Retrieves the color of a pixel at the specified coordinates.
+    /// </summary>
+    /// <param name="x">The x-coordinate of the pixel.</param>
+    /// <param name="y">The y-coordinate of the pixel.</param>
+    /// <returns>A vector representing the RGBA color of the pixel, where each component is normalized between 0 and 1.</returns>
+    public FVector4 GetPixel(int x, int y)
+    {
+        var pos = (x + y * (int)Width) * 4;
+        return new FVector4(Data[pos + 0] / 255f, Data[pos + 1] / 255f, Data[pos + 2] / 255f, Data[pos + 3] / 255f);
+    }
+    
     /// <summary>
     /// Сохраняет изображение в поток в формате BMP
     /// </summary>

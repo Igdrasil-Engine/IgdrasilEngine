@@ -1,18 +1,19 @@
-﻿namespace GuidingTurtle.Configuration;
-
-/// <summary>
-/// Конфигурация кеширования
-/// </summary>
-public class CacheConfig
+﻿namespace GuidingTurtle.Configuration
 {
     /// <summary>
-    /// Включено ли кеширование
+    /// Конфигурация кеширования
     /// </summary>
-    public bool EnableCaching { get; set; } = false;
+    public class CacheConfig
+    {
+        /// <summary>
+        /// Включено ли кеширование
+        /// </summary>
+        public bool EnableCaching { get; set; } = false;
 
-    /// <summary>
-    /// Директория для хранения кеша
-    /// </summary>
-    public string CacheDirectory { get; set; } = "cache";
+        /// <summary>
+        /// Директория для хранения кеша
+        /// </summary>
+        public string CacheDirectory { get; set; } = "cache";
 
+    }
 }

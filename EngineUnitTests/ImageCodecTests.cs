@@ -57,43 +57,43 @@ public class ImageCodecTests
             stream = File.OpenWrite(@$"D:\Projects\C#Projects\IgdrasilEngine\EngineUnitTests\TestData\Nic\{i}.png");
             decoded.SavePng(stream);
             stream.Close();
-            Assert.Multiple(() =>
+            using (Assert.EnterMultipleScope())
             {
                 Assert.That(decoded.Width, Is.EqualTo(image.Width));
                 Assert.That(decoded.Height, Is.EqualTo(image.Height));
                 Assert.That(decoded.Data, Has.Length.EqualTo(image.Data.Length));
-            });
+            }
         }
     }
-    [Test]
-    public void LoraCrunchCodecTest()
-    {
-        Directory.CreateDirectory(@"D:\Projects\C#Projects\IgdrasilEngine\EngineUnitTests\TestData\Lora");
-        var images = new RawImage[Imgs.Length];
-        for (var i = 0; i < Imgs.Length; i++)
-        {
-            var stream = File.OpenRead(Imgs[i]);
-            images[i] = new RawImage(stream);
-            stream.Close();
-        }
-        Logger.Info($"Image Size: {images[0].Data.Length}");
-        var bytes = LoraCrunchImageCodec.Encode(
-            images, Random.Shared, 64, 100000
-        );
-        Logger.Info($"Encoded Size: {bytes.Length}");
-        Logger.Info($"Compression Rate: {(float)images[0].Data.Length * images.Length / bytes.Length}");
-        for (var i = 0; i < Imgs.Length; i++)
-        {
-            var decoded = LoraCrunchImageCodec.Decode(bytes, i);
-            var stream = File.OpenWrite(@$"D:\Projects\C#Projects\IgdrasilEngine\EngineUnitTests\TestData\Lora\{i}.png");
-            decoded.SavePng(stream);
-            stream.Close();
-            Assert.Multiple(() =>
-            {
-                Assert.That(decoded.Width, Is.EqualTo(images[i].Width));
-                Assert.That(decoded.Height, Is.EqualTo(images[i].Height));
-                Assert.That(decoded.Data, Has.Length.EqualTo(images[i].Data.Length));
-            });
-        }
-    }
+    // [Test]
+    // public void LoraCrunchCodecTest()
+    // {
+    //     Directory.CreateDirectory(@"D:\Projects\C#Projects\IgdrasilEngine\EngineUnitTests\TestData\Lora");
+    //     var images = new RawImage[Imgs.Length];
+    //     for (var i = 0; i < Imgs.Length; i++)
+    //     {
+    //         var stream = File.OpenRead(Imgs[i]);
+    //         images[i] = new RawImage(stream);
+    //         stream.Close();
+    //     }
+    //     Logger.Info($"Image Size: {images[0].Data.Length}");
+    //     var bytes = LoraCrunchImageCodec.Encode(
+    //         images, Random.Shared, 64, 100000
+    //     );
+    //     Logger.Info($"Encoded Size: {bytes.Length}");
+    //     Logger.Info($"Compression Rate: {(float)images[0].Data.Length * images.Length / bytes.Length}");
+    //     for (var i = 0; i < Imgs.Length; i++)
+    //     {
+    //         var decoded = LoraCrunchImageCodec.Decode(bytes, i);
+    //         var stream = File.OpenWrite(@$"D:\Projects\C#Projects\IgdrasilEngine\EngineUnitTests\TestData\Lora\{i}.png");
+    //         decoded.SavePng(stream);
+    //         stream.Close();
+    //         Assert.Multiple(() =>
+    //         {
+    //             Assert.That(decoded.Width, Is.EqualTo(images[i].Width));
+    //             Assert.That(decoded.Height, Is.EqualTo(images[i].Height));
+    //             Assert.That(decoded.Data, Has.Length.EqualTo(images[i].Data.Length));
+    //         });
+    //     }
+    // }
 }

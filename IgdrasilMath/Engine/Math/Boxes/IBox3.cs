@@ -98,6 +98,16 @@ public struct IBox3
         );
     }
     /// <summary>
+    /// Creates the union of box and vector.
+    /// </summary>
+    public static IBox3 Union(IBox3 a, IVector3 b)
+    {
+        return new IBox3(
+            IVector3.ComponentMin(a.Min, b),
+            IVector3.ComponentMax(a.Max, b)
+        );
+    }
+    /// <summary>
     /// Creates the intersection of two boxes.
     /// </summary>
     public static IBox3 Intersection(IBox3 a, IBox3 b)

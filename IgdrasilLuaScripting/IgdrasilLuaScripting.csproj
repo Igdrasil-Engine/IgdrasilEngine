@@ -16,7 +16,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="NLua" Version="1.7.5" />
+      <PackageReference Include="NLua" Version="1.7.9" />
     </ItemGroup>
 
     <ItemGroup>

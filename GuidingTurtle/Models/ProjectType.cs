@@ -1,22 +1,23 @@
-namespace GuidingTurtle.Models;
-
-/// <summary>
-/// Тип проекта, определяется по структуре файлов
-/// </summary>
-public enum ProjectType
+namespace GuidingTurtle.Models
 {
     /// <summary>
-    /// .NET проект (наличие Solution или csproj файла)
+    /// Тип проекта, определяется по структуре файлов
     /// </summary>
-    DotNet,
+    public enum ProjectType
+    {
+        /// <summary>
+        /// .NET проект (наличие Solution или csproj файла)
+        /// </summary>
+        DotNet,
 
-    /// <summary>
-    /// Обычная директория с файлами (Python, Lua, JavaScript и любые другие)
-    /// </summary>
-    Directory,
+        /// <summary>
+        /// Обычная директория с файлами (Python, Lua, JavaScript и любые другие)
+        /// </summary>
+        Directory,
 
-    /// <summary>
-    /// Неизвестный тип проекта
-    /// </summary>
-    Unknown
+        /// <summary>
+        /// Неизвестный тип проекта
+        /// </summary>
+        Unknown
+    }
 }

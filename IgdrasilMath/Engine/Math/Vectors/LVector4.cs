@@ -109,7 +109,7 @@ public struct LVector4
     /// </summary>
     /// <returns>The length of the vector.</returns>
     public double Length => System.Math.Sqrt(LengthSquared);
-    public DVector4 Normalized =>X == (long)0 && Y == (long)0 && Z == (long)0 && W == (long)0? DVector4.Zero : new DVector4((double)0, (double)1, (double)2, (double)3) / Length;
+    public DVector4 Normalized =>X == (long)0 && Y == (long)0 && Z == (long)0 && W == (long)0? DVector4.Zero : new DVector4((double)X, (double)Y, (double)Z, (double)W) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
@@ -282,6 +282,20 @@ public struct LVector4
     /// <returns>The component-wise divided vector.</returns>
     public static LVector4 operator /(LVector4 a, LVector4 b) => new(a.X / b.X, a.Y / b.Y, a.Z / b.Z, a.W / b.W);
     /// <summary>
+    /// Finds a remainder of LVector4 vector by a scalar.
+    /// </summary>
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    public static LVector4 operator %(LVector4 v, long scalar) => new(v.X % scalar, v.Y % scalar, v.Z % scalar, v.W % scalar);
+    /// <summary>
+    /// Finds a remainder of LVector4 vector component-wise by another LVector4 vector.
+    /// </summary>
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    public static LVector4 operator %(LVector4 a, LVector4 b) => new(a.X % b.X, a.Y % b.Y, a.Z % b.Z, a.W % b.W);
+    /// <summary>
     /// Negates a LVector4 vector.
     /// </summary>
     /// <param name="v">The vector.</param>
@@ -302,4 +316,7 @@ public struct LVector4
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
     public static bool operator !=(LVector4 a, LVector4 b) => !(a == b);
+    
+    public bool Equals(LVector4 other) => this == other;
+    public override bool Equals(object? obj) => obj is FVector2 other && Equals(other);
 }

@@ -76,7 +76,7 @@ public class WindowTest
         });
         var tilemap = new Tilemap<Tile>
         {
-            Material = new Material("Unlit"),
+            TileMaterials = [new Material("Unlit")],
             GridSize = new FVector2(0.3f, 0.3f),
         };
         var uvScale = new FVector2(0.1f, 0.1f);

@@ -1,26 +1,27 @@
-﻿namespace IgdrasilEngine.Engine.Utils;
-
-/// <summary>
-/// Утилиты для работы с IReadOnly коллекциями
-/// </summary>
-public static class ReadOnlyUtils
+﻿namespace IgdrasilEngine.Engine.Utils
 {
     /// <summary>
-    /// Находит индекс элемента в IReadOnly коллекции
+    /// Утилиты для работы с IReadOnly коллекциями
     /// </summary>
-    /// <typeparam name="T">Тип элементов коллекции</typeparam>
-    /// <param name="self">Коллекция для поиска</param>
-    /// <param name="elementToFind">Элемент для поиска</param>
-    /// <returns>Индекс найденного элемента или -1, если элемент не найден</returns>
-    public static int IndexOf<T>( this IEnumerable<T> self, T elementToFind )
+    public static class ReadOnlyUtils
     {
-        var i = 0;
-        foreach(var element in self )
+        /// <summary>
+        /// Находит индекс элемента в IReadOnly коллекции
+        /// </summary>
+        /// <typeparam name="T">Тип элементов коллекции</typeparam>
+        /// <param name="self">Коллекция для поиска</param>
+        /// <param name="elementToFind">Элемент для поиска</param>
+        /// <returns>Индекс найденного элемента или -1, если элемент не найден</returns>
+        public static int IndexOf<T>( this IEnumerable<T> self, T elementToFind )
         {
-            if( Equals( element, elementToFind ) )
-                return i;
-            i++;
+            var i = 0;
+            foreach(var element in self )
+            {
+                if( Equals( element, elementToFind ) )
+                    return i;
+                i++;
+            }
+            return -1;
         }
-        return -1;
     }
 }

@@ -1,10 +1,12 @@
-﻿namespace IgdrasilEngine.Engine.Math.Noises;
-/// <summary>
-/// Интерфейс генерации шума
-/// </summary>
-/// <typeparam name="TIn">Тип входных данных</typeparam>
-/// <typeparam name="TOut">Тип выходных данных</typeparam>
-public interface INoise<in TIn, out TOut> where TIn : struct where TOut : struct 
+﻿namespace IgdrasilEngine.Engine.Math.Noises
 {
-    public TOut Generate(TIn value);
+    /// <summary>
+    /// Интерфейс генерации шума
+    /// </summary>
+    /// <typeparam name="TIn">Тип входных данных</typeparam>
+    /// <typeparam name="TOut">Тип выходных данных</typeparam>
+    public interface INoise<in TIn, out TOut> where TIn : struct where TOut : struct 
+    {
+        public TOut Generate(TIn value);
+    }
 }

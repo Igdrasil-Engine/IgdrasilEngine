@@ -78,7 +78,7 @@ public struct DVector2
     /// </summary>
     /// <returns>The length of the vector.</returns>
     public double Length => System.Math.Sqrt(LengthSquared);
-    public DVector2 Normalized =>X == (double)0 && Y == (double)0? DVector2.Zero : new DVector2((double)0, (double)1) / Length;
+    public DVector2 Normalized =>X == (double)0 && Y == (double)0? DVector2.Zero : new DVector2((double)X, (double)Y) / Length;
 
     /// <summary>
     /// Returns a vector with all components set to zero.
@@ -117,7 +117,7 @@ public struct DVector2
         return $"({X:E4}, {Y:E4})";
     }
     public override int GetHashCode() {
-        return HashCode.Combine(X, Y);
+        return HashCode.Combine(System.Math.Floor(X * 1e10), System.Math.Floor(Y * 1e10));
     }
     
     /// <summary>
@@ -239,6 +239,20 @@ public struct DVector2
     /// <returns>The component-wise divided vector.</returns>
     public static DVector2 operator /(DVector2 a, DVector2 b) => new(a.X / b.X, a.Y / b.Y);
     /// <summary>
+    /// Finds a remainder of DVector2 vector by a scalar.
+    /// </summary>
+    /// <param name="v">The vector.</param>
+    /// <param name="scalar">The scalar.</param>
+    /// <returns>The scaled vector.</returns>
+    public static DVector2 operator %(DVector2 v, double scalar) => new(v.X % scalar, v.Y % scalar);
+    /// <summary>
+    /// Finds a remainder of DVector2 vector component-wise by another DVector2 vector.
+    /// </summary>
+    /// <param name="a">The first vector.</param>
+    /// <param name="b">The second vector.</param>
+    /// <returns>The component-wise divided vector.</returns>
+    public static DVector2 operator %(DVector2 a, DVector2 b) => new(a.X % b.X, a.Y % b.Y);
+    /// <summary>
     /// Negates a DVector2 vector.
     /// </summary>
     /// <param name="v">The vector.</param>
@@ -251,7 +265,7 @@ public struct DVector2
     /// <param name="a">The first vector.</param>
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are equal, false otherwise.</returns>
-    public static bool operator ==(DVector2 a, DVector2 b) => System.Math.Abs(a.X - b.X) < double.Epsilon  &&  System.Math.Abs(a.Y - b.Y) < double.Epsilon ;
+    public static bool operator ==(DVector2 a, DVector2 b) => System.Math.Abs(a.X - b.X) < 1e-10  &&  System.Math.Abs(a.Y - b.Y) < 1e-10 ;
     /// <summary>
     /// Checks if two DVector2 vectors are not equal.
     /// </summary>
@@ -259,4 +273,7 @@ public struct DVector2
     /// <param name="b">The second vector.</param>
     /// <returns>True if the vectors are not equal, false otherwise.</returns>
     public static bool operator !=(DVector2 a, DVector2 b) => !(a == b);
+    
+    public bool Equals(DVector2 other) => this == other;
+    public override bool Equals(object? obj) => obj is FVector2 other && Equals(other);
 }

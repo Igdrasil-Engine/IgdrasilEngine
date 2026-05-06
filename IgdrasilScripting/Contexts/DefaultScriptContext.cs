@@ -1,6 +1,4 @@
-using IgdrasilEngine.Engine.Scripting;
-
-namespace IgdrasilEngine.Engine.Contexts;
+namespace IgdrasilEngine.Engine.Scripting.Contexts;
 
 /// <summary>
 /// Контекст выполнения скриптов по умолчанию

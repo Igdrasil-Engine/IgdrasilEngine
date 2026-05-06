@@ -9,7 +9,7 @@ config:
 
   namespace: IgdrasilEngine.Engine.Math.Vectors
   attributes:
-    - StructLayout(LayoutKind.Sequential)
+    - "StructLayout(LayoutKind.Sequential)"
 variants:
   HVector2:
     dims: 2
@@ -76,12 +76,12 @@ variants:
 #    dims: 2
 #    type: short
 #    float_type: float
-#  
+#
 #  SVector3:
 #    dims: 3
 #    type: short
 #    float_type: float
-#  
+#
 #  SVector4:
 #    dims: 4
 #    type: short
@@ -268,7 +268,7 @@ template: |
         public override int GetHashCode() {
             return HashCode.Combine(
               {%- for dim in dims -%}
-              {{ dim }}{{ ", " if not loop.last }}
+              float.Floor({{ dim }} * 1e5f){{ ", " if not loop.last }}
               {%- endfor -%}
             );
         }

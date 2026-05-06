@@ -89,6 +89,16 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
         );
     }
     /// <summary>
+    /// Creates the union of box and vector.
+    /// </summary>
+    public static {{ "{{ math_name type 'Box' [dims] }}" }} Union({{ "{{ math_name type 'Box' [dims] }}" }} a, {{ "{{ math_name type 'Vector' [dims] }}" }} b)
+    {
+        return new {{ "{{ math_name type 'Box' [dims] }}" }}(
+            {{ "{{ math_name type 'Vector' [dims] }}" }}.ComponentMin(a.Min, b),
+            {{ "{{ math_name type 'Vector' [dims] }}" }}.ComponentMax(a.Max, b)
+        );
+    }
+    /// <summary>
     /// Creates the intersection of two boxes.
     /// </summary>
     public static {{ "{{ math_name type 'Box' [dims] }}" }} Intersection({{ "{{ math_name type 'Box' [dims] }}" }} a, {{ "{{ math_name type 'Box' [dims] }}" }} b)

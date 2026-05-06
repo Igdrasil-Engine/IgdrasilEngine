@@ -94,6 +94,16 @@ public struct FBox2
         );
     }
     /// <summary>
+    /// Creates the union of box and vector.
+    /// </summary>
+    public static FBox2 Union(FBox2 a, FVector2 b)
+    {
+        return new FBox2(
+            FVector2.ComponentMin(a.Min, b),
+            FVector2.ComponentMax(a.Max, b)
+        );
+    }
+    /// <summary>
     /// Creates the intersection of two boxes.
     /// </summary>
     public static FBox2 Intersection(FBox2 a, FBox2 b)

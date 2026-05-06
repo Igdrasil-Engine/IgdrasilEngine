@@ -94,6 +94,16 @@ public struct IBox2
         );
     }
     /// <summary>
+    /// Creates the union of box and vector.
+    /// </summary>
+    public static IBox2 Union(IBox2 a, IVector2 b)
+    {
+        return new IBox2(
+            IVector2.ComponentMin(a.Min, b),
+            IVector2.ComponentMax(a.Max, b)
+        );
+    }
+    /// <summary>
     /// Creates the intersection of two boxes.
     /// </summary>
     public static IBox2 Intersection(IBox2 a, IBox2 b)
