@@ -61,7 +61,7 @@ public class Scene : Collection
     {
         LoadRenderQueue(transform => {
             var vec = viewport.WorldToView(transform.ToMatrix()) * FVector4.Ana;
-            return -vec.Z / vec.W;
+            return -vec.Z / vec.W; // Z ordering
         }, _defaultRenderQueue, _transparencyRenderQueue);
         TaskManager.RenderUpdate();
         // First render opaque objects

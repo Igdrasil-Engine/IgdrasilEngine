@@ -7,7 +7,7 @@ namespace IgdrasilEngine.Engine.Render.Components;
 /// <summary>
 /// Базовый класс для всех рендерных данных
 /// </summary>
-public abstract class RenderData : Component, IComparable<RenderData>
+public abstract class RenderData : Component
 {
     /// <summary>
     /// Слой рендеринга
@@ -27,13 +27,4 @@ public abstract class RenderData : Component, IComparable<RenderData>
     /// </summary>
     /// <returns>Размер отрисовываемого объекта</returns>
     public abstract FBox3 GetDrawableSize();
-    /// <summary>
-    /// Сравнивает этот рендерный объект с другим для определения порядка отрисовки
-    /// </summary>
-    /// <param name="other">Другой рендерный объект для сравнения</param>
-    /// <returns>Порядок отрисовки</returns>
-    public int CompareTo(RenderData? other)
-    {
-        return other == null ? 0 : 111;
-    } // TODO: Fix z ordering
 }

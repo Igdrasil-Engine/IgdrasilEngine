@@ -82,7 +82,7 @@ public struct DQuaternion
       /// Returns squared length of the vector.
       /// </summary>
       /// <returns>The squared length of the vector.</returns>
-      public double LengthSquared =>X * X + Y * Y + Z * Z + W * W;
+      public double LengthSquared => X * X + Y * Y + Z * Z + W * W;
       /// <summary>
       /// Returns length of the vector.
       /// </summary>

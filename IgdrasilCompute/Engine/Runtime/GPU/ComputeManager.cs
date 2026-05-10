@@ -26,34 +26,59 @@ public static class ComputeManager
     /// <param name="secondaryType">Вторичный тип устройства</param>
     internal static unsafe nint CreateContext(DeviceType preferredType = DeviceType.Gpu, DeviceType secondaryType = DeviceType.Cpu)
     {
-        var errNum = Cl.GetPlatformIDs(1, out nint firstPlatformId, out uint numPlatforms);
+        var errNum = Cl.GetPlatformIDs(0, null, out var numPlatforms);
         if (errNum != (int) ErrorCodes.Success || numPlatforms <= 0)
         {
             Console.WriteLine("Failed to find any OpenCL platforms.");
             return IntPtr.Zero;
         }
 
-        // Next, create an OpenCL context on the platform.  Attempt to
-        // create a GPU-based context, and if that fails, try to create
-        // a CPU-based context.
-        nint[] contextProperties = [
-            (nint)ContextProperties.Platform,
-            firstPlatformId,
-            0
-        ];
-
-        fixed (nint* p = contextProperties)
+        var platformIds = new nint[numPlatforms];
+        fixed (nint* pPlatforms = platformIds)
         {
-            var context = Cl.CreateContextFromType(p, preferredType, null, null, out errNum);
-            if (errNum == (int)ErrorCodes.Success) return context;
-            Console.WriteLine($"Could not create preferred type context(code: {(ErrorCodes) errNum}), trying secondary type...");
+            errNum = Cl.GetPlatformIDs(numPlatforms, pPlatforms, out _);
+        }
 
-            context = Cl.CreateContextFromType(p, secondaryType, null, null, out errNum);
-
-            if (errNum == (int)ErrorCodes.Success) return context;
-            Console.WriteLine($"Failed to create an OpenCL preferred or secondary type context. Code: {(ErrorCodes) errNum}");
+        if (errNum != (int)ErrorCodes.Success)
+        {
+            Console.WriteLine($"Failed to enumerate OpenCL platforms. Code: {(ErrorCodes)errNum}");
             return IntPtr.Zero;
         }
+
+        foreach (var platformId in platformIds)
+        {
+            nint[] contextProperties = [
+                (nint)ContextProperties.Platform,
+                platformId,
+                0
+            ];
+
+            fixed (nint* p = contextProperties)
+            {
+                var context = Cl.CreateContextFromType(p, preferredType, null, null, out errNum);
+                if (errNum == (int)ErrorCodes.Success) return context;
+                Console.WriteLine($"Could not create preferred type context on platform {platformId} (code: {(ErrorCodes)errNum}).");
+            }
+        }
+
+        foreach (var platformId in platformIds)
+        {
+            nint[] contextProperties = [
+                (nint)ContextProperties.Platform,
+                platformId,
+                0
+            ];
+
+            fixed (nint* p = contextProperties)
+            {
+                var context = Cl.CreateContextFromType(p, secondaryType, null, null, out errNum);
+                if (errNum == (int)ErrorCodes.Success) return context;
+                Console.WriteLine($"Could not create secondary type context on platform {platformId} (code: {(ErrorCodes)errNum}).");
+            }
+        }
+
+        Console.WriteLine($"Failed to create an OpenCL preferred or secondary type context on any platform. Last code: {(ErrorCodes)errNum}");
+        return IntPtr.Zero;
     }
     
     
