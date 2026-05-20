@@ -16,6 +16,10 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
+      <ProjectReference Include="..\IgdrasilMath\IgdrasilMath.csproj" />
+      <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
+      <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
       <ProjectReference Include="..\SynLex\SynLex.csproj" />
     </ItemGroup>
 

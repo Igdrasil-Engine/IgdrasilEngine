@@ -4,6 +4,7 @@ using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Render.Pipeline;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilLogging.Engine.Logging;
 
@@ -82,6 +83,7 @@ public static class SceneManager
                 viewport.Transform = transform.ToMatrix();
                 viewport.StartRender();
                 scene.Render(viewport, delta);
+                RenderPipeline.Render(viewport, delta);
             }
         }
     }

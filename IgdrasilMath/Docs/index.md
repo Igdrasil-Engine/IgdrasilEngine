@@ -1,6 +1,8 @@
+---
 title: IgdrasilMath Documentation
 description: Полная документация по IgdrasilMath
 order: 1
+---
 
 # Обзор
 

@@ -324,43 +324,17 @@
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\silk.net.opencl\2.21.0\lib\net5.0\Silk.NET.OpenCL.dll" /&gt;&#xD;
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\moonsharp.debugger\2.0.0\lib\net40-client\MoonSharp.RemoteDebugger.dll" /&gt;&#xD;
 &lt;/AssemblyExplorer&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3c2e87f2_002Df05e_002D4ff5_002D9fa2_002Dc17976a8202c/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="JavaScriptModuleTest" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=a5f161c3_002D6e1f_002D48b9_002Db41f_002Dc03e7eb4f20e/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="RenderPipelineBuildsUiCommandsForPanelImageAndText" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.ScriptEngineTests&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.WindowTest&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.ImageCodecTests.LoraCrunchCodecTest&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.ImageCodecTests&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::4E75D5CA-6A2D-49C5-BC73-E7DEBA4EA0DB::net8.0::ModularEngineUnitTests.UiRenderExampleTests.RenderPipelineBuildsUiCommandsForPanelImageAndText&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=4656c57c_002D27d2_002D4cf4_002Dafb0_002Db3efab8b31d3/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="ImageCodecTests #3" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.ImageCodecTests&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
-&lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=61fcf7ae_002D51c3_002D4b26_002D8033_002D4227efb395f1/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="WindowTest" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.WindowTest&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.SynLexTests&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
-&lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=803f3a10_002Da8a2_002D4d64_002Daae1_002D7b59c47715b5/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="ImageCodecTests #2" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.ImageCodecTests&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
-&lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=831f5ffd_002D5957_002D45a9_002D9471_002Df28acc2ab63e/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="ScriptEngineTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.ScriptEngineTests&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.WindowTest&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.ImageCodecTests.LoraCrunchCodecTest&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.ImageCodecTests&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
-&lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=bf9d7b3c_002D8333_002D46b3_002D9ac3_002D6fb049d2e569/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="ImageCodecTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::1C31DC15-2537-4596-A339-6BCCB060D6C1::net8.0::EngineUnitTests.ImageCodecTests&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
-&lt;/SessionState&gt;</s:String>
+	
+	
+	
+	
+	
+	
 	
 	
 	
