@@ -150,6 +150,18 @@ internal class GLRenderContext : IRenderContext
         _gl.BlendFunc(source, destination);
 
     /// <summary>
+    /// Включает или отключает проверку глубины.
+    /// </summary>
+    /// <param name="enabled">Включить проверку глубины</param>
+    public void SetDepthTest(bool enabled)
+    {
+        if (enabled)
+            _gl.Enable(EnableCap.DepthTest);
+        else
+            _gl.Disable(EnableCap.DepthTest);
+    }
+
+    /// <summary>
     /// Создает шейдер из исходного текста
     /// </summary>
     /// <param name="shaders">Список скриптов шейдеров (vertex, fragment и т.д.)</param>

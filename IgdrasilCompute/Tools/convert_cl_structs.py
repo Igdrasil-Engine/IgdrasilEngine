@@ -344,10 +344,10 @@ def generate_struct_cs(
 
         # Обработка массивов с MarshalAs атрибутом
         if array_size:
-            fields_cs.append(
-                f"    [MarshalAs(UnmanagedType.ByValArray, SizeConst = {array_size})]"
-            )
-            fields_cs.append(f"    public {cs_type}[] {var_name};")
+            # fields_cs.append(
+            #     f"    [MarshalAs(UnmanagedType.ByValArray, SizeConst = {array_size})]"
+            # )
+            fields_cs.append(f"    public unsafe fixed {cs_type} {var_name}[{array_size}];")
             continue
 
         # Обычное поле

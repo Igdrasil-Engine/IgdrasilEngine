@@ -113,7 +113,12 @@ namespace SapphireCodegen.Codegen
                         var parameters = variantParameters as Dictionary<string, object> ??
                                          new Dictionary<string, object>();
                         Merger.MergeDictionary(fileParameters, parameters);
-                        await CompileVariant(template, variantName, parameters, variants.Keys);
+                        await CompileVariant(
+                            template, 
+                            parameters.TryGetValue("variant_name", out var value) && value is string name ? name : variantName, 
+                            parameters, 
+                            variants.Keys
+                        );
                     }
                 }
                 else

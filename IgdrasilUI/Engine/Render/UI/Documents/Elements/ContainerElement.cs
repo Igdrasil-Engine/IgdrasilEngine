@@ -1,4 +1,4 @@
-namespace IgdrasilEngine.Engine.Render.UI.Documents;
+namespace IgdrasilEngine.Engine.Render.UI.Documents.Elements;
 
 /// <summary>
 /// Raw UI node with ordered children. Draw order, layout order, and hit testing depend on this order.

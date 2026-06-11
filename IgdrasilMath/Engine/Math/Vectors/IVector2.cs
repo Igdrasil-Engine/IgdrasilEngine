@@ -79,7 +79,7 @@ public struct IVector2
     /// <returns>The length of the vector.</returns>
     public float Length => MathF.Sqrt(LengthSquared);
     public FVector2 Normalized =>X == (int)0 && Y == (int)0? FVector2.Zero : new FVector2((float)X, (float)Y) / Length;
-
+    
     /// <summary>
     /// Returns a vector with all components set to zero.
     /// </summary>

@@ -16,6 +16,7 @@ using IgdrasilEngine.Engine.Render.UI.Components;
 using IgdrasilEngine.Engine.Render.UI.Parsing;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math.Vectors;
 
 var collection = new Collection();
 UiSystem.Initialize(collection);
@@ -196,6 +197,7 @@ var entity = UiSystem.CreateEntity(markup, css);
 var render = entity.GetComponent<UiRenderComponent>();
 render.RenderOrder = 10_000;
 render.PixelSnap = true;
+render.CanvasSize = new IVector2(1920, 1080);
 render.Renderer = UiCommandRenderer.Immediate;
 render.RegisterFont(new Font("DefaultUI", "Assets/Fonts/Default.ttf", 32));
 ```
@@ -212,6 +214,8 @@ UiDocumentComponent
 ```
 
 `RenderPipeline.Render(viewport, delta)` renders all registered passes into the currently bound target. Projects using `IgdrasilSceneSystem` get this call after `scene.Render(...)`; projects without scenes can call it from their own render loop.
+
+`UiRenderComponent.CanvasSize` controls the logical UI canvas. When it is not set, UI uses `viewport.ViewRect`. When it is set, layout and screen-space shader projection use the canvas size instead of the framebuffer size, so the same UI can scale across different targets.
 
 The first backend, `UiCommandRenderer.Immediate`, draws rectangles, images, and text with a screen-space shader. Text uses the existing `Font` atlas/UV data from `IgdrasilRender`; register fonts on `UiRenderComponent` and refer to them through `font-family`.
 

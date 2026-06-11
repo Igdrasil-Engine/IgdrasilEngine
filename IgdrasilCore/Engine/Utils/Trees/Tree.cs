@@ -156,13 +156,11 @@ namespace IgdrasilEngine.Engine.Utils.Trees
             get {
                 if (key.Length == 0)
                 {
-                    if (Value == null)
-                        throw new KeyNotFoundException();
-                    return Value;
+                    return Value ?? throw new KeyNotFoundException();
                 }
-                if (!_branches.TryGetValue(key[0], out var branch))
-                    throw new KeyNotFoundException();
-                return branch[key[1..]];
+                return !_branches.TryGetValue(key[0], out var branch) 
+                    ? throw new KeyNotFoundException() 
+                    : branch[key[1..]];
             }
             set
             {

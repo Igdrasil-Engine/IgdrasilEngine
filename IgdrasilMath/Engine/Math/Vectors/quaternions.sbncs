@@ -12,12 +12,12 @@ namespace {{ namespace }};
 [{{ attributes | array.join ", " }}]
 public struct {{ "{{ math_name type 'Quaternion' [] }}" }}
 {
-      {{ for dim in dims -}}
+      {{- for dim in dims }}
       /// <summary>
       /// The {{ dim }} component of the vector.
       /// </summary>
       [SerializableField, ShowInInspector] public {{ type }} {{ dim }};
-      {{ end }}
+      {{- end }}
 
       public {{ "{{ math_name type 'Vector' [4] }}" }} ToVector4() => new(X, Y, Z, W);
 

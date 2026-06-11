@@ -30,31 +30,37 @@ variants:
     dims: 2
     type: float
     float_type: float
-      
+    int_type: int
+  
   FVector3:
     dims: 3
     type: float
     float_type: float
+    int_type: int
       
   FVector4:
     dims: 4
     type: float
     float_type: float
+    int_type: int
       
   DVector2:
     dims: 2
     type: double
     float_type: double
+    int_type: long
   
   DVector3:
     dims: 3
     type: double
     float_type: double
+    int_type: long
   
   DVector4:
     dims: 4
     type: double
     float_type: double
+    int_type: long
   
   IVector2:
     dims: 2

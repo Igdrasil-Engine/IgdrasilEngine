@@ -59,27 +59,16 @@ public struct LBox3
     /// Constructs a box from individual minimum and maximum components.
     /// </summary>
     public LBox3(
-        long min0,
-                long min1,
-                long min2,
-                long max0,
-        long max1,
-        long max2
-        
+        long minX, long minY, long minZ, 
+        long maxX, long maxY, long maxZ
     )
     {
         Min = new LVector3(
-            min0, 
-                        min1, 
-                        min2
-                        
+            minX, minY, minZ
         );
 
         Max = new LVector3(
-            max0, 
-                        max1, 
-                        max2
-                        
+            maxX, maxY, maxZ
         );
     }
     /// <summary>

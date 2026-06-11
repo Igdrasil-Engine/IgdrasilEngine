@@ -1,5 +1,6 @@
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.UI.Rendering;
 
 namespace IgdrasilEngine.Engine.Render.UI.Components;
@@ -15,6 +16,8 @@ public class UiRenderComponent : Component
     public bool AutoUpdate { get; set; } = true;
 
     public bool PixelSnap { get; set; } = true;
+
+    public IVector2? CanvasSize { get; set; }
 
     public IUiCommandRenderer Renderer { get; set; } = UiCommandRenderer.Immediate;
 
@@ -35,6 +38,8 @@ public class UiRenderComponent : Component
 
         return DefaultFont;
     }
+
+    public IVector2 ResolveCanvasSize(Viewport viewport) => CanvasSize ?? viewport.ViewRect;
 
     internal UiRenderPass EnsurePass(UiDocumentComponent document)
     {

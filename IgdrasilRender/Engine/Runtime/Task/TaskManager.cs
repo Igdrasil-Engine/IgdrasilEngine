@@ -400,7 +400,7 @@ public static class TaskManager
         if (_renderMultiThreaded) return;
         try
         {
-            _renderQueue!.ProcessSingleThreaded();
+            _renderQueue?.ProcessSingleThreaded();
         }
         catch (Exception e)
         {

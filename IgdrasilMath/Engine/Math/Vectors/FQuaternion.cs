@@ -19,22 +19,21 @@ namespace IgdrasilEngine.Engine.Math.Vectors;
 public struct FQuaternion
 {
       /// <summary>
-            /// The X component of the vector.
-            /// </summary>
-            [SerializableField, ShowInInspector] public float X;
-            /// <summary>
-            /// The Y component of the vector.
-            /// </summary>
-            [SerializableField, ShowInInspector] public float Y;
-            /// <summary>
-            /// The Z component of the vector.
-            /// </summary>
-            [SerializableField, ShowInInspector] public float Z;
-            /// <summary>
-            /// The W component of the vector.
-            /// </summary>
-            [SerializableField, ShowInInspector] public float W;
-            
+      /// The X component of the vector.
+      /// </summary>
+      [SerializableField, ShowInInspector] public float X;
+      /// <summary>
+      /// The Y component of the vector.
+      /// </summary>
+      [SerializableField, ShowInInspector] public float Y;
+      /// <summary>
+      /// The Z component of the vector.
+      /// </summary>
+      [SerializableField, ShowInInspector] public float Z;
+      /// <summary>
+      /// The W component of the vector.
+      /// </summary>
+      [SerializableField, ShowInInspector] public float W;
 
       public FVector4 ToVector4() => new(X, Y, Z, W);
 

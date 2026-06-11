@@ -19,22 +19,21 @@ namespace IgdrasilEngine.Engine.Math.Vectors;
 public struct DQuaternion
 {
       /// <summary>
-            /// The X component of the vector.
-            /// </summary>
-            [SerializableField, ShowInInspector] public double X;
-            /// <summary>
-            /// The Y component of the vector.
-            /// </summary>
-            [SerializableField, ShowInInspector] public double Y;
-            /// <summary>
-            /// The Z component of the vector.
-            /// </summary>
-            [SerializableField, ShowInInspector] public double Z;
-            /// <summary>
-            /// The W component of the vector.
-            /// </summary>
-            [SerializableField, ShowInInspector] public double W;
-            
+      /// The X component of the vector.
+      /// </summary>
+      [SerializableField, ShowInInspector] public double X;
+      /// <summary>
+      /// The Y component of the vector.
+      /// </summary>
+      [SerializableField, ShowInInspector] public double Y;
+      /// <summary>
+      /// The Z component of the vector.
+      /// </summary>
+      [SerializableField, ShowInInspector] public double Z;
+      /// <summary>
+      /// The W component of the vector.
+      /// </summary>
+      [SerializableField, ShowInInspector] public double W;
 
       public DVector4 ToVector4() => new(X, Y, Z, W);
 
@@ -82,7 +81,7 @@ public struct DQuaternion
       /// Returns squared length of the vector.
       /// </summary>
       /// <returns>The squared length of the vector.</returns>
-      public double LengthSquared => X * X + Y * Y + Z * Z + W * W;
+      public double LengthSquared =>X * X + Y * Y + Z * Z + W * W;
       /// <summary>
       /// Returns length of the vector.
       /// </summary>

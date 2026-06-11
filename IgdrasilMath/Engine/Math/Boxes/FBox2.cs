@@ -59,23 +59,16 @@ public struct FBox2
     /// Constructs a box from individual minimum and maximum components.
     /// </summary>
     public FBox2(
-        float min0,
-                float min1,
-                float max0,
-        float max1
-        
+        float minX, float minY, 
+        float maxX, float maxY
     )
     {
         Min = new FVector2(
-            min0, 
-                        min1
-                        
+            minX, minY
         );
 
         Max = new FVector2(
-            max0, 
-                        max1
-                        
+            maxX, maxY
         );
     }
     /// <summary>

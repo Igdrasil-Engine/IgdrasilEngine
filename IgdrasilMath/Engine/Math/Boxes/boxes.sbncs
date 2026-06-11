@@ -54,23 +54,22 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
     /// </summary>
     public {{ "{{ math_name type 'Box' [dims] }}" }}(
         {{ for dim in (0..<dims) -}}
-        {{ type }} min{{ dim }},
-        {{ end -}}
+        {{ type }} min{{ dim_names[dim] }}, {{ end }}
         {{ for dim in (0..<dims) -}}
-        {{ type }} max{{ dim }}{{ if ! for.last }},{{ end }}
-        {{ end }}
+        {{ type }} max{{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+        {{- end }}
     )
     {
         Min = new {{ "{{ math_name type 'Vector' [dims] }}" }}(
             {{ for dim in (0..<dims) -}}
-            min{{ dim }}{{ if ! for.last }}, {{ end }}
-            {{ end }}
+            min{{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+            {{- end }}
         );
 
         Max = new {{ "{{ math_name type 'Vector' [dims] }}" }}(
             {{ for dim in (0..<dims) -}}
-            max{{ dim }}{{ if ! for.last }}, {{ end }}
-            {{ end }}
+            max{{ dim_names[dim] }}{{ if ! for.last }}, {{ end }}
+            {{- end }}
         );
     }
     /// <summary>

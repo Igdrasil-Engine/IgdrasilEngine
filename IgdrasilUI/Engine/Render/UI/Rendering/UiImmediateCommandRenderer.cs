@@ -5,51 +5,13 @@ using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.Pipeline;
 using IgdrasilEngine.Engine.Render.UI.Components;
 using IgdrasilEngine.Engine.Render.UI.Layout;
+using IgdrasilEngine.Engine.Render.UI.Rendering.Shaders;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Render.UI.Rendering;
 
 public sealed class UiImmediateCommandRenderer : IUiCommandRenderer, IDisposable
 {
-    private const string VertexShader = """
-        #version 330 core
-
-        layout(location = 0) in vec2 Position;
-        layout(location = 1) in vec2 UV;
-
-        uniform ivec2 screen_size;
-
-        out vec2 uv;
-
-        void main(void)
-        {
-            uv = UV;
-            vec2 ndc = vec2(
-                Position.x / float(screen_size.x) * 2.0 - 1.0,
-                1.0 - Position.y / float(screen_size.y) * 2.0
-            );
-            gl_Position = vec4(ndc, 0.0, 1.0);
-        }
-        """;
-
-    private const string FragmentShader = """
-        #version 330 core
-
-        in vec2 uv;
-
-        uniform vec4 color;
-        uniform sampler2D tex;
-        uniform int use_texture;
-
-        out vec4 outputColor;
-
-        void main(void)
-        {
-            vec4 source = use_texture == 1 ? texture(tex, uv) : vec4(1.0);
-            outputColor = source * color;
-        }
-        """;
-
     private IShader? _shader;
     private IVertexBuffer<float>? _vertices;
     private IVertexAttributes? _attributes;
@@ -60,21 +22,23 @@ public sealed class UiImmediateCommandRenderer : IUiCommandRenderer, IDisposable
         if (Igdrasil.Context == null || commands.Count == 0) return;
         if (!EnsureResources()) return;
 
+        Igdrasil.Context.SetDepthTest(false);
         foreach (var command in commands)
         {
             switch (command)
             {
                 case UiDrawRectCommand rect:
-                    DrawQuad(rect.Rect, new UiUvRect(0, 0, 1, 1), rect.Color, rect.Opacity, null, context);
+                    DrawQuad(rect.Rect, new UiUvRect(0, 0, 1, 1), rect.Color, rect.Opacity, null, context, component);
                     break;
                 case UiDrawImageCommand image:
-                    DrawImage(image, context);
+                    DrawImage(image, context, component);
                     break;
                 case UiDrawTextCommand text:
                     DrawText(text, context, component);
                     break;
             }
         }
+        Igdrasil.Context.SetDepthTest(true);
     }
 
     private bool EnsureResources()
@@ -83,8 +47,8 @@ public sealed class UiImmediateCommandRenderer : IUiCommandRenderer, IDisposable
         if (context == null) return false;
 
         _shader ??= context.CreateShader([
-            new ShaderScript(ShaderType.VertexShader, VertexShader),
-            new ShaderScript(ShaderType.FragmentShader, FragmentShader)
+            new ShaderScript(ShaderType.VertexShader, UiImmediateShaderSources.Vertex),
+            new ShaderScript(ShaderType.FragmentShader, UiImmediateShaderSources.Fragment)
         ]);
 
         _vertices ??= context.CreateVertexBuffer<float>(BufferTargetARB.ArrayBuffer);
@@ -100,13 +64,13 @@ public sealed class UiImmediateCommandRenderer : IUiCommandRenderer, IDisposable
         return true;
     }
 
-    private void DrawImage(UiDrawImageCommand image, RenderPassContext context)
+    private void DrawImage(UiDrawImageCommand image, RenderPassContext context, UiRenderComponent component)
     {
         if (Igdrasil.Context == null) return;
         var textureBuffer = Igdrasil.Context.GetTextureBuffer();
         if (!textureBuffer.Contains(image.Source)) return;
 
-        DrawQuad(image.Rect, new UiUvRect(0, 0, 1, 1), new FVector4(1, 1, 1, 1), image.Opacity, image.Source, context);
+        DrawQuad(image.Rect, new UiUvRect(0, 0, 1, 1), new FVector4(1, 1, 1, 1), image.Opacity, image.Source, context, component);
     }
 
     private void DrawText(UiDrawTextCommand text, RenderPassContext context, UiRenderComponent component)
@@ -145,7 +109,7 @@ public sealed class UiImmediateCommandRenderer : IUiCommandRenderer, IDisposable
             var glyphRect = new UiRect(cursorX, baselineY, width, height);
             var glyphUv = new UiUvRect(uv.Min.X, uv.Min.Y, uv.Max.X, uv.Max.Y);
 
-            DrawQuad(glyphRect, glyphUv, text.Color, text.Opacity, font.Name, context);
+            DrawQuad(glyphRect, glyphUv, text.Color, text.Opacity, font.Name, context, component);
             cursorX += width;
         }
     }
@@ -162,16 +126,23 @@ public sealed class UiImmediateCommandRenderer : IUiCommandRenderer, IDisposable
         return height;
     }
 
-    private void DrawQuad(UiRect rect, UiUvRect uv, FVector4 color, float opacity, string? textureName, RenderPassContext context)
+    private void DrawQuad(
+        UiRect rect,
+        UiUvRect uv,
+        FVector4 color,
+        float opacity,
+        string? textureName,
+        RenderPassContext context,
+        UiRenderComponent component)
     {
         if (Igdrasil.Context == null || _shader == null || _vertices == null || _attributes == null) return;
         if (rect.Width <= 0 || rect.Height <= 0) return;
 
         var data = BuildQuad(rect, uv);
-        _vertices.Update(data);
+        _vertices.Update(0, data);
 
         _shader.Apply();
-        _shader.SetUniform("screen_size", context.Viewport.ViewRect);
+        _shader.SetUniform("screen_size", component.ResolveCanvasSize(context.Viewport));
         _shader.SetUniform("color", new FVector4(color.X, color.Y, color.Z, color.W * opacity));
 
         if (textureName != null)
@@ -179,11 +150,11 @@ public sealed class UiImmediateCommandRenderer : IUiCommandRenderer, IDisposable
             Igdrasil.Context.SetActiveTexture(TextureUnit.Texture0);
             Igdrasil.Context.GetTextureBuffer()[textureName].Bind();
             _shader.SetUniform("tex", 0);
-            _shader.SetUniform("use_texture", 1);
+            _shader.SetUniform("texture_mix", 1f);
         }
         else
         {
-            _shader.SetUniform("use_texture", 0);
+            _shader.SetUniform("texture_mix", 0f);
         }
 
         Igdrasil.Context.SetBlend(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);

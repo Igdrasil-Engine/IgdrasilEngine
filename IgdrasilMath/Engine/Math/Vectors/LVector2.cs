@@ -79,7 +79,7 @@ public struct LVector2
     /// <returns>The length of the vector.</returns>
     public double Length => System.Math.Sqrt(LengthSquared);
     public DVector2 Normalized =>X == (long)0 && Y == (long)0? DVector2.Zero : new DVector2((double)X, (double)Y) / Length;
-
+    
     /// <summary>
     /// Returns a vector with all components set to zero.
     /// </summary>

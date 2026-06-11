@@ -318,6 +318,7 @@
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AYamlScalarNode_002Ecs_002Fl_003AC_0021_003FUsers_003Fsasha_003FAppData_003FRoaming_003FJetBrains_003FRider2024_002E2_003Fresharper_002Dhost_003FSourcesCache_003F564c8f4de0f2c4c643ccf247bf9368597934bb9b899cf26a9cd1a8721c9f77_003FYamlScalarNode_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/SourceGeneratedFilesToSkip/=GuidingTurtle_005CSystem_002EText_002ERegularExpressions_002EGenerator_005CSystem_002EText_002ERegularExpressions_002EGenerator_002ERegexGenerator_005CRegexGenerator_002Eg_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/PencilsConfiguration/ActualSeverity/@EntryValue">INFO</s:String>
+	<s:String x:Key="/Default/dotCover/Editor/HighlightingSourceSnapshotLocation/@EntryValue">C:\Users\sasha\AppData\Local\JetBrains\Rider2025.2\resharper-host\temp\Rider\vAny\CoverageData\_IgdrasilEngine.196187063\Snapshot\snapshot.utdcvr</s:String>
 	<s:String x:Key="/Default/Environment/AssemblyExplorer/XmlDocument/@EntryValue">&lt;AssemblyExplorer&gt;&#xD;
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\opentk.core\4.8.2\lib\netstandard2.1\OpenTK.Core.dll" /&gt;&#xD;
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\vortice.mathematics\1.4.25\lib\net7.0\Vortice.Mathematics.dll" /&gt;&#xD;
@@ -325,9 +326,7 @@
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\moonsharp.debugger\2.0.0\lib\net40-client\MoonSharp.RemoteDebugger.dll" /&gt;&#xD;
 &lt;/AssemblyExplorer&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=a5f161c3_002D6e1f_002D48b9_002Db41f_002Dc03e7eb4f20e/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="RenderPipelineBuildsUiCommandsForPanelImageAndText" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::4E75D5CA-6A2D-49C5-BC73-E7DEBA4EA0DB::net8.0::ModularEngineUnitTests.UiRenderExampleTests.RenderPipelineBuildsUiCommandsForPanelImageAndText&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
+  &lt;Project Location="D:\Projects\CSharpProjects\IgdrasilEngine\IgdrasilProjectTests" Presentation="&amp;lt;Tests&amp;gt;\&amp;lt;IgdrasilProjectTests&amp;gt;" /&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	
 	
@@ -393,6 +392,16 @@
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=Editor_002FUI_002ESyntaxBox_002FProperties_002FResources/@EntryIndexedValue">False</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=Editor_002FWpfHexEditorCore_002FProperties_002FResources_002Ezh_002DCN/@EntryIndexedValue">True</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=Editor_002FWpfHexEditorCore_002FProperties_002FResources/@EntryIndexedValue">True</s:Boolean>
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/Initialized/@EntryValue">True</s:Boolean></wpf:ResourceDictionary>xEditorCore_002FProperties_002FResources/@EntryIndexedValue">True</s:Boolean>
 	
 	
 	

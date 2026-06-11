@@ -28,7 +28,7 @@ types:
     code: H
     math: Half
     signed: true
-    epsilons: [(Half)1e-2, (Half)1e2]
+    epsilons: [(Half)1e-1, (Half)1e1]
   float:
     code: F
     math: MathF

@@ -56,6 +56,11 @@ public interface IRenderContext
     /// <param name="destination">Назначение смешивания</param>
     public void SetBlend(BlendingFactor source, BlendingFactor destination);
     /// <summary>
+    /// Включает или отключает проверку глубины.
+    /// </summary>
+    /// <param name="enabled">Включить проверку глубины</param>
+    public void SetDepthTest(bool enabled);
+    /// <summary>
     /// Создает шейдер из набора скриптов шейдеров
     /// </summary>
     /// <param name="shaders">Набор скриптов шейдеров</param>

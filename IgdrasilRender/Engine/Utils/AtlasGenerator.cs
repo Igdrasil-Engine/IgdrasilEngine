@@ -15,22 +15,29 @@ public static class AtlasGenerator
     /// Логгер для вывода информации о процессе генерации атласа
     /// </summary>
     public static ILogger? Logger = Igdrasil.Logger;
+
     /// <summary>
-    /// Генерирует атлас из переданных изображений
+    /// Generates a texture atlas from a collection of RawImage objects.
     /// </summary>
-    /// <param name="images">Список изображений для генерации атласа.</param>
-    /// <param name="remappers">Список ремапперов для каждого изображения в атласе.</param>
-    /// <param name="margin">Отступ между изображениями в атласе.</param>
-    /// <returns>Сгенерированный атлас в виде RawImage.</returns>
-    /// <exception cref="ArgumentException">Выбрасывается, если список изображений пуст.</exception>
-    public static RawImage GenerateAtlas(IReadOnlyList<RawImage> images, out IReadOnlyList<Remapper> remappers, int margin = 0)
+    /// <param name="images">The collection of RawImage objects to include in the atlas.</param>
+    /// <param name="remappers">
+    /// Output parameter that returns a collection of Remapper instances, each providing the mapping
+    /// of the original image coordinates to the atlas texture coordinates.
+    /// </param>
+    /// <param name="margin">The margin in pixels to apply around each image in the atlas. Default is 0.</param>
+    /// <param name="tag">A tag to identify the atlas generation process, primarily for logging purposes. Default is "Unnamed".</param>
+    /// <returns>
+    /// A <see cref="RawImage"/> containing the generated atlas texture.
+    /// </returns>
+    /// <exception cref="ArgumentException">Thrown when the image collection is empty.</exception>
+    public static RawImage GenerateAtlas(IReadOnlyList<RawImage> images, out IReadOnlyList<Remapper> remappers, int margin = 0, string tag = "Unnamed")
     {
         if (images.Count == 0)
         {
-            Logger?.Warning("Atlas generation failed. No images found.");
+            Logger?.Warning($"Atlas {tag} generation failed. No images found.");
             throw new ArgumentException("No images provided.");
         }
-        Logger?.Info("Generating atlas...");
+        Logger?.Info($"Generating atlas {tag}...");
 
         var size = new IVector2(0, 0);
         var positions = new IVector2[images.Count];
@@ -168,7 +175,7 @@ public static class AtlasGenerator
             }
         }
         remappers = buffer;
-        Logger?.Info("Atlas generation completed!");
+        Logger?.Info($"Atlas {tag} generation completed!");
         return new RawImage((uint)size.X, (uint)size.Y, data);
     }
 

@@ -105,7 +105,7 @@ public struct HVector3
     /// <returns>The length of the vector.</returns>
     public Half Length => Half.Sqrt(LengthSquared);
     public HVector3 Normalized =>X == (Half)0 && Y == (Half)0 && Z == (Half)0? HVector3.Zero : new HVector3((Half)X, (Half)Y, (Half)Z) / Length;
-
+    
     /// <summary>
     /// Returns a vector with all components set to zero.
     /// </summary>
@@ -154,7 +154,7 @@ public struct HVector3
         return $"({X:E4}, {Y:E4}, {Z:E4})";
     }
     public override int GetHashCode() {
-        return HashCode.Combine(Half.Floor(X * (Half)1e2), Half.Floor(Y * (Half)1e2), Half.Floor(Z * (Half)1e2));
+        return HashCode.Combine(Half.Floor(X * (Half)1e1), Half.Floor(Y * (Half)1e1), Half.Floor(Z * (Half)1e1));
     }
     
     /// <summary>

@@ -79,7 +79,7 @@ public struct HVector2
     /// <returns>The length of the vector.</returns>
     public Half Length => Half.Sqrt(LengthSquared);
     public HVector2 Normalized =>X == (Half)0 && Y == (Half)0? HVector2.Zero : new HVector2((Half)X, (Half)Y) / Length;
-
+    
     /// <summary>
     /// Returns a vector with all components set to zero.
     /// </summary>
@@ -117,7 +117,7 @@ public struct HVector2
         return $"({X:E4}, {Y:E4})";
     }
     public override int GetHashCode() {
-        return HashCode.Combine(Half.Floor(X * (Half)1e2), Half.Floor(Y * (Half)1e2));
+        return HashCode.Combine(Half.Floor(X * (Half)1e1), Half.Floor(Y * (Half)1e1));
     }
     
     /// <summary>

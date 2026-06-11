@@ -51,6 +51,15 @@ public struct DVector2
         X = other.X;
         Y = other.Y;
     }
+    
+    /// <summary>
+        /// Initializes a new instance of the <see cref="DVector2"/> struct by copying int vector.
+        /// </summary>
+        /// <param name="other">The int vector to copy.</param>
+        public DVector2(LVector2 other) {
+        X = other.X;
+        Y = other.Y;
+        }
     /// <summary>
     /// Initializes a new instance of the <see cref="DVector2"/> struct from a DVector3 by dropping extra components.
     /// </summary>
@@ -79,7 +88,7 @@ public struct DVector2
     /// <returns>The length of the vector.</returns>
     public double Length => System.Math.Sqrt(LengthSquared);
     public DVector2 Normalized =>X == (double)0 && Y == (double)0? DVector2.Zero : new DVector2((double)X, (double)Y) / Length;
-
+    
     /// <summary>
     /// Returns a vector with all components set to zero.
     /// </summary>

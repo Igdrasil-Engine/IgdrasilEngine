@@ -1,0 +1,107 @@
+﻿version: 1.0.0
+
+config:
+  using:
+    - System.Runtime.InteropServices
+    - IgdrasilEngine.Editor.Attributes
+    - IgdrasilEngine.Engine.Attributes
+    - IgdrasilEngine.Engine.Math.Matrices
+    - IgdrasilEngine.Engine.Math.Vectors
+
+  namespace: IgdrasilProjectTests.Tests.Unit.Math
+  attributes:
+    - "{{ attribute_names.fixture }}"
+  variant_name: "{{ naming_rules.math }} {{ \"{{ math_name type 'Vector' [dims] }}\" }}{{ suffixes.fixture }}"
+variants:
+  HVector2:
+    dims: 2
+    type: Half
+    float_type: Half
+  
+  HVector3:
+    dims: 3
+    type: Half
+    float_type: Half
+  
+  HVector4:
+    dims: 4
+    type: Half
+    float_type: Half
+  
+  FVector2:
+    dims: 2
+    type: float
+    float_type: float
+  
+  FVector3:
+    dims: 3
+    type: float
+    float_type: float
+  
+  FVector4:
+    dims: 4
+    type: float
+    float_type: float
+  
+  DVector2:
+    dims: 2
+    type: double
+    float_type: double
+  
+  DVector3:
+    dims: 3
+    type: double
+    float_type: double
+  
+  DVector4:
+    dims: 4
+    type: double
+    float_type: double
+  
+  IVector2:
+    dims: 2
+    type: int
+    float_type: float
+  
+  IVector3:
+    dims: 3
+    type: int
+    float_type: float
+  
+  IVector4:
+    dims: 4
+    type: int
+    float_type: float
+  
+# TODO: Fix short vectors overflow issues
+#  SVector2Test:
+#    dims: 2
+#    type: short
+#    float_type: float
+#
+#  SVector3Test:
+#    dims: 3
+#    type: short
+#    float_type: float
+#
+#  SVector4Test:
+#    dims: 4
+#    type: short
+#    float_type: float
+  
+  LVector2Test:
+    dims: 2
+    type: long
+    float_type: double
+  
+  LVector3Test:
+    dims: 3
+    type: long
+    float_type: double
+  
+  LVector4Test:
+    dims: 4
+    type: long
+    float_type: double
+  
+template_file: vectors.sbncs

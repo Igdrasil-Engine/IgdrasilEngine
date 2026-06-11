@@ -105,7 +105,7 @@ public struct IVector3
     /// <returns>The length of the vector.</returns>
     public float Length => MathF.Sqrt(LengthSquared);
     public FVector3 Normalized =>X == (int)0 && Y == (int)0 && Z == (int)0? FVector3.Zero : new FVector3((float)X, (float)Y, (float)Z) / Length;
-
+    
     /// <summary>
     /// Returns a vector with all components set to zero.
     /// </summary>

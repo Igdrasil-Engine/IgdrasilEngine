@@ -132,7 +132,7 @@ public static class Igdrasil
             // Create or overwrite latest log file
             LoggingContext.AddWriter(new StreamWriter(new FileStream(
                 "logs/latest.log", 
-                FileMode.CreateNew, FileAccess.Write
+                FileMode.Create, FileAccess.Write
             )));
             return;
         }

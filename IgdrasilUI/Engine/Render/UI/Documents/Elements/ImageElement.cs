@@ -1,4 +1,4 @@
-namespace IgdrasilEngine.Engine.Render.UI.Documents;
+namespace IgdrasilEngine.Engine.Render.UI.Documents.Elements;
 
 public class ImageElement : Element
 {

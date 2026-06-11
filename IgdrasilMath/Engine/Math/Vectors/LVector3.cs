@@ -105,7 +105,7 @@ public struct LVector3
     /// <returns>The length of the vector.</returns>
     public double Length => System.Math.Sqrt(LengthSquared);
     public DVector3 Normalized =>X == (long)0 && Y == (long)0 && Z == (long)0? DVector3.Zero : new DVector3((double)X, (double)Y, (double)Z) / Length;
-
+    
     /// <summary>
     /// Returns a vector with all components set to zero.
     /// </summary>

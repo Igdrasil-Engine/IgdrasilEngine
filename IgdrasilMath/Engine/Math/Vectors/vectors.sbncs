@@ -45,6 +45,19 @@ public struct {{ "{{ math_name type 'Vector' [dims] }}" }}
         {{ dim_names[dim] }} = other.{{ dim_names[dim] }};
         {{- end }}
     }
+    
+    {{ if int_type -}}
+    /// <summary>
+    /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Vector' [dims] }}" }}"/> struct by copying int vector.
+    /// </summary>
+    /// <param name="other">The int vector to copy.</param>
+    public {{ "{{ math_name type 'Vector' [dims] }}" }}({{ "{{ math_name int_type 'Vector' [dims] }}" }} other) {
+        {{- for dim in (0..<dims) }}
+        {{ dim_names[dim] }} = other.{{ dim_names[dim] }};
+        {{- end }}
+    }
+    {{- end }}
+    
     {{- `
     {{- high_dim_vector = math_name type 'Vector' [dims + 1] -}}
     {{- if variants | array.contains high_dim_vector }}
@@ -102,7 +115,7 @@ public struct {{ "{{ math_name type 'Vector' [dims] }}" }}
     {{- end -}} ? {{ "{{ math_name float_type 'Vector' [dims] }}" }}.Zero : new {{ "{{ math_name float_type 'Vector' [dims] }}" }}(
     {{- for dim in (0..<dims) -}}({{ float_type }}){{ dim_names[dim] }}{{ if ! for.last }}, {{ end }} {{- end -}}
     ) / Length;
-
+    
     /// <summary>
     /// Returns a vector with all components set to zero.
     /// </summary>

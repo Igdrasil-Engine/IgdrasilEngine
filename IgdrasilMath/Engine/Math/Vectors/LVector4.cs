@@ -110,7 +110,7 @@ public struct LVector4
     /// <returns>The length of the vector.</returns>
     public double Length => System.Math.Sqrt(LengthSquared);
     public DVector4 Normalized =>X == (long)0 && Y == (long)0 && Z == (long)0 && W == (long)0? DVector4.Zero : new DVector4((double)X, (double)Y, (double)Z, (double)W) / Length;
-
+    
     /// <summary>
     /// Returns a vector with all components set to zero.
     /// </summary>

@@ -51,6 +51,15 @@ public struct FVector2
         X = other.X;
         Y = other.Y;
     }
+    
+    /// <summary>
+        /// Initializes a new instance of the <see cref="FVector2"/> struct by copying int vector.
+        /// </summary>
+        /// <param name="other">The int vector to copy.</param>
+        public FVector2(IVector2 other) {
+        X = other.X;
+        Y = other.Y;
+        }
     /// <summary>
     /// Initializes a new instance of the <see cref="FVector2"/> struct from a FVector3 by dropping extra components.
     /// </summary>
@@ -79,7 +88,7 @@ public struct FVector2
     /// <returns>The length of the vector.</returns>
     public float Length => MathF.Sqrt(LengthSquared);
     public FVector2 Normalized =>X == (float)0 && Y == (float)0? FVector2.Zero : new FVector2((float)X, (float)Y) / Length;
-
+    
     /// <summary>
     /// Returns a vector with all components set to zero.
     /// </summary>

@@ -17,7 +17,8 @@ public sealed class UiRenderPass(UiDocumentComponent document, UiRenderComponent
         if (render.AutoUpdate || document.AutoUpdate)
             runtime.Update();
 
-        var commands = _builder.Build(runtime, context.Viewport.ViewRect.X, context.Viewport.ViewRect.Y, render.PixelSnap);
+        var canvasSize = render.ResolveCanvasSize(context.Viewport);
+        var commands = _builder.Build(runtime, canvasSize.X, canvasSize.Y, render.PixelSnap);
         render.Renderer.Render(commands, context, render);
     }
 }

@@ -105,7 +105,8 @@ public class Font
         var atlas = AtlasGenerator.GenerateAtlas(
             data.Select(pair => pair.img).ToList(), 
             out var remappers,
-            atlasMargin
+            atlasMargin,
+            Name
         );
         // atlas.SavePng(File.Open("temp.png", FileMode.Create, FileAccess.Write, FileShare.None));
 

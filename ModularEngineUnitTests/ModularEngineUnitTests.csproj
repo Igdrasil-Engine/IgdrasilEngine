@@ -7,6 +7,7 @@
 
         <IsPackable>false</IsPackable>
         <IsTestProject>true</IsTestProject>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
     <ItemGroup>
@@ -30,6 +31,8 @@
     <ItemGroup>
       <ProjectReference Include="..\IgdrasilUI\IgdrasilUI.csproj" />
       <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilOpenGL\IgdrasilOpenGL.csproj" />
+      <ProjectReference Include="..\IgdrasilVisualTesting\IgdrasilVisualTesting.csproj" />
     </ItemGroup>
 
     <ItemGroup>

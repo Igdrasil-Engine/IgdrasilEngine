@@ -59,23 +59,16 @@ public struct DBox2
     /// Constructs a box from individual minimum and maximum components.
     /// </summary>
     public DBox2(
-        double min0,
-                double min1,
-                double max0,
-        double max1
-        
+        double minX, double minY, 
+        double maxX, double maxY
     )
     {
         Min = new DVector2(
-            min0, 
-                        min1
-                        
+            minX, minY
         );
 
         Max = new DVector2(
-            max0, 
-                        max1
-                        
+            maxX, maxY
         );
     }
     /// <summary>

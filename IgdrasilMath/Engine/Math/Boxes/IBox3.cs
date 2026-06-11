@@ -59,27 +59,16 @@ public struct IBox3
     /// Constructs a box from individual minimum and maximum components.
     /// </summary>
     public IBox3(
-        int min0,
-                int min1,
-                int min2,
-                int max0,
-        int max1,
-        int max2
-        
+        int minX, int minY, int minZ, 
+        int maxX, int maxY, int maxZ
     )
     {
         Min = new IVector3(
-            min0, 
-                        min1, 
-                        min2
-                        
+            minX, minY, minZ
         );
 
         Max = new IVector3(
-            max0, 
-                        max1, 
-                        max2
-                        
+            maxX, maxY, maxZ
         );
     }
     /// <summary>
