@@ -153,9 +153,20 @@ public struct LVector3
     public override string ToString() {
         return $"({X:E4}, {Y:E4}, {Z:E4})";
     }
-    public override int GetHashCode() {
-        return HashCode.Combine(X, Y, Z);
+    
+    public ulong GetHash() 
+    {
+        unchecked
+        {
+            var hash = 1469598103934665603UL;
+            hash = (hash ^ (ulong)X) * 1099511628211UL;
+            hash = (hash ^ (ulong)Y) * 1099511628211UL;
+            hash = (hash ^ (ulong)Z) * 1099511628211UL;
+            return hash;
+        }
     }
+
+    public override int GetHashCode() => (int) GetHash();
     
     /// <summary>
     /// Calculates the squared distance between two LVector3 vectors.

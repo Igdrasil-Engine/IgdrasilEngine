@@ -4,9 +4,9 @@ namespace IgdrasilEngine.Testing.Visual.Mocks;
 
 public static class MockRenderAssert
 {
-    public static void ContextCalled(MockRenderContext context, string methodName, int minimumCount = 1)
+    public static void ContextCalled(MockRenderContext context, string methodName, int minimumCount = 1, DateTime? before = null, DateTime? after = null)
     {
-        var count = context.CountCalls(methodName);
+        var count = context.CountCalls(methodName, before, after);
         Assert.That(
             count,
             Is.GreaterThanOrEqualTo(minimumCount),

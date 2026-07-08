@@ -135,6 +135,16 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
             {{ "{{ math_name type 'Vector' [dims] }}" }}.Zero
         ).Length;
     /// <summary>
+    /// Calculates the squared distance from a point to the box.
+    /// </summary>
+    public static {{ len_type }} DistanceSquared(
+        {{ "{{ math_name type 'Box' [dims] }}" }} box,
+        {{ "{{ math_name type 'Vector' [dims] }}" }} point) =>
+        {{ "{{ math_name type 'Vector' [dims] }}" }}.ComponentMax(
+            {{ "{{ math_name type 'Vector' [dims] }}" }}.Abs(point - box.Center) - box.HalfSize,
+            {{ "{{ math_name type 'Vector' [dims] }}" }}.Zero
+        ).LengthSquared;
+    /// <summary>
     /// Calculates the distance between two boxes.
     /// </summary>
     public static {{ len_type }} Distance({{ "{{ math_name type 'Box' [dims] }}" }} a, {{ "{{ math_name type 'Box' [dims] }}" }} b)
@@ -150,6 +160,23 @@ public struct {{ "{{ math_name type 'Box' [dims] }}" }}
                 b.Min - a.Max);
 
         return {{ types[len_type].math }}.Sqrt(u.LengthSquared + v.LengthSquared);
+    }
+    /// <summary>
+    /// Calculates the squared distance between two boxes.
+    /// </summary>
+    public static {{ len_type }} DistanceSquared({{ "{{ math_name type 'Box' [dims] }}" }} a, {{ "{{ math_name type 'Box' [dims] }}" }} b)
+    {
+        var u =
+            {{ "{{ math_name type 'Vector' [dims] }}" }}.ComponentMax(
+                {{ "{{ math_name type 'Vector' [dims] }}" }}.Zero,
+                a.Min - b.Max);
+
+        var v =
+            {{ "{{ math_name type 'Vector' [dims] }}" }}.ComponentMax(
+                {{ "{{ math_name type 'Vector' [dims] }}" }}.Zero,
+                b.Min - a.Max);
+
+        return u.LengthSquared + v.LengthSquared;
     }
     /// <summary>
     /// Checks if a point is inside the box (inclusive).

@@ -90,7 +90,7 @@ public class VisualTestingMockTests
 
         MockRenderEngine.Register(factory: () => pipeline);
 
-        var frame = new EngineVisualTestRunner().RenderSingleFrame(new EngineVisualTestOptions
+        var frame = EngineVisualTestRunner.RenderSingleFrame(new EngineVisualTestOptions
         {
             Engine = MockRenderEngine.Name,
             WindowSize = new IVector2(8, 4),
@@ -101,17 +101,23 @@ public class VisualTestingMockTests
         }, () =>
         {
             loaded = true;
-        }, (viewport, delta) =>
+        }, (viewport, _) =>
         {
             rendered = true;
-            Assert.That(viewport.ViewRect.X, Is.EqualTo(8));
-            Assert.That(viewport.ViewRect.Y, Is.EqualTo(4));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(viewport.ViewRect.X, Is.EqualTo(8));
+                Assert.That(viewport.ViewRect.Y, Is.EqualTo(4));
+            }
             pipeline.MockContext.DrawArrays(PrimitiveType.Triangles, 0, 3);
         });
 
-        Assert.That(loaded, Is.True);
-        Assert.That(rendered, Is.True);
-        Assert.That(MockRenderEngine.LastPipeline, Is.SameAs(pipeline));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(loaded, Is.True);
+            Assert.That(rendered, Is.True);
+            Assert.That(MockRenderEngine.LastPipeline, Is.SameAs(pipeline));
+        }
         MockRenderAssert.PipelineWasLoaded(pipeline);
         MockRenderAssert.ContextCalled(pipeline.MockContext, nameof(pipeline.MockContext.ClearColor));
         MockRenderAssert.ContextCalled(pipeline.MockContext, nameof(pipeline.MockContext.DrawArrays));

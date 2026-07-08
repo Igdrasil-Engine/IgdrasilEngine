@@ -18,7 +18,7 @@ namespace IgdrasilEngine.Engine.Scripting.Lua;
 /// Console.WriteLine(result[0]); // 4
 /// </code>
 /// </example>
-public class LuaEngine : IScriptEngine<object[], LuaModuleInterface>
+public class LuaEngine : IScriptEngine<object[], string, LuaModuleInterface>
 {
     private readonly NLua.Lua _lua = new();
     private readonly ResourceRequire _require = new();

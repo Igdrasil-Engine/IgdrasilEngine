@@ -15,10 +15,11 @@ public class ECSModuleBundle
     /// </summary>
     /// <typeparam name="TResult">Script engine result type</typeparam>
     /// <typeparam name="T">Module interface type</typeparam>
+    /// <typeparam name="TScript">Script type</typeparam>
     /// <param name="engine">The scripting engine to register modules in</param>
     /// <param name="componentAssemblies">Assemblies containing component types for reflection</param>
-    public static void RegisterModules<TResult, T>(
-        IScriptEngine<TResult, T> engine, 
+    public static void RegisterModules<TResult, TScript, T>(
+        IScriptEngine<TResult, TScript, T> engine, 
         params Assembly[] componentAssemblies) 
         where T : IModuleInterface
     {

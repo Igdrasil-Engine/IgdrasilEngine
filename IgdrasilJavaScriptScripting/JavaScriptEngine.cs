@@ -4,13 +4,13 @@ using Microsoft.ClearScript;
 using Microsoft.ClearScript.JavaScript;
 using Microsoft.ClearScript.V8;
 
-namespace IgdrasilEngine.Engine.Scripting.JS;
+namespace IgdrasilEngine.Engine.Scripting.JavaScript;
 
 /// <summary>
 /// JavaScript скриптовый движок на основе ClearScript и V8.
 /// Предоставляет полную поддержку JavaScript с интеграцией C# классов и модулей.
 /// </summary>
-public class JavaScriptEngine : IScriptEngine<object, JavaScriptModuleInterface>
+public class JavaScriptEngine : IScriptEngine<object, string, JavaScriptModuleInterface>
 {
     /// <summary>
     /// Язык движка скриптинга

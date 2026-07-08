@@ -6,7 +6,7 @@ namespace IgdrasilEngine.Engine.AI.Text.Commands;
 /// Команда для выполнения небольших скриптов.
 /// </summary>
 public class ExecuteCommand<TResult, TInterface>(
-    IScriptEngine<TResult, TInterface> engine,
+    IScriptEngine<TResult, string, TInterface> engine,
     Func<TResult, string> stringify,
     int timeoutMs = 5000
 ) : ICommand where TInterface : IModuleInterface

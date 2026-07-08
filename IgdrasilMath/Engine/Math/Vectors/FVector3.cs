@@ -163,9 +163,20 @@ public struct FVector3
     public override string ToString() {
         return $"({X:E4}, {Y:E4}, {Z:E4})";
     }
-    public override int GetHashCode() {
-        return HashCode.Combine(MathF.Floor(X * 1e4f), MathF.Floor(Y * 1e4f), MathF.Floor(Z * 1e4f));
+    
+    public ulong GetHash() 
+    {
+        unchecked
+        {
+            var hash = 1469598103934665603UL;
+            hash = (hash ^ (ulong)MathF.Floor(X * 1e4f)) * 1099511628211UL;
+            hash = (hash ^ (ulong)MathF.Floor(Y * 1e4f)) * 1099511628211UL;
+            hash = (hash ^ (ulong)MathF.Floor(Z * 1e4f)) * 1099511628211UL;
+            return hash;
+        }
     }
+
+    public override int GetHashCode() => (int) GetHash();
     
     /// <summary>
     /// Calculates the squared distance between two FVector3 vectors.

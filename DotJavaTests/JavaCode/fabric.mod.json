@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "inventory_reimagined",
+  "version": "1.0",
+  "name": "Inventory Reimagined",
+  "description": "Reimagines inventory management with server-side sorting, persistent slot pinning, and a radial quick-access inventory.",
+  "authors": [
+    "Alexander1248"
+  ],
+  "contact": {
+    "homepage": ""
+  },
+  "license": "MIT",
+  "icon": "assets/inventory_reimagined/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "ru.alexander1248.inventory_reimagined.fabric.InventoryReimaginedFabric"
+    ],
+    "client": [
+      "ru.alexander1248.inventory_reimagined.fabric.client.InventoryReimaginedFabricClient"
+    ],
+    "emi": [
+      "ru.alexander1248.inventory_reimagined.compat.EmiCompat"
+    ],
+    "rei_client": [
+      "ru.alexander1248.inventory_reimagined.compat.ReiCompat"
+    ]
+  },
+  "mixins": [
+    "inventory_reimagined.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "architectury": ">=13.0.8",
+    "fabric-api": "*",
+    "owo": ">=0.12.15.4+1.21"
+  },
+  "suggests": {
+    "another-mod": "*"
+  }
+}

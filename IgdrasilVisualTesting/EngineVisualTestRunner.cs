@@ -11,12 +11,32 @@ namespace IgdrasilEngine.Testing.Visual;
 
 public sealed class EngineVisualTestRunner
 {
-    public EngineVisualFrame RenderSingleFrame(
+    public static EngineVisualFrame RenderSingleFrame(
         EngineVisualTestOptions options,
         Action? onLoad = null,
         Action<Viewport, float>? onRender = null)
     {
-        EngineVisualFrame? frame = null;
+        var frames = CreateTestSession(
+            options,
+            onLoad,
+            (viewport, dt) =>
+            {
+                onRender?.Invoke(viewport, dt);
+                Igdrasil.Exit();
+            }
+        );
+        var frame = frames.First();
+        EngineVisualAssert.FrameWasRendered(frame);
+        return frame;
+    }
+
+    public static IEnumerable<EngineVisualFrame> CreateTestSession(
+        EngineVisualTestOptions options,
+        Action? onLoad = null,
+        Action<Viewport, float>? onRender = null,
+        Action<float>? onUpdate = null)
+    {
+        List<EngineVisualFrame> frames = [];
 
         EnsureRenderEngine(options.Engine);
         if (options.OnlyLatestLog)
@@ -34,6 +54,7 @@ public sealed class EngineVisualTestRunner
         }, renderThreads: 1, onlyLatestLog: options.OnlyLatestLog);
 
         Igdrasil.Window!.OnLoad += () => onLoad?.Invoke();
+        Igdrasil.OnUpdate += dt => onUpdate?.Invoke(dt);
 
         Igdrasil.Window.OnRender += (_, delta) =>
         {
@@ -44,25 +65,25 @@ public sealed class EngineVisualTestRunner
 
             viewport.StartRender();
             onRender?.Invoke(viewport, delta);
-
-            frame = (options.FrameReader ?? ReadFrame).Invoke(options.WindowSize);
-            Igdrasil.Exit();
+            frames.Add((options.FrameReader ?? ReadFrame).Invoke(options.WindowSize));
         };
 
         Igdrasil.Start(hideConsole: false, sendExceptions: false);
-
-        EngineVisualAssert.FrameWasRendered(frame);
-        return frame!;
+    
+        foreach (var frame in frames)
+            EngineVisualAssert.FrameWasRendered(frame);
+        return frames;
     }
+    
 
-    public EngineVisualFrame RenderPipelineFrame(
+    public static EngineVisualFrame RenderPipelineFrame(
         EngineVisualTestOptions options,
         Action? onLoad = null)
     {
         return RenderSingleFrame(
             options,
             onLoad,
-            (viewport, delta) => RenderPipeline.Render(viewport, delta));
+            RenderPipeline.Render);
     }
 
     public static Viewport CreateViewport(EngineVisualTestOptions options)

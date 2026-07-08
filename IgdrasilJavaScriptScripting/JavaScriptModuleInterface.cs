@@ -1,7 +1,6 @@
-﻿using IgdrasilEngine.Engine.Utils.Trees;
-using Microsoft.ClearScript;
+﻿using Microsoft.ClearScript;
 
-namespace IgdrasilEngine.Engine.Scripting.JS;
+namespace IgdrasilEngine.Engine.Scripting.JavaScript;
 
 /// <summary>
 /// JavaScript module interface for registering functions, values, classes, and enums to be used in JavaScript scripts.

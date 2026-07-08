@@ -111,13 +111,14 @@ public sealed class MockRenderContext : IRenderContext
         return new MockFramebuffer(id, null);
     }
 
-    public int CountCalls(string name)
-    {
-        return Calls.Count(call => call.Name == name);
-    }
+    public int CountCalls(string name, DateTime? before = null, DateTime? after = null) => Calls.Count(call => 
+            call.Name == name 
+            && (!before.HasValue || call.Time >= before.Value) 
+            && (!after.HasValue || call.Time <= after.Value)
+    );
 
     private void Record(string name, params object?[] arguments)
     {
-        Calls.Add(new RenderContextCall(name, arguments));
+        Calls.Add(new RenderContextCall(name, arguments, DateTime.Now));
     }
 }

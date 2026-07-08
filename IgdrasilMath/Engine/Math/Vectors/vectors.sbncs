@@ -169,17 +169,26 @@ public struct {{ "{{ math_name type 'Vector' [dims] }}" }}
         
         {{- end -}})";
     }
-    public override int GetHashCode() {
-        return HashCode.Combine(
-            {{- for dim in (0..<dims) -}}
+    
+    public ulong GetHash() 
+    {
+        unchecked
+        {
+            var hash = 1469598103934665603UL;
+            {{- for dim in (0..<dims) }}
+            hash = (hash ^ (ulong) 
                 {{- if types[type].epsilons -}}
-                    {{types[type].math}}.Floor({{ dim_names[dim] }} * {{types[type].epsilons[1]}})
+                   {{types[type].math}}.Floor({{ dim_names[dim] }} * {{types[type].epsilons[1]}})
                 {{- else -}}
                     {{ dim_names[dim] }}
-                {{- end -}}{{ if ! for.last }}, {{ end }}
-            {{- end -}}
-        );
+                {{- end -}}
+            ) * 1099511628211UL;
+            {{- end }}
+            return hash;
+        }
     }
+
+    public override int GetHashCode() => (int) GetHash();
     
     /// <summary>
     /// Calculates the squared distance between two {{ "{{ math_name type 'Vector' [dims] }}" }} vectors.

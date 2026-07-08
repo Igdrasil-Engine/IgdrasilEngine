@@ -134,6 +134,16 @@ public struct FBox3
             FVector3.Zero
         ).Length;
     /// <summary>
+    /// Calculates the squared distance from a point to the box.
+    /// </summary>
+    public static float DistanceSquared(
+        FBox3 box,
+        FVector3 point) =>
+        FVector3.ComponentMax(
+            FVector3.Abs(point - box.Center) - box.HalfSize,
+            FVector3.Zero
+        ).LengthSquared;
+    /// <summary>
     /// Calculates the distance between two boxes.
     /// </summary>
     public static float Distance(FBox3 a, FBox3 b)
@@ -149,6 +159,23 @@ public struct FBox3
                 b.Min - a.Max);
 
         return MathF.Sqrt(u.LengthSquared + v.LengthSquared);
+    }
+    /// <summary>
+    /// Calculates the squared distance between two boxes.
+    /// </summary>
+    public static float DistanceSquared(FBox3 a, FBox3 b)
+    {
+        var u =
+            FVector3.ComponentMax(
+                FVector3.Zero,
+                a.Min - b.Max);
+
+        var v =
+            FVector3.ComponentMax(
+                FVector3.Zero,
+                b.Min - a.Max);
+
+        return u.LengthSquared + v.LengthSquared;
     }
     /// <summary>
     /// Checks if a point is inside the box (inclusive).

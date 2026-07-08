@@ -1,3 +1,19 @@
+6cee04c8dc6f8bf691be8606b64f6b637eaeb444|d9dc5c4e1b2496ec96e05f4cde0ec48f85f4161b| 2026-06-11 13:26:02 +0300 Alexander - (v0.9.5) UI and Better Testing
+d9dc5c4e1b2496ec96e05f4cde0ec48f85f4161b|fe536b5c5b190b8e1a79358389c601edcd5caffb| 2026-05-20 21:36:21 +0300 Alexander - (v0.9.5) UI System
+fe536b5c5b190b8e1a79358389c601edcd5caffb|822e78fd6e5f209b5cbdca36baa53bda55c8d56f| 2026-05-10 19:47:29 +0300 Alexander - (v0.9.5) Fixes
+822e78fd6e5f209b5cbdca36baa53bda55c8d56f|04aa00d9af7917a0f9410d8011c350125e5dd785| 2026-05-07 02:56:05 +0300 Alexander - (v0.9.5) Supply Chain Update + Some Changes
+04aa00d9af7917a0f9410d8011c350125e5dd785|059f1f4aa28411c961cb0cc72cf4b8fbcf91f363| 2026-01-29 02:15:13 +0300 Alexander - (v0.9.5) Fixes
+059f1f4aa28411c961cb0cc72cf4b8fbcf91f363|2dcf92e889e31bb593caafdff41e030fd05bb9bf| 2026-01-29 02:09:40 +0300 Alexander - (v0.9.5) Better Documentation
+2dcf92e889e31bb593caafdff41e030fd05bb9bf|8409dd273c0819d78fe53c1841ba1bbe7c1fbef4| 2026-01-24 00:37:24 +0300 Alexander - (v0.9.5) Documentation Generation
+8409dd273c0819d78fe53c1841ba1bbe7c1fbef4|e0868b9304cba9d4cfc8114894a6f5fbcd8e417c| 2026-01-14 18:14:29 +0300 Alexander - (v0.9.5) Fixes
+e0868b9304cba9d4cfc8114894a6f5fbcd8e417c|f8c3db462edd089df170ab9bbdf60dc1c02b49c7| 2026-01-14 18:14:15 +0300 Alexander - (v0.9.5) Codegen and fixes
+f8c3db462edd089df170ab9bbdf60dc1c02b49c7|4f201fe92c71c7e2a8c8ee43ff1f68ed41924b2e| 2026-01-14 01:13:13 +0300 Alexander - (v0.9.5) Codegen Rewrite
+4f201fe92c71c7e2a8c8ee43ff1f68ed41924b2e|6d5b6b6725fc3448f4217a06c736e927512848dc| 2026-01-13 06:43:38 +0300 Alexander - (v0.9.5) Better Codegen + Fixes
+6d5b6b6725fc3448f4217a06c736e927512848dc|e11d9be03c8bc32b87db589b4f433b8f6d230660| 2025-12-24 01:05:25 +0300 Alexander - (v0.9.5) Test Data
+e11d9be03c8bc32b87db589b4f433b8f6d230660|219d7799153beab8f9b35929c4fa0b5f0b182fce| 2025-12-24 01:05:03 +0300 Alexander - (v0.9.0) - Cleaned garbage files from older versions - Math library rewrite:     - Now supports 64 bit vector math     - Better code generation - Template SDL tool (used in math lib rebuild)
+219d7799153beab8f9b35929c4fa0b5f0b182fce|f21e67eeda22b87420098671d0809d1bfd4d1beb| 2025-12-06 00:58:10 +0300 Alexander - (v0.9.0) Small fixes of GPU compute library
+f21e67eeda22b87420098671d0809d1bfd4d1beb|863c526c9180d2e20462920a5f6c1afd9504241d| 2025-09-02 10:06:49 +0300 Alexander - (v0.9.0) Dynaic Loader and Bugfixes
+863c526c9180d2e20462920a5f6c1afd9504241d|5756c2198c37cdbad084282307705e518a6deaea| 2025-08-26 03:40:55 +0300 Alexander - (v0.9.0) Modules Support For Scripting Framework
 5756c2198c37cdbad084282307705e518a6deaea|4062c49c4ba25b1b961f13ea82ebb604e1cecdf3| 2025-07-25 00:24:10 +0300 Alexander - (v0.9.0) Beta
 4062c49c4ba25b1b961f13ea82ebb604e1cecdf3|d210ab5fdfd9c37ac0fead38315d3512a09e5649| 2025-05-24 15:34:24 +0300 Alexander - (v0.9.0) Fixes
 d210ab5fdfd9c37ac0fead38315d3512a09e5649|2b643d5a7f2a1543a993f50ce14b66a00053f5ab| 2025-05-17 15:38:30 +0300 Alexander - (v0.9.0) Better Logging, Audio Fixes and Other

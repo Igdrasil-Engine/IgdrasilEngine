@@ -134,6 +134,16 @@ public struct IBox3
             IVector3.Zero
         ).Length;
     /// <summary>
+    /// Calculates the squared distance from a point to the box.
+    /// </summary>
+    public static float DistanceSquared(
+        IBox3 box,
+        IVector3 point) =>
+        IVector3.ComponentMax(
+            IVector3.Abs(point - box.Center) - box.HalfSize,
+            IVector3.Zero
+        ).LengthSquared;
+    /// <summary>
     /// Calculates the distance between two boxes.
     /// </summary>
     public static float Distance(IBox3 a, IBox3 b)
@@ -149,6 +159,23 @@ public struct IBox3
                 b.Min - a.Max);
 
         return MathF.Sqrt(u.LengthSquared + v.LengthSquared);
+    }
+    /// <summary>
+    /// Calculates the squared distance between two boxes.
+    /// </summary>
+    public static float DistanceSquared(IBox3 a, IBox3 b)
+    {
+        var u =
+            IVector3.ComponentMax(
+                IVector3.Zero,
+                a.Min - b.Max);
+
+        var v =
+            IVector3.ComponentMax(
+                IVector3.Zero,
+                b.Min - a.Max);
+
+        return u.LengthSquared + v.LengthSquared;
     }
     /// <summary>
     /// Checks if a point is inside the box (inclusive).

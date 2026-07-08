@@ -7,7 +7,7 @@ namespace IgdrasilEngine.Engine.Audio;
 
 internal static unsafe class AudioSystem
 {
-    internal static ILogger Logger = Igdrasil.GetLogger("Audio System");
+    internal static readonly ILogger Logger = Igdrasil.GetLogger("Audio System");
     private static readonly AL Al;
     private static readonly ALContext Context;
     private static Device* _device;

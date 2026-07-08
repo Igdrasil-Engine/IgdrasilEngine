@@ -169,9 +169,21 @@ public struct HVector4
     public override string ToString() {
         return $"({X:E4}, {Y:E4}, {Z:E4}, {W:E4})";
     }
-    public override int GetHashCode() {
-        return HashCode.Combine(Half.Floor(X * (Half)1e1), Half.Floor(Y * (Half)1e1), Half.Floor(Z * (Half)1e1), Half.Floor(W * (Half)1e1));
+    
+    public ulong GetHash() 
+    {
+        unchecked
+        {
+            var hash = 1469598103934665603UL;
+            hash = (hash ^ (ulong)Half.Floor(X * (Half)1e1)) * 1099511628211UL;
+            hash = (hash ^ (ulong)Half.Floor(Y * (Half)1e1)) * 1099511628211UL;
+            hash = (hash ^ (ulong)Half.Floor(Z * (Half)1e1)) * 1099511628211UL;
+            hash = (hash ^ (ulong)Half.Floor(W * (Half)1e1)) * 1099511628211UL;
+            return hash;
+        }
     }
+
+    public override int GetHashCode() => (int) GetHash();
     
     /// <summary>
     /// Calculates the squared distance between two HVector4 vectors.

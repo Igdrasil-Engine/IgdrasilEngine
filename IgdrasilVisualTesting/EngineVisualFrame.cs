@@ -1,3 +1,4 @@
+using IgdrasilEngine.Engine.Math.Boxes;
 using IgdrasilEngine.Engine.Math.Vectors;
 
 namespace IgdrasilEngine.Testing.Visual;
@@ -18,12 +19,17 @@ public sealed class EngineVisualFrame
 
     public int Height => Size.Y;
 
-    public int CountApproxPixels(byte red, byte green, byte blue, byte tolerance = 4, byte minAlpha = 1)
+    public int CountApproxPixels(byte red, byte green, byte blue, byte tolerance = 4, byte minAlpha = 1, IBox2? zone = null)
     {
         var count = 0;
 
-        for (var i = 0; i < Pixels.Length; i += 4)
+        var width = zone?.Max.X ?? Width;
+        var height = zone?.Max.Y ?? Height;
+        
+        for (var y = zone?.Min.Y ?? 0; y < width; y++)
+        for (var x = zone?.Min.X ?? 0; x < height; x++)
         {
+            var i = (y * Width + x) * 4;
             if (Math.Abs(Pixels[i] - red) <= tolerance &&
                 Math.Abs(Pixels[i + 1] - green) <= tolerance &&
                 Math.Abs(Pixels[i + 2] - blue) <= tolerance &&

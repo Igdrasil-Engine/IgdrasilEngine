@@ -1,56 +1,47 @@
-﻿using System.Numerics;
-using IgdrasilEngine.Editor.Attributes;
+﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
-namespace IgdrasilEngine.Engine.Math.Noises.Linear
+namespace IgdrasilEngine.Engine.Math.Noises.Linear;
+
+public class LinearNoise2D : INoise<FVector2, float>
 {
-    /// <summary>
-    /// Двумерный шум Перлина
-    /// </summary>
-    public class PerlinNoise2D : INoise<FVector2, float>
+    [SerializableField, ShowInInspector] public ulong Seed { get; set; } = Random.Shared.NextULong();
+    [SerializableField, ShowInInspector] public bool NoCache { get; set; } = true;
+    [SerializableField] private readonly Dictionary<IVector2, float> _cellCache = new();
+
+    private float GetCell(IVector2 cell)
     {
-        /// <summary>
-        /// Сид для генерации шума
-        /// </summary>
-        [SerializableField, ShowInInspector] private readonly ulong _seed;
+        if (!NoCache && _cellCache.TryGetValue(cell, out var point))
+            return point;
 
-        /// <summary>
-        /// Конструктор шума Перлина с указанным сидом
-        /// </summary>
-        /// <param name="seed">Сид для генерации шума</param>
-        public PerlinNoise2D(ulong seed)
-        {
-            _seed = seed;
-        }
-        /// <summary>
-        /// Генерирует значение шума Перлина для заданной 2D точки
-        /// </summary>
-        /// <param name="value">2D точка для генерации шума</param>
-        /// <returns>Значение шума Перлина в заданной точке</returns>
-        public float Generate(FVector2 value)
-        {
-            var cx = (int) value.X;
-            var cy = (int) value.Y;
-
-            var fx = value.X - cx;
-            var fy = value.Y - cy;
-
-            var p00 = new Random(_seed, (ulong) HashCode.Combine(cx, cy)).NextFloat();
-            var p10 = new Random(_seed, (ulong) HashCode.Combine(cx + 1, cy)).NextFloat();
-            var p01 = new Random(_seed, (ulong) HashCode.Combine(cx, cy + 1)).NextFloat();
-            var p11 = new Random(_seed, (ulong) HashCode.Combine(cx + 1, cy + 1)).NextFloat();
-
-            var p0 = p00 + (p01 - p00) * Curve(fy);
-            var p1 = p10 + (p11 - p10) * Curve(fy);
-            return p0 + (p1 - p0) * Curve(fx);
-        }
-        /// <summary>
-        /// Кривая сглаживания для интерполяции
-        /// </summary>
-        /// <param name="t">Параметр интерполяции</param>
-        /// <returns>Значение кривой сглаживания в точке t</returns>
-        private static float Curve(float t) => t * t * (3 - 2 * t);
+        var vec = new Random(Seed, cell.GetHash()).NextFloat();
+        if (!NoCache) _cellCache[cell] = vec;
+        return vec;
     }
+
+    public float Generate(FVector2 value)
+    {
+        var cellX = (int)MathF.Floor(value.X);
+        var cellY = (int)MathF.Floor(value.Y);
+        var cellX1 = cellX + 1;
+        var cellY1 = cellY + 1;
+        var fracX = value.X - cellX;
+        var fracY = value.Y - cellY;
+        var p00 = GetCell(new IVector2(cellX, cellY));
+        var p10 = GetCell(new IVector2(cellX1, cellY));
+        var p01 = GetCell(new IVector2(cellX, cellY1));
+        var p11 = GetCell(new IVector2(cellX1, cellY1));
+        var p0 = p00 + (p01 - p00) * Curve(fracY);
+        var p1 = p10 + (p11 - p10) * Curve(fracY);
+        return p0 + (p1 - p0) * Curve(fracX);
+        
+    }
+    /// <summary>
+    /// Кривая сглаживания для интерполяции
+    /// </summary>
+    /// <param name="t">Параметр интерполяции</param>
+    /// <returns>Значение кривой сглаживания в точке t</returns>
+    private static float Curve(float t) => t * t * (3 - 2 * t);
 }

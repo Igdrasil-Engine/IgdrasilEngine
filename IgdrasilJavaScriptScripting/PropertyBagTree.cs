@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Utils.Trees;
 using Microsoft.ClearScript;
 
-namespace IgdrasilEngine.Engine.Scripting.JS;
+namespace IgdrasilEngine.Engine.Scripting.JavaScript;
 /// <summary>
 /// A tree-based implementation of a property bag for JavaScript scripting.
 /// </summary>

@@ -8,16 +8,16 @@ using IgdrasilEngine.Engine.Scripting;
 
 namespace IgdrasilEngine.Engine.Render.UI.Scripting;
 
-public class UiScriptingModule<TResult, TInterface> : Module<TInterface>
+public class UiScriptingModule<TResult, TScript, TInterface> : Module<TInterface>
     where TInterface : IModuleInterface
 {
-    private readonly IScriptEngine<TResult, TInterface> _engine;
-    private readonly UiScriptEventBridge<TResult, TInterface> _events;
+    private readonly IScriptEngine<TResult, TScript, TInterface> _engine;
+    private readonly UiScriptEventBridge<TResult, TScript, TInterface> _events;
 
-    public UiScriptingModule(IScriptEngine<TResult, TInterface> engine)
+    public UiScriptingModule(IScriptEngine<TResult, TScript, TInterface> engine)
     {
         _engine = engine;
-        _events = new UiScriptEventBridge<TResult, TInterface>(engine);
+        _events = new UiScriptEventBridge<TResult, TScript, TInterface>(engine);
     }
 
     public override string Name => "ui";
@@ -99,8 +99,8 @@ public class UiScriptingModule<TResult, TInterface> : Module<TInterface>
     private void RegisterEvents(TInterface moduleInterface)
     {
         moduleInterface.RegisterValue("events", _events);
-        moduleInterface.RegisterFunction("on", (Action<Element, string, string>)((element, eventName, script) => _events.Bind(element, eventName, script)));
-        moduleInterface.RegisterFunction("onClick", (Action<Element, string>)((element, script) => _events.BindClick(element, script)));
+        moduleInterface.RegisterFunction("on", (Action<Element, string, TScript>)((element, eventName, script) => _events.Bind(element, eventName, script)));
+        moduleInterface.RegisterFunction("onClick", (Action<Element, TScript>)((element, script) => _events.BindClick(element, script)));
         moduleInterface.RegisterValue("engine", _engine);
     }
 

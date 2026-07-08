@@ -5,7 +5,7 @@ namespace IgdrasilEngine.Engine.Scripting.Modules.Scene;
 /// </summary>
 public static class SceneModuleBundle
 {
-    public static void RegisterModules<TResult, T>(IScriptEngine<TResult, T> engine)
+    public static void RegisterModules<TResult, TScript, T>(IScriptEngine<TResult, TScript, T> engine)
         where T : IModuleInterface
     {
         if (engine == null) throw new ArgumentNullException(nameof(engine));

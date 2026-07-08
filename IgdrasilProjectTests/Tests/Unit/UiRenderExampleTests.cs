@@ -37,7 +37,7 @@ public class UiRenderExampleTests
         var entity = CreateVisualUiEntity();
         var renderSystem = new UiRenderSystem();
 
-        var frame = new EngineVisualTestRunner().RenderPipelineFrame(new EngineVisualTestOptions
+        var frame = EngineVisualTestRunner.RenderPipelineFrame(new EngineVisualTestOptions
         {
             WindowSize = new IVector2(windowWidth, windowHeight),
             Title = "IgdrasilUI Visual Render Test"

@@ -7,29 +7,30 @@ namespace IgdrasilEngine.Engine.Scripting;
 /// </summary>
 /// <typeparam name="TResult">Тип возвращаемого значения скрипта</typeparam>
 /// <typeparam name="TInterface">Тип интерфейса модуля</typeparam>
-public interface IScriptEngine<TResult, TInterface> : IDisposable where TInterface : IModuleInterface
+/// <typeparam name="TScript">Код скрипта</typeparam>
+public interface IScriptEngine<TResult, TScript, TInterface> : IDisposable where TInterface : IModuleInterface
 {
     /// <summary>
     /// Язык движка скриптинга
     /// </summary>
     public string LanguageName { get; }
     /// <summary>
-    /// Компилирует скрипт и возвращает объект IScript<TResult>
+    /// Компилирует скрипт и возвращает объект IScript<TResult/>
     /// </summary>
     /// <param name="script">Текст скрипта</param>
     /// <returns>Объект скрипта</returns>
-    public IScript<TResult> Compile(string script);
+    public IScript<TResult> Compile(TScript script);
     /// <summary>
     /// Выполняет скрипт и возвращает результат
     /// </summary>
     /// <param name="script">Текст скрипта</param>
     /// <returns>Результат выполнения скрипта</returns>
-    public TResult Evaluate(string script);
+    public TResult Evaluate(TScript script);
     /// <summary>
     /// Выполняет скрипт без возвращаемого значения
     /// </summary>
     /// <param name="script">Текст скрипта</param>
-    public void Execute(string script);
+    public void Execute(TScript script);
     
     /// <summary>
     /// Регистрирует модуль в скриптинговом движке
@@ -72,7 +73,7 @@ public interface IScriptEngine<TResult, TInterface> : IDisposable where TInterfa
     /// <param name="script">Текст скрипта</param>
     /// <param name="cancellationToken">Токен отмены</param>
     /// <returns>Объект скрипта</returns>
-    public Task<IScript<TResult>> CompileAsync(string script, CancellationToken cancellationToken = default);
+    public Task<IScript<TResult>> CompileAsync(TScript script, CancellationToken cancellationToken = default);
     
     /// <summary>
     /// Асинхронно выполняет скрипт и возвращает результат
@@ -80,14 +81,14 @@ public interface IScriptEngine<TResult, TInterface> : IDisposable where TInterfa
     /// <param name="script">Текст скрипта</param>
     /// <param name="cancellationToken">Токен отмены</param>
     /// <returns>Результат выполнения скрипта</returns>
-    public Task<TResult> EvaluateAsync(string script, CancellationToken cancellationToken = default);
+    public Task<TResult> EvaluateAsync(TScript script, CancellationToken cancellationToken = default);
     
     /// <summary>
     /// Асинхронно выполняет скрипт без возвращаемого значения
     /// </summary>
     /// <param name="script">Текст скрипта</param>
     /// <param name="cancellationToken">Токен отмены</param>
-    public Task ExecuteAsync(string script, CancellationToken cancellationToken = default);
+    public Task ExecuteAsync(TScript script, CancellationToken cancellationToken = default);
     
     /// <summary>
     /// Пытается скомпилировать и выполнить скрипт
@@ -95,7 +96,7 @@ public interface IScriptEngine<TResult, TInterface> : IDisposable where TInterfa
     /// <param name="script">Текст скрипта</param>
     /// <param name="result">Результат выполнения при успехе</param>
     /// <returns>true если скрипт успешно выполнен</returns>
-    public bool TryEvaluate(string script, [NotNullWhen(true)] out TResult? result);
+    public bool TryEvaluate(TScript script, [NotNullWhen(true)] out TResult? result);
     
     /// <summary>
     /// Пытается скомпилировать и выполнить скрипт асинхронно
@@ -103,7 +104,7 @@ public interface IScriptEngine<TResult, TInterface> : IDisposable where TInterfa
     /// <param name="script">Текст скрипта</param>
     /// <param name="cancellationToken">Токен отмены</param>
     /// <returns>Кортеж (успех, результат)</returns>
-    public Task<(bool Success, TResult? Result)> TryEvaluateAsync(string script, CancellationToken cancellationToken = default);
+    public Task<(bool Success, TResult? Result)> TryEvaluateAsync(TScript script, CancellationToken cancellationToken = default);
     
     /// <summary>
     /// Получает профилер движка

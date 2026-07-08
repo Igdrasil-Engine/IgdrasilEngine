@@ -4,17 +4,17 @@ using IgdrasilEngine.Engine.Scripting;
 
 namespace IgdrasilEngine.Engine.Render.UI.Scripting;
 
-public sealed class UiScriptEventBridge<TResult, TInterface>
+public sealed class UiScriptEventBridge<TResult, TScript, TInterface>
     where TInterface : IModuleInterface
 {
-    private readonly IScriptEngine<TResult, TInterface> _engine;
+    private readonly IScriptEngine<TResult, TScript, TInterface> _engine;
 
-    public UiScriptEventBridge(IScriptEngine<TResult, TInterface> engine)
+    public UiScriptEventBridge(IScriptEngine<TResult, TScript, TInterface> engine)
     {
         _engine = engine;
     }
 
-    public void Bind(Element element, string eventName, string script)
+    public void Bind(Element element, string eventName, TScript script)
     {
         ArgumentNullException.ThrowIfNull(element);
 
@@ -48,9 +48,9 @@ public sealed class UiScriptEventBridge<TResult, TInterface>
         }
     }
 
-    public void BindClick(Element element, string script) => Bind(element, "click", script);
+    public void BindClick(Element element, TScript script) => Bind(element, "click", script);
 
-    private void Execute(string eventName, Element currentTarget, UiPointerEvent pointerEvent, string script)
+    private void Execute(string eventName, Element currentTarget, UiPointerEvent pointerEvent, TScript script)
     {
         var previousEvent = _engine.GetValue<UiScriptEvent>("event");
         var previousTarget = _engine.GetValue<Element>("self");

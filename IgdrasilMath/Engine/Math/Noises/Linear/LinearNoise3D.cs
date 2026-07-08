@@ -1,67 +1,58 @@
-﻿using System.Numerics;
-using IgdrasilEngine.Editor.Attributes;
+﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
-namespace IgdrasilEngine.Engine.Math.Noises.Linear
+namespace IgdrasilEngine.Engine.Math.Noises.Linear;
+
+public class LinearNoise3D : INoise<FVector3, float>
 {
-    /// <summary>
-    /// Трехмерный шум Перлина
-    /// </summary>
-    public class LinearNoise3D : INoise<FVector3, float>
+    [SerializableField, ShowInInspector] public ulong Seed { get; set; } = Random.Shared.NextULong();
+    [SerializableField, ShowInInspector] public bool NoCache { get; set; } = true;
+    [SerializableField] private readonly Dictionary<IVector3, float> _cellCache = new();
+
+    private float GetCell(IVector3 cell)
     {
-        /// <summary>
-        /// Сид для генерации шума
-        /// </summary>
-        [SerializableField, ShowInInspector] private readonly ulong _seed;
-        /// <summary>
-        /// Конструктор шума Перлина с указанным сидом
-        /// </summary>
-        /// <param name="seed">Сид для генерации шума</param>
-        public LinearNoise3D(ulong seed)
-        {
-            _seed = seed;
-        }
-        /// <summary>
-        /// Генерирует значение шума Перлина для заданной 3D точки
-        /// </summary>
-        /// <param name="value">3D точка для генерации шума</param>
-        /// <returns>Значение шума Перлина в заданной точке</returns>
-        public float Generate(FVector3 value)
-        {
-            var cx = (int) value.X;
-            var cy = (int) value.Y;
-            var cz = (int) value.Z;
+        if (!NoCache && _cellCache.TryGetValue(cell, out var point))
+            return point;
 
-            var fx = value.X - cx;
-            var fy = value.Y - cy;
-            var fz = value.Z - cz;
-
-            var p000 = new Random(_seed, (ulong) HashCode.Combine(cx, cy, cz)).NextFloat();
-            var p100 = new Random(_seed, (ulong) HashCode.Combine(cx + 1, cy, cz)).NextFloat();
-            var p010 = new Random(_seed, (ulong) HashCode.Combine(cx, cy + 1, cz)).NextFloat();
-            var p110 = new Random(_seed, (ulong) HashCode.Combine(cx + 1, cy + 1, cz)).NextFloat();
-            var p001 = new Random(_seed, (ulong) HashCode.Combine(cx, cy, cz + 1)).NextFloat();
-            var p101 = new Random(_seed, (ulong) HashCode.Combine(cx + 1, cy, cz + 1)).NextFloat();
-            var p011 = new Random(_seed, (ulong) HashCode.Combine(cx, cy + 1, cz + 1)).NextFloat();
-            var p111 = new Random(_seed, (ulong) HashCode.Combine(cx + 1, cy + 1, cz + 1)).NextFloat();
-
-            var p00 = p000 + (p001 - p000) * Curve(fz);
-            var p10 = p100 + (p101 - p100) * Curve(fz);
-            var p01 = p010 + (p011 - p010) * Curve(fz);
-            var p11 = p110 + (p111 - p110) * Curve(fz);
-        
-            var p0 = p00 + (p01 - p00) * Curve(fy);
-            var p1 = p10 + (p11 - p10) * Curve(fy);
-        
-            return p0 + (p1 - p0) * Curve(fx);
-        }
-        /// <summary>
-        /// Кривая сглаживания для интерполяции
-        /// </summary>
-        /// <param name="t">Параметр интерполяции</param>
-        /// <returns>Значение кривой сглаживания в точке t</returns>
-        private static float Curve(float t) => t * t * (3 - 2 * t);
+        var vec = new Random(Seed, cell.GetHash()).NextFloat();
+        if (!NoCache) _cellCache[cell] = vec;
+        return vec;
     }
+
+    public float Generate(FVector3 value)
+    {
+        var cellX = (int)MathF.Floor(value.X);
+        var cellY = (int)MathF.Floor(value.Y);
+        var cellZ = (int)MathF.Floor(value.Z);
+        var cellX1 = cellX + 1;
+        var cellY1 = cellY + 1;
+        var cellZ1 = cellZ + 1;
+        var fracX = value.X - cellX;
+        var fracY = value.Y - cellY;
+        var fracZ = value.Z - cellZ;
+        var p000 = GetCell(new IVector3(cellX, cellY, cellZ));
+        var p100 = GetCell(new IVector3(cellX1, cellY, cellZ));
+        var p010 = GetCell(new IVector3(cellX, cellY1, cellZ));
+        var p110 = GetCell(new IVector3(cellX1, cellY1, cellZ));
+        var p001 = GetCell(new IVector3(cellX, cellY, cellZ1));
+        var p101 = GetCell(new IVector3(cellX1, cellY, cellZ1));
+        var p011 = GetCell(new IVector3(cellX, cellY1, cellZ1));
+        var p111 = GetCell(new IVector3(cellX1, cellY1, cellZ1));
+        var p00 = p000 + (p001 - p000) * Curve(fracZ);
+        var p10 = p100 + (p101 - p100) * Curve(fracZ);
+        var p01 = p010 + (p011 - p010) * Curve(fracZ);
+        var p11 = p110 + (p111 - p110) * Curve(fracZ);
+        var p0 = p00 + (p01 - p00) * Curve(fracY);
+        var p1 = p10 + (p11 - p10) * Curve(fracY);
+        return p0 + (p1 - p0) * Curve(fracX);
+        
+    }
+    /// <summary>
+    /// Кривая сглаживания для интерполяции
+    /// </summary>
+    /// <param name="t">Параметр интерполяции</param>
+    /// <returns>Значение кривой сглаживания в точке t</returns>
+    private static float Curve(float t) => t * t * (3 - 2 * t);
 }

@@ -134,6 +134,16 @@ public struct LBox3
             LVector3.Zero
         ).Length;
     /// <summary>
+    /// Calculates the squared distance from a point to the box.
+    /// </summary>
+    public static double DistanceSquared(
+        LBox3 box,
+        LVector3 point) =>
+        LVector3.ComponentMax(
+            LVector3.Abs(point - box.Center) - box.HalfSize,
+            LVector3.Zero
+        ).LengthSquared;
+    /// <summary>
     /// Calculates the distance between two boxes.
     /// </summary>
     public static double Distance(LBox3 a, LBox3 b)
@@ -149,6 +159,23 @@ public struct LBox3
                 b.Min - a.Max);
 
         return System.Math.Sqrt(u.LengthSquared + v.LengthSquared);
+    }
+    /// <summary>
+    /// Calculates the squared distance between two boxes.
+    /// </summary>
+    public static double DistanceSquared(LBox3 a, LBox3 b)
+    {
+        var u =
+            LVector3.ComponentMax(
+                LVector3.Zero,
+                a.Min - b.Max);
+
+        var v =
+            LVector3.ComponentMax(
+                LVector3.Zero,
+                b.Min - a.Max);
+
+        return u.LengthSquared + v.LengthSquared;
     }
     /// <summary>
     /// Checks if a point is inside the box (inclusive).

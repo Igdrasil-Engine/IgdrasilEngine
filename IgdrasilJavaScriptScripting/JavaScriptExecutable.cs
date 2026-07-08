@@ -2,7 +2,7 @@
 using Microsoft.ClearScript;
 using Microsoft.ClearScript.V8;
 
-namespace IgdrasilEngine.Engine.Scripting.JS;
+namespace IgdrasilEngine.Engine.Scripting.JavaScript;
 
 /// <summary>
 /// Представляет исполняемый JavaScript скрипт.
