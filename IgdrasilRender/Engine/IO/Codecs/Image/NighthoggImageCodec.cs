@@ -4,7 +4,7 @@ using IgdrasilEngine.Engine.Utils.Compression;
 using IgdrasilLogging.Engine.Logging;
 using static System.Text.Encoding;
 
-namespace IgdrasilEngine.Engine.IO.Codecs;
+namespace IgdrasilEngine.Engine.IO.Codecs.Image;
 
 /// <summary>
 /// Кодек для кодирования и декодирования изображений в формате Nighthogg Image (NHI)
@@ -84,7 +84,7 @@ public static class NighthoggImageCodec
         
         long buff = 0;
         var pos = 0;
-        var block = new (float, float, float, float)[4, 4];
+        var block = new (float, float, float, float)[2, 2];
         var avg = new float[3, 4];
         for (var by = 0; by < image.Height; by += 2)
         for (var bx = 0; bx < image.Width; bx += 2)
@@ -162,7 +162,7 @@ public static class NighthoggImageCodec
     /// <param name="compressionMethod">Метод сжатия</param>
     /// <returns>Декодированное изображение</returns>
     /// <exception cref="FormatException">Ошибка формата данных</exception>
-    public static RawImage Decode(byte[] imageData, CompressionMethod compressionMethod =CompressionMethod.Deflate)
+    public static RawImage Decode(byte[] imageData, CompressionMethod compressionMethod = CompressionMethod.Deflate)
     {
         using var stream = new MemoryStream(CompressionHelper.Decompress(imageData, compressionMethod));
         using var reader = new BinaryReader(stream);

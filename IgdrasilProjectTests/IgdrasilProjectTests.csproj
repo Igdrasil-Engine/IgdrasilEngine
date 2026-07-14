@@ -79,4 +79,8 @@
       <ProjectReference Include="..\IgdrasilVulkan\IgdrasilVulkan.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="TestData\Mlc\" />
+    </ItemGroup>
+
 </Project>

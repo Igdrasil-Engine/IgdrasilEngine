@@ -17,6 +17,8 @@ public class DelayedTask : ITask
     /// Функция, определяющая истечение срока годности задачи
     /// </summary>
     private readonly Func<bool> _expires;
+    
+    public DateTime Time => _time;
 
     /// <summary>
     /// Создает отложенную задачу

@@ -36,8 +36,12 @@ namespace IgdrasilEngine.Engine.IO.AssetBundle.References
         /// <param name="type">Тип, в который нужно преобразовать значение</param>
         /// <param name="deserialize">Функция для десериализации объекта по его GUID (не используется в данном классе)</param>
         /// <returns>Значение, преобразованное в указанный тип</returns>
-        public object Get(Type type, Func<Guid, object> deserialize) =>
-            Convert.ChangeType(Value, type);
+        public object Get(Type type, Func<Guid, object> deserialize)
+        {
+            if (typeof(DateTime) == type) return new DateTime(Value);
+            if (typeof(TimeSpan) == type) return new TimeSpan(Value);
+            return Convert.ChangeType(Value, type);
+        }
 
         /// <summary>
         /// Сравнивает текущий объект с другим объектом того же типа.

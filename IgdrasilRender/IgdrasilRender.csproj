@@ -32,7 +32,14 @@
     
     <ItemGroup>
       <None Remove="Engine\IO\Codecs\CL\matrix.cl" />
-      <EmbeddedResource Include="Engine\IO\Codecs\CL\lora.cl" />
+    </ItemGroup>
+    
+    <ItemGroup>
+      <None Remove="Engine\IO\Codecs\Image\mlc_table.bin" />
+    </ItemGroup>
+    
+    <ItemGroup>
+      <EmbeddedResource Include="Engine\IO\Codecs\Image\mlc_table.bin" />
     </ItemGroup>
 
 </Project>

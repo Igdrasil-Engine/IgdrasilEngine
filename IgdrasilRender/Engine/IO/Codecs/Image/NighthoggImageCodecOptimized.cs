@@ -5,7 +5,7 @@ using IgdrasilEngine.Engine.Utils.Compression;
 using IgdrasilLogging.Engine.Logging;
 using static System.Text.Encoding;
 
-namespace IgdrasilEngine.Engine.IO.Codecs;
+namespace IgdrasilEngine.Engine.IO.Codecs.Image;
 
 /// <summary>
 /// Оптимизированный кодек для кодирования и декодирования изображений в формате Nighthogg Image (NHI)

@@ -205,6 +205,8 @@ namespace IgdrasilEngine.Engine.IO.AssetBundle
                 Type type => new StringReference(Convert.ToBase64String(UTF8.GetBytes(
                     type.AssemblyQualifiedName ?? type.FullName ?? type.Name))),
                 Guid guid => new LinkReference(guid),
+                DateTime dateTime => new SignedNumberReference(dateTime.Ticks),
+                TimeSpan timeSpan => new SignedNumberReference(timeSpan.Ticks),
                 byte[] value => new StringReference(Convert.ToBase64String(
                     CompressionHelper.DeflateCompress(value, CompressionLevel.Optimal))),
                 IConvertible value => new StringReference(value.ToString(CultureInfo.InvariantCulture)),

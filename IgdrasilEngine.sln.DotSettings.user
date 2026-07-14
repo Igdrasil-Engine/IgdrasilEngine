@@ -338,6 +338,12 @@
     &lt;TestId&gt;NUnit3x::11361485-BAC9-482A-8C40-339DB5FD0ED5::net8.0::IgdrasilProjectTests.Tests.Unit.ScriptEngineTests&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=96fa85bb_002D4dab_002D47f9_002D9830_002D727ca2c24025/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="MoonlightCodecBuildTable" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::11361485-BAC9-482A-8C40-339DB5FD0ED5::net8.0::IgdrasilProjectTests.Tests.Unit.ImageCodecTests.NighthoggCodecTest&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::11361485-BAC9-482A-8C40-339DB5FD0ED5::net8.0::IgdrasilProjectTests.Tests.Unit.ImageCodecTests.MoonlightCodecTest&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=a5f161c3_002D6e1f_002D48b9_002Db41f_002Dc03e7eb4f20e/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="RenderPipelineBuildsUiCommandsForPanelImageAndText" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;Project Location="D:\Projects\CSharpProjects\IgdrasilEngine\IgdrasilProjectTests" Presentation="&amp;lt;Tests&amp;gt;\&amp;lt;IgdrasilProjectTests&amp;gt;" /&gt;&#xD;
 &lt;/SessionState&gt;</s:String>

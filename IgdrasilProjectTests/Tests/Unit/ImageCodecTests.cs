@@ -1,6 +1,8 @@
-﻿using IgdrasilEngine.Engine;
+﻿using System.Text;
+using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.Codecs;
+using IgdrasilEngine.Engine.IO.Codecs.Image;
 using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilProjectTests.Tests.Unit;
@@ -26,6 +28,7 @@ public class ImageCodecTests
     [SetUp]
     public void SetUp()
     {
+        Igdrasil.LogLevel = LoggingLevel.All;
         Directory.CreateDirectory($@"{path}\TestData\Img");
         for (var i = 0; i < Imgs.Length; i++)
         {
@@ -56,6 +59,36 @@ public class ImageCodecTests
             Logger.Info($"Compression Rate: {(float)image.Data.Length / bytes.Length}");
             var decoded = NighthoggImageCodec.Decode(bytes);
             stream = File.OpenWrite(@$"{path}\TestData\Nic\{i}.png");
+            decoded.SavePng(stream);
+            stream.Close();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(decoded.Width, Is.EqualTo(image.Width));
+                Assert.That(decoded.Height, Is.EqualTo(image.Height));
+                Assert.That(decoded.Data, Has.Length.EqualTo(image.Data.Length));
+            }
+        }
+    }
+
+    [Test]
+    public void MoonlightCodecTest()
+    {
+        Directory.CreateDirectory($@"{path}\TestData\Mlc");
+        for (var i = 0; i < Imgs.Length; i++)
+        {
+            var stream = File.OpenRead(Imgs[i]);
+            var image = new RawImage(stream);
+            stream.Close();
+            Igdrasil.GetLogger("Test");
+            Logger.Info($"Image Size: {image.Data.Length}");
+            MoonlightImageCodec.Logger = Logger;
+            var bytes = MoonlightImageCodec.Encode(
+                image
+            );
+            Logger.Info($"Encoded Size: {bytes.Length}");
+            Logger.Info($"Compression Rate: {(float)image.Data.Length / bytes.Length}");
+            var decoded = MoonlightImageCodec.Decode(bytes);
+            stream = File.OpenWrite(@$"{path}\TestData\Mlc\{i}.png");
             decoded.SavePng(stream);
             stream.Close();
             using (Assert.EnterMultipleScope())

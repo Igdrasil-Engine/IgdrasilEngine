@@ -1,6 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.IO.Codecs;
+using IgdrasilEngine.Engine.IO.Codecs.Image;
 using IgdrasilEngine.Engine.Utils.Compression;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
