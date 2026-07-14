@@ -1,6 +1,8 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
+using IgdrasilEngine.Engine.IO.Codecs.Image;
 using IgdrasilEngine.Engine.Math;
 using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Utils.Compression;
 using Silk.NET.OpenGL;
 using StbImageSharp;
 using StbImageWriteSharp;
@@ -17,23 +19,34 @@ public struct RawImage
     /// <summary>
     /// Ширина изображения в пикселях
     /// </summary>
-    [SerializableField] public uint Width { get; private set; }
+    [SerializableField]
+    public uint Width { get; private set; }
+
     /// <summary>
     /// Высота изображения в пикселях
     /// </summary>
-    [SerializableField] public uint Height { get; private set;  }
+    [SerializableField]
+    public uint Height { get; private set; }
+
     /// <summary>
     /// Данные изображения в формате RGBA
     /// </summary>
-    [SerializableField] public byte[] Data { get; private set;  }
+    [SerializableField]
+    public byte[] Data { get; private set; }
+
     /// <summary>
     /// Параметры текстуры
     /// </summary>
-    [SerializableField] public List<Parameter> Parameters { get; private set; }
+    [SerializableField]
+    public List<Parameter> Parameters { get; private set; }
+
     /// <summary>
     /// Создает пустое изображение
     /// </summary>
-    public RawImage() { }
+    public RawImage()
+    {
+    }
+
     /// <summary>
     /// Создает изображение с заданными параметрами
     /// </summary>
@@ -47,6 +60,7 @@ public struct RawImage
         Height = height;
         Data = data;
     }
+
     /// <summary>
     /// Создает пустое изображение с заданными размерами
     /// </summary>
@@ -59,6 +73,7 @@ public struct RawImage
         Height = height;
         Data = new byte[width * height * 4];
     }
+
     /// <summary>
     /// Создает изображение, загруженное из потока
     /// </summary>
@@ -66,8 +81,8 @@ public struct RawImage
     /// <exception cref="IOException">Если не удалось загрузить изображение</exception>
     public RawImage(Stream stream)
     {
-        var image = ImageResult.FromStream(stream, StbImageSharp.ColorComponents.RedGreenBlueAlpha)
-            ?? throw new IOException("Failed to load image!");
+        
+        var image = ImageResult.FromStream(stream, StbImageSharp.ColorComponents.RedGreenBlueAlpha);
         Parameters = [];
         Width = (uint)image.Width;
         Height = (uint)image.Height;
@@ -100,7 +115,7 @@ public struct RawImage
         var pos = (x + y * (int)Width) * 4;
         return new FVector4(Data[pos + 0] / 255f, Data[pos + 1] / 255f, Data[pos + 2] / 255f, Data[pos + 3] / 255f);
     }
-    
+
     /// <summary>
     /// Сохраняет изображение в поток в формате BMP
     /// </summary>
@@ -108,8 +123,9 @@ public struct RawImage
     public readonly void SaveBmp(Stream stream)
     {
         var writer = new ImageWriter();
-        writer.WriteBmp(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream);
+        writer.WriteBmp(Data, (int)Width, (int)Height, ColorComponents.RedGreenBlueAlpha, stream);
     }
+
     /// <summary>
     /// Сохраняет изображение в поток в формате PNG
     /// </summary>
@@ -117,8 +133,9 @@ public struct RawImage
     public readonly void SavePng(Stream stream)
     {
         var writer = new ImageWriter();
-        writer.WritePng(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream);
+        writer.WritePng(Data, (int)Width, (int)Height, ColorComponents.RedGreenBlueAlpha, stream);
     }
+
     /// <summary>
     /// Сохраняет изображение в поток в формате JPG с заданным качеством
     /// </summary>
@@ -127,8 +144,9 @@ public struct RawImage
     public readonly void SaveJpg(Stream stream, int quality)
     {
         var writer = new ImageWriter();
-        writer.WriteJpg(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream, quality);
+        writer.WriteJpg(Data, (int)Width, (int)Height, ColorComponents.RedGreenBlueAlpha, stream, quality);
     }
+
     /// <summary>
     /// Сохраняет изображение в поток в формате HDR
     /// </summary>
@@ -136,8 +154,9 @@ public struct RawImage
     public readonly void SaveHdr(Stream stream)
     {
         var writer = new ImageWriter();
-        writer.WriteHdr(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream);
+        writer.WriteHdr(Data, (int)Width, (int)Height, ColorComponents.RedGreenBlueAlpha, stream);
     }
+
     /// <summary>
     /// Сохраняет изображение в поток в формате TGA
     /// </summary>
@@ -145,13 +164,62 @@ public struct RawImage
     public readonly void SaveTga(Stream stream)
     {
         var writer = new ImageWriter();
-        writer.WriteTga(Data, (int) Width, (int) Height, ColorComponents.RedGreenBlueAlpha, stream);
+        writer.WriteTga(Data, (int)Width, (int)Height, ColorComponents.RedGreenBlueAlpha, stream);
     }
+
+    /// <summary>
+    /// Сохраняет изображение в формате Nic (Nighthogg Image Codec).
+    /// </summary>
+    /// <param name="stream">Поток, в который будет сохранено изображение.</param>
+    /// <param name="colorBits">Количество битов для хранения цвета. Значение по умолчанию: 6.</param>
+    /// <param name="luminanceBits">Количество битов для хранения яркости. Значение по умолчанию: 8.</param>
+    /// <param name="alphaBits">Количество битов для хранения альфа-канала. Значение по умолчанию: 4.</param>
+    /// <param name="alphaMultiplierBits">Количество битов для хранения множителя альфа-канала. Значение по умолчанию: 2.</param>
+    /// <param name="compressionMethod">Метод сжатия данных. Значение по умолчанию: CompressionMethod.Deflate.</param>
+    /// <param name="useParallel">Указывает, использовать ли многопоточность при сохранении изображения. Значение по умолчанию: true</param>
+    public readonly void SaveNic(Stream stream,
+        byte colorBits = 6, byte luminanceBits = 8,
+        byte alphaBits = 4, byte alphaMultiplierBits = 2,
+        CompressionMethod compressionMethod = CompressionMethod.Deflate,
+        bool useParallel = true) => stream.Write(NighthoggImageCodecOptimized.Encode(
+        this,
+        colorBits,
+        luminanceBits,
+        alphaBits,
+        alphaMultiplierBits,
+        compressionMethod,
+        useParallel
+    ));
+
+    /// <summary>
+    /// Сохраняет изображение в формате MLC (Moonlight Compressed Image).
+    /// </summary>
+    /// <param name="stream">Поток, в который будет записан результат.</param>
+    /// <param name="colorBits">Количество бит на цветовой канал.</param>
+    /// <param name="luminanceBits">Количество бит на канал яркости.</param>
+    /// <param name="alphaBits">Количество бит на альфа-канал.</param>
+    /// <param name="compressionMethod">Метод сжатия данных.</param>
+    /// <param name="iterations">Количество итераций для алгоритма сжатия.</param>
+    /// <param name="learningRate">Скорость обучения для алгоритма сжатия.</param>
+    public readonly void SaveMlc(Stream stream,
+        byte colorBits = 6, byte luminanceBits = 8, byte alphaBits = 2,
+        CompressionMethod compressionMethod = CompressionMethod.Deflate,
+        int iterations = 16, float learningRate = 0.025f) =>
+        stream.Write(MoonlightImageCodec.Encode(
+            this,
+            colorBits,
+            luminanceBits,
+            alphaBits,
+            compressionMethod,
+            iterations,
+            learningRate
+        ));
+
     /// <summary>
     /// Количество цветовых каналов
     /// </summary>
     public readonly int ColorBits => (int)(Data.Length / (Width * Height));
-    
+
     /// <summary>
     /// Параметр текстуры
     /// </summary>
@@ -161,11 +229,15 @@ public struct RawImage
         /// <summary>
         /// Имя параметра текстуры
         /// </summary>
-        [SerializableField] public TextureParameterName Name { get; private set; }
+        [SerializableField]
+        public TextureParameterName Name { get; private set; }
+
         /// <summary>
         /// Значение параметра текстуры
         /// </summary>
-        [SerializableField] public int Value { get; private set; }
+        [SerializableField]
+        public int Value { get; private set; }
+
         /// <summary>
         /// Создает параметр текстуры с заданным именем и значением
         /// </summary>

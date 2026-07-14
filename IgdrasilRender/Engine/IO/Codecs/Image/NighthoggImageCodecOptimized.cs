@@ -12,6 +12,10 @@ namespace IgdrasilEngine.Engine.IO.Codecs.Image;
 /// </summary>
 public static class NighthoggImageCodecOptimized
 {
+    private readonly record struct EncodedBlockData(
+        byte[] Bytes,
+        int BitCount);
+
     /// <summary>
     /// Имя формата изображения Nighthogg Image (NHI)
     /// </summary>
@@ -119,7 +123,7 @@ public static class NighthoggImageCodecOptimized
         int totalBlocks = blocksX * blocksY;
 
         // Предварительно кодируем все блоки
-        var blockData = new List<byte>[totalBlocks];
+        var blockData = new EncodedBlockData[totalBlocks];
         
         if (useParallel && totalBlocks > 100)
         {
@@ -147,17 +151,11 @@ public static class NighthoggImageCodecOptimized
         int pos = 0;
         foreach (var data in blockData)
         {
-            foreach (byte b in data)
-            {
-                buff |= (long)b << pos;
-                pos += 8;
-                while (pos >= 8)
-                {
-                    writer.Write((byte)(buff & 0xFF));
-                    buff >>>= 8;
-                    pos -= 8;
-                }
-            }
+            WriteBlockData(
+                writer,
+                data,
+                ref buff,
+                ref pos);
         }
         
         if (buff != 0) 
@@ -169,7 +167,7 @@ public static class NighthoggImageCodecOptimized
     /// <summary>
     /// Кодирует один блок 2×2
     /// </summary>
-    private static List<byte> EncodeBlock(RawImage image, int bx, int by,
+    private static EncodedBlockData EncodeBlock(RawImage image, int bx, int by,
         int lMul, int cMul, int aMul, float amFactor,
         int luminanceBits, int colorBits, int alphaBits, int alphaMultiplierBits)
     {
@@ -273,7 +271,47 @@ public static class NighthoggImageCodecOptimized
         if (pos > 0)
             output.Add((byte)(buff & 0xFF));
 
-        return output;
+        int bitCount =
+            4 * luminanceBits +
+            PatternBits +
+            colorCount * (2 * colorBits + alphaBits) +
+            4 * alphaMultiplierBits;
+
+        return new EncodedBlockData(
+            output.ToArray(),
+            bitCount);
+    }
+
+    private static void WriteBlockData(
+        BinaryWriter writer,
+        EncodedBlockData blockData,
+        ref long buff,
+        ref int pos)
+    {
+        int bitsRemaining = blockData.BitCount;
+
+        for (int byteIndex = 0;
+             byteIndex < blockData.Bytes.Length && bitsRemaining > 0;
+             byteIndex++)
+        {
+            int bitsToWrite =
+                int.Min(8, bitsRemaining);
+
+            long value =
+                blockData.Bytes[byteIndex] &
+                ((1L << bitsToWrite) - 1);
+
+            buff |= value << pos;
+            pos += bitsToWrite;
+            bitsRemaining -= bitsToWrite;
+
+            while (pos >= 8)
+            {
+                writer.Write((byte)(buff & 0xFF));
+                buff >>>= 8;
+                pos -= 8;
+            }
+        }
     }
 
     /// <summary>
@@ -321,6 +359,11 @@ public static class NighthoggImageCodecOptimized
             
             // Читаем индекс паттерна
             int patternIndex = (int)ReadDataOfSize(reader, PatternBits, ref buff, ref pos);
+            if ((uint)patternIndex >= (uint)CachedPatterns.Length)
+            {
+                throw new FormatException(
+                    $"Invalid pattern index: {patternIndex}.");
+            }
             var (pattern, colorCount) = CachedPatterns[patternIndex];
             
             // Читаем цвета

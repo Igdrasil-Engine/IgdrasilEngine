@@ -45,8 +45,8 @@ public static class NighthoggImageCodec
     /// <summary>
     /// Количество битов для хранения индекса шаблона
     /// </summary>
-    private static readonly int PatternBits = (int) MathF.Ceiling(
-        MathF.Log2(Patterns.Length));
+    private static readonly int PatternBits = (int)MathF.Ceiling(
+        MathF.Log2(Patterns.GetLength(0)));
     /// <summary>
     /// Количество шаблонов кодирования
     /// </summary>
@@ -194,6 +194,12 @@ public static class NighthoggImageCodec
                 lightness[x, y] = (float) ReadDataOfSize(reader, luminanceBits, ref buff, ref pos) / lMul;
             
             var patternIndex = (int)ReadDataOfSize(reader, PatternBits, ref buff, ref pos);
+            if ((uint)patternIndex >= (uint)Patterns.GetLength(0))
+            {
+                throw new FormatException(
+                    $"Invalid pattern index: {patternIndex}.");
+            }
+
             var (pattern, count) = Pattern(patternIndex);
             
             for (var i = 0; i < count; i++)
@@ -206,8 +212,10 @@ public static class NighthoggImageCodec
             for (var y = 0; y < 2; y++)
             for (var x = 0; x < 2; x++)
             {
-                if (bx + x >= width || by + y >= height) continue;
                 var am = ReadDataOfSize(reader, alphaMultiplierBits, ref buff, ref pos) / amFactor;
+
+                if (bx + x >= width || by + y >= height) continue;
+
                 var mul = 2f * am / 3;
 
                 var l = lightness[x, y];
@@ -313,7 +321,9 @@ public static class NighthoggImageCodec
 
         var min = float.MaxValue;
         var iMin = -1;
-        for (var i = 0; i < Patterns.Length; i++)
+        var patternCount = Patterns.GetLength(0);
+
+        for (var i = 0; i < patternCount; i++)
         {
             for (var j = 0; j < 3; j++)
             for (var k = 0; k < 5; k++)

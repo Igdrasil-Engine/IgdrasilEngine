@@ -272,7 +272,18 @@ var patterns = MoonlightImageCodec.BuildPatternTable(
     {
         var stream = File.OpenRead(s);
         return new RawImage(stream);
-    }).ToArray(), 4096);
+    }).ToArray(),
+    patternCount: 16384,
+    epochs: 48,
+    maxBlocks: 140_000,
+    learningRate: 0.008f,
+    ridge: 7.5e-5f,
+    spatialRegularization: 0.0002f,
+    beta1: 0.9f,
+    beta2: 0.999f,
+    adamEpsilon: 1e-8f,
+    weightDecay: 7.5e-6f,
+    gradientClip: 0.75f);
 using var stream = new MemoryStream();
 using var writer = new BinaryWriter(stream);
 var count = patterns.GetLength(0);

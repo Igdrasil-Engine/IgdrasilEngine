@@ -117,12 +117,8 @@ public class AssetPacker
             case "container":
             {
                 var data = File.ReadAllBytes(path);
-                AssetBundle? container;
-                container = GetAssetBundleSerializer(properties).Deserialize(data);
-                if (container == null)
-                    throw new NullReferenceException("File not deserialized!");
-                
-                return container;
+                var container = GetAssetBundleSerializer(properties).Deserialize(data);
+                return container ?? throw new NullReferenceException("File not deserialized!");
             }
             case "audio":
             {
@@ -161,11 +157,11 @@ public class AssetPacker
             {
                 using var stream = File.OpenRead(path);
                 var image = new RawImage(stream);
-                var codec = Enum.Parse<ImageAsset.Codec>((properties["Codec"] as YamlScalarNode)?.Value ?? ImageAsset.Codec.NIC.ToString());
+                var codec = Enum.Parse<ImageAsset.Codec>((properties["Codec"] as YamlScalarNode)?.Value ?? nameof(ImageAsset.Codec.NIC));
 
-                return new ImageAsset(image, codec, codec =>
+                return new ImageAsset(image, codec, c =>
                 {
-                    var key = codec.ToString();
+                    var key = c.ToString();
                     if (properties.Children.ContainsKey(key) && properties[key] is YamlSequenceNode node)
                     {
                         return node.SelectMany(yamlNode =>

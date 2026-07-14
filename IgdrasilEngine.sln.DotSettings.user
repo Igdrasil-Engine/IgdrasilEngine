@@ -332,6 +332,11 @@
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\silk.net.opencl\2.21.0\lib\net5.0\Silk.NET.OpenCL.dll" /&gt;&#xD;
   &lt;Assembly Path="C:\Users\sasha\.nuget\packages\moonsharp.debugger\2.0.0\lib\net40-client\MoonSharp.RemoteDebugger.dll" /&gt;&#xD;
 &lt;/AssemblyExplorer&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3f90f2bb_002De4dc_002D40c1_002D8cf1_002D75bc142dcbc4/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="OptimizedNighthoggCodecTest" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::11361485-BAC9-482A-8C40-339DB5FD0ED5::net8.0::IgdrasilProjectTests.Tests.Unit.ImageCodecTests.OptimizedNighthoggCodecTest&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=76070163_002D8137_002D45e7_002Daeb2_002D4ca8669cbceb/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="JavaTranslatorSmokeTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
     &lt;TestId&gt;NUnit3x::D5C41AC4-AA4F-415F-A704-8FAE104EF215::net8.0::DotJavaTests.JavaTranslatorSmokeTests&lt;/TestId&gt;&#xD;
@@ -340,8 +345,7 @@
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=96fa85bb_002D4dab_002D47f9_002D9830_002D727ca2c24025/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="MoonlightCodecBuildTable" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::11361485-BAC9-482A-8C40-339DB5FD0ED5::net8.0::IgdrasilProjectTests.Tests.Unit.ImageCodecTests.NighthoggCodecTest&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;NUnit3x::11361485-BAC9-482A-8C40-339DB5FD0ED5::net8.0::IgdrasilProjectTests.Tests.Unit.ImageCodecTests.MoonlightCodecTest&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::11361485-BAC9-482A-8C40-339DB5FD0ED5::net8.0::IgdrasilProjectTests.Tests.Unit.ImageCodecTests&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=a5f161c3_002D6e1f_002D48b9_002Db41f_002Dc03e7eb4f20e/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="RenderPipelineBuildsUiCommandsForPanelImageAndText" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;

@@ -20,10 +20,19 @@ public struct ImageAsset
         switch (codec)
         {
             case Codec.NIC:
-                Data = NighthoggImageCodec.Encode(image, 
-                    (byte)Parameters[0], (byte)Parameters[1], 
-                    (byte)Parameters[2], (byte)Parameters[3]);
+            {
+                using var stream = new MemoryStream();
+                image.SaveNic(stream);
+                Data = stream.ToArray();
                 break;
+            }
+            case Codec.MLC:
+            {
+                using var stream = new MemoryStream();
+                image.SaveMlc(stream);
+                Data = stream.ToArray();
+                break;
+            }
             case Codec.RAW:
             {
                 using var steam = new MemoryStream();
@@ -69,13 +78,6 @@ public struct ImageAsset
                 Data = stream.ToArray();
                 break;
             }
-            // case Codec.LRC:
-            //     Data = LoraCrunchImageCodec.Encode([image], 
-            //         Random.Shared, (uint)Parameters[0],
-            //         (uint)Parameters[2],
-            //         (float)Parameters[3] / 10_000,
-            //         (byte) Parameters[4]);
-            //     break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(codec), codec, null);
         }
@@ -87,6 +89,8 @@ public struct ImageAsset
         {
             case Codec.NIC:
                 return NighthoggImageCodec.Decode(Data);
+            case Codec.MLC:
+                return MoonlightImageCodec.Decode(Data);
             case Codec.RAW:
             { 
                 using var stream = new MemoryStream(Data);
@@ -104,13 +108,12 @@ public struct ImageAsset
                 using var stream = new MemoryStream(Data);
                 return new RawImage(stream);
             }
-            // case Codec.LRC:
-            //     return LoraCrunchImageCodec.Decode(Data, 0);
             default:
                 throw new ArgumentOutOfRangeException(nameof(ImageCodec), ImageCodec, null);
         }
     }
 
+    // ReSharper disable InconsistentNaming
     public enum Codec
     {
         NIC = 0,
@@ -120,6 +123,7 @@ public struct ImageAsset
         BMP = 4,
         HDR = 5,
         TGA = 6,
-        LRC = 7,
+        MLC = 7,
     }
+    // ReSharper restore InconsistentNaming
 }

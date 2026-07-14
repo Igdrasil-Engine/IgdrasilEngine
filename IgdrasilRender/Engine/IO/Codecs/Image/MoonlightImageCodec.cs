@@ -39,6 +39,14 @@ public static class MoonlightImageCodec
     private static readonly float[,,,] DefaultPatterns;
 
     private static float[,,,] Patterns;
+    private static float[,,] PatternPixelWeights = new float[0, 0, 0];
+    private static float[,,] PatternLeastSquaresInverse = new float[0, 0, 0];
+    private static float[,] PatternGraphFeatures = new float[0, 0];
+    private static int[][] PatternTransitions = [];
+    private static int[] AnchorPatternIndices = [];
+    private static float[,] PatternSearchFeatures = new float[0, 0];
+    private static PatternSearchNode[] PatternSearchNodes = [];
+    private static int PatternSearchRootNode = -1;
 
     private static int PatternCount => Patterns.GetLength(0);
 
@@ -47,10 +55,41 @@ public static class MoonlightImageCodec
             ? 0
             : (int)MathF.Ceiling(MathF.Log2(PatternCount));
 
+    private const int PatternGraphFeatureCount = 18;
+    private const int PatternGraphOrderWindow = 4;
+    private const int PatternGraphNeighborCount = 24;
+    private const int PatternGraphAnchorCount = 8;
+    private const int PatternGraphMaxHops = 6;
+    private const float PatternTrainingSaliencyBias = 0.35f;
+    private const float PatternTrainingDuplicateFraction = 0.08f;
+    private const float PatternLeastSquaresRidge = 1e-5f;
+    private const int PatternSearchFeatureCount = 6;
+    private const int PatternSearchLeafSize = 12;
+    private const int PatternSearchSiblingLeafSize = 12;
+
+    private enum PatternSearchMode
+    {
+        FullScan,
+        Graph,
+        TreeAndGraph
+    }
+
+    private const PatternSearchMode ActivePatternSearchMode =
+        PatternSearchMode.Graph;
+
     public static ILogger? Logger = Igdrasil.Logger;
 
-    public static void SetPatterns(float[,,,] patterns) => Patterns = patterns;
-    public static void ResetPatterns() => Patterns = DefaultPatterns;
+    public static void SetPatterns(float[,,,] patterns)
+    {
+        Patterns = patterns;
+        RebuildPatternSearchCache(patterns);
+    }
+
+    public static void ResetPatterns()
+    {
+        Patterns = DefaultPatterns;
+        RebuildPatternSearchCache(Patterns);
+    }
 
     static MoonlightImageCodec()
     {
@@ -70,12 +109,30 @@ public static class MoonlightImageCodec
         else DefaultPatterns = new float[0, 4, 4, 4];
 
         Patterns = DefaultPatterns;
+        RebuildPatternSearchCache(Patterns);
     }
 
     private readonly record struct PatternFit(
         int PatternIndex,
         float[,] Colors,
         float Error);
+
+    private readonly record struct EncodedBlockFit(
+        int X,
+        int Y,
+        PatternFit Fit);
+
+    private sealed class PatternSearchNode
+    {
+        public int LeftChild { get; init; } = -1;
+        public int RightChild { get; init; } = -1;
+        public float[] Normal { get; init; } =
+            new float[PatternSearchFeatureCount];
+        public float Threshold { get; init; }
+        public int[] Candidates { get; init; } = [];
+
+        public bool IsLeaf => Candidates.Length != 0;
+    }
 
     public static byte[] Encode(
         RawImage image,
@@ -112,60 +169,186 @@ public static class MoonlightImageCodec
         var cMul = (1 << colorBits) - 1;
         var aMul = (1 << alphaBits) - 1;
 
+        var blocksPerRow =
+            ((int)image.Width + BlockSize - 1) / BlockSize;
+        var blocksPerColumn =
+            ((int)image.Height + BlockSize - 1) / BlockSize;
+        var blockCount =
+            blocksPerRow * blocksPerColumn;
+
+        var initialBlockFits =
+            new EncodedBlockFit[blockCount];
+
+        Parallel.For(
+            0,
+            blockCount,
+            blockIndex =>
+            {
+                var blockX = blockIndex % blocksPerRow;
+                var blockY = blockIndex / blocksPerRow;
+                var bx = blockX * BlockSize;
+                var by = blockY * BlockSize;
+
+                var fit = ComputeBlockFit(
+                    image,
+                    bx,
+                    by,
+                    lMul,
+                    cMul,
+                    aMul,
+                    -1,
+                    -1,
+                    -1,
+                    iterations,
+                    learningRate);
+
+                initialBlockFits[blockIndex] =
+                    new EncodedBlockFit(
+                        bx,
+                        by,
+                        fit);
+            });
+
+        var finalBlockFits = initialBlockFits;
+
+        if (ActivePatternSearchMode != PatternSearchMode.FullScan &&
+            PatternTransitions.Length == PatternCount)
+        {
+            var refinedBlockFits =
+                new EncodedBlockFit[blockCount];
+
+            Parallel.For(
+                0,
+                blockCount,
+                blockIndex =>
+                {
+                    var blockX = blockIndex % blocksPerRow;
+                    var blockY = blockIndex / blocksPerRow;
+                    var bx = blockX * BlockSize;
+                    var by = blockY * BlockSize;
+
+                    var leftPatternIndex =
+                        blockX > 0
+                            ? initialBlockFits[
+                                blockIndex - 1]
+                                .Fit
+                                .PatternIndex
+                            : -1;
+
+                    var topPatternIndex =
+                        blockY > 0
+                            ? initialBlockFits[
+                                blockIndex - blocksPerRow]
+                                .Fit
+                                .PatternIndex
+                            : -1;
+
+                    var topLeftPatternIndex =
+                        blockX > 0 &&
+                        blockY > 0
+                            ? initialBlockFits[
+                                blockIndex -
+                                blocksPerRow - 1]
+                                .Fit
+                                .PatternIndex
+                            : -1;
+
+                    var refinedFit = ComputeBlockFit(
+                        image,
+                        bx,
+                        by,
+                        lMul,
+                        cMul,
+                        aMul,
+                        leftPatternIndex,
+                        topPatternIndex,
+                        topLeftPatternIndex,
+                        iterations,
+                        learningRate);
+
+                    var initialFit =
+                        initialBlockFits[blockIndex].Fit;
+
+                    refinedBlockFits[blockIndex] =
+                        new EncodedBlockFit(
+                            bx,
+                            by,
+                            refinedFit.Error <= initialFit.Error
+                                ? refinedFit
+                                : initialFit);
+                });
+
+            finalBlockFits = refinedBlockFits;
+        }
+
         var bitPosition = 0;
         ulong bitBuffer = 0;
         float error = 0;
 
-        for (var by = 0; by < image.Height; by += BlockSize)
-        for (var bx = 0; bx < image.Width; bx += BlockSize)
-            error += EncodeBlock(
-                image,
+        for (var blockIndex = 0;
+             blockIndex < finalBlockFits.Length;
+             blockIndex++)
+        {
+            var blockFit = finalBlockFits[blockIndex];
+            error += blockFit.Fit.Error;
+            WriteBlockFit(
                 writer,
-                bx,
-                by,
+                blockFit.Fit,
                 lMul,
                 cMul,
                 aMul,
                 ref bitPosition,
-                ref bitBuffer,
-                iterations,
-                learningRate);
+                ref bitBuffer);
+        }
 
         FlushBitBuffer(writer, ref bitBuffer, ref bitPosition);
 
         writer.Flush();
 
-        Logger?.Debug("Average error: {0:0.00%}", error * (BlockSize * BlockSize) / (image.Height * image.Width));
+        Logger?.Debug("Average error: {0:0.0000%}", error * (BlockSize * BlockSize) / (image.Height * image.Width));
         return CompressionHelper.Compress(
             stream.ToArray(),
             CompressionLevel.Optimal,
             compressionMethod);
     }
 
-    private static float EncodeBlock(
+    private static PatternFit ComputeBlockFit(
         RawImage image,
-        BinaryWriter writer,
         int bx,
         int by,
         int lMul,
         int cMul,
         int aMul,
-        ref int bitPosition,
-        ref ulong bitBuffer,
+        int leftPatternIndex,
+        int topPatternIndex,
+        int topLeftPatternIndex,
         int iterations = 24,
         float learningRate = 0.08f)
     {
         var block = ReadBlock(image, bx, by);
 
-        var fit = SelectBestPattern(
+        return SelectBestPattern(
             block,
             lMul,
             cMul,
             aMul,
+            leftPatternIndex,
+            topPatternIndex,
+            topLeftPatternIndex,
             iterations,
             learningRate
         );
+    }
 
+    private static void WriteBlockFit(
+        BinaryWriter writer,
+        PatternFit fit,
+        int lMul,
+        int cMul,
+        int aMul,
+        ref int bitPosition,
+        ref ulong bitBuffer)
+    {
         if (PatternBits > 0)
         {
             WriteDataWithShift(
@@ -223,7 +406,6 @@ public static class MoonlightImageCodec
                 ref bitBuffer,
                 ref bitPosition);
         }
-        return fit.Error;
     }
 
     /// <summary>
@@ -279,8 +461,220 @@ public static class MoonlightImageCodec
         int lMul,
         int cMul,
         int aMul,
+        int leftPatternIndex,
+        int topPatternIndex,
+        int topLeftPatternIndex,
         int iterations = 24,
         float learningRate = 0.08f)
+    {
+        if (ActivePatternSearchMode == PatternSearchMode.FullScan ||
+            PatternCount <= 128)
+        {
+            return SelectBestPatternFullScan(
+                block,
+                lMul,
+                cMul,
+                aMul,
+                iterations,
+                learningRate);
+        }
+
+        if (PatternTransitions.Length != PatternCount)
+        {
+            return SelectBestPatternFullScan(
+                block,
+                lMul,
+                cMul,
+                aMul,
+                iterations,
+                learningRate);
+        }
+
+        var graphAnchorCount =
+            GetPatternGraphAnchorCount();
+        var graphSearchCandidateCount =
+            GetPatternGraphSearchCandidateCount();
+        var graphSearchExpansionCount =
+            GetPatternGraphSearchExpansionCount();
+        var graphFullEvaluationCount =
+            GetPatternGraphFullEvaluationCount();
+
+        var candidatePatternIndices = new int[
+            graphAnchorCount +
+            PatternSearchLeafSize +
+            PatternSearchSiblingLeafSize +
+            3];
+        var seedCount = 0;
+
+        if (ActivePatternSearchMode ==
+            PatternSearchMode.TreeAndGraph)
+        {
+            AddTreeCandidates(
+                block,
+                ref candidatePatternIndices,
+                ref seedCount);
+        }
+
+        for (var i = 0; i < AnchorPatternIndices.Length; i++)
+        {
+            AddPatternSeed(
+                ref candidatePatternIndices,
+                ref seedCount,
+                AnchorPatternIndices[i]);
+        }
+
+        AddPatternSeed(
+            ref candidatePatternIndices,
+            ref seedCount,
+            leftPatternIndex);
+        AddPatternSeed(
+            ref candidatePatternIndices,
+            ref seedCount,
+            topPatternIndex);
+        AddPatternSeed(
+            ref candidatePatternIndices,
+            ref seedCount,
+            topLeftPatternIndex);
+
+        var evaluatedFits =
+            new Dictionary<int, PatternFit>(seedCount * 8);
+        var shortlistedPatternIndices = new int[
+            int.Max(
+                graphSearchCandidateCount,
+                seedCount *
+                (PatternGraphMaxHops + 1))];
+        var shortlistedPatternCount = 0;
+        var expandedPatternIndices = new int[
+            graphSearchExpansionCount];
+        var expandedPatternCount = 0;
+
+        var bestFastFit = new PatternFit(
+            PatternIndex: -1,
+            Colors: new float[BasisCount, ChannelCount],
+            Error: float.PositiveInfinity);
+
+        for (var seedIndex = 0;
+             seedIndex < seedCount;
+             seedIndex++)
+        {
+            var seedPatternIndex =
+                candidatePatternIndices[seedIndex];
+
+            AddPatternSeed(
+                ref shortlistedPatternIndices,
+                ref shortlistedPatternCount,
+                seedPatternIndex);
+
+            var candidate =
+                GetOrEvaluatePatternFitFast(
+                    block,
+                    seedPatternIndex,
+                    lMul,
+                    cMul,
+                    aMul,
+                    evaluatedFits);
+
+            if (candidate.Error < bestFastFit.Error)
+                bestFastFit = candidate;
+        }
+
+        ExpandBestPatternCandidates(
+            block,
+            lMul,
+            cMul,
+            aMul,
+            evaluatedFits,
+            ref shortlistedPatternIndices,
+            ref shortlistedPatternCount,
+            ref expandedPatternIndices,
+            ref expandedPatternCount,
+            ref bestFastFit,
+            graphSearchExpansionCount,
+            graphSearchCandidateCount);
+
+        if (bestFastFit.PatternIndex >= 0 &&
+            !evaluatedFits.ContainsKey(bestFastFit.PatternIndex))
+        {
+            evaluatedFits.Add(
+                bestFastFit.PatternIndex,
+                bestFastFit);
+        }
+
+        if (bestFastFit.PatternIndex >= 0)
+        {
+            var best = new PatternFit(
+                PatternIndex: -1,
+                Colors: new float[BasisCount, ChannelCount],
+                Error: float.PositiveInfinity);
+
+            for (var evaluationIndex = 0;
+                 evaluationIndex < graphFullEvaluationCount;
+                 evaluationIndex++)
+            {
+                var selectedIndex = -1;
+                var selectedPatternIndex = -1;
+                var selectedError = float.PositiveInfinity;
+
+                for (var candidateIndex = 0;
+                     candidateIndex < shortlistedPatternCount;
+                     candidateIndex++)
+                {
+                    var patternIndex =
+                        shortlistedPatternIndices[candidateIndex];
+
+                    if (patternIndex < 0)
+                        continue;
+
+                    var fastFit =
+                        evaluatedFits[patternIndex];
+
+                    if (fastFit.Error >= selectedError)
+                        continue;
+
+                    selectedError = fastFit.Error;
+                    selectedIndex = candidateIndex;
+                    selectedPatternIndex = patternIndex;
+                }
+
+                if (selectedIndex < 0)
+                    break;
+
+                shortlistedPatternIndices[selectedIndex] = -1;
+
+                var candidate = EvaluatePatternFit(
+                    block,
+                    selectedPatternIndex,
+                    lMul,
+                    cMul,
+                    aMul,
+                    iterations,
+                    learningRate,
+                    best.Error);
+
+                if (candidate.Error < best.Error)
+                    best = candidate;
+            }
+
+            if (best.PatternIndex >= 0)
+                return best;
+        }
+
+        return SelectBestPatternFullScan(
+            block,
+            lMul,
+            cMul,
+            aMul,
+            iterations,
+            learningRate);
+    }
+
+    private static PatternFit SelectBestPatternFullScan(
+        float[,,] block,
+        int lMul,
+        int cMul,
+        int aMul,
+        int iterations,
+        float learningRate)
     {
         var best = new PatternFit(
             PatternIndex: -1,
@@ -291,16 +685,187 @@ public static class MoonlightImageCodec
              patternIndex < PatternCount;
              patternIndex++)
         {
+            var candidate = EvaluatePatternFit(
+                block,
+                patternIndex,
+                lMul,
+                cMul,
+                aMul,
+                iterations,
+                learningRate,
+                best.Error);
+
+            if (candidate.Error >= best.Error)
+                continue;
+
+            best = candidate;
+        }
+
+        if (best.PatternIndex < 0)
+            throw new InvalidOperationException(
+                "Не удалось подобрать шаблон для блока.");
+
+        return best;
+    }
+
+    private static PatternFit GetOrEvaluatePatternFitFast(
+        float[,,] block,
+        int patternIndex,
+        int lMul,
+        int cMul,
+        int aMul,
+        Dictionary<int, PatternFit> evaluatedFits)
+    {
+        if (evaluatedFits.TryGetValue(
+                patternIndex,
+                out var cachedFit))
+        {
+            return cachedFit;
+        }
+
+        var fit = EvaluatePatternFit(
+            block,
+            patternIndex,
+            lMul,
+            cMul,
+            aMul,
+            iterations: 0,
+            learningRate: 0f);
+
+        evaluatedFits.Add(patternIndex, fit);
+        return fit;
+    }
+
+    private static void ExpandBestPatternCandidates(
+        float[,,] block,
+        int lMul,
+        int cMul,
+        int aMul,
+        Dictionary<int, PatternFit> evaluatedFits,
+        ref int[] shortlistedPatternIndices,
+        ref int shortlistedPatternCount,
+        ref int[] expandedPatternIndices,
+        ref int expandedPatternCount,
+        ref PatternFit best,
+        int expansionCount,
+        int candidateCount)
+    {
+        for (var expansionIndex = 0;
+             expansionIndex < expansionCount;
+             expansionIndex++)
+        {
+            var currentPatternIndex = -1;
+            var currentError = float.PositiveInfinity;
+
+            for (var candidateIndex = 0;
+                 candidateIndex < shortlistedPatternCount;
+                 candidateIndex++)
+            {
+                var patternIndex =
+                    shortlistedPatternIndices[candidateIndex];
+
+                if (patternIndex < 0 ||
+                    ContainsPatternSeed(
+                        expandedPatternIndices,
+                        expandedPatternCount,
+                        patternIndex))
+                {
+                    continue;
+                }
+
+                var candidate =
+                    GetOrEvaluatePatternFitFast(
+                        block,
+                        patternIndex,
+                        lMul,
+                        cMul,
+                        aMul,
+                        evaluatedFits);
+
+                if (candidate.Error >= currentError)
+                    continue;
+
+                currentPatternIndex = patternIndex;
+                currentError = candidate.Error;
+            }
+
+            if (currentPatternIndex < 0)
+                break;
+
+            AddPatternSeed(
+                ref expandedPatternIndices,
+                ref expandedPatternCount,
+                currentPatternIndex);
+
+            var currentFit =
+                evaluatedFits[currentPatternIndex];
+
+            if (currentFit.Error < best.Error)
+                best = currentFit;
+
+            var neighbors =
+                PatternTransitions[currentPatternIndex];
+
+            for (var i = 0; i < neighbors.Length; i++)
+            {
+                AddPatternSeed(
+                    ref shortlistedPatternIndices,
+                    ref shortlistedPatternCount,
+                    neighbors[i]);
+
+                var neighborFit =
+                    GetOrEvaluatePatternFitFast(
+                        block,
+                        neighbors[i],
+                        lMul,
+                        cMul,
+                        aMul,
+                        evaluatedFits);
+
+                if (neighborFit.Error < best.Error)
+                    best = neighborFit;
+            }
+
+            TrimPatternCandidates(
+                evaluatedFits,
+                shortlistedPatternIndices,
+                ref shortlistedPatternCount,
+                candidateCount);
+        }
+    }
+
+    private static PatternFit EvaluatePatternFit(
+        float[,,] block,
+        int patternIndex,
+        int lMul,
+        int cMul,
+        int aMul,
+        int iterations,
+        float learningRate,
+        float upperBoundError = float.PositiveInfinity)
+    {
+        var colors = SolveColorsLeastSquares(
+            block,
+            patternIndex,
+            ridge: PatternLeastSquaresRidge);
+
+        var error = CalculateQuantizedError(
+            block,
+            patternIndex,
+            colors,
+            lMul,
+            cMul,
+            aMul,
+            upperBoundError);
+
+        if (error < upperBoundError &&
+            iterations > 0)
+        {
             /*
              * Аналитическое решение используется как хорошая начальная
              * точка, после чего выполняется несколько шагов градиентного
              * спуска с учётом квантования.
              */
-            var colors = SolveColorsLeastSquares(
-                block,
-                patternIndex,
-                ridge: 1e-5f);
-
             OptimizeColors(
                 block,
                 patternIndex,
@@ -311,28 +876,1057 @@ public static class MoonlightImageCodec
                 cMul,
                 aMul);
 
-            var error = CalculateQuantizedError(
+            error = CalculateQuantizedError(
                 block,
                 patternIndex,
                 colors,
                 lMul,
                 cMul,
-                aMul);
-
-            if (error >= best.Error)
-                continue;
-
-            best = new PatternFit(
-                patternIndex,
-                colors,
-                error);
+                aMul,
+                upperBoundError);
         }
 
-        if (best.PatternIndex < 0)
-            throw new InvalidOperationException(
-                "Не удалось подобрать шаблон для блока.");
+        return new PatternFit(
+            patternIndex,
+            colors,
+            error);
+    }
 
-        return best;
+    private static void RebuildPatternSearchCache(
+        float[,,,] patterns)
+    {
+        var patternCount = patterns.GetLength(0);
+
+        if (patternCount == 0)
+        {
+            PatternPixelWeights = new float[0, 0, 0];
+            PatternLeastSquaresInverse = new float[0, 0, 0];
+            PatternGraphFeatures = new float[0, 0];
+            PatternTransitions = [];
+            AnchorPatternIndices = [];
+            PatternSearchFeatures = new float[0, 0];
+            PatternSearchNodes = [];
+            PatternSearchRootNode = -1;
+            return;
+        }
+
+        BuildPatternLeastSquaresCache(patterns);
+        PatternGraphFeatures =
+            BuildPatternGraphFeatures(patterns);
+        PatternTransitions =
+            BuildPatternTransitions(PatternGraphFeatures);
+        AnchorPatternIndices =
+            BuildAnchorPatternIndices(PatternGraphFeatures);
+
+        if (ActivePatternSearchMode !=
+            PatternSearchMode.TreeAndGraph)
+        {
+            PatternSearchFeatures = new float[0, 0];
+            PatternSearchNodes = [];
+            PatternSearchRootNode = -1;
+            return;
+        }
+
+        PatternSearchFeatures =
+            BuildPatternSearchFeatures(patterns);
+
+        var patternIndices = new int[patternCount];
+
+        for (var patternIndex = 0;
+             patternIndex < patternCount;
+             patternIndex++)
+        {
+            patternIndices[patternIndex] = patternIndex;
+        }
+
+        var nodes = new List<PatternSearchNode>(patternCount * 2);
+        PatternSearchRootNode =
+            BuildPatternSearchTree(
+                PatternSearchFeatures,
+                patternIndices,
+                nodes);
+        PatternSearchNodes = nodes.ToArray();
+    }
+
+    private static float[,] BuildPatternGraphFeatures(
+        float[,,,] patterns)
+    {
+        var patternCount = patterns.GetLength(0);
+        var features = new float[
+            patternCount,
+            PatternGraphFeatureCount];
+
+        for (var patternIndex = 0;
+             patternIndex < patternCount;
+             patternIndex++)
+        for (var basis = 1;
+             basis < BasisCount;
+             basis++)
+        for (var y = 0; y < BlockSize; y++)
+        for (var x = 0; x < BlockSize; x++)
+        {
+            var value = patterns[
+                patternIndex,
+                basis,
+                y,
+                x];
+
+            var featureBase =
+                (basis - 1) * 6;
+
+            var centeredX =
+                x - (BlockSize - 1) * 0.5f;
+            var centeredY =
+                y - (BlockSize - 1) * 0.5f;
+            var diagonal =
+                centeredX + centeredY;
+            var antiDiagonal =
+                centeredX - centeredY;
+            var checker =
+                ((x + y) & 1) == 0
+                    ? 1f
+                    : -1f;
+            var radius =
+                MathF.Abs(centeredX) +
+                MathF.Abs(centeredY) - 1.5f;
+
+            features[
+                patternIndex,
+                featureBase] +=
+                value * centeredX;
+            features[
+                patternIndex,
+                featureBase + 1] +=
+                value * centeredY;
+            features[
+                patternIndex,
+                featureBase + 2] +=
+                value * diagonal;
+            features[
+                patternIndex,
+                featureBase + 3] +=
+                value * antiDiagonal;
+            features[
+                patternIndex,
+                featureBase + 4] +=
+                value * checker;
+            features[
+                patternIndex,
+                featureBase + 5] +=
+                value * radius;
+        }
+
+        return features;
+    }
+
+    private static void BuildPatternLeastSquaresCache(
+        float[,,,] patterns)
+    {
+        var patternCount = patterns.GetLength(0);
+
+        PatternPixelWeights = new float[
+            patternCount,
+            BasisCount,
+            BlockSize * BlockSize];
+
+        PatternLeastSquaresInverse = new float[
+            patternCount,
+            BasisCount,
+            BasisCount];
+
+        for (var patternIndex = 0;
+             patternIndex < patternCount;
+             patternIndex++)
+        {
+            var gram = new float[
+                BasisCount,
+                BasisCount];
+
+            for (var y = 0; y < BlockSize; y++)
+            for (var x = 0; x < BlockSize; x++)
+            {
+                var pixelIndex = x + y * BlockSize;
+
+                for (var basis = 0;
+                     basis < BasisCount;
+                     basis++)
+                {
+                    var weight =
+                        patterns[
+                            patternIndex,
+                            basis,
+                            y,
+                            x];
+
+                    PatternPixelWeights[
+                        patternIndex,
+                        basis,
+                        pixelIndex] = weight;
+
+                    for (var otherBasis = 0;
+                         otherBasis < BasisCount;
+                         otherBasis++)
+                    {
+                        gram[
+                            basis,
+                            otherBasis] +=
+                            weight *
+                            patterns[
+                                patternIndex,
+                                otherBasis,
+                                y,
+                                x];
+                    }
+                }
+            }
+
+            for (var basis = 0;
+                 basis < BasisCount;
+                 basis++)
+            {
+                gram[basis, basis] +=
+                    PatternLeastSquaresRidge;
+            }
+
+            var inverse =
+                InvertSquareMatrix(gram);
+
+            for (var row = 0; row < BasisCount; row++)
+            for (var column = 0;
+                 column < BasisCount;
+                 column++)
+            {
+                PatternLeastSquaresInverse[
+                    patternIndex,
+                    row,
+                    column] =
+                    inverse[row, column];
+            }
+        }
+    }
+
+    private static float[,] BuildPatternSearchFeatures(
+        float[,,,] patterns)
+    {
+        var patternCount = patterns.GetLength(0);
+        var features = new float[
+            patternCount,
+            PatternSearchFeatureCount];
+
+        for (var patternIndex = 0;
+             patternIndex < patternCount;
+             patternIndex++)
+        for (var y = 0; y < BlockSize; y++)
+        for (var x = 0; x < BlockSize; x++)
+        {
+            var energy = 0f;
+
+            for (var basis = 1;
+                 basis < BasisCount;
+                 basis++)
+            {
+                var value = patterns[
+                    patternIndex,
+                    basis,
+                    y,
+                    x];
+
+                energy += value * value;
+            }
+
+            energy = MathF.Sqrt(energy);
+
+            var centeredX =
+                x - (BlockSize - 1) * 0.5f;
+
+            var centeredY =
+                y - (BlockSize - 1) * 0.5f;
+
+            var diagonal =
+                centeredX + centeredY;
+
+            var antiDiagonal =
+                centeredX - centeredY;
+
+            var checker =
+                ((x + y) & 1) == 0
+                    ? 1f
+                    : -1f;
+
+            var radius =
+                MathF.Abs(centeredX) +
+                MathF.Abs(centeredY) - 1.5f;
+
+            features[
+                patternIndex,
+                0] +=
+                energy * centeredX;
+
+            features[
+                patternIndex,
+                1] +=
+                energy * centeredY;
+
+            features[
+                patternIndex,
+                2] +=
+                energy * diagonal;
+
+            features[
+                patternIndex,
+                3] +=
+                energy * antiDiagonal;
+
+            features[
+                patternIndex,
+                4] +=
+                energy * checker;
+
+            features[
+                patternIndex,
+                5] +=
+                energy * radius;
+        }
+
+        return features;
+    }
+
+    private static int[][] BuildPatternTransitions(
+        float[,] features)
+    {
+        var patternCount = features.GetLength(0);
+        var neighborLists = new List<int>[patternCount];
+
+        for (var patternIndex = 0;
+             patternIndex < patternCount;
+             patternIndex++)
+        {
+            neighborLists[patternIndex] =
+                new List<int>(
+                    PatternGraphNeighborCount * 2);
+        }
+
+        for (var featureIndex = 0;
+             featureIndex < PatternGraphFeatureCount;
+             featureIndex++)
+        {
+            var orderedIndices = new int[patternCount];
+
+            for (var patternIndex = 0;
+                 patternIndex < patternCount;
+                 patternIndex++)
+            {
+                orderedIndices[patternIndex] =
+                    patternIndex;
+            }
+
+            Array.Sort(
+                orderedIndices,
+                (left, right) =>
+                    features[left, featureIndex]
+                        .CompareTo(
+                            features[
+                                right,
+                                featureIndex]));
+
+            for (var orderIndex = 0;
+                 orderIndex < patternCount;
+                 orderIndex++)
+            {
+                var patternIndex =
+                    orderedIndices[orderIndex];
+
+                for (var delta = 1;
+                     delta <= PatternGraphOrderWindow;
+                     delta++)
+                {
+                    var previousIndex =
+                        orderIndex - delta;
+
+                    if (previousIndex >= 0)
+                    {
+                        AddPatternNeighbor(
+                            neighborLists[patternIndex],
+                            orderedIndices[previousIndex]);
+                    }
+
+                    var nextIndex =
+                        orderIndex + delta;
+
+                    if (nextIndex < patternCount)
+                    {
+                        AddPatternNeighbor(
+                            neighborLists[patternIndex],
+                            orderedIndices[nextIndex]);
+                    }
+                }
+            }
+        }
+
+        var transitions = new int[patternCount][];
+
+        for (var patternIndex = 0;
+             patternIndex < patternCount;
+             patternIndex++)
+        {
+            var neighbors =
+                neighborLists[patternIndex];
+
+            neighbors.Sort(
+                (left, right) =>
+                    CalculateFeatureDistanceSquared(
+                        features,
+                        patternIndex,
+                        left)
+                        .CompareTo(
+                            CalculateFeatureDistanceSquared(
+                                features,
+                                patternIndex,
+                                right)));
+
+            if (neighbors.Count >
+                PatternGraphNeighborCount)
+            {
+                neighbors.RemoveRange(
+                    PatternGraphNeighborCount,
+                    neighbors.Count -
+                    PatternGraphNeighborCount);
+            }
+
+            transitions[patternIndex] =
+                neighbors.ToArray();
+        }
+
+        return transitions;
+    }
+
+    private static int[] BuildAnchorPatternIndices(
+        float[,] features)
+    {
+        var patternCount = features.GetLength(0);
+        var anchorCount =
+            System.Math.Min(
+                PatternGraphAnchorCount,
+                patternCount);
+
+        var orderedIndices = new int[patternCount];
+
+        for (var patternIndex = 0;
+             patternIndex < patternCount;
+             patternIndex++)
+        {
+            orderedIndices[patternIndex] =
+                patternIndex;
+        }
+
+        Array.Sort(
+            orderedIndices,
+            (left, right) =>
+                features[left, 0]
+                    .CompareTo(features[right, 0]));
+
+        var anchors = new int[anchorCount];
+        var usedCount = 0;
+
+        for (var anchorIndex = 0;
+             anchorIndex < anchorCount;
+             anchorIndex++)
+        {
+            var orderIndex =
+                anchorCount == 1
+                    ? patternCount / 2
+                    : (int)MathF.Round(
+                        anchorIndex *
+                        (patternCount - 1f) /
+                        (anchorCount - 1f));
+
+            AddPatternSeed(
+                ref anchors,
+                ref usedCount,
+                orderedIndices[orderIndex]);
+        }
+
+        if (usedCount == anchors.Length)
+            return anchors;
+
+        Array.Resize(ref anchors, usedCount);
+        return anchors;
+    }
+
+    private static void AddPatternNeighbor(
+        List<int> neighbors,
+        int candidate)
+    {
+        for (var i = 0; i < neighbors.Count; i++)
+        {
+            if (neighbors[i] == candidate)
+                return;
+        }
+
+        neighbors.Add(candidate);
+    }
+
+    private static float CalculateFeatureDistanceSquared(
+        float[,] features,
+        int leftPatternIndex,
+        int rightPatternIndex)
+    {
+        var distance = 0f;
+
+        for (var featureIndex = 0;
+             featureIndex < PatternGraphFeatureCount;
+             featureIndex++)
+        {
+            var delta =
+                features[leftPatternIndex, featureIndex] -
+                features[rightPatternIndex, featureIndex];
+            distance += delta * delta;
+        }
+
+        return distance;
+    }
+
+    private static void AddTreeCandidates(
+        float[,,] block,
+        ref int[] candidatePatternIndices,
+        ref int candidateCount)
+    {
+        if (PatternSearchRootNode < 0)
+            return;
+
+        Span<float> queryFeatures =
+            stackalloc float[PatternSearchFeatureCount];
+        BuildBlockSearchFeatures(
+            block,
+            queryFeatures);
+
+        var nodeIndex = PatternSearchRootNode;
+        var siblingNodeIndex = -1;
+        var siblingMargin = float.PositiveInfinity;
+
+        while (nodeIndex >= 0)
+        {
+            var node = PatternSearchNodes[nodeIndex];
+
+            if (node.IsLeaf)
+            {
+                AddPatternCandidates(
+                    ref candidatePatternIndices,
+                    ref candidateCount,
+                    node.Candidates);
+                break;
+            }
+
+            var signedDistance =
+                DotFeatures(
+                    queryFeatures,
+                    node.Normal) -
+                node.Threshold;
+
+            var primaryChild =
+                signedDistance <= 0f
+                    ? node.LeftChild
+                    : node.RightChild;
+
+            var secondaryChild =
+                signedDistance <= 0f
+                    ? node.RightChild
+                    : node.LeftChild;
+
+            var margin =
+                MathF.Abs(signedDistance);
+
+            if (margin < siblingMargin)
+            {
+                siblingMargin = margin;
+                siblingNodeIndex = secondaryChild;
+            }
+
+            nodeIndex = primaryChild;
+        }
+
+        if (siblingNodeIndex >= 0)
+        {
+            AddLeafCandidates(
+                siblingNodeIndex,
+                ref candidatePatternIndices,
+                ref candidateCount);
+        }
+    }
+
+    private static void AddLeafCandidates(
+        int nodeIndex,
+        ref int[] candidatePatternIndices,
+        ref int candidateCount)
+    {
+        while (nodeIndex >= 0)
+        {
+            var node = PatternSearchNodes[nodeIndex];
+
+            if (node.IsLeaf)
+            {
+                AddPatternCandidates(
+                    ref candidatePatternIndices,
+                    ref candidateCount,
+                    node.Candidates);
+                return;
+            }
+
+            nodeIndex = node.LeftChild;
+        }
+    }
+
+    private static void AddPatternCandidates(
+        ref int[] candidatePatternIndices,
+        ref int candidateCount,
+        int[] candidates)
+    {
+        for (var i = 0; i < candidates.Length; i++)
+        {
+            AddPatternSeed(
+                ref candidatePatternIndices,
+                ref candidateCount,
+                candidates[i]);
+        }
+    }
+
+    private static int BuildPatternSearchTree(
+        float[,] features,
+        int[] patternIndices,
+        List<PatternSearchNode> nodes)
+    {
+        if (patternIndices.Length <= PatternSearchLeafSize)
+        {
+            var leafIndex = nodes.Count;
+            nodes.Add(new PatternSearchNode
+            {
+                Candidates = patternIndices
+            });
+            return leafIndex;
+        }
+
+        var splitFeature =
+            FindBestSplitFeature(
+                features,
+                patternIndices);
+
+        Array.Sort(
+            patternIndices,
+            (left, right) =>
+                features[left, splitFeature]
+                    .CompareTo(
+                        features[right, splitFeature]));
+
+        var mid = patternIndices.Length / 2;
+
+        if (mid <= 0 || mid >= patternIndices.Length)
+        {
+            var degenerateLeafIndex = nodes.Count;
+            nodes.Add(new PatternSearchNode
+            {
+                Candidates = patternIndices
+            });
+            return degenerateLeafIndex;
+        }
+
+        var leftIndices = new int[mid];
+        var rightIndices =
+            new int[patternIndices.Length - mid];
+
+        Array.Copy(
+            patternIndices,
+            0,
+            leftIndices,
+            0,
+            leftIndices.Length);
+        Array.Copy(
+            patternIndices,
+            mid,
+            rightIndices,
+            0,
+            rightIndices.Length);
+
+        var leftCenter =
+            ComputeFeatureCenter(
+                features,
+                leftIndices);
+        var rightCenter =
+            ComputeFeatureCenter(
+                features,
+                rightIndices);
+
+        var normal = new float[
+            PatternSearchFeatureCount];
+        var normalNormSquared = 0f;
+
+        for (var featureIndex = 0;
+             featureIndex < PatternSearchFeatureCount;
+             featureIndex++)
+        {
+            var value =
+                rightCenter[featureIndex] -
+                leftCenter[featureIndex];
+
+            normal[featureIndex] = value;
+            normalNormSquared += value * value;
+        }
+
+        if (normalNormSquared <= 1e-12f)
+        {
+            var fallbackLeafIndex = nodes.Count;
+            nodes.Add(new PatternSearchNode
+            {
+                Candidates = patternIndices
+            });
+            return fallbackLeafIndex;
+        }
+
+        var midpointThreshold = 0f;
+
+        for (var featureIndex = 0;
+             featureIndex < PatternSearchFeatureCount;
+             featureIndex++)
+        {
+            midpointThreshold +=
+                normal[featureIndex] *
+                (
+                    leftCenter[featureIndex] +
+                    rightCenter[featureIndex]
+                ) * 0.5f;
+        }
+
+        var nodeIndex = nodes.Count;
+        nodes.Add(new PatternSearchNode());
+
+        var leftChild =
+            BuildPatternSearchTree(
+                features,
+                leftIndices,
+                nodes);
+        var rightChild =
+            BuildPatternSearchTree(
+                features,
+                rightIndices,
+                nodes);
+
+        nodes[nodeIndex] = new PatternSearchNode
+        {
+            LeftChild = leftChild,
+            RightChild = rightChild,
+            Normal = normal,
+            Threshold = midpointThreshold
+        };
+
+        return nodeIndex;
+    }
+
+    private static int FindBestSplitFeature(
+        float[,] features,
+        int[] patternIndices)
+    {
+        var bestFeatureIndex = 0;
+        var bestVariance = float.NegativeInfinity;
+
+        for (var featureIndex = 0;
+             featureIndex < PatternSearchFeatureCount;
+             featureIndex++)
+        {
+            var mean = 0f;
+
+            for (var i = 0; i < patternIndices.Length; i++)
+            {
+                mean +=
+                    features[
+                        patternIndices[i],
+                        featureIndex];
+            }
+
+            mean /= patternIndices.Length;
+
+            var variance = 0f;
+
+            for (var i = 0; i < patternIndices.Length; i++)
+            {
+                var delta =
+                    features[
+                        patternIndices[i],
+                        featureIndex] - mean;
+                variance += delta * delta;
+            }
+
+            if (variance <= bestVariance)
+                continue;
+
+            bestVariance = variance;
+            bestFeatureIndex = featureIndex;
+        }
+
+        return bestFeatureIndex;
+    }
+
+    private static float[] ComputeFeatureCenter(
+        float[,] features,
+        int[] patternIndices)
+    {
+        var center = new float[
+            PatternSearchFeatureCount];
+
+        for (var i = 0; i < patternIndices.Length; i++)
+        for (var featureIndex = 0;
+             featureIndex < PatternSearchFeatureCount;
+             featureIndex++)
+        {
+            center[featureIndex] +=
+                features[
+                    patternIndices[i],
+                    featureIndex];
+        }
+
+        var invCount =
+            1f / patternIndices.Length;
+
+        for (var featureIndex = 0;
+             featureIndex < PatternSearchFeatureCount;
+             featureIndex++)
+        {
+            center[featureIndex] *= invCount;
+        }
+
+        return center;
+    }
+
+    private static void BuildBlockSearchFeatures(
+        float[,,] block,
+        Span<float> features)
+    {
+        features.Clear();
+
+        var meanL = 0f;
+        var meanU = 0f;
+        var meanV = 0f;
+        var meanA = 0f;
+
+        for (var y = 0; y < BlockSize; y++)
+        for (var x = 0; x < BlockSize; x++)
+        {
+            meanL += block[x, y, 0];
+            meanU += block[x, y, 1];
+            meanV += block[x, y, 2];
+            meanA += block[x, y, 3];
+        }
+
+        var invSampleCount =
+            1f / (BlockSize * BlockSize);
+
+        meanL *= invSampleCount;
+        meanU *= invSampleCount;
+        meanV *= invSampleCount;
+        meanA *= invSampleCount;
+
+        for (var y = 0; y < BlockSize; y++)
+        for (var x = 0; x < BlockSize; x++)
+        {
+            var centeredL =
+                block[x, y, 0] - meanL;
+            var centeredU =
+                block[x, y, 1] - meanU;
+            var centeredV =
+                block[x, y, 2] - meanV;
+            var centeredA =
+                block[x, y, 3] - meanA;
+
+            var alphaWeight =
+                0.2f + 0.8f * block[x, y, 3];
+
+            var energy =
+                MathF.Sqrt(
+                    centeredL * centeredL +
+                    centeredU * centeredU +
+                    centeredV * centeredV +
+                    0.25f * centeredA * centeredA) *
+                alphaWeight;
+
+            var centeredX =
+                x - (BlockSize - 1) * 0.5f;
+            var centeredY =
+                y - (BlockSize - 1) * 0.5f;
+            var diagonal =
+                centeredX + centeredY;
+            var antiDiagonal =
+                centeredX - centeredY;
+            var checker =
+                ((x + y) & 1) == 0
+                    ? 1f
+                    : -1f;
+            var radius =
+                MathF.Abs(centeredX) +
+                MathF.Abs(centeredY) - 1.5f;
+
+            features[0] += energy * centeredX;
+            features[1] += energy * centeredY;
+            features[2] += energy * diagonal;
+            features[3] += energy * antiDiagonal;
+            features[4] += energy * checker;
+            features[5] += energy * radius;
+        }
+    }
+
+    private static float DotFeatures(
+        Span<float> left,
+        float[] right)
+    {
+        var sum = 0f;
+
+        for (var featureIndex = 0;
+             featureIndex < PatternSearchFeatureCount;
+             featureIndex++)
+        {
+            sum += left[featureIndex] * right[featureIndex];
+        }
+
+        return sum;
+    }
+
+    private static int GetPatternGraphAnchorCount()
+    {
+        return int.Clamp(
+            6 + (int)MathF.Round(
+                MathF.Log2(
+                    MathF.Max(2, PatternCount)) - 7f),
+            6,
+            12);
+    }
+
+    private static int GetPatternGraphSearchExpansionCount()
+    {
+        return int.Clamp(
+            16 + (int)MathF.Round(
+                MathF.Log2(
+                    MathF.Max(2, PatternCount)) * 2f),
+            20,
+            40);
+    }
+
+    private static int GetPatternGraphSearchCandidateCount()
+    {
+        return int.Clamp(
+            GetPatternGraphSearchExpansionCount() * 3,
+            48,
+            128);
+    }
+
+    private static int GetPatternGraphFullEvaluationCount()
+    {
+        return int.Clamp(
+            4 + (int)MathF.Round(
+                MathF.Log2(
+                    MathF.Max(2, PatternCount)) - 9f),
+            4,
+            10);
+    }
+
+    private static float CalculatePatternSearchFeatureDistanceSquared(
+        float[,] features,
+        int leftIndex,
+        int rightIndex)
+    {
+        var sum = 0f;
+
+        for (var featureIndex = 0;
+             featureIndex < PatternSearchFeatureCount;
+             featureIndex++)
+        {
+            var delta =
+                features[leftIndex, featureIndex] -
+                features[rightIndex, featureIndex];
+            sum += delta * delta;
+        }
+
+        return sum;
+    }
+
+    private static void AddPatternSeed(
+        ref int[] seeds,
+        ref int seedCount,
+        int patternIndex)
+    {
+        if ((uint)patternIndex >= (uint)PatternCount)
+            return;
+
+        for (var i = 0; i < seedCount; i++)
+        {
+            if (seeds[i] == patternIndex)
+                return;
+        }
+
+        if (seedCount >= seeds.Length)
+        {
+            Array.Resize(
+                ref seeds,
+                int.Max(
+                    seedCount + 1,
+                    seeds.Length == 0
+                        ? 8
+                        : seeds.Length * 2));
+        }
+
+        seeds[seedCount++] = patternIndex;
+    }
+
+    private static bool ContainsPatternSeed(
+        int[] seeds,
+        int seedCount,
+        int patternIndex)
+    {
+        for (var i = 0; i < seedCount; i++)
+        {
+            if (seeds[i] == patternIndex)
+                return true;
+        }
+
+        return false;
+    }
+
+    private static void TrimPatternCandidates(
+        Dictionary<int, PatternFit> evaluatedFits,
+        int[] shortlistedPatternIndices,
+        ref int shortlistedPatternCount,
+        int candidateCount)
+    {
+        if (shortlistedPatternCount <=
+            candidateCount)
+        {
+            return;
+        }
+
+        Array.Sort(
+            shortlistedPatternIndices,
+            0,
+            shortlistedPatternCount,
+            Comparer<int>.Create(
+                (left, right) =>
+                {
+                    if (left < 0)
+                        return right < 0 ? 0 : 1;
+
+                    if (right < 0)
+                        return -1;
+
+                    var leftError =
+                        evaluatedFits[left].Error;
+                    var rightError =
+                        evaluatedFits[right].Error;
+
+                    var compare =
+                        leftError.CompareTo(rightError);
+
+                    return compare != 0
+                        ? compare
+                        : left.CompareTo(right);
+                }));
+
+        shortlistedPatternCount =
+            candidateCount;
     }
 
     /// <summary>
@@ -346,8 +1940,68 @@ public static class MoonlightImageCodec
         int patternIndex,
         float ridge)
     {
-        var gram = new float[BasisCount, BasisCount];
         var rhs = new float[BasisCount, ChannelCount];
+        var colors = new float[BasisCount, ChannelCount];
+        if (PatternLeastSquaresInverse.GetLength(0) == PatternCount &&
+            MathF.Abs(ridge - PatternLeastSquaresRidge) <= 1e-12f)
+        {
+
+            for (var pixelIndex = 0;
+                 pixelIndex < BlockSize * BlockSize;
+                 pixelIndex++)
+            {
+                var x = pixelIndex % BlockSize;
+                var y = pixelIndex / BlockSize;
+
+                for (var basis = 0;
+                     basis < BasisCount;
+                     basis++)
+                {
+                    var weight =
+                        PatternPixelWeights[
+                            patternIndex,
+                            basis,
+                            pixelIndex];
+
+                    for (var channel = 0;
+                         channel < ChannelCount;
+                         channel++)
+                    {
+                        rhs[basis, channel] +=
+                            weight *
+                            block[x, y, channel];
+                    }
+                }
+            }
+
+            for (var basis = 0;
+                 basis < BasisCount;
+                 basis++)
+            for (var channel = 0;
+                 channel < ChannelCount;
+                 channel++)
+            {
+                var value = 0f;
+
+                for (var otherBasis = 0;
+                     otherBasis < BasisCount;
+                     otherBasis++)
+                {
+                    value +=
+                        PatternLeastSquaresInverse[
+                            patternIndex,
+                            basis,
+                            otherBasis] *
+                        rhs[otherBasis, channel];
+                }
+
+                colors[basis, channel] = value;
+            }
+
+            return colors;
+        }
+
+        var gram = new float[BasisCount, BasisCount];
 
         for (var y = 0; y < BlockSize; y++)
         for (var x = 0; x < BlockSize; x++)
@@ -374,8 +2028,6 @@ public static class MoonlightImageCodec
 
         for (var i = 0; i < BasisCount; i++)
             gram[i, i] += ridge;
-
-        var colors = new float[BasisCount, ChannelCount];
 
         for (var channel = 0;
              channel < ChannelCount;
@@ -426,6 +2078,9 @@ public static class MoonlightImageCodec
         var gradient = new float[
             BasisCount,
             ChannelCount];
+        var quantizedColors = new float[
+            BasisCount,
+            ChannelCount];
 
         var firstMoment = new float[
             BasisCount,
@@ -461,6 +2116,22 @@ public static class MoonlightImageCodec
         {
             Array.Clear(gradient);
 
+            for (var basis = 0;
+                 basis < BasisCount;
+                 basis++)
+            for (var channel = 0;
+                 channel < ChannelCount;
+                 channel++)
+            {
+                quantizedColors[basis, channel] =
+                    QuantizeColorChannel(
+                        colors[basis, channel],
+                        channel,
+                        lMul,
+                        cMul,
+                        aMul);
+            }
+
             /*
              * Градиент считается по квантованным цветам,
              * но производная квантизации аппроксимируется единицей:
@@ -469,6 +2140,7 @@ public static class MoonlightImageCodec
             for (var y = 0; y < BlockSize; y++)
             for (var x = 0; x < BlockSize; x++)
             {
+                var pixelIndex = x + y * BlockSize;
                 var sourceAlpha = block[x, y, 3];
 
                 for (var channel = 0;
@@ -481,21 +2153,14 @@ public static class MoonlightImageCodec
                          basis < BasisCount;
                          basis++)
                     {
-                        var quantizedColor =
-                            QuantizeColorChannel(
-                                colors[basis, channel],
-                                channel,
-                                lMul,
-                                cMul,
-                                aMul);
-
                         reconstructed +=
-                            Patterns[
+                            PatternPixelWeights[
                                 patternIndex,
                                 basis,
-                                y,
-                                x] *
-                            quantizedColor;
+                                pixelIndex] *
+                            quantizedColors[
+                                basis,
+                                channel];
                     }
 
                     /*
@@ -538,16 +2203,18 @@ public static class MoonlightImageCodec
                          basis < BasisCount;
                          basis++)
                     {
+                        var weight =
+                            PatternPixelWeights[
+                                patternIndex,
+                                basis,
+                                pixelIndex];
+
                         gradient[basis, channel] +=
                             normalization *
                             importance *
                             error *
                             effectiveClampDerivative *
-                            Patterns[
-                                patternIndex,
-                                basis,
-                                y,
-                                x];
+                            weight;
                     }
                 }
             }
@@ -989,8 +2656,36 @@ public static class MoonlightImageCodec
         float[,] colors,
         int lMul,
         int cMul,
-        int aMul)
+        int aMul,
+        float upperBoundError = float.PositiveInfinity)
     {
+        Span<float> quantizedColors =
+            stackalloc float[BasisCount * ChannelCount];
+
+        for (var basis = 0;
+             basis < BasisCount;
+             basis++)
+        for (var channel = 0;
+             channel < ChannelCount;
+             channel++)
+        {
+            quantizedColors[
+                basis * ChannelCount +
+                channel] =
+                QuantizeColorChannel(
+                    colors[basis, channel],
+                    channel,
+                    lMul,
+                    cMul,
+                    aMul);
+        }
+
+        var maximumAccumulatedError =
+            float.IsFinite(upperBoundError)
+                ? upperBoundError *
+                  CalculateBlockImportanceSum(block)
+                : float.PositiveInfinity;
+
         var error = 0f;
         var divisor = 0f;
 
@@ -1009,16 +2704,14 @@ public static class MoonlightImageCodec
                      basis < BasisCount;
                      basis++)
                 {
-                    var color = QuantizeColorChannel(
-                        colors[basis, channel],
-                        channel,
-                        lMul,
-                        cMul,
-                        aMul);
-
                     reconstructed +=
-                        Patterns[patternIndex, basis, y, x] *
-                        color;
+                        PatternPixelWeights[
+                            patternIndex,
+                            basis,
+                            x + y * BlockSize] *
+                        quantizedColors[
+                            basis * ChannelCount +
+                            channel];
                 }
 
                 reconstructed = reconstructed.Clamp(0f, 1f);
@@ -1042,12 +2735,34 @@ public static class MoonlightImageCodec
                     importance;
 
                 divisor += importance;
+
+                if (error > maximumAccumulatedError)
+                {
+                    return upperBoundError + 1e-6f;
+                }
             }
         }
 
         return divisor > 0f
             ? error / divisor
             : 0f;
+    }
+
+    private static float CalculateBlockImportanceSum(
+        float[,,] block)
+    {
+        var total = 0f;
+
+        for (var y = 0; y < BlockSize; y++)
+        for (var x = 0; x < BlockSize; x++)
+        {
+            var alpha = block[x, y, 3];
+            total +=
+                3f * (0.05f + 0.95f * alpha) +
+                1f;
+        }
+
+        return total;
     }
 
     private static float QuantizeColorChannel(
@@ -1184,6 +2899,28 @@ public static class MoonlightImageCodec
             result[row] = (float)augmented[row, size];
 
         return result;
+    }
+
+    private static float[,] InvertSquareMatrix(
+        float[,] matrix)
+    {
+        var size = matrix.GetLength(0);
+        var inverse = new float[size, size];
+
+        for (var column = 0; column < size; column++)
+        {
+            var basisVector = new float[size];
+            basisVector[column] = 1f;
+
+            var solution = SolveLinearSystem(
+                matrix,
+                basisVector);
+
+            for (var row = 0; row < size; row++)
+                inverse[row, column] = solution[row];
+        }
+
+        return inverse;
     }
 
     private static int BitsRequired(int maximumValue)
@@ -1654,6 +3391,15 @@ public static class MoonlightImageCodec
                 seed + epoch,
                 optimizer);
 
+            ReinitializeDuplicatePatterns(
+                blocks,
+                patterns,
+                assignments,
+                assignmentErrors,
+                ridge,
+                seed + epochs + epoch,
+                optimizer);
+
             // CanonicalizePatterns(patterns);
             if ((epoch + 1) % 8 == 0)
             {
@@ -1700,6 +3446,8 @@ public static class MoonlightImageCodec
         var random = new System.Random(seed);
         var blocks = new List<float[,,]>(
             int.Min(maxBlocks, 4096));
+        var saliencyScores = new List<float>(
+            int.Min(maxBlocks, 4096));
 
         long observedBlocks = 0;
 
@@ -1712,11 +3460,14 @@ public static class MoonlightImageCodec
             for (var bx = 0; bx < image.Width; bx += BlockSize)
             {
                 var block = ReadBlock(image, bx, by);
+                var saliency =
+                    CalculateTrainingBlockSaliency(block);
                 observedBlocks++;
 
                 if (blocks.Count < maxBlocks)
                 {
                     blocks.Add(block);
+                    saliencyScores.Add(saliency);
                     continue;
                 }
 
@@ -1729,7 +3480,19 @@ public static class MoonlightImageCodec
                     random.NextInt64(observedBlocks);
 
                 if (replacementIndex < maxBlocks)
-                    blocks[(int)replacementIndex] = block;
+                {
+                    var targetIndex =
+                        (int)replacementIndex;
+
+                    if (saliency >
+                        saliencyScores[targetIndex] *
+                        (0.75f + 0.5f *
+                            (float)random.NextDouble()))
+                    {
+                        blocks[targetIndex] = block;
+                        saliencyScores[targetIndex] = saliency;
+                    }
+                }
             }
         }
 
@@ -1743,6 +3506,11 @@ public static class MoonlightImageCodec
         int seed)
     {
         var random = new Random((ulong)seed);
+        var initializationBlockIndices =
+            SelectInitializationBlockIndices(
+                blocks,
+                patternCount,
+                seed);
         var result = new float[
             patternCount,
             BasisCount,
@@ -1755,10 +3523,15 @@ public static class MoonlightImageCodec
         {
             var weights = CreateInitialPattern(
                 random,
-                patternIndex);
+                patternIndex,
+                blocks[
+                    initializationBlockIndices[
+                        patternIndex]]);
 
             var block =
-                blocks[random.NextInt(blocks.Count)];
+                blocks[
+                    initializationBlockIndices[
+                        patternIndex]];
 
             var colors = SolveColorsLeastSquares(
                 block,
@@ -1784,9 +3557,191 @@ public static class MoonlightImageCodec
         return result;
     }
 
+    private static int[] SelectInitializationBlockIndices(
+        IReadOnlyList<float[,,]> blocks,
+        int patternCount,
+        int seed)
+    {
+        var random = new System.Random(seed);
+        var selected = new int[patternCount];
+        var blockCount = blocks.Count;
+        var isSelected = new bool[blockCount];
+
+        if (blockCount == 0)
+            return selected;
+
+        var features = new float[
+            blockCount,
+            PatternSearchFeatureCount];
+        var featureBuffer = new float[
+            PatternSearchFeatureCount];
+
+        for (var blockIndex = 0;
+             blockIndex < blockCount;
+             blockIndex++)
+        {
+            BuildBlockSearchFeatures(
+                blocks[blockIndex],
+                featureBuffer);
+
+            for (var featureIndex = 0;
+                 featureIndex < PatternSearchFeatureCount;
+                 featureIndex++)
+            {
+                features[
+                    blockIndex,
+                    featureIndex] =
+                    featureBuffer[featureIndex];
+            }
+        }
+
+        selected[0] = random.Next(blockCount);
+        isSelected[selected[0]] = true;
+
+        var minDistances = new float[blockCount];
+        Array.Fill(
+            minDistances,
+            float.PositiveInfinity);
+
+        for (var selectedCount = 1;
+             selectedCount < patternCount;
+             selectedCount++)
+        {
+            if (selectedCount >= blockCount)
+            {
+                selected[selectedCount] =
+                    random.Next(blockCount);
+                continue;
+            }
+
+            var previousSelected =
+                selected[selectedCount - 1];
+            var totalWeight = 0d;
+
+            for (var blockIndex = 0;
+                 blockIndex < blockCount;
+                 blockIndex++)
+            {
+                if (isSelected[blockIndex])
+                    continue;
+
+                var distance =
+                    CalculatePatternSearchFeatureDistanceSquared(
+                        features,
+                        blockIndex,
+                        previousSelected);
+
+                if (distance < minDistances[blockIndex])
+                {
+                    minDistances[blockIndex] = distance;
+                }
+
+                totalWeight +=
+                    minDistances[blockIndex] +
+                    1e-8f;
+            }
+
+            if (!(totalWeight > 0d))
+            {
+                var fallbackIndex = 0;
+
+                while (fallbackIndex < blockCount &&
+                       isSelected[fallbackIndex])
+                {
+                    fallbackIndex++;
+                }
+
+                selected[selectedCount] =
+                    fallbackIndex < blockCount
+                        ? fallbackIndex
+                        : random.Next(blockCount);
+
+                isSelected[
+                    selected[selectedCount]] = true;
+                continue;
+            }
+
+            var target =
+                random.NextDouble() * totalWeight;
+            var prefix = 0d;
+            var nextIndex = blockCount - 1;
+
+            for (var blockIndex = 0;
+                 blockIndex < blockCount;
+                 blockIndex++)
+            {
+                if (isSelected[blockIndex])
+                    continue;
+
+                prefix +=
+                    minDistances[blockIndex] +
+                    1e-8f;
+
+                if (prefix < target)
+                    continue;
+
+                nextIndex = blockIndex;
+                break;
+            }
+
+            selected[selectedCount] = nextIndex;
+            isSelected[nextIndex] = true;
+        }
+
+        return selected;
+    }
+
+    private static float CalculateTrainingBlockSaliency(
+        float[,,] block)
+    {
+        Span<float> features =
+            stackalloc float[PatternSearchFeatureCount];
+        BuildBlockSearchFeatures(
+            block,
+            features);
+
+        var energy = PatternTrainingSaliencyBias;
+
+        for (var featureIndex = 0;
+             featureIndex < PatternSearchFeatureCount;
+             featureIndex++)
+        {
+            energy +=
+                MathF.Abs(features[featureIndex]);
+        }
+
+        var alphaContrast = 0f;
+
+        for (var y = 0; y < BlockSize; y++)
+        for (var x = 0; x < BlockSize; x++)
+        {
+            var alpha =
+                block[x, y, 3];
+
+            if (x + 1 < BlockSize)
+            {
+                alphaContrast +=
+                    MathF.Abs(
+                        alpha -
+                        block[x + 1, y, 3]);
+            }
+
+            if (y + 1 < BlockSize)
+            {
+                alphaContrast +=
+                    MathF.Abs(
+                        alpha -
+                        block[x, y + 1, 3]);
+            }
+        }
+
+        return energy + 2f * alphaContrast;
+    }
+
     private static float[,,] CreateInitialPattern(
         Random random,
-        int patternIndex)
+        int patternIndex,
+        float[,,]? block = null)
     {
         var weights = new float[
             BasisCount,
@@ -1799,6 +3754,34 @@ public static class MoonlightImageCodec
 
         var directionX = MathF.Cos(angle);
         var directionY = MathF.Sin(angle);
+
+        if (block is not null)
+        {
+            Span<float> blockFeatures =
+                stackalloc float[
+                    PatternSearchFeatureCount];
+
+            BuildBlockSearchFeatures(
+                block,
+                blockFeatures);
+
+            var directionLength =
+                MathF.Sqrt(
+                    blockFeatures[0] *
+                    blockFeatures[0] +
+                    blockFeatures[1] *
+                    blockFeatures[1]);
+
+            if (directionLength > 1e-5f)
+            {
+                directionX =
+                    blockFeatures[0] /
+                    directionLength;
+                directionY =
+                    blockFeatures[1] /
+                    directionLength;
+            }
+        }
 
         for (var y = 0; y < BlockSize; y++)
         for (var x = 0; x < BlockSize; x++)
@@ -2818,6 +4801,162 @@ public static class MoonlightImageCodec
                 patternIndex);
 
             optimizer?.ResetPattern(patternIndex);
+        }
+    }
+
+    private static void ReinitializeDuplicatePatterns(
+        IReadOnlyList<float[,,]> blocks,
+        float[,,,] patterns,
+        int[] assignments,
+        float[] assignmentErrors,
+        float ridge,
+        int seed,
+        PatternAdamState? optimizer = null)
+    {
+        var patternCount = patterns.GetLength(0);
+
+        if (patternCount <= 1)
+            return;
+
+        var counts = new int[patternCount];
+
+        for (var i = 0; i < assignments.Length; i++)
+        {
+            var assignment = assignments[i];
+
+            if ((uint)assignment < (uint)patternCount)
+                counts[assignment]++;
+        }
+
+        var features =
+            BuildPatternSearchFeatures(patterns);
+        var nearestDistances =
+            new float[patternCount];
+        var duplicateCandidates =
+            new List<(int patternIndex, float distance, int count)>(
+                patternCount);
+
+        Array.Fill(
+            nearestDistances,
+            float.PositiveInfinity);
+
+        for (var left = 0;
+             left < patternCount;
+             left++)
+        for (var right = left + 1;
+             right < patternCount;
+             right++)
+        {
+            var distance =
+                CalculatePatternSearchFeatureDistanceSquared(
+                    features,
+                    left,
+                    right);
+
+            if (distance < nearestDistances[left])
+                nearestDistances[left] = distance;
+
+            if (distance < nearestDistances[right])
+                nearestDistances[right] = distance;
+        }
+
+        for (var patternIndex = 0;
+             patternIndex < patternCount;
+             patternIndex++)
+        {
+            duplicateCandidates.Add((
+                patternIndex,
+                nearestDistances[patternIndex],
+                counts[patternIndex]));
+        }
+
+        duplicateCandidates.Sort(
+            (left, right) =>
+            {
+                var distanceCompare =
+                    left.distance.CompareTo(
+                        right.distance);
+
+                if (distanceCompare != 0)
+                    return distanceCompare;
+
+                return left.count.CompareTo(
+                    right.count);
+            });
+
+        var duplicateCount =
+            int.Max(
+                1,
+                (int)MathF.Round(
+                    patternCount *
+                    PatternTrainingDuplicateFraction));
+
+        var blockCandidates =
+            Enumerable.Range(0, blocks.Count)
+                .OrderByDescending(
+                    i => assignmentErrors[i] +
+                         0.05f *
+                         CalculateTrainingBlockSaliency(
+                             blocks[i]))
+                .ToArray();
+
+        var usedPatterns = new bool[patternCount];
+        var candidateBlockIndex = 0;
+        var random = new Random((ulong)seed);
+        var reinitializedCount = 0;
+
+        for (var i = 0;
+             i < duplicateCandidates.Count &&
+             reinitializedCount < duplicateCount;
+             i++)
+        {
+            var candidate =
+                duplicateCandidates[i];
+
+            if (usedPatterns[candidate.patternIndex] ||
+                !float.IsFinite(candidate.distance))
+            {
+                continue;
+            }
+
+            var blockIndex =
+                candidateBlockIndex <
+                blockCandidates.Length
+                    ? blockCandidates[
+                        candidateBlockIndex++]
+                    : random.NextInt(blocks.Count);
+
+            var weights =
+                CreateInitialPattern(
+                    random,
+                    candidate.patternIndex,
+                    blocks[blockIndex]);
+
+            var colors =
+                SolveColorsLeastSquares(
+                    blocks[blockIndex],
+                    weights,
+                    ridge);
+
+            OptimizeTrainingPatternAdam(
+                blocks[blockIndex],
+                weights,
+                colors,
+                iterations: 64,
+                learningRate: 0.04f,
+                spatialRegularization: 0f);
+
+            CopyPatternToTable(
+                weights,
+                patterns,
+                candidate.patternIndex);
+
+            optimizer?.ResetPattern(
+                candidate.patternIndex);
+
+            usedPatterns[
+                candidate.patternIndex] = true;
+            reinitializedCount++;
         }
     }
 
