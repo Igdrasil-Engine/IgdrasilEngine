@@ -1,0 +1,25 @@
+gameName: SpaceExplorationProject
+windowTitle: Space Exploration Project
+windowWidth: 1280
+windowHeight: 720
+assetDirectory: Assets
+rootAssetBundleName: root.bin
+assemblyBundleName: assemblies.pack
+bootloaderName: SpaceExplorationProject
+bootstrapAssemblyName: SpaceExplorationProject.Bootstrap
+packAssets: true
+bundleAssemblies: true
+buildBootloader: true
+useHostFxrBootloader: false
+encryptAssemblyBundle: true
+obfuscateManagedBootstrap: false
+excludedAssemblyNames:
+  - IgdrasilCore
+nodes:
+  - build-project
+  - pack-assets
+  - bundle-assemblies
+  - build-managed-bootstrap
+  - obfuscate-managed-bootstrap
+  - build-bootloader
+  - copy-distribution
