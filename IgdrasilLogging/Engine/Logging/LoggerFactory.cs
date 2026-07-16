@@ -14,5 +14,7 @@ namespace IgdrasilLogging.Engine.Logging
         /// <param name="context">Контекст логирования</param>
         /// <returns>Созданный логгер</returns>
         public static ILogger CreateLogger(string tag, LoggingContext context) => new SimpleContextLogger(tag, context);
+
+        public static ILogger NullLogger { get; } = new NullLogger();
     }
 }

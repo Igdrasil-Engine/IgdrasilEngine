@@ -7,6 +7,7 @@ using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.Runtime.Task.Tasks;
+using IgdrasilEngine.Engine.Utils.Listenable;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 
@@ -22,20 +23,25 @@ public class Collection : GameObject
     /// <summary>
     /// Вложенные коллекции
     /// </summary>
-    [SerializableField] public readonly Dictionary<string, Collection> Collections = new();
+    [SerializableField] public readonly ListenableDictionary<string, Collection> Collections = [];
     
     /// <summary>
     /// Сущности в этой коллекции
     /// </summary>
-    [SerializableField] public readonly List<Entity> Entities = [];
+    [SerializableField] public readonly ListenableList<Entity> Entities = [];
     /// <summary>
     /// Системы в этой коллекции
     /// </summary>
-    [SerializableField] public readonly List<ECS.System> Systems = [];
+    [SerializableField] public readonly ListenableList<ECS.System> Systems = [];
     /// <summary>
     /// Статус выполнения систем для сущностей (чтобы избежать многократного вызова)
     /// </summary>
     private readonly ConcurrentDictionary<(Entity, ECS.System), bool> _status = new();
+    private readonly HashSet<ECS.System> _startedSystems = [];
+    private readonly HashSet<Entity> _startedEntities = [];
+    private readonly List<ECS.System> _inheritedSystems = [];
+    private bool _started;
+    private bool _entitiesInitialized;
     /// <summary>
     /// Создает коллекцию
     /// </summary>
@@ -49,56 +55,26 @@ public class Collection : GameObject
     /// <summary>
     /// Запускает коллекцию и все ее системы и сущности
     /// </summary>
-    public void Start()
-    {
-        foreach (var system in Systems)
-        {
-            var systemStartTask = new SimpleTask(
-                () => system.OnStartScene(),
-                () => true,
-                () => false,
-                true)
-            {
-                Name = $"System.OnStartScene ({system.GetType().Name})",
-                Category = TaskCategory.General,
-                Priority = TaskPriority.High
-            };
-            TaskManager.AddTask(systemStartTask);
-            
-            ExecuteForAllEntities(
-                entity =>
-                {
-                    var entityStartTask = new SimpleTask(
-                        () =>
-                        {
-                            var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
-                            if (_status.TryGetValue(tuple, out var value) && value) return;
-                            _status[tuple] = true;
-                            system.OnStart(entity);
-                            _status[tuple] = false;
-                        },
-                        () => true,
-                        () => false,
-                        true)
-                    {
-                        Name = $"Entity.OnStart ({entity.Name ?? "unnamed"}, {system.GetType().Name})",
-                        Category = TaskCategory.General,
-                        Priority = TaskPriority.High
-                    };
-                    TaskManager.AddTask(entityStartTask);
-                }, false);
-        }
+    public void Start() => Start([]);
 
-        foreach (var entity in Entities)
-        {
-            foreach (var transform in entity.GetComponents<Transform>())
-                SceneManager.Current?.TransformBuffer.OptimizedAdd(transform);
-            entity.OnComponentAdded += AddTransformMount;
-            entity.OnComponentRemoved += RemoveTransformMount;
-        }
-        
-        foreach (var (_, collection) in Collections) 
-            collection.Start();
+    private void Start(IReadOnlyCollection<ECS.System> inheritedSystems)
+    {
+        if (_started)
+            return;
+
+        _started = true;
+        SetInheritedSystems(inheritedSystems);
+
+        StartCurrentSystems();
+        TaskManager.WaitAll();
+        Systems.AddOnChangedListener(StartSystem);
+
+        StartCurrentEntities();
+        _entitiesInitialized = true;
+        Entities.AddOnChangedListener(AddEntity);
+
+        StartCurrentCollections();
+        Collections.AddOnChangedListener(AddCollection);
     }
     /// <summary>
     /// Обновляет коллекцию и все ее системы и сущности
@@ -202,6 +178,9 @@ public class Collection : GameObject
     /// </summary>
     public void End()
     {
+        Systems.RemoveOnChangedListener(StartSystem);
+        Entities.RemoveOnChangedListener(AddEntity);
+        Collections.RemoveOnChangedListener(AddCollection);
         foreach (var system in Systems)
         {
             ExecuteForAllEntities(
@@ -241,7 +220,138 @@ public class Collection : GameObject
         
         foreach (var (_, collection) in Collections)
             collection.End();
+
+        _started = false;
+        _entitiesInitialized = false;
+        _startedSystems.Clear();
+        _startedEntities.Clear();
+        _inheritedSystems.Clear();
     }
+
+    private void StartCurrentSystems()
+    {
+        foreach (var system in Systems)
+            StartSystem(system);
+    }
+
+    private void StartSystem(ECS.System system)
+    {
+        if (!_started || !_startedSystems.Add(system))
+            return;
+
+        var systemStartTask = new SimpleTask(
+            () =>
+            {
+                system.OnStartScene();
+
+                if (_entitiesInitialized)
+                    foreach (var entity in Entities)
+                        CreateEntityStartTask(entity, system);
+
+                foreach (var (_, collection) in Collections.Where(pair => pair.Value.ExecuteParentSystems))
+                    collection.RegisterInheritedSystem(system);
+            },
+            () => true,
+            () => false,
+            true)
+        {
+            Name = $"System.OnStartScene ({system.GetType().Name})",
+            Category = TaskCategory.General,
+            Priority = TaskPriority.High
+        };
+        TaskManager.AddTask(systemStartTask);
+    }
+
+    private void RegisterInheritedSystem(ECS.System system)
+    {
+        if (_inheritedSystems.Contains(system))
+            return;
+
+        _inheritedSystems.Add(system);
+        if (_started)
+            foreach (var entity in Entities)
+                CreateEntityStartTask(entity, system);
+
+        foreach (var (_, collection) in Collections.Where(pair => pair.Value.ExecuteParentSystems))
+            collection.RegisterInheritedSystem(system);
+    }
+
+    private void StartCurrentEntities()
+    {
+        foreach (var entity in Entities)
+            AddEntity(entity);
+    }
+
+    private void StartCurrentCollections()
+    {
+        foreach (var pair in Collections)
+            AddCollection(pair);
+    }
+
+    private void AddCollection(KeyValuePair<string, Collection> pair)
+    {
+        if (!_started)
+            return;
+
+        var childInheritedSystems = pair.Value.ExecuteParentSystems
+            ? GetEffectiveSystems().ToArray()
+            : [];
+        pair.Value.Start(childInheritedSystems);
+    }
+
+    private void AddEntity(Entity entity)
+    {
+        if (!_started || !_startedEntities.Add(entity))
+            return;
+
+        foreach (var transform in entity.GetComponents<Transform>())
+            SceneManager.Current?.TransformBuffer.OptimizedAdd(transform);
+        entity.OnComponentAdded += AddTransformMount;
+        entity.OnComponentRemoved += RemoveTransformMount;
+        foreach (var system in GetEffectiveSystems())
+            CreateEntityStartTask(entity, system);
+    }
+
+    private void CreateEntityStartTask(Entity entity, ECS.System system)
+    {
+        var entityStartTask = new SimpleTask(
+            () =>
+            {
+                var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
+                if (_status.TryGetValue(tuple, out var value) && value) return;
+                _status[tuple] = true;
+                system.OnStart(entity);
+                _status[tuple] = false;
+            },
+            () => true,
+            () => false,
+            true)
+        {
+            Name = $"Entity.OnStart ({entity.Name ?? "unnamed"}, {system.GetType().Name})",
+            Category = TaskCategory.General,
+            Priority = TaskPriority.High
+        };
+        TaskManager.AddTask(entityStartTask);
+    }
+
+    private void SetInheritedSystems(IEnumerable<ECS.System> systems)
+    {
+        _inheritedSystems.Clear();
+        foreach (var system in systems)
+            if (!_inheritedSystems.Contains(system))
+                _inheritedSystems.Add(system);
+    }
+
+    private IEnumerable<ECS.System> GetEffectiveSystems()
+    {
+        foreach (var system in _inheritedSystems)
+            yield return system;
+
+        foreach (var system in Systems)
+            if (!_inheritedSystems.Contains(system))
+                yield return system;
+    }
+
     /// <summary>
     /// Выполняет действие для всех сущностей в этой коллекции и вложенных коллекциях
     /// </summary>

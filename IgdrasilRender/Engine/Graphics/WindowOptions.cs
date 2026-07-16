@@ -88,16 +88,18 @@ public class WindowOptions
     {
         IsVisible = true;
         Position = new IVector2(50, 50);
-        Size = new IVector2(1280, 720);
+        Size = new IVector2(
+            GetConfiguredWindowDimension("Igdrasil.WindowWidth", 1280),
+            GetConfiguredWindowDimension("Igdrasil.WindowHeight", 720));
         FramesPerSecond = 0.0;
         UpdatesPerSecond = 0.0;
         Engine = "OpenGL";
         
-        var title = "Igdrasil Engine Window";
+        var title = GetConfiguredWindowTitle() ?? "Igdrasil Engine Window";
         try
         {
             var name = Assembly.GetEntryAssembly()?.GetName().Name;
-            if (name != null)
+            if (name != null && string.IsNullOrWhiteSpace(GetConfiguredWindowTitle()))
                 title = name;
         }
         catch
@@ -124,20 +126,33 @@ public class WindowOptions
     /// </summary>
     static WindowOptions()
     {
-        var title = "Silk.NET Window";
+        var title = GetConfiguredWindowTitle() ?? "Silk.NET Window";
         try
         {
             var name = Assembly.GetEntryAssembly()?.GetName().Name;
-            if (name != null)
+            if (name != null && string.IsNullOrWhiteSpace(GetConfiguredWindowTitle()))
                 title = name;
         }
         catch
         {
         }
-        Default = new WindowOptions(true, new IVector2(50, 50), new IVector2(1280, 720), 0.0, 0.0,
+        var size = new IVector2(
+            GetConfiguredWindowDimension("Igdrasil.WindowWidth", 1280),
+            GetConfiguredWindowDimension("Igdrasil.WindowHeight", 720));
+        Default = new WindowOptions(true, new IVector2(50, 50), size, 0.0, 0.0,
             "OpenGL", title, WindowState.Normal, WindowBorder.Resizable, true, false, VideoMode.Default);
-        DefaultVulkan = new WindowOptions(true, new IVector2(50, 50), new IVector2(1280, 720), 0.0, 0.0,
+        DefaultVulkan = new WindowOptions(true, new IVector2(50, 50), size, 0.0, 0.0,
             "Vulkan", title, WindowState.Normal, WindowBorder.Resizable, false, false, VideoMode.Default);
+    }
+
+    private static string? GetConfiguredWindowTitle() =>
+        AppContext.GetData("Igdrasil.WindowTitle") as string;
+
+    private static int GetConfiguredWindowDimension(string key, int fallback)
+    {
+        return AppContext.GetData(key) is int value && value > 0
+            ? value
+            : fallback;
     }
     /// <summary>
     /// Статические опции окна графического контекста по умолчанию

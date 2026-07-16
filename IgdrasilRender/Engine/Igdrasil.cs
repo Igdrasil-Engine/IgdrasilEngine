@@ -54,10 +54,6 @@ public static class Igdrasil
         new StringWriter(LogBuffer)
     );
     /// <summary>
-    /// Логгер движка
-    /// </summary>
-    internal static readonly ILogger Logger = GetLogger("Igdrasil Engine");
-    /// <summary>
     /// Уровень логирования движка
     /// </summary>
     public static LoggingLevel LogLevel
@@ -65,6 +61,17 @@ public static class Igdrasil
         get => LoggingContext.Level;
         set => LoggingContext.Level = value;
     }
+
+    /// <summary>
+    /// Список тегов логгера, исключенных из логирования
+    /// </summary>
+    public static HashSet<string> ExcludedLoggerTags { get; } = [];
+    
+    /// <summary>
+    /// Логгер движка
+    /// </summary>
+    internal static readonly ILogger Logger = GetLogger("Igdrasil Engine");
+    
     /// <summary>
     /// Инициализация статического класса Igdrasil
     /// </summary>
@@ -92,8 +99,13 @@ public static class Igdrasil
     /// </summary>
     /// <param name="tag">Тег для логгера</param>
     /// <returns>Логгер с заданным тегом</returns>
-    public static ILogger GetLogger(string tag) => LoggerFactory.CreateLogger(tag, LoggingContext);
-    
+    public static ILogger GetLogger(string tag)
+    {
+        return ExcludedLoggerTags.Contains(tag) 
+            ? LoggerFactory.NullLogger 
+            : LoggerFactory.CreateLogger(tag, LoggingContext);
+    }
+
     /// <summary>
     /// Движки, поддерживающие многопоточный рендеринг
     /// </summary>
@@ -358,7 +370,7 @@ public static class Igdrasil
     /// <param name="task">Задача загрузки графического ресурса</param>
     public static void AddLoadingTask(GraphicsLoadingTask task)
     {
-        Logger.Info("Loading task {0} added!", task);
+        Logger.Debug("Loading task {0} added!", task);
         GraphicsLoadersWritable.Add(task);
         if (Context != null) task.Load();
     }

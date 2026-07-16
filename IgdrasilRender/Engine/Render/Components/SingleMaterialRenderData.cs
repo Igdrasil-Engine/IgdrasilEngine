@@ -20,7 +20,7 @@ public class SingleMaterialRenderData : RenderData
     /// <summary>
     /// Материал рендеринга
     /// </summary>
-    [SerializableField, ShowInInspector]  public Material Material { get; set; } = new("DefaultUnlit");
+    [SerializableField, ShowInInspector]  public Material Material { get; set; } = new("Unlit");
     /// <summary>
     /// Материалы рендеринга
     /// </summary>

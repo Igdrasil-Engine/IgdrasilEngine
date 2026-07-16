@@ -28,10 +28,9 @@ namespace IgdrasilEngine.Engine.Utils
         /// Генерирует вектор инициализации (IV) AES из заданного слова
         /// </summary>
         /// <param name="word">Слово для генерации вектора инициализации</param>
-        /// <param name="keyBytes">Длина вектора инициализации в байтах</param>
         /// <returns>Сгенерированный вектор инициализации AES</returns>
-        public static byte[] AesCreateIV(string word, [Range(16, 32)] int keyBytes = 32) => 
-            AesCreateSequence(word, IVSalt, keyBytes);
+        public static byte[] AesCreateIV(string word) => 
+            AesCreateSequence(word, IVSalt, 16);
         /// <summary>
         /// Генерирует последовательность байтов для ключа или вектора инициализации AES из слова и соли
         /// </summary>
@@ -54,18 +53,18 @@ namespace IgdrasilEngine.Engine.Utils
         {
             using var aes = Aes.Create();
             aes.KeySize = keyBytes << 3;
+            aes.BlockSize = 128;
             aes.GenerateKey();
             return aes.Key;
         }
         /// <summary>
         /// Генерирует случайный вектор инициализации (IV) AES заданной длины
         /// </summary>
-        /// <param name="keyBytes">Длина вектора инициализации в байтах</param>
         /// <returns>Сгенерированный вектор инициализации AES</returns>
-        public static byte[] AesGenerateIV([Range(16, 32)] int keyBytes = 32)
+        public static byte[] AesGenerateIV()
         {
             using var aes = Aes.Create();
-            aes.KeySize = keyBytes << 3;
+            aes.BlockSize = 128;
             aes.GenerateIV();
             return aes.IV;
         }

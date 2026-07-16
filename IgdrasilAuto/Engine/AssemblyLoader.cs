@@ -14,6 +14,7 @@ public static class AssemblyLoader
             EncryptionHelper.AesCreateKey(secret), 
             EncryptionHelper.AesCreateIV(secret)
         );
+        decrypted.Position = 0;
         using var dataStream = CompressionHelper.Decompress(decrypted, CompressionMethod.Brotli);
         using var reader = new BinaryReader(dataStream);
         var assemblyCount = reader.ReadInt32();

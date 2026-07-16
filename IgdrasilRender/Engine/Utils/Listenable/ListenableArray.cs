@@ -17,7 +17,12 @@ public class ListenableArray<T>(T[] array) : IListenableEnumerable<T>
     /// <summary>
     /// Событие, вызываемое при изменении массива
     /// </summary>
-    private event Action? OnChanged;
+    private event Action<T>? OnChanged;
+
+    /// <summary>
+    /// Событие, вызываемое при изменении массива
+    /// </summary>
+    private event Action? OnChangedNoValue;
     /// <summary>
     /// Получает знчение элемента массива по указанному индексу или устанавливает его.
     /// </summary>
@@ -29,7 +34,8 @@ public class ListenableArray<T>(T[] array) : IListenableEnumerable<T>
         set
         {
             array[index] = value;
-            OnChanged?.Invoke();
+            OnChanged?.Invoke(value);
+            OnChangedNoValue?.Invoke();
         }
     }
 
@@ -48,10 +54,25 @@ public class ListenableArray<T>(T[] array) : IListenableEnumerable<T>
     /// Добавляет слушателя изменений массива
     /// </summary>
     /// <param name="listener">Слушатель изменений массива.</param>
-    public void AddOnChangedListener(Action listener) => OnChanged += listener;
+    public void AddOnChangedListener(Action<T> listener) => OnChanged += listener;
+    
+    /// <summary>
+    /// Добавляет слушателя изменений массива
+    /// </summary>
+    /// <param name="listener">Слушатель изменений массива.</param>
+
+    public void AddOnChangedListener(Action listener) => OnChangedNoValue += listener;
+
     /// <summary>
     /// Удаляет слушателя изменений массива
     /// </summary>
     /// <param name="listener">Слушатель изменений массива.</param>
-    public void RemoveOnChangedListener(Action listener) => OnChanged -= listener;
+    public void RemoveOnChangedListener(Action<T> listener) => OnChanged -= listener;
+
+    /// <summary>
+    /// Удаляет слушателя изменений массива
+    /// </summary>
+    /// <param name="listener">Слушатель изменений массива.</param>
+
+    public void RemoveOnChangedListener(Action listener) => OnChangedNoValue -= listener;
 }

@@ -119,7 +119,15 @@ public class ScalableArray<T>(int startBatch, float scalingFactor = 2) : IReadOn
         OnResize?.Invoke();
         return true;
     }
-    public T this[int index] => index < Count ? Buffer[index] : throw new IndexOutOfRangeException();
+    public T this[int index]
+    {
+        get => index < Count ? Buffer[index] : throw new IndexOutOfRangeException();
+        set {
+            if (index < Count) Buffer[index] = value;
+            else throw new IndexOutOfRangeException();
+        }
+    }
+
     public IEnumerable<T> Values => Buffer.AsSpan(0, Count).ToArray();
     public IEnumerator<T> GetEnumerator() => Values.Cast<T>().GetEnumerator();
 

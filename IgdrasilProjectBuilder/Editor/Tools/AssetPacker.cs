@@ -34,7 +34,7 @@ public class AssetPacker
     public static bool CompileShaders = true;
     public static bool PackCode = false;
     
-    public static bool PackAssets(string directory, IAssetBundleSerializer serializer)
+    public static bool PackAssets(string directory, IAssetBundleSerializer serializer, string rootBundleName = "assets")
     {
         if (!Directory.Exists(directory)) return false;
         Buffer.Clear();
@@ -60,13 +60,14 @@ public class AssetPacker
             var name = Path.GetFileNameWithoutExtension(path);
             var asset = GetAsset(path, properties, CompileShaders, ref name);
             if (asset == null) continue;
-            PackInBundle(asset, guid);
+            var bundleName = PackInBundle(asset, guid, rootBundleName);
             registry.AddItem(new AssetRegistry.Item(
                 guid, 
                 rel.Replace(Path.GetExtension(path), ""), 
-                name));
+                name,
+                $"{bundleName}.bin"));
         }
-        PackInBundle(registry, Guid.Empty);
+        PackInBundle(registry, Guid.Empty, rootBundleName);
         foreach (var (name, bundle) in Buffer)
             File.WriteAllBytes($"{directory}/{name}.bin", serializer.Serialize(bundle));
         
@@ -80,9 +81,9 @@ public class AssetPacker
         return true;
     }
 
-    private static void PackInBundle(object data, Guid guid)
+    private static string PackInBundle(object data, Guid guid, string defaultBundleName)
     {
-        var selectedName = "assets";
+        var selectedName = defaultBundleName;
         Rules.Execute(rule => selectedName = rule.PackTo(data, selectedName, Buffer.Keys));
         if (!Buffer.TryGetValue(selectedName, out var selected))
         {
@@ -100,6 +101,8 @@ public class AssetPacker
             foreach (var g in bundle.Guids)
                 selected.Add(bundle[g]);
         }
+
+        return selectedName;
     }
 
     public static object? GetAsset(string path, out string name)

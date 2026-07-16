@@ -36,13 +36,13 @@ public struct ShaderProgram : IEquatable<ShaderProgram>
 
     public void Save(string path)
     {
-        ToXml().Save(path);
+        ToEditable().Save(path);
     }
     public override string ToString()
     {
-        return ToXml().ToString();
+        return ToEditable().ToString();
     }
-    private XDocument ToXml()
+    private XDocument ToEditable()
     {
         var node = new XDocument();
         var shaders = new XElement("program");

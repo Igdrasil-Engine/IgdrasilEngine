@@ -27,38 +27,48 @@
         /// Добавляет писатель для логирования
         /// </summary>
         /// <param name="writer">Писатель для логирования</param>
-        public void AddWriter(TextWriter writer) => _writers.Add(writer);
+        public void AddWriter(TextWriter writer)
+        {
+            lock (_writers)
+                _writers.Add(writer);
+        }
+
         /// <summary>
         /// Записывает строку в лог
         /// </summary>
         /// <param name="message">Сообщение для записи</param>
         public void WriteLine(string message)
         {
-            foreach (var writer in _writers)
-            {
-                writer.WriteLine(message);
-                writer.Flush();
-            }
+            lock (_writers)
+                foreach (var writer in _writers)
+                {
+                    writer.WriteLine(message);
+                    writer.Flush();
+                }
         }
+
         /// <summary>
         /// Записывает сообщение в лог без перехода на новую строку
         /// </summary>
         /// <param name="message">Сообщение для записи</param>
         public void Write(string message)
         {
-            foreach (var writer in _writers)
-            {
-                writer.Write(message);
-                writer.Flush();
-            }
+            lock (_writers)
+                foreach (var writer in _writers)
+                {
+                    writer.Write(message);
+                    writer.Flush();
+                }
         }
+
         /// <summary>
         /// Освобождает ресурсы контекста логирования
         /// </summary>
         public void Dispose()
         {
-            foreach (var writer in _writers)
-                writer.Dispose();
+            lock (_writers)
+                foreach (var writer in _writers)
+                    writer.Dispose();
             GC.SuppressFinalize(this);
         }
     }
