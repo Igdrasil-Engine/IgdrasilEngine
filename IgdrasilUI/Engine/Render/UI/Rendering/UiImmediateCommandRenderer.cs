@@ -1,6 +1,7 @@
 using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 using IgdrasilEngine.Engine.Math.Vectors;
 using IgdrasilEngine.Engine.Render.Pipeline;
 using IgdrasilEngine.Engine.Render.UI.Components;

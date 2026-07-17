@@ -4,6 +4,7 @@ using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Audio;
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
@@ -31,7 +32,7 @@ public class AssetPacker
     public static void AddRule(IPackingRule rule) => Rules.Add(rule);
     public static void RemoveRule(IPackingRule rule) => Rules.Remove(rule);
 
-    public static bool CompileShaders = true;
+    public static bool CompileShaders = false;
     public static bool PackCode = false;
     
     public static bool PackAssets(string directory, IAssetBundleSerializer serializer, string rootBundleName = "assets")

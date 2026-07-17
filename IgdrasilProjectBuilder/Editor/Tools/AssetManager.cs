@@ -20,7 +20,7 @@ public static class AssetManager
     
     public static void UpdateAssetRegistry(Func<IEnumerable<string>, int> conflictResolver)
     {
-        List<string> conflictFiles = new();
+        List<string> conflictFiles = [];
         
         var files = Directory.GetFiles(AssetDir, "*", SearchOption.AllDirectories);
         foreach (var file in files)
@@ -191,15 +191,25 @@ public static class AssetManager
                 break;
             
             // Container Or Text
+            case ".xml":
+                if (Path.GetExtension(path[..^4]) == ".shader")
+                    properties.Add("Type", "Shader");
+                else 
+                    try {
+                        SetContainerProperties(path, properties);
+                    } catch {
+                        properties.Add("Type", "Text");
+                    }
+                break;
             case ".json":
             case ".yaml":
-            case ".xml":
                 try {
                     SetContainerProperties(path, properties);
                 } catch {
                     properties.Add("Type", "Text");
                 }
                 break;
+                
             
             // Container Or Binary
             default:

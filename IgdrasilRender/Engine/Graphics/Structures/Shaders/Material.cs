@@ -4,7 +4,7 @@ using IgdrasilEngine.Engine.Math.Matrices;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
 
-namespace IgdrasilEngine.Engine.Graphics.Structures;
+namespace IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 
 /// <summary>
 /// Материал для рендеринга. Автоматически получает uniforms из шейдера.
@@ -51,11 +51,27 @@ public class Material
     /// </summary>
     public void InitializeFromShader()
     {
+        var existingValues = new Dictionary<string, object?>(Properties);
+        Properties.Clear();
+
+        if (ShaderDefinitionRegistry.TryGet(ShaderName, out var definition) && definition != null)
+        {
+            foreach (var property in definition.Properties)
+                Properties[property.Name] = existingValues.TryGetValue(property.Name, out var value)
+                    ? value
+                    : property.CreateDefaultValue();
+
+            foreach (var (name, value) in existingValues.Where(pair => !Properties.ContainsKey(pair.Key)))
+                Properties[name] = value;
+
+            if (Properties.Count > 0)
+                return;
+        }
+
         var shader = GetShader();
         if (shader == null) return;
 
         var uniformsInfo = shader.GetUniformsInfo();
-        Properties.Clear();
 
         foreach (var (name, info) in uniformsInfo)
         {
@@ -66,7 +82,9 @@ public class Material
             // Инициализируем значения по умолчанию, если их ещё нет
             if (!Properties.ContainsKey(name))
             {
-                Properties[name] = GetDefaultValue(info);
+                Properties[name] = existingValues.TryGetValue(name, out var value)
+                    ? value
+                    : GetDefaultValue(info);
             }
         }
     }
@@ -136,19 +154,7 @@ public class Material
         shader.Apply();
         _shaderUniformsCache ??= new Dictionary<string, UniformInfo>(shader.GetUniformsInfo());
 
-        foreach (var (name, value) in Properties)
-        {
-            if (value == null) continue;
-
-            try
-            {
-                ApplyUniform(shader, name, value);
-            }
-            catch (Exception ex)
-            {
-                Igdrasil.Logger?.Warning($"Failed to apply uniform '{name}': {ex.Message}");
-            }
-        }
+        ApplyMaterialBindings(shader);
 
         return true;
     }
@@ -156,14 +162,16 @@ public class Material
     /// <summary>
     /// Применить одно значение uniform в зависимости от его типа.
     /// </summary>
-    private void ApplyUniform(IShader shader, string name, object value)
+    private void ApplyUniform(IShader shader, string name, object value, bool? transposeOverride = null)
     {
+        var transpose = transposeOverride ?? GetTranspose(name);
         switch (value)
         {
             case uint uval: shader.SetUniform(name, uval); break;
             case int ival: shader.SetUniform(name, ival); break;
             case float fval: shader.SetUniform(name, fval); break;
             case double dval: shader.SetUniform(name, dval); break;
+            case string when IsSamplerUniform(name): shader.SetUniform(name, 0); break;
 
             case FVector2 v2: shader.SetUniform(name, v2); break;
             case IVector2 iv2: shader.SetUniform(name, iv2); break;
@@ -172,15 +180,15 @@ public class Material
             case FVector4 v4: shader.SetUniform(name, v4); break;
             case IVector4 iv4: shader.SetUniform(name, iv4); break;
 
-            case FMatrix2x2 m22: shader.SetUniform(name, m22, GetTranspose(name)); break;
-            case FMatrix2x3 m23: shader.SetUniform(name, m23, GetTranspose(name)); break;
-            case FMatrix2x4 m24: shader.SetUniform(name, m24, GetTranspose(name)); break;
-            case FMatrix3x2 m32: shader.SetUniform(name, m32, GetTranspose(name)); break;
-            case FMatrix3x3 m33: shader.SetUniform(name, m33, GetTranspose(name)); break;
-            case FMatrix3x4 m34: shader.SetUniform(name, m34, GetTranspose(name)); break;
-            case FMatrix4x2 m42: shader.SetUniform(name, m42, GetTranspose(name)); break;
-            case FMatrix4x3 m43: shader.SetUniform(name, m43, GetTranspose(name)); break;
-            case FMatrix4x4 m44: shader.SetUniform(name, m44, GetTranspose(name)); break;
+            case FMatrix2x2 m22: shader.SetUniform(name, m22, transpose); break;
+            case FMatrix2x3 m23: shader.SetUniform(name, m23, transpose); break;
+            case FMatrix2x4 m24: shader.SetUniform(name, m24, transpose); break;
+            case FMatrix3x2 m32: shader.SetUniform(name, m32, transpose); break;
+            case FMatrix3x3 m33: shader.SetUniform(name, m33, transpose); break;
+            case FMatrix3x4 m34: shader.SetUniform(name, m34, transpose); break;
+            case FMatrix4x2 m42: shader.SetUniform(name, m42, transpose); break;
+            case FMatrix4x3 m43: shader.SetUniform(name, m43, transpose); break;
+            case FMatrix4x4 m44: shader.SetUniform(name, m44, transpose); break;
         }
     }
 
@@ -201,15 +209,115 @@ public class Material
         var shader = GetShader();
         if (shader == null) return false;
 
-        shader.SetUniform("world_to_view", viewport?.WorldToViewMatrix ?? FMatrix4x4.Identity, false);
-        shader.SetUniform("view_to_world", viewport?.WorldToViewMatrix.Inverse ?? FMatrix4x4.Identity, false);
-        shader.SetUniform("view_to_screen", viewport?.ViewToScreenMatrix ?? FMatrix3x3.Identity, false);
-        shader.SetUniform("screen_to_view", viewport?.ScreenToViewMatrix ?? FMatrix3x3.Identity, false);
-        shader.SetUniform("object_to_world", transform, false);
-        shader.SetUniform("world_to_object", transform.Inverse, false);
-        shader.SetUniform("screen_size", viewport?.ViewRect ?? new IVector2(1280, 720));
+        var definition = GetShaderDefinition();
+        var handledTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (definition != null)
+        {
+            foreach (var binding in definition.Bindings.Where(binding => binding.SourceKind == ShaderBindingSourceKind.Engine))
+            {
+                if (!TryResolveEngineValue(binding.SourceName, viewport, transform, out var value) || value == null)
+                    continue;
+                ApplyUniform(shader, binding.TargetName, value, binding.Transpose);
+                handledTargets.Add(binding.TargetName);
+            }
+        }
+
+        ApplyLegacyBaseUniforms(shader, viewport, transform, handledTargets);
         return true;
     }
+
+    private void ApplyMaterialBindings(IShader shader)
+    {
+        var definition = GetShaderDefinition();
+        var boundProperties = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (definition != null)
+        {
+            foreach (var binding in definition.Bindings.Where(binding => binding.SourceKind == ShaderBindingSourceKind.Property))
+            {
+                boundProperties.Add(binding.SourceName);
+                if (!Properties.TryGetValue(binding.SourceName, out var value) || value == null)
+                    continue;
+
+                TryApplyUniform(shader, binding.TargetName, value, binding.Transpose);
+            }
+        }
+
+        foreach (var (name, value) in Properties)
+        {
+            if (value == null || boundProperties.Contains(name)) continue;
+            TryApplyUniform(shader, name, value);
+        }
+    }
+
+    private void ApplyLegacyBaseUniforms(IShader shader, Viewport? viewport, FMatrix4x4 transform, ISet<string> handledTargets)
+    {
+        if (!handledTargets.Contains("world_to_view"))
+            shader.SetUniform("world_to_view", viewport?.WorldToViewMatrix ?? FMatrix4x4.Identity, false);
+        if (!handledTargets.Contains("view_to_world"))
+            shader.SetUniform("view_to_world", viewport?.WorldToViewMatrix.Inverse ?? FMatrix4x4.Identity, false);
+        if (!handledTargets.Contains("view_to_screen"))
+            shader.SetUniform("view_to_screen", viewport?.ViewToScreenMatrix ?? FMatrix3x3.Identity, false);
+        if (!handledTargets.Contains("screen_to_view"))
+            shader.SetUniform("screen_to_view", viewport?.ScreenToViewMatrix ?? FMatrix3x3.Identity, false);
+        if (!handledTargets.Contains("object_to_world"))
+            shader.SetUniform("object_to_world", transform, false);
+        if (!handledTargets.Contains("world_to_object"))
+            shader.SetUniform("world_to_object", transform.Inverse, false);
+        if (!handledTargets.Contains("screen_size"))
+            shader.SetUniform("screen_size", viewport?.ViewRect ?? new IVector2(1280, 720));
+    }
+
+    private void TryApplyUniform(IShader shader, string name, object value, bool? transposeOverride = null)
+    {
+        try
+        {
+            ApplyUniform(shader, name, value, transposeOverride);
+        }
+        catch (Exception ex)
+        {
+            Igdrasil.Logger?.Warning($"Failed to apply uniform '{name}': {ex.Message}");
+        }
+    }
+
+    private IShaderDefinitionSource? GetShaderDefinition() =>
+        ShaderDefinitionRegistry.TryGet(ShaderName, out var definition) ? definition : null;
+
+    private bool IsSamplerUniform(string name) =>
+        _shaderUniformsCache?.TryGetValue(name, out var info) is true && info.IsSampler;
+
+    private static bool TryResolveEngineValue(string sourceName, Viewport? viewport, FMatrix4x4 transform, out object? value)
+    {
+        switch (NormalizeSourceName(sourceName))
+        {
+            case "worldtoview":
+                value = viewport?.WorldToViewMatrix ?? FMatrix4x4.Identity;
+                return true;
+            case "viewtoworld":
+                value = viewport?.WorldToViewMatrix.Inverse ?? FMatrix4x4.Identity;
+                return true;
+            case "viewtoscreen":
+                value = viewport?.ViewToScreenMatrix ?? FMatrix3x3.Identity;
+                return true;
+            case "screentoview":
+                value = viewport?.ScreenToViewMatrix ?? FMatrix3x3.Identity;
+                return true;
+            case "objecttoworld":
+                value = transform;
+                return true;
+            case "worldtoobject":
+                value = transform.Inverse;
+                return true;
+            case "screensize":
+                value = viewport?.ViewRect ?? new IVector2(1280, 720);
+                return true;
+            default:
+                value = null;
+                return false;
+        }
+    }
+
+    private static string NormalizeSourceName(string name) =>
+        new(name.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
     /// <summary>
     /// Получить локацию атрибута в шейдере по имени.
     /// </summary>

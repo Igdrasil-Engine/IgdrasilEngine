@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
 using Silk.NET.OpenGL;
 
-namespace IgdrasilEngine.Engine.Graphics.Structures;
+namespace IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 /// <summary>
 /// Скомпилированная программа шейдера
 /// </summary>

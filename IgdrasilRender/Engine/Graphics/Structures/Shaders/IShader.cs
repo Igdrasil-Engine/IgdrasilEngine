@@ -2,7 +2,7 @@
 using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
 
-namespace IgdrasilEngine.Engine.Graphics.Structures;
+namespace IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 
 /// <summary>
 /// Информация об uniform переменной в шейдере.

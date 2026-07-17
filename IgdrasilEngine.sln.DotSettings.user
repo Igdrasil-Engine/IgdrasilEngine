@@ -339,6 +339,11 @@
     &lt;TestId&gt;NUnit3x::11361485-BAC9-482A-8C40-339DB5FD0ED5::net8.0::IgdrasilProjectTests.Tests.Unit.ImageCodecTests.OptimizedNighthoggCodecTest&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=5257d9d7_002D5316_002D4c23_002Da4df_002D8b43fba86ba6/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" IsLocked="True" Name="PackerTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;NUnit3x::11361485-BAC9-482A-8C40-339DB5FD0ED5::net8.0::IgdrasilProjectTests.Tests.Unit.PackerTests&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=76070163_002D8137_002D45e7_002Daeb2_002D4ca8669cbceb/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="JavaTranslatorSmokeTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
     &lt;TestId&gt;NUnit3x::D5C41AC4-AA4F-415F-A704-8FAE104EF215::net8.0::DotJavaTests.JavaTranslatorSmokeTests&lt;/TestId&gt;&#xD;

@@ -1,6 +1,7 @@
 using IgdrasilEngine.Engine.Graphics.Buffers;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 using IgdrasilEngine.Engine.Math.Vectors;
 using Silk.NET.OpenGL;
 

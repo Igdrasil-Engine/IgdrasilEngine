@@ -1,5 +1,8 @@
 ﻿using System.Text;
 
+using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
+
 namespace IgdrasilEngine.Engine.Runtime.ResourceManagement;
 /// <summary>
 /// Статический менеджер ассетов, который хранит загруженные ассеты в памяти
@@ -27,6 +30,8 @@ public class StaticAssetManager : IAssetManager
     public void LoadAsset<T>(string path, T asset)
     {
         _assetCache[path] = asset;
+        if (asset is IShaderDefinitionSource definition)
+            ShaderDefinitionRegistry.Register(definition);
         if (_requestCallbacks.Remove(path, out var callbacks))
             callbacks.ForEach(callback => callback());
     }
@@ -46,7 +51,11 @@ public class StaticAssetManager : IAssetManager
     /// <summary>
     /// Очищает кэш ассетов
     /// </summary>
-    public void Clear() => _assetCache.Clear();
+    public void Clear()
+    {
+        _assetCache.Clear();
+        ShaderDefinitionRegistry.Clear();
+    }
     /// <summary>
     /// Ожидает завершения всех запросов ассетов
     /// </summary>

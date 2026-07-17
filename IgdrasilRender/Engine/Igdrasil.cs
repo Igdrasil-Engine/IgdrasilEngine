@@ -8,6 +8,7 @@ using IgdrasilEngine.Engine.Graphics;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Loaders;
 using IgdrasilEngine.Engine.Graphics.Structures;
+using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.Runtime.ResourceManagement;
 using IgdrasilEngine.Engine.Runtime.Task;
@@ -323,6 +324,18 @@ public static class Igdrasil
     /// <param name="shaders">Список скриптов шейдера</param>
     public static void LoadShader(string name, IReadOnlyList<ShaderScript> shaders) => 
         AddLoadingTask(new ShaderLoadingTask(name, shaders));
+    /// <summary>
+    /// Загружает определение шейдера в движок и регистрирует его метаданные.
+    /// </summary>
+    /// <param name="definition">Определение шейдера</param>
+    public static void LoadShader(IShaderDefinitionSource definition)
+    {
+        if (string.IsNullOrWhiteSpace(definition.Name))
+            throw new ArgumentException("Shader definition must have a name.", nameof(definition));
+
+        ShaderDefinitionRegistry.Register(definition);
+        LoadShader(definition.Name, definition.Scripts);
+    }
     /// <summary>
     /// Выгружает шейдер из движка
     /// </summary>
