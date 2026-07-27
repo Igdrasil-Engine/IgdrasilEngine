@@ -1,4 +1,5 @@
-﻿using Silk.NET.Vulkan;
+﻿using Silk.NET.OpenGL;
+using Silk.NET.Vulkan;
 using Silk.NET.Windowing;
 
 namespace IgdrasilEngine.Engine.Graphics.Core.Vulkan;
@@ -7,6 +8,7 @@ public class VulkanPipeline : IGraphicsPipeline
 {
     private readonly List<GraphicsLoadingTask> _loaders;
     private Vk _vk;
+    private VulkanRenderContext _context;
 
     public VulkanPipeline(List<GraphicsLoadingTask> loaders)
     {
@@ -23,6 +25,11 @@ public class VulkanPipeline : IGraphicsPipeline
     public void OnLoad(IWindow window)
     {
         _vk = Vk.GetApi();
+        _context = new VulkanRenderContext(_vk);
+        foreach (var loader in _loaders) 
+            loader.Load();
+        // _vk.Enable(EnableCap.DepthTest);
+        // _vk.Enable(EnableCap.Blend);
     }
 
     public IRenderContext Context { get; }

@@ -6,7 +6,7 @@ namespace IgdrasilEngine.Editor.Build;
 public static class GameBuildGraphFactory
 {
     public static BuildGraph CreateDefault() =>
-        Create(
+        Create(nodeIds:
         [
             "build-project",
             "pack-assets",
@@ -17,7 +17,9 @@ public static class GameBuildGraphFactory
             "copy-distribution"
         ]);
 
-    public static BuildGraph Create(IReadOnlyCollection<string>? requestedNodeIds)
+    public static BuildGraph Create(
+        IReadOnlyCollection<string>? nodeIds = null,
+        IReadOnlyCollection<ProjectBuildNodeManifest>? nodeGraph = null)
     {
         var registry = new Dictionary<string, BuildNode>(StringComparer.OrdinalIgnoreCase)
         {
@@ -31,11 +33,16 @@ public static class GameBuildGraphFactory
         };
 
         var graph = new BuildGraph();
-        var nodeIds = requestedNodeIds is { Count: > 0 }
-            ? requestedNodeIds
-            : registry.Keys.ToArray();
+        var configuredNodes = nodeGraph?
+            .Where(node => !string.IsNullOrWhiteSpace(node.Id))
+            .ToDictionary(node => node.Id, StringComparer.OrdinalIgnoreCase);
+        var requestedNodeIds = nodeGraph is { Count: > 0 }
+            ? nodeGraph.Where(node => node.Enabled).Select(node => node.Id).ToArray()
+            : nodeIds is { Count: > 0 }
+                ? nodeIds
+                : registry.Keys.ToArray();
 
-        foreach (var nodeId in nodeIds)
+        foreach (var nodeId in requestedNodeIds)
             AddWithDependencies(nodeId);
 
         return graph;
@@ -45,13 +52,27 @@ public static class GameBuildGraphFactory
             if (graph.Nodes.ContainsKey(nodeId))
                 return;
 
+            if (configuredNodes is not null
+                && configuredNodes.TryGetValue(nodeId, out var configuredNode)
+                && !configuredNode.Enabled)
+            {
+                throw new InvalidOperationException(
+                    $"Build node '{nodeId}' is disabled in the project manifest but is required by the selected graph.");
+            }
+
             if (!registry.TryGetValue(nodeId, out var node))
                 throw new InvalidOperationException($"Build node '{nodeId}' is not supported by the current builder.");
 
-            foreach (var dependencyId in node.Dependencies)
+            var dependencyIds = configuredNodes is not null
+                                && configuredNodes.TryGetValue(nodeId, out configuredNode)
+                                && configuredNode.DependsOn is { Length: > 0 }
+                ? configuredNode.DependsOn
+                : node.Dependencies;
+
+            foreach (var dependencyId in dependencyIds)
                 AddWithDependencies(dependencyId);
 
-            graph.Add(node);
+            graph.Add(new ConfigurableBuildNode(node, dependencyIds));
         }
     }
 }

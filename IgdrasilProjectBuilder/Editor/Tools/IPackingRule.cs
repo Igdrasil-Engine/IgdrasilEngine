@@ -3,5 +3,5 @@
 public interface IPackingRule
 {
     public int Priority { get; }
-    public string PackTo(object obj, string prevRuleVariant, IReadOnlyCollection<string> pickedNames);
+    public string PackTo(AssetPackingContext context, string prevRuleVariant, IReadOnlyCollection<string> pickedNames);
 }

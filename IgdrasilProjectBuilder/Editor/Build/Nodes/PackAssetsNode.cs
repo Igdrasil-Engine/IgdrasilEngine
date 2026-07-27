@@ -8,6 +8,8 @@ namespace IgdrasilEngine.Editor.Build.Nodes;
 
 public sealed class PackAssetsNode : BuildNode
 {
+    private readonly ProjectAssetPackager _packager = new();
+
     public PackAssetsNode() : base("pack-assets", "build-project")
     {
     }
@@ -32,22 +34,26 @@ public sealed class PackAssetsNode : BuildNode
             return Task.CompletedTask;
         }
 
-        Directory.CreateDirectory(request.DistributionDirectory);
-
-        var serializer = new AssetBundleBinarySerializer();
         if (Directory.Exists(assetDirectory))
         {
-            AssetManager.AssetDir = assetDirectory;
-            AssetManager.UpdateAssetRegistry(_ => 0);
-            AssetPacker.CompileShaders = false;
-            AssetPacker.PackAssets(request.DistributionDirectory, serializer, Path.GetFileNameWithoutExtension(request.RootAssetBundleName));
+            _packager.Pack(new AssetPackRequest
+            {
+                AssetDirectory = assetDirectory,
+                OutputDirectory = request.DistributionDirectory,
+                RootBundleName = request.RootAssetBundleName,
+                PackingRules = request.AssetPackingRules
+            });
             progress?.Report($"Packed assets from '{assetDirectory}' into '{outputPath}'.");
         }
         else
         {
-            var bundle = new AssetBundle();
-            bundle.Serialize(Guid.Empty, new AssetRegistry());
-            File.WriteAllBytes(outputPath, serializer.Serialize(bundle));
+            _packager.Pack(new AssetPackRequest
+            {
+                AssetDirectory = assetDirectory,
+                OutputDirectory = request.DistributionDirectory,
+                RootBundleName = request.RootAssetBundleName,
+                PackingRules = request.AssetPackingRules
+            });
             progress?.Report($"Asset directory '{assetDirectory}' was not found. Created empty root bundle '{outputPath}'.");
         }
 

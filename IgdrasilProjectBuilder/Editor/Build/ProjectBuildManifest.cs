@@ -3,6 +3,7 @@ namespace IgdrasilEngine.Editor.Build;
 public sealed class ProjectBuildManifest
 {
     public string[]? Nodes { get; init; }
+    public ProjectBuildNodeManifest[]? NodeGraph { get; init; }
     public string? GameName { get; init; }
     public string? WindowTitle { get; init; }
     public int? WindowWidth { get; init; }
@@ -13,6 +14,7 @@ public sealed class ProjectBuildManifest
     public string? BootloaderName { get; init; }
     public string? BootstrapAssemblyName { get; init; }
     public string[]? ExcludedAssemblyNames { get; init; }
+    public AssetPackingRuleManifest[]? AssetPackingRules { get; init; }
     public bool? PackAssets { get; init; }
     public bool? BundleAssemblies { get; init; }
     public bool? BuildBootloader { get; init; }

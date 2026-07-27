@@ -6,7 +6,7 @@ public static class Vulkan
 {
     public static void Initialize() => 
         GameWindow.AddRenderEngine(
-            "OpenGL", 
+            "Vulkan", 
             tasks => new VulkanPipeline(tasks)
         );
 }

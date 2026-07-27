@@ -353,21 +353,28 @@ static void PrepareRawAssets(
         ? "root.bin"
         : manifest.RootAssetBundleName;
     var outputPath = Path.Combine(rawOutputDirectory, rootBundleName);
-    var serializer = new AssetBundleBinarySerializer();
+    var packager = new ProjectAssetPackager();
 
     if (Directory.Exists(assetDirectory))
     {
-        AssetManager.AssetDir = assetDirectory;
-        AssetManager.UpdateAssetRegistry(_ => 0);
-        AssetPacker.CompileShaders = false;
-        AssetPacker.PackAssets(rawOutputDirectory, serializer, Path.GetFileNameWithoutExtension(rootBundleName));
+        packager.Pack(new AssetPackRequest
+        {
+            AssetDirectory = assetDirectory,
+            OutputDirectory = rawOutputDirectory,
+            RootBundleName = rootBundleName,
+            PackingRules = manifest?.AssetPackingRules ?? []
+        });
         progress.Report($"Packed raw assets from '{assetDirectory}' into '{outputPath}'.");
         return;
     }
 
-    var bundle = new AssetBundle();
-    bundle.Serialize(Guid.Empty, new AssetRegistry());
-    File.WriteAllBytes(outputPath, serializer.Serialize(bundle));
+    packager.Pack(new AssetPackRequest
+    {
+        AssetDirectory = assetDirectory,
+        OutputDirectory = rawOutputDirectory,
+        RootBundleName = rootBundleName,
+        PackingRules = manifest?.AssetPackingRules ?? []
+    });
     progress.Report($"Asset directory '{assetDirectory}' was not found. Created empty root bundle '{outputPath}'.");
 }
 

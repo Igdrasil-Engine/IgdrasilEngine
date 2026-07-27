@@ -19,7 +19,7 @@ public sealed class ProjectBuildPipeline
         var context = new BuildContext(effectiveRequest);
         var manifestPath = _manifestLoader.ResolveManifestPath(effectiveRequest);
         var manifest = _manifestLoader.Load(manifestPath);
-        var graph = GameBuildGraphFactory.Create(manifest?.Nodes);
+        var graph = GameBuildGraphFactory.Create(manifest?.Nodes, manifest?.NodeGraph);
 
         await _executor.ExecuteAsync(graph, context, progress, cancellationToken);
 
@@ -87,6 +87,9 @@ public sealed class ProjectBuildPipeline
             WindowHeight = manifest?.WindowHeight ?? request.WindowHeight,
             RootAssetBundleName = string.IsNullOrWhiteSpace(manifest?.RootAssetBundleName) ? request.RootAssetBundleName : manifest.RootAssetBundleName,
             AssetDirectory = string.IsNullOrWhiteSpace(manifest?.AssetDirectory) ? request.AssetDirectory : ResolveAssetDirectory(manifest.AssetDirectory, request.TargetProjectPath),
+            AssetPackingRules = manifest?.AssetPackingRules is { Length: > 0 }
+                ? manifest.AssetPackingRules
+                : request.AssetPackingRules,
             ManagedBootstrapObfuscatorCommand = string.IsNullOrWhiteSpace(manifest?.ManagedBootstrapObfuscatorCommand)
                 ? request.ManagedBootstrapObfuscatorCommand
                 : manifest.ManagedBootstrapObfuscatorCommand,

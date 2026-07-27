@@ -24,6 +24,7 @@ public sealed class ProjectBuildRequest
     public int? WindowHeight { get; init; }
     public string RootAssetBundleName { get; init; } = "root.bin";
     public string? AssetDirectory { get; init; }
+    public AssetPackingRuleManifest[] AssetPackingRules { get; init; } = [];
     public string? ManagedBootstrapObfuscatorCommand { get; init; }
     public string? BundleSecret { get; init; }
     public string? NativeBootloaderProjectDirectory { get; init; }

@@ -8,6 +8,24 @@
   "assemblyBundleName": "assemblies.pack",
   "bootloaderName": "SpaceExplorationProject",
   "bootstrapAssemblyName": "SpaceExplorationProject.Bootstrap",
+  "assetPackingRules": [
+    {
+      "bundleName": "scenes",
+      "content": "Scene",
+      "priority": 100
+    },
+    {
+      "bundleName": "localization",
+      "content": "Localization",
+      "priority": 90
+    },
+    {
+      "bundleName": "textures",
+      "assetType": "Image",
+      "pathStartsWith": "Textures",
+      "priority": 80
+    }
+  ],
   "packAssets": true,
   "bundleAssemblies": true,
   "buildBootloader": true,
@@ -17,13 +35,52 @@
   "excludedAssemblyNames": [
     "IgdrasilCore"
   ],
-  "nodes": [
-    "build-project",
-    "pack-assets",
-    "bundle-assemblies",
-    "build-managed-bootstrap",
-    "obfuscate-managed-bootstrap",
-    "build-bootloader",
-    "copy-distribution"
+  "nodeGraph": [
+    {
+      "id": "build-project"
+    },
+    {
+      "id": "pack-assets",
+      "dependsOn": [
+        "build-project"
+      ]
+    },
+    {
+      "id": "bundle-assemblies",
+      "dependsOn": [
+        "build-project"
+      ]
+    },
+    {
+      "id": "build-managed-bootstrap",
+      "dependsOn": [
+        "build-project",
+        "bundle-assemblies"
+      ]
+    },
+    {
+      "id": "obfuscate-managed-bootstrap",
+      "dependsOn": [
+        "build-managed-bootstrap"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "build-bootloader",
+      "dependsOn": [
+        "build-project",
+        "bundle-assemblies",
+        "build-managed-bootstrap"
+      ]
+    },
+    {
+      "id": "copy-distribution",
+      "dependsOn": [
+        "build-project",
+        "bundle-assemblies",
+        "obfuscate-managed-bootstrap",
+        "build-bootloader"
+      ]
+    }
   ]
 }

@@ -66,6 +66,7 @@ public sealed class ProjectBuildManifestLoader
         return new ProjectBuildManifest
         {
             Nodes = GetStringSequence(root, "nodes"),
+            NodeGraph = GetNodeGraph(root, "nodeGraph"),
             GameName = GetString(root, "gameName"),
             WindowTitle = GetString(root, "windowTitle"),
             WindowWidth = GetInt(root, "windowWidth"),
@@ -76,6 +77,7 @@ public sealed class ProjectBuildManifestLoader
             BootloaderName = GetString(root, "bootloaderName"),
             BootstrapAssemblyName = GetString(root, "bootstrapAssemblyName"),
             ExcludedAssemblyNames = GetStringSequence(root, "excludedAssemblyNames"),
+            AssetPackingRules = GetAssetPackingRules(root, "assetPackingRules"),
             PackAssets = GetBool(root, "packAssets"),
             BundleAssemblies = GetBool(root, "bundleAssemblies"),
             BuildBootloader = GetBool(root, "buildBootloader"),
@@ -120,6 +122,65 @@ public sealed class ProjectBuildManifestLoader
             .Where(value => !string.IsNullOrWhiteSpace(value))
             .Cast<string>()
             .ToArray();
+    }
+
+    private static ProjectBuildNodeManifest[]? GetNodeGraph(YamlMappingNode root, string key)
+    {
+        if (!TryGetNode(root, key, out var node) || node is not YamlSequenceNode sequence)
+            return null;
+
+        var result = new List<ProjectBuildNodeManifest>();
+        foreach (var child in sequence.Children)
+        {
+            switch (child)
+            {
+                case YamlScalarNode scalar when !string.IsNullOrWhiteSpace(scalar.Value):
+                    result.Add(new ProjectBuildNodeManifest { Id = scalar.Value! });
+                    break;
+                case YamlMappingNode mapping:
+                {
+                    var id = GetString(mapping, "id");
+                    if (string.IsNullOrWhiteSpace(id))
+                        continue;
+
+                    result.Add(new ProjectBuildNodeManifest
+                    {
+                        Id = id,
+                        Enabled = GetBool(mapping, "enabled") ?? true,
+                        DependsOn = GetStringSequence(mapping, "dependsOn")
+                    });
+                    break;
+                }
+            }
+        }
+
+        return result.Count > 0 ? result.ToArray() : null;
+    }
+
+    private static AssetPackingRuleManifest[]? GetAssetPackingRules(YamlMappingNode root, string key)
+    {
+        if (!TryGetNode(root, key, out var node) || node is not YamlSequenceNode sequence)
+            return null;
+
+        var result = new List<AssetPackingRuleManifest>();
+        foreach (var child in sequence.Children.OfType<YamlMappingNode>())
+        {
+            var bundleName = GetString(child, "bundleName");
+            if (string.IsNullOrWhiteSpace(bundleName))
+                continue;
+
+            result.Add(new AssetPackingRuleManifest
+            {
+                BundleName = bundleName,
+                PathStartsWith = GetString(child, "pathStartsWith"),
+                AssetType = GetString(child, "assetType"),
+                Content = GetString(child, "content"),
+                Extensions = GetStringSequence(child, "extensions"),
+                Priority = GetInt(child, "priority") ?? 0
+            });
+        }
+
+        return result.Count > 0 ? result.ToArray() : null;
     }
 
     private static bool TryGetNode(YamlMappingNode root, string key, out YamlNode? node)
