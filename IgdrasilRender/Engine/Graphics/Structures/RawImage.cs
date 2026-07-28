@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.IO.Codecs.Image;
-using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Utils.Compression;
 using Silk.NET.OpenGL;
 using StbImageSharp;

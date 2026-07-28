@@ -1,5 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
-using IgdrasilEngine.Engine.Math.Matrices;
+using IgdrasilEngine.Engine.Mathematics.Matrices;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures;
 

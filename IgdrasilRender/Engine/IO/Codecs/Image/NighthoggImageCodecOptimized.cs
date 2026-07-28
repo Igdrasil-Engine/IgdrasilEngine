@@ -1,6 +1,6 @@
 using System.IO.Compression;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math;
+using IgdrasilEngine.Engine.Mathematics;
 using IgdrasilEngine.Engine.Utils.Compression;
 using IgdrasilLogging.Engine.Logging;
 using static System.Text.Encoding;

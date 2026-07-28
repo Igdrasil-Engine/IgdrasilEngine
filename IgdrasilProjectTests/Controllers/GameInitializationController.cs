@@ -5,7 +5,7 @@ using IgdrasilEngine.Engine.Input.Bindings.Keyboard;
 using IgdrasilEngine.Engine.Input.Bindings.Mouse;
 using IgdrasilEngine.Engine.Input.Bindings.Other;
 using IgdrasilEngine.Engine.Input.Interactions;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.SceneManagement;
 using Silk.NET.Input;
 using Key = Silk.NET.Input.Key;

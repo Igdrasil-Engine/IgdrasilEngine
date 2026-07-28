@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.IO.Assets;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilProjectTests.Tests.Unit;

@@ -1,5 +1,5 @@
-﻿using IgdrasilEngine.Engine.Math.Boxes;
-using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Engine.Mathematics.Boxes;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using Silk.NET.Input;
 
 namespace IgdrasilEngine.Engine.Input.Bindings.Other;

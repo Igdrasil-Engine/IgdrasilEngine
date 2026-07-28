@@ -4,10 +4,7 @@ using System.Runtime.InteropServices;
 using IgdrasilEngine.Editor.Attributes;
 
 using IgdrasilEngine.Engine.Attributes;
-
-using IgdrasilEngine.Engine.Math.Matrices;
-
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 
 
 namespace IgdrasilProjectTests.Tests.Unit.Math;

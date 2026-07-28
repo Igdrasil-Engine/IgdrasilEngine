@@ -30,10 +30,17 @@ public class SynLexTests
 
         var result = lexer.Analyze("42");
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Tokens, Has.Count.EqualTo(1));
-        Assert.That(result.Tokens![0].Content, Is.EqualTo("42"));
-        Assert.That(result.Tokens[0].Type, Is.EqualTo(TOKEN_NUMBER));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Tokens, Has.Count.EqualTo(1));
+        }
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Tokens![0].Content, Is.EqualTo("42"));
+            Assert.That(result.Tokens[0].Type, Is.EqualTo(TOKEN_NUMBER));
+        }
     }
 
     [Test]
@@ -45,9 +52,12 @@ public class SynLexTests
 
         var result = lexer.Analyze("42  99");
 
-        Assert.That(result.IsSuccess, Is.True);
-        // 42, space, space, 99 = 4 токена
-        Assert.That(result.Tokens, Has.Count.EqualTo(4));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            // 42, space, space, 99 = 4 токена
+            Assert.That(result.Tokens, Has.Count.EqualTo(4));
+        }
 
         // Проверяем, что можем отфильтровать whitespace
         var filtered = result.Tokens!.Where(t => t.Type != TOKEN_WHITESPACE).ToList();
@@ -62,9 +72,12 @@ public class SynLexTests
 
         var result = lexer.Analyze("42");
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Tokens![0].Position.Line, Is.EqualTo(1));
-        Assert.That(result.Tokens[0].Position.Column, Is.EqualTo(1));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Tokens![0].Position.Line, Is.EqualTo(1));
+            Assert.That(result.Tokens[0].Position.Column, Is.EqualTo(1));
+        }
     }
 
     [Test]
@@ -75,8 +88,11 @@ public class SynLexTests
 
         var result = lexer.Analyze("hello");
 
-        Assert.That(result.IsSuccess, Is.False);
-        Assert.That(result.Errors, Has.Count.GreaterThan(0));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.False);
+            Assert.That(result.Errors, Has.Count.GreaterThan(0));
+        }
         Assert.That(result.Errors[0], Does.Contain("No rule matched"));
     }
 
@@ -97,8 +113,11 @@ public class SynLexTests
 
         var result = parser.Analyze(tokens);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Ast, Is.Not.Null);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Ast, Is.Not.Null);
+        }
         Assert.That(result.Ast!.Token.Content, Is.EqualTo("42"));
     }
 
@@ -112,8 +131,11 @@ public class SynLexTests
 
         var result = parser.Analyze(tokens);
 
-        Assert.That(result.IsSuccess, Is.False);
-        Assert.That(result.Errors, Has.Count.GreaterThan(0));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.False);
+            Assert.That(result.Errors, Has.Count.GreaterThan(0));
+        }
     }
 
     [Test]
@@ -130,9 +152,12 @@ public class SynLexTests
 
         var result = parser.Analyze(tokens);
 
-        // Парсер должен обнаружить неожиданные токены и вернуть ошибку
-        Assert.That(result.IsSuccess, Is.False, "Parser should fail due to unexpected tokens");
-        Assert.That(result.Errors, Has.Count.GreaterThan(0), "Should have errors");
+        using (Assert.EnterMultipleScope())
+        {
+            // Парсер должен обнаружить неожиданные токены и вернуть ошибку
+            Assert.That(result.IsSuccess, Is.False, "Parser should fail due to unexpected tokens");
+            Assert.That(result.Errors, Has.Count.GreaterThan(0), "Should have errors");
+        }
         Assert.That(result.Errors.Any(e => e.Contains("Incomplete parse")), Is.True,
             "Error should mention incomplete parse");
     }
@@ -154,10 +179,16 @@ public class SynLexTests
 
         var result = parser.Analyze(tokens);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Ast, Is.Not.Null);
-        Assert.That(result.Ast!.Token.Type, Is.EqualTo(TOKEN_PLUS));
-        Assert.That(result.Ast.Branches.Count, Is.GreaterThan(0), "Should have parsed branches");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Ast, Is.Not.Null);
+        }
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Ast!.Token.Type, Is.EqualTo(TOKEN_PLUS));
+            Assert.That(result.Ast.Branches.Count, Is.GreaterThan(0), "Should have parsed branches");
+        }
     }
 
     [Test]
@@ -178,9 +209,12 @@ public class SynLexTests
         parser.EnableVariants = true;
         var result = parser.AnalyzeWithVariants(tokens);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Results.Count, Is.EqualTo(2), "Both rules should produce variants");
-        Assert.That(result.IsAmbiguous, Is.True, "Parser should report ambiguity when multiple variants exist");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Results.Count, Is.EqualTo(2), "Both rules should produce variants");
+            Assert.That(result.IsAmbiguous, Is.True, "Parser should report ambiguity when multiple variants exist");
+        }
     }
 
     #endregion
@@ -202,8 +236,11 @@ public class SynLexTests
 
         var result = compiler.Compile(ast);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Result, Is.EqualTo(42));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Result, Is.EqualTo(42));
+        }
     }
 
     [Test]
@@ -219,8 +256,11 @@ public class SynLexTests
 
         var result = compiler.Compile(ast);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Result, Is.EqualTo("default"));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Result, Is.EqualTo("default"));
+        }
     }
 
     [Test]
@@ -237,9 +277,12 @@ public class SynLexTests
         compiler.EnableVariants = true;
         var result = compiler.CompileWithVariants(ast);
 
-        Assert.That(result.IsSuccess, Is.True);
-        // Два правила дают разные результаты: 5 и 10
-        Assert.That(result.Results.Count, Is.EqualTo(2));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            // Два правила дают разные результаты: 5 и 10
+            Assert.That(result.Results.Count, Is.EqualTo(2));
+        }
         Assert.That(result.Results, Does.Contain(5));
         Assert.That(result.Results, Does.Contain(10));
     }
@@ -262,8 +305,11 @@ public class SynLexTests
 
         var result = compiler.Compile(plusAst);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Result, Is.EqualTo(8));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Result, Is.EqualTo(8));
+        }
     }
 
     #endregion
@@ -299,8 +345,11 @@ public class SynLexTests
             ));
 
         var compileResult = compiler.Compile(parseResult.Ast!);
-        Assert.That(compileResult.IsSuccess, Is.True);
-        Assert.That(compileResult.Result, Is.EqualTo(42));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(compileResult.IsSuccess, Is.True);
+            Assert.That(compileResult.Result, Is.EqualTo(42));
+        }
     }
 
     [Test]
@@ -326,8 +375,11 @@ public class SynLexTests
             .AddRule(new SimpleParserRule(TOKEN_NUMBER));
 
         var parseResult = parser.Analyze(tokens);
-        Assert.That(parseResult.IsSuccess, Is.True);
-        Assert.That(parseResult.Ast!.Branches.Count, Is.EqualTo(2)); // left и right операнды
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(parseResult.IsSuccess, Is.True);
+            Assert.That(parseResult.Ast!.Branches.Count, Is.EqualTo(2)); // left и right операнды
+        }
 
         // Компилятор  
         var compiler = new Evaluator<int>()
@@ -335,8 +387,11 @@ public class SynLexTests
             .AddRule(new ContextAwareEvaluatorRule());
 
         var compileResult = compiler.Compile(parseResult.Ast);
-        Assert.That(compileResult.IsSuccess, Is.True);
-        Assert.That(compileResult.Result, Is.EqualTo(30));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(compileResult.IsSuccess, Is.True);
+            Assert.That(compileResult.Result, Is.EqualTo(30));
+        }
     }
 
     [Test]
@@ -365,9 +420,12 @@ public class SynLexTests
         parser.EnableVariants = true;
         var parseResult = parser.AnalyzeWithVariants(tokens);
 
-        Assert.That(parseResult.IsSuccess, Is.True);
-        Assert.That(parseResult.Results.Count, Is.GreaterThanOrEqualTo(2));
-        Assert.That(parseResult.IsAmbiguous, Is.True);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(parseResult.IsSuccess, Is.True);
+            Assert.That(parseResult.Results.Count, Is.GreaterThanOrEqualTo(2));
+            Assert.That(parseResult.IsAmbiguous, Is.True);
+        }
 
         var compiler = new Evaluator<int>()
             .AddRule(new SimpleEvaluatorRule<int>(TOKEN_NUMBER, node => int.Parse(node.Token.Content)))
@@ -377,8 +435,11 @@ public class SynLexTests
             .Select(ast => compiler.Compile(ast))
             .ToList();
 
-        Assert.That(compiled.All(r => r.IsSuccess), Is.True);
-        Assert.That(compiled.All(r => r.Result == 6), Is.True);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(compiled.All(r => r.IsSuccess), Is.True);
+            Assert.That(compiled.All(r => r.Result == 6), Is.True);
+        }
     }
 
     [Test]
@@ -395,8 +456,11 @@ public class SynLexTests
         compiler.EnableVariants = true;
         var result = compiler.CompileWithVariants(ast);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Results.Count, Is.EqualTo(3), "Three different compiler rules");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Results.Count, Is.EqualTo(3), "Three different compiler rules");
+        }
         Assert.That(result.Results, Does.Contain("7"));
         Assert.That(result.Results, Does.Contain("#7#"));
         Assert.That(result.Results, Does.Contain("7")); // ToUpper doesn't change numbers
@@ -423,8 +487,11 @@ public class SynLexTests
 
         var result = compiler.Compile(outerExpr);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Result, Is.EqualTo(6), "Should correctly evaluate nested expressions");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Result, Is.EqualTo(6), "Should correctly evaluate nested expressions");
+        }
     }
 
     [Test]
@@ -445,9 +512,12 @@ public class SynLexTests
         parser.EnableVariants = true;
         var result = parser.AnalyzeWithVariants(tokens);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Results.Count, Is.EqualTo(1), "Blocking rule should stop enumeration");
-        Assert.That(result.IsAmbiguous, Is.False, "Should have only one result due to blocking");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Results.Count, Is.EqualTo(1), "Blocking rule should stop enumeration");
+            Assert.That(result.IsAmbiguous, Is.False, "Should have only one result due to blocking");
+        }
     }
 
     [Test]
@@ -471,8 +541,11 @@ public class SynLexTests
         parser.EnableVariants = true;
         var result = parser.AnalyzeWithVariants(tokens);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Results.Count, Is.EqualTo(1), "First blocking rule should stop processing");
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Results.Count, Is.EqualTo(1), "First blocking rule should stop processing");
+        }
     }
 
     [Test]
@@ -492,9 +565,12 @@ public class SynLexTests
 
         var result = parser.Analyze(tokens);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Ast!.Token.Type, Is.EqualTo(TOKEN_MULTIPLY));
-        Assert.That(result.Ast.Branches.Count, Is.EqualTo(2));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Ast!.Token.Type, Is.EqualTo(TOKEN_MULTIPLY));
+            Assert.That(result.Ast.Branches.Count, Is.EqualTo(2));
+        }
     }
 
     [Test]
@@ -511,8 +587,11 @@ public class SynLexTests
 
         var result = evaluator.Compile(plusAst);
 
-        Assert.That(result.IsSuccess, Is.True);
-        Assert.That(result.Result, Is.EqualTo(15));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.IsSuccess, Is.True);
+            Assert.That(result.Result, Is.EqualTo(15));
+        }
     }
 
     [Test]
@@ -530,9 +609,12 @@ public class SynLexTests
         var bytecode = bytecodeCompiler.Compile(plusAst);
 
         Assert.That(bytecode.Count, Is.EqualTo(3), "Should be: PUSH 5, PUSH 3, ADD");
-        Assert.That(bytecode[0].OpCode, Is.EqualTo(OpCode.Push));
-        Assert.That(bytecode[1].OpCode, Is.EqualTo(OpCode.Push));
-        Assert.That(bytecode[2].OpCode, Is.EqualTo(OpCode.Add));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(bytecode[0].OpCode, Is.EqualTo(OpCode.Push));
+            Assert.That(bytecode[1].OpCode, Is.EqualTo(OpCode.Push));
+            Assert.That(bytecode[2].OpCode, Is.EqualTo(OpCode.Add));
+        }
 
         var vm = new StackVM(bytecode);
         var result = vm.Execute();
@@ -576,9 +658,12 @@ public class SynLexTests
         Assert.That(result.IsSuccess, Is.True);
         var tokens = result.Tokens!.Where(t => t.Type != TOKEN_WHITESPACE).ToList();
         Assert.That(tokens.Count, Is.EqualTo(2));
-        Assert.That(tokens[0].Type, Is.EqualTo(TOKEN_IDENTIFIER));
-        Assert.That(tokens[0].Content, Is.EqualTo("myVariable"));
-        Assert.That(tokens[1].Type, Is.EqualTo(TOKEN_NUMBER));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(tokens[0].Type, Is.EqualTo(TOKEN_IDENTIFIER));
+            Assert.That(tokens[0].Content, Is.EqualTo("myVariable"));
+            Assert.That(tokens[1].Type, Is.EqualTo(TOKEN_NUMBER));
+        }
     }
 
     [Test]
@@ -593,9 +678,12 @@ public class SynLexTests
         Assert.That(result.IsSuccess, Is.True);
         var tokens = result.Tokens!.Where(t => t.Type != TOKEN_WHITESPACE).ToList();
         Assert.That(tokens.Count, Is.EqualTo(3));
-        Assert.That(tokens[0].Content, Is.EqualTo("3.14"));
-        Assert.That(tokens[1].Content, Is.EqualTo("2.5e-3"));
-        Assert.That(tokens[2].Content, Is.EqualTo(".5"));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(tokens[0].Content, Is.EqualTo("3.14"));
+            Assert.That(tokens[1].Content, Is.EqualTo("2.5e-3"));
+            Assert.That(tokens[2].Content, Is.EqualTo(".5"));
+        }
     }
 
     #endregion
@@ -822,8 +910,11 @@ public class SynLexTests
             .AddRule(VMBuiltinRules.MulRule());
 
         var result = vm.Execute(code);
-        Assert.That(result.Success, Is.True);
-        Assert.That(result.Value, Is.EqualTo(30));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Success, Is.True);
+            Assert.That(result.Value, Is.EqualTo(30));
+        }
     }
 
     [Test]
@@ -848,8 +939,11 @@ public class SynLexTests
             .AddRule(VMBuiltinRules.AddRule());
 
         var result = vm.Execute(code);
-        Assert.That(result.Success, Is.True);
-        Assert.That(result.Value, Is.EqualTo(30));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Success, Is.True);
+            Assert.That(result.Value, Is.EqualTo(30));
+        }
     }
 
     [Test]
@@ -869,8 +963,11 @@ public class SynLexTests
             .SetResultConverter(val => $"Result: {val}");
 
         var result = vm.Execute(code);
-        Assert.That(result.Success, Is.True);
-        Assert.That(result.Value, Is.EqualTo("Result: 50"));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Success, Is.True);
+            Assert.That(result.Value, Is.EqualTo("Result: 50"));
+        }
     }
 
     [Test]
@@ -898,8 +995,11 @@ public class SynLexTests
             .AddRule(VMBuiltinRules.DivRule());
 
         var result = vm.Execute(code);
-        Assert.That(result.Success, Is.True);
-        Assert.That(result.Value, Is.EqualTo(12));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(result.Success, Is.True);
+            Assert.That(result.Value, Is.EqualTo(12));
+        }
     }
 
     #endregion

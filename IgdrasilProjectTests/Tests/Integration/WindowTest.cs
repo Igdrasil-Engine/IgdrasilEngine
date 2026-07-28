@@ -11,13 +11,14 @@ using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.IO.Assets;
 using IgdrasilEngine.Engine.Loaders;
-using IgdrasilEngine.Engine.Math.Boxes;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Boxes;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime.Loading;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap;
+using IgdrasilEngine.Engine.Transformables;
 using IgdrasilLogging.Engine.Logging;
 using IgdrasilProjectTests.Controllers;
 using IgdrasilProjectTests.Controllers.Components;
@@ -71,7 +72,7 @@ public class WindowTest
 // Tilemap
         var tilemapCollection = new Collection();
         var tilemapEntity = new Entity { Name = "Tilemap" };
-        tilemapEntity.AddComponent(new Transform
+        tilemapEntity.AddComponent(new FTransform3D
         {
             Scale = new FVector3(1, -1, 1)
         });
@@ -125,7 +126,7 @@ public class WindowTest
 // Cursor
         var pointerCollection = new Collection();
         var cursor = new Entity { Name = "Cursor" };
-        cursor.AddComponent(new Transform
+        cursor.AddComponent(new FTransform3D
         {
             Scale = new FVector3(0.1f, 0.1f, 1),
             Position = new FVector3(0, 0, -1)
@@ -153,7 +154,7 @@ public class WindowTest
 // Camera
         var cameraCollection = new Collection();
         var camera = new Entity { Name = "Camera" };
-        camera.AddComponent(new Transform());
+        camera.AddComponent(new FTransform3D());
         camera.AddComponent(new CameraControllerSupplier<Tile>
         {
             Tilemap = tilemap,

@@ -3,9 +3,10 @@ using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics.Core;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Boxes;
-using IgdrasilEngine.Engine.Math.Matrices;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Boxes;
+using IgdrasilEngine.Engine.Mathematics.Matrices;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
+using IgdrasilEngine.Engine.Transformables;
 using Silk.NET.OpenGL;
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider declaring as nullable.
@@ -15,7 +16,7 @@ namespace IgdrasilEngine.Engine.Graphics.Drawables;
 /// <summary>
 /// 2D спрайт для рендеринга текстурированных прямоугольников
 /// </summary>
-public class Sprite : GameObject, IDrawable, ITransformable3D
+public class Sprite : GameObject, IDrawable, IFTransformable3D
 {
     /// <summary>
     /// UV координаты спрайта
@@ -109,7 +110,7 @@ public class Sprite : GameObject, IDrawable, ITransformable3D
 
         Igdrasil.Context.SetBlend(SourceBlend, DestinationBlend);
         var transform = new FMatrix4x4(state.Transform);
-        ITransformable3D.Apply(this, ref transform);
+        IFTransformable3D.Apply(this, ref transform);
         // material.SetSystemProperties(Color, viewport.WorldToView(transform).Transpose);
         if (!material.Apply()) return;
         if (!material.ApplyBaseProperties(viewport, transform)) return;

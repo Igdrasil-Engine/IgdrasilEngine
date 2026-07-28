@@ -3,6 +3,7 @@ using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.Runtime.Task.Tasks;
+using IgdrasilEngine.Engine.Transformables;
 
 namespace IgdrasilEngine.Engine.Render.Systems;
 /// <summary>
@@ -45,7 +46,7 @@ public class Renderer : Engine.ECS.System
     /// <param name="delta">Время, прошедшее с последнего кадра</param>
     public void OnRender(Entity entity, RenderData data, Viewport viewport, float delta)
     {
-        var transform = entity.GetComponent<Transform>();
+        var transform = entity.GetComponent<FTransform3D>();
         if (transform == null) return;
         var drawable = data.GetDrawable();
         if (drawable == null) return;

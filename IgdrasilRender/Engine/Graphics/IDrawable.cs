@@ -1,5 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Boxes;
+using IgdrasilEngine.Engine.Mathematics.Boxes;
 
 namespace IgdrasilEngine.Engine.Graphics;
 

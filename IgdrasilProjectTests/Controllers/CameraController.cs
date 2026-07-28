@@ -6,12 +6,13 @@ using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Input;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Tilemap;
+using IgdrasilEngine.Engine.Transformables;
 using IgdrasilProjectTests.Controllers.Components;
-using Vector2 = IgdrasilEngine.Engine.Math.Vectors.FVector2;
-using Vector3 = IgdrasilEngine.Engine.Math.Vectors.FVector3;
+using Vector2 = IgdrasilEngine.Engine.Mathematics.Vectors.FVector2;
+using Vector3 = IgdrasilEngine.Engine.Mathematics.Vectors.FVector3;
 
 namespace IgdrasilProjectTests.Controllers;
 
@@ -70,7 +71,7 @@ public partial class CameraController<T> : IgdrasilEngine.Engine.ECS.System wher
 
     private static void Move(Entity entity, Vector2 delta)
     {
-        var component = entity.GetComponent<Transform>();
+        var component = entity.GetComponent<FTransform3D>();
         if (component == null) return;
         component.Position += new Vector3(delta, 0);
     }

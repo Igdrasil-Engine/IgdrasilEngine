@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math;
-using IgdrasilEngine.Engine.Math.Boxes;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics;
+using IgdrasilEngine.Engine.Mathematics.Boxes;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.Utils;

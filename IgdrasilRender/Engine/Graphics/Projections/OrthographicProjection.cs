@@ -1,6 +1,5 @@
-﻿using IgdrasilEngine.Engine.Math.Boxes;
-using IgdrasilEngine.Engine.Math.Matrices;
-
+﻿using IgdrasilEngine.Engine.Mathematics.Boxes;
+using IgdrasilEngine.Engine.Mathematics.Matrices;
 
 namespace IgdrasilEngine.Engine.Graphics.Projections;
 

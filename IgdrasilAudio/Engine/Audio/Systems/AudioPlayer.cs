@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Audio.Components;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Transformables;
 using Silk.NET.OpenAL;
 
 namespace IgdrasilEngine.Engine.Audio.Systems;
@@ -17,7 +17,7 @@ public class AudioPlayer : ECS.System
     public override void OnUpdate(Entity entity, float deltaTime)
     {
         if (!entity.TryGetComponent<AudioSource>(out var audioSource)) return;
-        if (entity.TryGetComponent<Transform>(out var transform))
+        if (entity.TryGetComponent<FTransform3D>(out var transform))
             AudioSystem.SetSourceProperty(audioSource.Id, SourceVector3.Position, transform.Position);
     }
 

@@ -5,10 +5,11 @@ using IgdrasilEngine.Engine.Graphics.Drawables;
 using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Engine.Transformables;
 using IgdrasilLogging.Engine.Logging;
 using Silk.NET.OpenGL;
 
@@ -64,7 +65,7 @@ var scene = new Scene();
 var cameraCollection = new Collection(false);
 cameraCollection.Systems.Add(new CameraProcessor());
 var camera = new Entity();
-camera.AddComponent(new Transform());
+camera.AddComponent(new FTransform3D());
 camera.AddComponent(new Camera
 {
     Viewport = new Viewport(CameraProjections.Perspective, new IVector2(1280, 720), 1, 0.1f, 100)
@@ -76,7 +77,7 @@ scene.Systems.Add(new Renderer());
 // scene.Systems.Add(new Rotor());
 
 var entity = new Entity();
-entity.AddComponent(new Transform
+entity.AddComponent(new FTransform3D
 {
     Position = new FVector3(0.1f, 0.1f, 1f)
 });
@@ -91,7 +92,7 @@ entity.AddComponent(new SingleMaterialRenderData
 });
 scene.Entities.Add(entity);
 entity = new Entity();
-entity.AddComponent(new Transform
+entity.AddComponent(new FTransform3D
 {
     Position = new FVector3(2f, 2f, 2f)
 });

@@ -1,5 +1,5 @@
-﻿using IgdrasilEngine.Engine.Math.Matrices;
-using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Engine.Mathematics.Matrices;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilProjectTests.Tests.Unit.Math;

@@ -1,4 +1,4 @@
-﻿using IgdrasilEngine.Engine.Math.Vectors;
+﻿using IgdrasilEngine.Engine.Mathematics.Vectors;
 
 namespace IgdrasilEngine.Engine.Render;
 

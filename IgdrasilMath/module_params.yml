@@ -36,7 +36,7 @@ types:
     epsilons: [1e-4f, 1e4f]
   double:
     code: D
-    math: System.Math
+    math: Math
     signed: true
     epsilons: [1e-10, 1e10]
   long:

@@ -9,12 +9,13 @@ using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.IO.Serializables;
-using IgdrasilEngine.Engine.Math.Boxes;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Boxes;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Tilemap;
+using IgdrasilEngine.Engine.Transformables;
 
 namespace IgdrasilProjectTests.Tests.Unit;
 
@@ -219,7 +220,7 @@ public class AssetBundleTests
         
         collection1 = new Collection();
         var camera = new Entity();
-        var t = new Transform
+        var t = new FTransform3D
         {
             Position = new FVector3(0, 0, 0)
         };
@@ -240,7 +241,7 @@ public class AssetBundleTests
             // ExecuteParentSystems = false // Not need after tilemap render pipeline rewrite
         };
         var tilemapEntity = new Entity();
-        tilemapEntity.AddComponent(new Transform
+        tilemapEntity.AddComponent(new FTransform3D
         {
             Scale = new FVector3(2, 2, 1)
         });
@@ -270,11 +271,11 @@ public class AssetBundleTests
         Assert.That(scene.Equals(deserialized));
     }
 
-    private Transform AddComponent(Collection s, string tex, FVector3 pos, Transform? parent)
+    private FTransform3D AddComponent(Collection s, string tex, FVector3 pos, FTransform3D? parent)
     {
         var entity = new Entity();
 
-        var t = new Transform(parent)
+        var t = new FTransform3D(parent)
         {
             Position = pos,
             Rotation = FQuaternion.Identity,

@@ -1,6 +1,6 @@
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Render.UI.Rendering;
 
 namespace IgdrasilEngine.Engine.Render.UI.Components;

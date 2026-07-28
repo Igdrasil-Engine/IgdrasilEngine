@@ -7,6 +7,7 @@ using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.Runtime.Task.Tasks;
+using IgdrasilEngine.Engine.Transformables;
 using IgdrasilEngine.Engine.Utils.Listenable;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
@@ -130,7 +131,7 @@ public class Collection : GameObject
     /// <param name="defaultRenderOrder">Очередь для рендеринга объектов с непрозрачным слоем</param>
     /// <param name="transparencyRenderOrder">Приоритетная очередь для рендеринга объектов с прозрачным слоем</param>
     public void LoadRenderQueue(
-        Func<Transform, float> orderingFunction,  
+        Func<FTransform3D, float> orderingFunction,  
         Queue<(Entity, Renderer, RenderData)> defaultRenderOrder,
         PriorityQueue<(Entity, Renderer, RenderData), float> transparencyRenderOrder
     )
@@ -143,7 +144,7 @@ public class Collection : GameObject
                         var renderQueueTask = new SimpleTask(
                             () =>
                             {
-                                var transform = entity.GetComponent<Transform>();
+                                var transform = entity.GetComponent<FTransform3D>();
                                 if (transform == null) return;
                                 foreach (var renderData in entity.GetComponents<RenderData>())
                                 {
@@ -214,7 +215,7 @@ public class Collection : GameObject
         {
             entity.OnComponentAdded -= AddTransformMount;
             entity.OnComponentRemoved -= RemoveTransformMount;
-            foreach (var transform in entity.GetComponents<Transform>())
+            foreach (var transform in entity.GetComponents<FTransform3D>())
                 SceneManager.Current?.TransformBuffer.Remove(transform);
         }
         
@@ -304,7 +305,7 @@ public class Collection : GameObject
         if (!_started || !_startedEntities.Add(entity))
             return;
 
-        foreach (var transform in entity.GetComponents<Transform>())
+        foreach (var transform in entity.GetComponents<FTransform3D>())
             SceneManager.Current?.TransformBuffer.OptimizedAdd(transform);
         entity.OnComponentAdded += AddTransformMount;
         entity.OnComponentRemoved += RemoveTransformMount;
@@ -370,7 +371,7 @@ public class Collection : GameObject
     /// <param name="component">Компонент, который был добавлен</param>
     private static void AddTransformMount(Component component)
     {
-        if (component is Transform transform)
+        if (component is FTransform3D transform)
             SceneManager.Current?.TransformBuffer.OptimizedAdd(transform);
     }
     /// <summary>
@@ -379,7 +380,7 @@ public class Collection : GameObject
     /// <param name="component">Компонент, который был удален</param>
     private static void RemoveTransformMount(Component component)
     {
-        if (component is Transform transform)
+        if (component is FTransform3D transform)
             SceneManager.Current?.TransformBuffer.Remove(transform);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Math.Boxes;
+using IgdrasilEngine.Engine.Mathematics.Boxes;
 
 namespace IgdrasilEngine.Engine.Tilemap;
 

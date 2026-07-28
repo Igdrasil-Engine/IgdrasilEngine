@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Math.Matrices;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Matrices;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures.Shaders;

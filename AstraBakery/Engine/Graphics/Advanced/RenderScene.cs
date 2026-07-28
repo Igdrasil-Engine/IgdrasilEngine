@@ -1,5 +1,5 @@
 ﻿using System.Text;
-using IgdrasilEngine.Engine.Math.Matrices;
+using IgdrasilEngine.Engine.Mathematics.Matrices;
 using IgdrasilEngine.Engine.Runtime.GPU;
 using IgdrasilEngine.Engine.Utils.Structures;
 using Silk.NET.OpenCL;

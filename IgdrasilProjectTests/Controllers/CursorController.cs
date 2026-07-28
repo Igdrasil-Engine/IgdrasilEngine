@@ -1,8 +1,9 @@
 ﻿using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Input;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Tilemap;
+using IgdrasilEngine.Engine.Transformables;
 using IgdrasilProjectTests.Controllers.Components;
 
 namespace IgdrasilProjectTests.Controllers;
@@ -11,7 +12,7 @@ public class CursorController<T> : IgdrasilEngine.Engine.ECS.System where T : Ti
 {
     public override void OnUpdate(Entity entity, float deltaTime)
     {
-        if (!entity.TryGetComponent<Transform>(out var transform)) return;
+        if (!entity.TryGetComponent<FTransform3D>(out var transform)) return;
         var supplier = entity.GetComponent<CursorControllerSupplier<T>>();
         if (supplier == null) return;
         if (!InputSystem.ActiveInputSystem.TryGet<FVector2>("Cursor", out var action) || !action.IsPerforming) return;

@@ -1,7 +1,7 @@
 ﻿using System.IO.Compression;
 using System.Reflection;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math;
+using IgdrasilEngine.Engine.Mathematics;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Compression;
 using IgdrasilLogging.Engine.Logging;

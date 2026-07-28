@@ -1,6 +1,6 @@
 ﻿using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Matrices;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Matrices;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Render;
 using IgdrasilEngine.Engine.Runtime.GPU;
 using IgdrasilLogging.Engine.Logging;

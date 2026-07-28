@@ -120,7 +120,7 @@ public static class Igdrasil
     public static void InitializeWindow(WindowOptions options, int renderThreads = 4, bool onlyLatestLog = true)
     {
         InitializeLogger(onlyLatestLog);
-        TaskManager.Initialize(MultiThreadedEngines.Contains(options.Engine), renderThreads);
+        TaskManager.Initialize(GetLogger, MultiThreadedEngines.Contains(options.Engine), renderThreads);
         Window = new GameWindow(options);
         Logger.Info("Window initialized!");
     }
@@ -131,7 +131,7 @@ public static class Igdrasil
     public static void InitializeWithoutWindow(bool onlyLatestLog = true)
     {
         InitializeLogger(onlyLatestLog);
-        TaskManager.Initialize();
+        TaskManager.Initialize(GetLogger);
     }
     /// <summary>
     /// Инициализирует логгер движка

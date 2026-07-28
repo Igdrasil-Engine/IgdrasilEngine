@@ -1,0 +1,72 @@
+{{ for u in using }}
+using {{ u }};
+{{ end }}
+
+namespace {{ namespace }};
+
+{{ naming_rules.math }}
+{{ dims = dims | string.to_int }}
+
+/// <summary>
+/// Интерфейс доступа только для чтения к {{ dims }}D иерархическому объёму ограничения (BVH) с поддержкой прямоугольников.
+/// Предоставляет методы для поиска объектов, пространственных запросов и визуализации.
+/// </summary>
+/// <typeparam name="T">Тип трансформируемого элемента, который должен наследоваться от <see cref="{{ types[type].code }}BVH{{ dims }}DTransform{T}"/></typeparam>
+public interface IReadOnly{{ types[type].code }}BVH{{ dims }}D<T> where T : {{ types[type].code }}BVH{{ dims }}DTransform<T>
+{
+    /// <summary>
+    /// Возвращает глубину BVH дерева (количество уровней).
+    /// </summary>
+    /// <returns>Глубина дерева</returns>
+    public uint Depth();
+    
+    /// <summary>
+    /// Находит все объекты в пределах заданного радиуса от позиции и возвращает новый список результатов.
+    /// </summary>
+    /// <param name="position">{{ dims }}D позиция для поиска</param>
+    /// <param name="radius">Радиус поиска</param>
+    /// <returns>Новый список найденных объектов</returns>
+    public List<T> FindNearest({{ "{{ math_name type 'Vector' [dims] }}" }} position, {{ type }} radius);
+    
+    /// <summary>
+    /// Находит все объекты в пределах заданного радиуса от позиции и добавляет результаты в существующий список.
+    /// </summary>
+    /// <param name="position">{{ dims }}D позиция для поиска</param>
+    /// <param name="radius">Радиус поиска</param>
+    /// <param name="result">Список для добавления найденных объектов</param>
+    public void FindNearest({{ "{{ math_name type 'Vector' [dims] }}" }} position, {{ type }} radius, List<T> result);
+  
+    /// <summary>
+    /// Получает граничный прямоугольник, охватывающий все объекты в BVH.
+    /// </summary>
+    /// <returns>{{ dims }}D прямоугольник, охватывающий всё содержимое BVH</returns>
+    public {{ "{{ math_name type 'Box' [dims] }}" }} GetBoundaryBox();
+    
+    /// <summary>
+    /// Выполняет трассировку луча и находит все объекты, пересекаемые лучом.
+    /// </summary>
+    /// <param name="ray">{{ dims }}D луч для трассировки</param>
+    /// <param name="result">Список для добавления найденных объектов</param>
+    public void Raycast({{ "{{ math_name type 'Ray' [dims] }}" }} ray, List<T> result);
+    
+    /// <summary>
+    /// Выполняет трассировку линии и находит все объекты, пересекаемые линией.
+    /// </summary>
+    /// <param name="line">{{ dims }}D линия для трассировки</param>
+    /// <param name="result">Список для добавления найденных объектов</param>
+    public void Linecast({{ "{{ math_name type 'Line' [dims] }}" }} line, List<T> result);
+    
+    /// <summary>
+    /// Находит все объекты, которые пересекаются с заданным прямоугольником, и добавляет результаты в список.
+    /// </summary>
+    /// <param name="aabb">{{ dims }}D прямоугольник для проверки столкновения</param>
+    /// <param name="result">Список для добавления найденных объектов</param>
+    public void Collisions({{ "{{ math_name type 'Box' [dims] }}" }} aabb, List<T> result);
+    
+    /// <summary>
+    /// Находит все объекты, которые пересекаются с заданным прямоугольником, и возвращает новый список.
+    /// </summary>
+    /// <param name="aabb">{{ dims }}D прямоугольник для проверки столкновения</param>
+    /// <returns>Новый список найденных объектов</returns>
+    public List<T> Collisions({{ "{{ math_name type 'Box' [dims] }}" }} aabb);
+}

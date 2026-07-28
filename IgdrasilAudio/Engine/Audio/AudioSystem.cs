@@ -1,5 +1,5 @@
 ﻿using FFMpegCore;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilLogging.Engine.Logging;
 using Silk.NET.OpenAL;
 

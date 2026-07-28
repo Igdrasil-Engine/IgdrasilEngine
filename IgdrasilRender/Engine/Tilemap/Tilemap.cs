@@ -7,9 +7,10 @@ using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
 using IgdrasilEngine.Engine.IO.Serializables;
-using IgdrasilEngine.Engine.Math.Boxes;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Boxes;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
+using IgdrasilEngine.Engine.Transformables;
 using IgdrasilEngine.Engine.Utils;
 using IgdrasilEngine.Engine.Utils.Structures;
 using Silk.NET.OpenGL;
@@ -290,7 +291,7 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     /// <returns>Позиция тайлмапа.</returns>
     public IVector3? WorldToTilemap(FVector3 worldPosition)
     {
-        var mtx = Entity?.GetComponent<Transform>()?.ToMatrix().Inverse;
+        var mtx = Entity?.GetComponent<FTransform3D>()?.ToMatrix().Inverse;
         if (!mtx.HasValue) return null;
         var pos = mtx.Value * new FVector4(worldPosition);
         return new IVector3(
@@ -306,7 +307,7 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     /// <returns>Мировая позиция.</returns>
     public FVector2? TilemapToWorld(IVector3 tilePosition)
     {
-        var mtx = Entity?.GetComponent<Transform>()?.ToMatrix();
+        var mtx = Entity?.GetComponent<FTransform3D>()?.ToMatrix();
         if (!mtx.HasValue) return null;
         var pos = mtx.Value * new FVector4(
             tilePosition.X * GridSize.X,

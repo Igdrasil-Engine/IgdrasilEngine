@@ -1,0 +1,23 @@
+﻿version: 1.0.0
+
+config:
+  using:
+    - IgdrasilEngine.Engine.Mathematics.Boxes
+    - IgdrasilEngine.Engine.Mathematics.Lines
+    - IgdrasilEngine.Engine.Mathematics.Vectors
+
+  namespace: IgdrasilEngine.Engine.Utils.BVH
+  
+variants:
+  IReadOnlyFBVH2D:
+    dims: 2
+    type: float
+  IReadOnlyFBVH3D:
+    dims: 3
+    type: float
+  IReadOnlyDBVH2D:
+    dims: 2
+    type: double
+  IReadOnlyDBVH3D:
+    dims: 3
+    type: double

@@ -6,6 +6,7 @@ using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Pipeline;
 using IgdrasilEngine.Engine.Runtime.Task;
+using IgdrasilEngine.Engine.Transformables;
 using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
@@ -72,7 +73,7 @@ public static class SceneManager
         if (scene is null) return;
         foreach (var camera in scene.Cameras)
         {
-            var transform = camera.GetComponent<Transform>();
+            var transform = camera.GetComponent<FTransform3D>();
             if (transform == null) return;
             foreach (var state in camera.GetComponents<Camera>())
             {

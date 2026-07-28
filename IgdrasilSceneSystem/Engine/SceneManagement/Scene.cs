@@ -1,10 +1,11 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Render.Components;
 using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime.Task;
-using IgdrasilEngine.Engine.Utils.BVH.Rect;
+using IgdrasilEngine.Engine.Transformables;
+using IgdrasilEngine.Engine.Utils.BVH;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
 /// <summary>
@@ -19,7 +20,7 @@ public class Scene : Collection
     /// <summary>
     /// Буфер трансформов сцены
     /// </summary>
-    internal readonly RectBVH3D<Transform> TransformBuffer = new();
+    internal readonly FBVH3D<FTransform3D> TransformBuffer = new();
     /// <summary>
     /// Коллекция камер сцены
     /// </summary>
@@ -32,7 +33,7 @@ public class Scene : Collection
     /// <summary>
     /// Коллекция трансформов сцены
     /// </summary>
-    public IReadOnlyRectBVH3D<Transform> Transforms => TransformBuffer;
+    public IReadOnlyFBVH3D<FTransform3D> Transforms => TransformBuffer;
     /// <summary>
     /// Очереди рендеринга сцены
     /// </summary>

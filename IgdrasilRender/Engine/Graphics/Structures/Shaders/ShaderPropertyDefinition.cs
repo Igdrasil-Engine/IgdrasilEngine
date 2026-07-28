@@ -1,6 +1,6 @@
 using System.Globalization;
 using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using Silk.NET.OpenGL;
 
 namespace IgdrasilEngine.Engine.Graphics.Structures.Shaders;

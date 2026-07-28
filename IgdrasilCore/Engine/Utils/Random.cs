@@ -100,7 +100,7 @@
         /// </summary>
         /// <param name="range">Верхняя граница диапазона (исключительно)</param>
         /// <returns>Случайное int число в указанном диапазоне</returns>
-        public int NextInt(int range) => int.Abs(NextInt() % range);
+        public int NextInt(int range) => int.Abs(NextInt()) % range;
         /// <summary>
         /// Генерирует следующее случайное int число в диапазоне [from, to)
         /// </summary>

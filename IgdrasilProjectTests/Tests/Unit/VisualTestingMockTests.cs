@@ -1,6 +1,6 @@
 using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Math.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Testing.Visual;
 using IgdrasilEngine.Testing.Visual.Mocks;
 using Silk.NET.OpenGL;
