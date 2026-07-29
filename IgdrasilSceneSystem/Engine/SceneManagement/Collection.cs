@@ -306,7 +306,7 @@ public class Collection : GameObject
             return;
 
         foreach (var transform in entity.GetComponents<FTransform3D>())
-            SceneManager.Current?.TransformBuffer.OptimizedAdd(transform);
+            SceneManager.Current?.TransformBuffer.Add(transform);
         entity.OnComponentAdded += AddTransformMount;
         entity.OnComponentRemoved += RemoveTransformMount;
         foreach (var system in GetEffectiveSystems())
@@ -372,7 +372,7 @@ public class Collection : GameObject
     private static void AddTransformMount(Component component)
     {
         if (component is FTransform3D transform)
-            SceneManager.Current?.TransformBuffer.OptimizedAdd(transform);
+            SceneManager.Current?.TransformBuffer.Add(transform);
     }
     /// <summary>
     /// Удаляет Transform из буфера трансформов сцены при удалении компонента

@@ -20,6 +20,7 @@ namespace IgdrasilEngine.Engine.Utils.BVH;
 /// <typeparam name="T">Тип хранимых объектов, должен наследоваться от <see cref="FBVH3DTransform{T}"/></typeparam>
 public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
 {
+    private const float DistanceEpsilon = (float)1e-4f;
     /// <summary>
     /// Стек узлов для оптимизации обхода дерева. Используется в некоторых алгоритмах для избежания рекурсии.
     /// </summary>
@@ -29,14 +30,103 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     /// Корневой узел BVH дерева. Это ветвь (Branch), которая содержит все остальные узлы.
     /// </summary>
     private readonly Branch _root;
+    private readonly List<T> _items = new();
 
     /// <summary>
     /// Инициализирует новый экземпляр 3D BVH структуры с пустым корневым узлом.
     /// </summary>
     public FBVH3D()
     {
-        _root = new Branch(null, null!);
+        _root = new Branch(null, null!, this);
         _root.Root = _root;
+        _root.Owner = this;
+    }
+
+    private void MutateAndRebuild(Action mutation)
+    {
+        lock (_root)
+        {
+            mutation();
+            RebuildTree();
+        }
+    }
+
+    private void RebuildTree()
+    {
+        ResetRoot();
+        if (_items.Count == 0)
+            return;
+
+        var items = _items.ToList();
+        var rebuilt = BuildBalancedNode(items, 0, items.Count, _root);
+        if (rebuilt is Branch branch)
+        {
+            _root.Left = branch.Left;
+            _root.Right = branch.Right;
+            if (_root.Left != null) _root.Left.Parent = _root;
+            if (_root.Right != null) _root.Right.Parent = _root;
+            _root.AABB = branch.AABB;
+            return;
+        }
+
+        _root.Left = rebuilt;
+        _root.Right = null;
+        rebuilt.Parent = _root;
+        _root.AABB = rebuilt.AABB;
+    }
+
+    private void ResetRoot()
+    {
+        _root.Left = null;
+        _root.Right = null;
+        _root.AABB = new FBox3(FVector3.Zero, FVector3.Zero);
+    }
+
+    private Node BuildBalancedNode(List<T> items, int start, int end, Branch parent)
+    {
+        var count = end - start;
+        if (count == 1)
+            return new Leaf(parent, _root, this, items[start]);
+
+        var bounds = items[start].AABB;
+        for (var i = start + 1; i < end; i++)
+            bounds = FBox3.Union(bounds, items[i].AABB);
+
+        var axis = GetSplitAxis(bounds);
+        items.Sort(start, count, Comparer<T>.Create((left, right) =>
+            GetAxisValue(left.AABB.Center, axis).CompareTo(GetAxisValue(right.AABB.Center, axis))));
+
+        var middle = start + count / 2;
+        var branch = new Branch(parent, _root, this);
+        branch.Left = BuildBalancedNode(items, start, middle, branch);
+        branch.Right = BuildBalancedNode(items, middle, end, branch);
+        branch.UpdateAABB();
+        return branch;
+    }
+
+    private static int GetSplitAxis(FBox3 bounds)
+    {
+        var size = bounds.Size;
+
+        if (size.X >= size.Y && size.X >= size.Z) return 0;
+        if (size.Y >= size.Z) return 1;
+        return 2;
+    }
+
+    private static float GetAxisValue(FVector3 value, int axis)
+    {
+        return axis switch
+        {
+
+            0 => value.X,
+            1 => value.Y,
+            _ => value.Z
+        };
+    }
+
+    private void RelocateValue(T value)
+    {
+        RebuildTree();
     }
 
     /// <summary>
@@ -55,31 +145,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     /// <param name="value">Объект для добавления</param>
     public void Add(T value)
     {
-        lock (_root)
-        {
-            Monitor.Enter(_root);
-
-            _root.Add(value);
-
-            Monitor.Exit(_root);
-        }
-    }
-
-    /// <summary>
-    /// Оптимизированное добавление объекта в 3D BVH структуру. Этот метод может перестроить часть дерева для лучшей балансировки.
-    /// Использует балансировку для поддержания производительности структуры. Операция потокобезопасна.
-    /// </summary>
-    /// <param name="value">Объект для добавления</param>
-    public void OptimizedAdd(T value)
-    {
-        lock (_root)
-        {
-            Monitor.Enter(_root);
-
-            _root.OptimizedAdd(value);
-
-            Monitor.Exit(_root);
-        }
+        MutateAndRebuild(() => _items.Add(value));
     }
 
     /// <summary>
@@ -88,14 +154,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     /// <param name="value">Объект для удаления</param>
     public void Remove(T value)
     {
-        lock (_root)
-        {
-            Monitor.Enter(_root);
-
-            _root.Remove(value);
-
-            Monitor.Exit(_root);
-        }
+        MutateAndRebuild(() => _items.Remove(value));
     }
 
     /// <summary>
@@ -104,16 +163,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     /// </summary>
     public void Clear()
     {
-        lock (_root)
-        {
-            Monitor.Enter(_root);
-
-            _root.Left = null;
-            _root.Right = null;
-            _root.AABB = new FBox3(FVector3.Zero, FVector3.Zero);
-
-            Monitor.Exit(_root);
-        }
+        MutateAndRebuild(_items.Clear);
     }
 
     /// <summary>
@@ -127,11 +177,11 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-
-            _root.FindNearestFwd(position, radius, result);
-
-            Monitor.Exit(_root);
+            foreach (var item in _items)
+            {
+                if (FBox3.Distance(item.AABB, position) <= radius + DistanceEpsilon)
+                    result.Add(item);
+            }
         }
     }
 
@@ -145,11 +195,11 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-
-            _root.Raycast(ray, result);
-
-            Monitor.Exit(_root);
+            foreach (var item in _items)
+            {
+                if (MathUtils.Intersection(ray, item.AABB) != null)
+                    result.Add(item);
+            }
         }
     }
 
@@ -163,11 +213,11 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-
-            _root.Linecast(line, result);
-
-            Monitor.Exit(_root);
+            foreach (var item in _items)
+            {
+                if (MathUtils.Intersection(line, item.AABB) != null)
+                    result.Add(item);
+            }
         }
     }
 
@@ -195,11 +245,11 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-
-            _root.CollisionsFwd(aabb, result);
-
-            Monitor.Exit(_root);
+            foreach (var item in _items)
+            {
+                if (item.AABB.Collides(aabb))
+                    result.Add(item);
+            }
         }
     }
 
@@ -220,7 +270,19 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     /// Получает граничный прямоугольник (AABB), который охватывает все объекты в 3D BVH структуре.
     /// </summary>
     /// <returns>3D прямоугольник, охватывающий всё содержимое BVH</returns>
-    public FBox3 GetBoundaryBox() => _root.AABB;
+    public FBox3 GetBoundaryBox()
+    {
+        lock (_root)
+        {
+            if (_items.Count == 0)
+                return new FBox3(FVector3.Zero, FVector3.Zero);
+
+            var bounds = _items[0].AABB;
+            for (var i = 1; i < _items.Count; i++)
+                bounds = FBox3.Union(bounds, _items[i].AABB);
+            return bounds;
+        }
+    }
 
 
     /// <summary>
@@ -233,6 +295,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
         /// Ссылка на корневой узел дерева. Используется для потокобезопасных операций и синхронизации.
         /// </summary>
         protected internal Branch Root;
+        protected internal FBVH3D<T> Owner;
 
         /// <summary>
         /// Ссылка на родительский узел. Null для корневого узла.
@@ -250,11 +313,12 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
         /// <param name="aabb">Ограничивающий прямоугольник узла</param>
         /// <param name="parent">Родительский узел</param>
         /// <param name="root">Корневой узел дерева</param>
-        protected Node(FBox3 aabb, Branch? parent, Branch root)
+        protected Node(FBox3 aabb, Branch? parent, Branch root, FBVH3D<T> owner)
         {
             AABB = aabb;
             Parent = parent;
             Root = root;
+            Owner = owner;
         }
 
         /// <summary>
@@ -449,7 +513,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
         /// </summary>
         /// <param name="parent">Родительская ветвь</param>
         /// <param name="root">Корневая ветвь дерева</param>
-        public Branch(Branch? parent, Branch root) : base(new FBox3(FVector3.Zero, FVector3.Zero), parent, root)
+        public Branch(Branch? parent, Branch root, FBVH3D<T> owner) : base(new FBox3(FVector3.Zero, FVector3.Zero), parent, root, owner)
         {
         }
 
@@ -476,13 +540,13 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
             if (left < right)
             {
                 if (Left == null)
-                    Left = new Leaf(this, Root, value);
+                    Left = new Leaf(this, Root, Owner, value);
                 else Left.Add(value);
             }
             else
             {
                 if (Right == null)
-                    Right = new Leaf(this, Root, value);
+                    Right = new Leaf(this, Root, Owner, value);
                 else Right.Add(value);
             }
 
@@ -502,13 +566,13 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
             if (left < right)
             {
                 if (Left == null)
-                    Left = new Leaf(this, Root, value);
+                    Left = new Leaf(this, Root, Owner, value);
                 else stack.Push(Left);
             }
             else
             {
                 if (Right == null)
-                    Right = new Leaf(this, Root, value);
+                    Right = new Leaf(this, Root, Owner, value);
                 else stack.Push(Right);
             }
         }
@@ -526,7 +590,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
             {
                 if (Left == null)
                 {
-                    Left = new Leaf(this, Root, value);
+                    Left = new Leaf(this, Root, Owner, value);
                     Balance();
                     UpdateAABB();
                 }
@@ -534,8 +598,8 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
                     Left.OptimizedAdd(value);
                 else
                 {
-                    var node = new Branch(this, Root);
-                    node.Left = new Leaf(node, Root, value);
+                    var node = new Branch(this, Root, Owner);
+                    node.Left = new Leaf(node, Root, Owner, value);
                     node.Right = Left;
                     Left.Parent = node;
                     Left = node;
@@ -547,7 +611,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
             {
                 if (Right == null)
                 {
-                    Right = new Leaf(this, Root, value);
+                    Right = new Leaf(this, Root, Owner, value);
                     Balance();
                     UpdateAABB();
                 }
@@ -555,8 +619,8 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
                     Right.OptimizedAdd(value);
                 else
                 {
-                    var node = new Branch(this, Root);
-                    node.Left = new Leaf(node, Root, value);
+                    var node = new Branch(this, Root, Owner);
+                    node.Left = new Leaf(node, Root, Owner, value);
                     node.Right = Right;
                     Right.Parent = node;
                     Right = node;
@@ -581,13 +645,13 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
             if (left < right)
             {
                 if (Left == null)
-                    Left = new Leaf(this, Root, value);
+                    Left = new Leaf(this, Root, Owner, value);
                 else if (left <= 0)
                     stack.Push(Left);
                 else
                 {
-                    var node = new Branch(Left.Parent, Root);
-                    node.Left = new Leaf(node, Root, value);
+                    var node = new Branch(Left.Parent, Root, Owner);
+                    node.Left = new Leaf(node, Root, Owner, value);
                     node.Right = Left;
                     Left.Parent = node;
                     Left = node;
@@ -598,13 +662,13 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
             else
             {
                 if (Right == null)
-                    Right = new Leaf(this, Root, value);
+                    Right = new Leaf(this, Root, Owner, value);
                 else if (right <= 0)
                     stack.Push(Right);
                 else
                 {
-                    var node = new Branch(Right.Parent, Root);
-                    node.Left = new Leaf(node, Root, value);
+                    var node = new Branch(Right.Parent, Root, Owner);
+                    node.Left = new Leaf(node, Root, Owner, value);
                     node.Right = Right;
                     Right.Parent = node;
                     Right = node;
@@ -724,7 +788,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
         /// <param name="result">Список результатов</param>
         public override void FindNearestFwd(FVector3 position, float radius, List<T> result)
         {
-            if (!FBox3.SphereIntersection(AABB, position, radius)) return;
+            if (FBox3.DistanceSquared(AABB, position) > radius * radius) return;
             Left?.FindNearestFwd(position, radius, result);
             Right?.FindNearestFwd(position, radius, result);
         }
@@ -738,7 +802,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
         /// <param name="stack">Стек узлов</param>
         public override void FindNearestFwd(FVector3 position, float radius, List<T> result, Stack<Node> stack)
         {
-            if (!FBox3.SphereIntersection(AABB, position, radius)) return;
+            if (FBox3.DistanceSquared(AABB, position) > radius * radius) return;
             if (Left != null) stack.Push(Left);
             if (Right != null) stack.Push(Right);
         }
@@ -786,19 +850,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
         /// <param name="value">Объект для перемещения</param>
         public void Relocate(T value)
         {
-            if (Parent == null)
-            {
-                OptimizedAdd(value);
-                return;
-            }
-
-            if (Parent.AABB.ContainsInclusive(value.AABB))
-            {
-                Parent.OptimizedAdd(value);
-                return;
-            }
-
-            Parent.Relocate(value);
+            Owner.RelocateValue(value);
         }
 
         /// <summary>
@@ -831,7 +883,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
         /// <param name="parent">Родительская ветвь</param>
         /// <param name="root">Корневая ветвь дерева</param>
         /// <param name="value">Объект для хранения в листе</param>
-        public Leaf(Branch? parent, Branch root, T value) : base(value.AABB, parent, root)
+        public Leaf(Branch? parent, Branch root, FBVH3D<T> owner, T value) : base(value.AABB, parent, root, owner)
         {
             _value = value;
             _value.Location = this;
@@ -874,24 +926,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
         {
             lock (Root)
             {
-                Monitor.Enter(Root);
-
-                // if (Parent == null)
-                // {
-                //     OptimizedAdd(_value);
-                //     return;
-                // }
-                Root.Remove(_value);
-                Root.OptimizedAdd(_value);
-                // Parent.UpdateAABB();
-                //
-                // if (Parent.AABB.ContainsInclusive(_value.AABB))
-                // {
-                //     Parent.OptimizedAdd(_value);
-                //     return;
-                // }
-
-                Monitor.Exit(Root);
+                Owner.RelocateValue(_value);
             }
         }
 
@@ -905,8 +940,8 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
             if (Parent == null) return;
             if (Parent.Left == this)
             {
-                var node = new Branch(Parent, Root);
-                node.Left = new Leaf(node, Root, value);
+                var node = new Branch(Parent, Root, Owner);
+                node.Left = new Leaf(node, Root, Owner, value);
                 node.Right = this;
                 Parent.Left = node;
                 Parent = node;
@@ -914,8 +949,8 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
             }
             else
             {
-                var node = new Branch(Parent, Root);
-                node.Left = new Leaf(node, Root, value);
+                var node = new Branch(Parent, Root, Owner);
+                node.Left = new Leaf(node, Root, Owner, value);
                 node.Right = this;
                 Parent.Right = node;
                 Parent = node;

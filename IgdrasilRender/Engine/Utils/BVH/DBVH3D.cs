@@ -20,23 +20,113 @@ namespace IgdrasilEngine.Engine.Utils.BVH;
 /// <typeparam name="T">Тип хранимых объектов, должен наследоваться от <see cref="DBVH3DTransform{T}"/></typeparam>
 public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
 {
+    private const double DistanceEpsilon = (double)1e-10;
     /// <summary>
     /// Стек узлов для оптимизации обхода дерева. Используется в некоторых алгоритмах для избежания рекурсии.
     /// </summary>
     private readonly Stack<Node> _stack = new();
-    
+
     /// <summary>
     /// Корневой узел BVH дерева. Это ветвь (Branch), которая содержит все остальные узлы.
     /// </summary>
     private readonly Branch _root;
+    private readonly List<T> _items = new();
 
     /// <summary>
     /// Инициализирует новый экземпляр 3D BVH структуры с пустым корневым узлом.
     /// </summary>
     public DBVH3D()
     {
-        _root = new Branch(null, null!);
+        _root = new Branch(null, null!, this);
         _root.Root = _root;
+        _root.Owner = this;
+    }
+
+    private void MutateAndRebuild(Action mutation)
+    {
+        lock (_root)
+        {
+            mutation();
+            RebuildTree();
+        }
+    }
+
+    private void RebuildTree()
+    {
+        ResetRoot();
+        if (_items.Count == 0)
+            return;
+
+        var items = _items.ToList();
+        var rebuilt = BuildBalancedNode(items, 0, items.Count, _root);
+        if (rebuilt is Branch branch)
+        {
+            _root.Left = branch.Left;
+            _root.Right = branch.Right;
+            if (_root.Left != null) _root.Left.Parent = _root;
+            if (_root.Right != null) _root.Right.Parent = _root;
+            _root.AABB = branch.AABB;
+            return;
+        }
+
+        _root.Left = rebuilt;
+        _root.Right = null;
+        rebuilt.Parent = _root;
+        _root.AABB = rebuilt.AABB;
+    }
+
+    private void ResetRoot()
+    {
+        _root.Left = null;
+        _root.Right = null;
+        _root.AABB = new DBox3(DVector3.Zero, DVector3.Zero);
+    }
+
+    private Node BuildBalancedNode(List<T> items, int start, int end, Branch parent)
+    {
+        var count = end - start;
+        if (count == 1)
+            return new Leaf(parent, _root, this, items[start]);
+
+        var bounds = items[start].AABB;
+        for (var i = start + 1; i < end; i++)
+            bounds = DBox3.Union(bounds, items[i].AABB);
+
+        var axis = GetSplitAxis(bounds);
+        items.Sort(start, count, Comparer<T>.Create((left, right) =>
+            GetAxisValue(left.AABB.Center, axis).CompareTo(GetAxisValue(right.AABB.Center, axis))));
+
+        var middle = start + count / 2;
+        var branch = new Branch(parent, _root, this);
+        branch.Left = BuildBalancedNode(items, start, middle, branch);
+        branch.Right = BuildBalancedNode(items, middle, end, branch);
+        branch.UpdateAABB();
+        return branch;
+    }
+
+    private static int GetSplitAxis(DBox3 bounds)
+    {
+        var size = bounds.Size;
+
+        if (size.X >= size.Y && size.X >= size.Z) return 0;
+        if (size.Y >= size.Z) return 1;
+        return 2;
+    }
+
+    private static double GetAxisValue(DVector3 value, int axis)
+    {
+        return axis switch
+        {
+
+            0 => value.X,
+            1 => value.Y,
+            _ => value.Z
+        };
+    }
+
+    private void RelocateValue(T value)
+    {
+        RebuildTree();
     }
 
     /// <summary>
@@ -47,7 +137,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
     {
         return _root.Depth();
     }
-    
+
     /// <summary>
     /// Добавляет новый объект в 3D BVH структуру. Объект будет вставлен в соответствующее место в дереве на основе его AABB.
     /// Операция потокобезопасна.
@@ -55,47 +145,16 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
     /// <param name="value">Объект для добавления</param>
     public void Add(T value)
     {
-        lock (_root)
-        {
-            Monitor.Enter(_root);
-                
-            _root.Add(value);
-                
-            Monitor.Exit(_root);
-        }
+        MutateAndRebuild(() => _items.Add(value));
     }
 
-    /// <summary>
-    /// Оптимизированное добавление объекта в 3D BVH структуру. Этот метод может перестроить часть дерева для лучшей балансировки.
-    /// Использует балансировку для поддержания производительности структуры. Операция потокобезопасна.
-    /// </summary>
-    /// <param name="value">Объект для добавления</param>
-    public void OptimizedAdd(T value)
-    {
-        lock (_root)
-        {
-            Monitor.Enter(_root);
-                
-            _root.OptimizedAdd(value);
-                
-            Monitor.Exit(_root);
-        }
-    }
-    
     /// <summary>
     /// Удаляет объект из 3D BVH структуры. Операция потокобезопасна.
     /// </summary>
     /// <param name="value">Объект для удаления</param>
     public void Remove(T value)
     {
-        lock (_root)
-        {
-            Monitor.Enter(_root);
-                
-            _root.Remove(value);
-                
-            Monitor.Exit(_root);
-        }
+        MutateAndRebuild(() => _items.Remove(value));
     }
 
     /// <summary>
@@ -104,16 +163,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
     /// </summary>
     public void Clear()
     {
-        lock (_root)
-        {
-            Monitor.Enter(_root);
-                
-            _root.Left = null;
-            _root.Right = null;
-            _root.AABB = new DBox3(DVector3.Zero, DVector3.Zero);
-                
-            Monitor.Exit(_root);
-        }
+        MutateAndRebuild(_items.Clear);
     }
 
     /// <summary>
@@ -127,11 +177,11 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-                
-            _root.FindNearestFwd(position, radius, result);
-                
-            Monitor.Exit(_root);
+            foreach (var item in _items)
+            {
+                if (DBox3.Distance(item.AABB, position) <= radius + DistanceEpsilon)
+                    result.Add(item);
+            }
         }
     }
 
@@ -145,11 +195,11 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-                
-            _root.Raycast(ray, result);
-                
-            Monitor.Exit(_root);
+            foreach (var item in _items)
+            {
+                if (MathUtils.Intersection(ray, item.AABB) != null)
+                    result.Add(item);
+            }
         }
     }
 
@@ -163,14 +213,14 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-                
-            _root.Linecast(line, result);
-                
-            Monitor.Exit(_root);
+            foreach (var item in _items)
+            {
+                if (MathUtils.Intersection(line, item.AABB) != null)
+                    result.Add(item);
+            }
         }
     }
-    
+
     /// <summary>
     /// Находит все объекты в пределах заданного радиуса от позиции и возвращает новый список результатов.
     /// Операция потокобезопасна.
@@ -184,7 +234,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         FindNearest(position, radius, result);
         return result;
     }
-    
+
     /// <summary>
     /// Находит все объекты, которые пересекаются с заданным 3D прямоугольником (AABB), и добавляет их в список результатов.
     /// Операция потокобезопасна.
@@ -195,14 +245,14 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
     {
         lock (_root)
         {
-            Monitor.Enter(_root);
-                
-            _root.CollisionsFwd(aabb, result);
-                
-            Monitor.Exit(_root);
+            foreach (var item in _items)
+            {
+                if (item.AABB.Collides(aabb))
+                    result.Add(item);
+            }
         }
     }
-    
+
     /// <summary>
     /// Находит все объекты, которые пересекаются с заданным 3D прямоугольником (AABB), и возвращает новый список результатов.
     /// Операция потокобезопасна.
@@ -220,7 +270,19 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
     /// Получает граничный прямоугольник (AABB), который охватывает все объекты в 3D BVH структуре.
     /// </summary>
     /// <returns>3D прямоугольник, охватывающий всё содержимое BVH</returns>
-    public DBox3 GetBoundaryBox() => _root.AABB;
+    public DBox3 GetBoundaryBox()
+    {
+        lock (_root)
+        {
+            if (_items.Count == 0)
+                return new DBox3(DVector3.Zero, DVector3.Zero);
+
+            var bounds = _items[0].AABB;
+            for (var i = 1; i < _items.Count; i++)
+                bounds = DBox3.Union(bounds, _items[i].AABB);
+            return bounds;
+        }
+    }
 
 
     /// <summary>
@@ -233,12 +295,13 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// Ссылка на корневой узел дерева. Используется для потокобезопасных операций и синхронизации.
         /// </summary>
         protected internal Branch Root;
-        
+        protected internal DBVH3D<T> Owner;
+
         /// <summary>
         /// Ссылка на родительский узел. Null для корневого узла.
         /// </summary>
         protected internal Branch? Parent;
-        
+
         /// <summary>
         /// Ограничивающий прямоугольник (AABB) этого узла. Охватывает все объекты в этом поддереве.
         /// </summary>
@@ -250,11 +313,12 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// <param name="aabb">Ограничивающий прямоугольник узла</param>
         /// <param name="parent">Родительский узел</param>
         /// <param name="root">Корневой узел дерева</param>
-        protected Node(DBox3 aabb, Branch? parent, Branch root)
+        protected Node(DBox3 aabb, Branch? parent, Branch root, DBVH3D<T> owner)
         {
             AABB = aabb;
             Parent = parent;
             Root = root;
+            Owner = owner;
         }
 
         /// <summary>
@@ -262,46 +326,46 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// </summary>
         /// <returns>Глубина поддерева (листовой узел имеет глубину 1)</returns>
         public abstract uint Depth();
-        
+
         /// <summary>
         /// Добавляет объект в поддерево с рекурсией.
         /// </summary>
         /// <param name="value">Объект для добавления</param>
         public abstract void Add(T value);
-        
+
         /// <summary>
         /// Добавляет объект в поддерево с использованием стека (итеративно).
         /// </summary>
         /// <param name="value">Объект для добавления</param>
         /// <param name="stack">Стек узлов для итеративного обхода</param>
         public abstract void Add(T value, Stack<Node> stack);
-        
+
         /// <summary>
         /// Оптимизированное добавление объекта с балансировкой дерева.
         /// </summary>
         /// <param name="value">Объект для добавления</param>
         public abstract void OptimizedAdd(T value);
-        
+
         /// <summary>
         /// Оптимизированное добавление объекта с использованием стека.
         /// </summary>
         /// <param name="value">Объект для добавления</param>
         /// <param name="stack">Стек узлов для итеративного обхода</param>
         public abstract void OptimizedAdd(T value, Stack<Node> stack);
-        
+
         /// <summary>
         /// Удаляет объект из поддерева с рекурсией.
         /// </summary>
         /// <param name="value">Объект для удаления</param>
         public abstract void Remove(T value);
-        
+
         /// <summary>
         /// Удаляет объект из поддерева с использованием стека.
         /// </summary>
         /// <param name="value">Объект для удаления</param>
         /// <param name="stack">Стек узлов для итеративного обхода</param>
         public abstract void Remove(T value, Stack<Node> stack);
-        
+
         /// <summary>
         /// Рекурсивный поиск объектов в пределах радиуса от позиции (прямое направление - от корня к листьям).
         /// </summary>
@@ -309,7 +373,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// <param name="radius">Радиус поиска</param>
         /// <param name="result">Список результатов</param>
         public abstract void FindNearestFwd(DVector3 position, double radius, List<T> result);
-        
+
         /// <summary>
         /// Итеративный поиск объектов в пределах радиуса от позиции (прямое направление).
         /// </summary>
@@ -318,15 +382,15 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// <param name="result">Список результатов</param>
         /// <param name="stack">Стек узлов для итеративного обхода</param>
         public abstract void FindNearestFwd(DVector3 position, double radius, List<T> result, Stack<Node> stack);
-        
+
         /// <summary>
         /// Трассировка луча через поддерево (прямое направление).
         /// </summary>
         /// <param name="ray">3D луч для трассировки</param>
         /// <param name="result">Список результатов</param>
         public abstract void Raycast(DRay3 ray, List<T> result);
-        
-        
+
+
         /// <summary>
         /// Поиск объектов в обратном направлении (от листа к корню) в пределах радиуса.
         /// Используется для поиска соседей объекта, начиная от его листа.
@@ -339,14 +403,14 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
             lock (Root)
             {
                 Monitor.Enter(Root);
-                
+
                 if (Parent == null) return;
                 if (Parent.Left == this)
                     Parent.Right?.FindNearestFwd(position, radius, result);
                 else
                     Parent.Left?.FindNearestFwd(position, radius, result);
                 Parent.FindNearestBwd(position, radius, result);
-                
+
                 Monitor.Exit(Root);
             }
         }
@@ -368,14 +432,14 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
             lock (Root)
             {
                 Monitor.Enter(Root);
-                
+
                 if (Parent == null) return;
                 if (Parent.Left == this)
                     Parent.Right?.CollisionsFwd(aabb, result);
                 else
                     Parent.Left?.CollisionsFwd(aabb, result);
                 Parent.CollisionsBwd(aabb, result);
-                
+
                 Monitor.Exit(Root);
             }
         }
@@ -386,7 +450,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// <param name="line">3D линия для трассировки</param>
         /// <param name="result">Список результатов</param>
         public abstract void Linecast(DLine3 line, List<T> result);
-        
+
         /// <summary>
         /// Удаляет текущий узел из дерева, переоргонизовав структуру при необходимости.
         /// </summary>
@@ -408,7 +472,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
                     Parent.RemoveCurrentNode();
                 else
                     Parent.Replace(Parent.Left);
-                
+
             }
         }
 
@@ -427,7 +491,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
             Parent.UpdateAABB();
         }
     }
-    
+
     /// <summary>
     /// Внутренний узел 3D BVH дерева, который содержит два подузла (левый и правый).
     /// Используется для организации иерархии объектов.
@@ -438,19 +502,21 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// Левый подузел (может быть Branch или Leaf).
         /// </summary>
         protected internal Node? Left;
-        
+
         /// <summary>
         /// Правый подузел (может быть Branch или Leaf).
         /// </summary>
         protected internal Node? Right;
-        
+
         /// <summary>
         /// Инициализирует ветвь с заданными родителем и корневым узлом.
         /// </summary>
         /// <param name="parent">Родительская ветвь</param>
         /// <param name="root">Корневая ветвь дерева</param>
-        public Branch(Branch? parent, Branch root) : base(new DBox3(DVector3.Zero, DVector3.Zero), parent, root) { }
-        
+        public Branch(Branch? parent, Branch root, DBVH3D<T> owner) : base(new DBox3(DVector3.Zero, DVector3.Zero), parent, root, owner)
+        {
+        }
+
         /// <summary>
         /// Получает глубину поддерева этой ветви.
         /// </summary>
@@ -474,15 +540,16 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
             if (left < right)
             {
                 if (Left == null)
-                    Left = new Leaf(this, Root, value);
+                    Left = new Leaf(this, Root, Owner, value);
                 else Left.Add(value);
             }
             else
             {
                 if (Right == null)
-                    Right = new Leaf(this, Root, value);
+                    Right = new Leaf(this, Root, Owner, value);
                 else Right.Add(value);
             }
+
             UpdateAABB();
         }
 
@@ -499,13 +566,13 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
             if (left < right)
             {
                 if (Left == null)
-                    Left = new Leaf(this, Root, value);
+                    Left = new Leaf(this, Root, Owner, value);
                 else stack.Push(Left);
             }
             else
             {
                 if (Right == null)
-                    Right = new Leaf(this, Root, value);
+                    Right = new Leaf(this, Root, Owner, value);
                 else stack.Push(Right);
             }
         }
@@ -523,7 +590,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
             {
                 if (Left == null)
                 {
-                    Left = new Leaf(this, Root, value);
+                    Left = new Leaf(this, Root, Owner, value);
                     Balance();
                     UpdateAABB();
                 }
@@ -531,8 +598,8 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
                     Left.OptimizedAdd(value);
                 else
                 {
-                    var node = new Branch(this, Root);
-                    node.Left = new Leaf(node, Root, value);
+                    var node = new Branch(this, Root, Owner);
+                    node.Left = new Leaf(node, Root, Owner, value);
                     node.Right = Left;
                     Left.Parent = node;
                     Left = node;
@@ -544,7 +611,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
             {
                 if (Right == null)
                 {
-                    Right = new Leaf(this, Root, value);
+                    Right = new Leaf(this, Root, Owner, value);
                     Balance();
                     UpdateAABB();
                 }
@@ -552,8 +619,8 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
                     Right.OptimizedAdd(value);
                 else
                 {
-                    var node = new Branch(this, Root);
-                    node.Left = new Leaf(node, Root, value);
+                    var node = new Branch(this, Root, Owner);
+                    node.Left = new Leaf(node, Root, Owner, value);
                     node.Right = Right;
                     Right.Parent = node;
                     Right = node;
@@ -561,6 +628,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
                     node.UpdateAABB();
                 }
             }
+
             UpdateAABB();
         }
 
@@ -570,20 +638,20 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// <param name="value">Объект для добавления</param>
         /// <param name="stack">Стек узлов</param>
         public override void OptimizedAdd(T value, Stack<Node> stack)
-        { 
+        {
             var left = Left == null ? 0 : DBox3.Distance(Left.AABB, value.AABB);
             var right = Right == null ? 0 : DBox3.Distance(Right.AABB, value.AABB);
 
             if (left < right)
             {
                 if (Left == null)
-                    Left = new Leaf(this, Root, value);
+                    Left = new Leaf(this, Root, Owner, value);
                 else if (left <= 0)
                     stack.Push(Left);
                 else
                 {
-                    var node = new Branch(Left.Parent, Root);
-                    node.Left = new Leaf(node, Root, value);
+                    var node = new Branch(Left.Parent, Root, Owner);
+                    node.Left = new Leaf(node, Root, Owner, value);
                     node.Right = Left;
                     Left.Parent = node;
                     Left = node;
@@ -594,13 +662,13 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
             else
             {
                 if (Right == null)
-                    Right = new Leaf(this, Root, value);
+                    Right = new Leaf(this, Root, Owner, value);
                 else if (right <= 0)
                     stack.Push(Right);
                 else
                 {
-                    var node = new Branch(Right.Parent, Root);
-                    node.Left = new Leaf(node, Root, value);
+                    var node = new Branch(Right.Parent, Root, Owner);
+                    node.Left = new Leaf(node, Root, Owner, value);
                     node.Right = Right;
                     Right.Parent = node;
                     Right = node;
@@ -619,6 +687,41 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         }
 
         /// <summary>
+        /// Выполняет правый поворот вокруг текущего узла.
+        /// </summary>
+        private void RotateRight()
+        {
+            var newParent = Left as Branch;
+            if (newParent == null) return;
+
+            Left = newParent.Right;
+            if (Left != null) Left.Parent = this;
+
+            newParent.Right = this;
+            UpdateAABB();
+
+            Replace(newParent);
+        }
+
+        /// <summary>
+        /// Выполняет левый поворот вокруг текущего узла.
+        /// </summary>
+        private void RotateLeft()
+        {
+            var newParent = Right as Branch;
+            if (newParent == null) return;
+
+            Right = newParent.Left;
+            if (Right != null) Right.Parent = this;
+
+            newParent.Left = this;
+            UpdateAABB();
+
+            Replace(newParent);
+
+        }
+
+        /// <summary>
         /// Удаляет узлы, которые не содержат объектов (пустые места).
         /// </summary>
         private void RemoveHoles()
@@ -633,8 +736,10 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
                         br.RemoveHoles();
                     Replace(Right);
                 }
+
                 return;
             }
+
             if (Right == null)
             {
                 if (Left == null)
@@ -645,6 +750,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
                         br.RemoveHoles();
                     Replace(Left);
                 }
+
                 return;
             }
         }
@@ -682,7 +788,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// <param name="result">Список результатов</param>
         public override void FindNearestFwd(DVector3 position, double radius, List<T> result)
         {
-            if (!DBox3.SphereIntersection(AABB, position, radius)) return;
+            if (DBox3.DistanceSquared(AABB, position) > radius * radius) return;
             Left?.FindNearestFwd(position, radius, result);
             Right?.FindNearestFwd(position, radius, result);
         }
@@ -696,7 +802,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// <param name="stack">Стек узлов</param>
         public override void FindNearestFwd(DVector3 position, double radius, List<T> result, Stack<Node> stack)
         {
-            if (!DBox3.SphereIntersection(AABB, position, radius)) return;
+            if (DBox3.DistanceSquared(AABB, position) > radius * radius) return;
             if (Left != null) stack.Push(Left);
             if (Right != null) stack.Push(Right);
         }
@@ -719,7 +825,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// <param name="line">3D линия для трассировки</param>
         /// <param name="result">Список результатов</param>
         public override void Linecast(DLine3 line, List<T> result)
-        { 
+        {
             if (MathUtils.Intersection(line, AABB) == null) return;
             Left?.Linecast(line, result);
             Right?.Linecast(line, result);
@@ -744,19 +850,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// <param name="value">Объект для перемещения</param>
         public void Relocate(T value)
         {
-            if (Parent == null)
-            {
-                OptimizedAdd(value);
-                return;
-            }
-            
-            if (Parent.AABB.ContainsInclusive(value.AABB))
-            {
-                Parent.OptimizedAdd(value);
-                return;
-            }
-
-            Parent.Relocate(value);
+            Owner.RelocateValue(value);
         }
 
         /// <summary>
@@ -782,14 +876,14 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// Объект, хранящийся в этом листовом узле.
         /// </summary>
         private readonly T _value;
-        
+
         /// <summary>
         /// Инициализирует листовой узел с объектом и ассоциирует себя с объектом.
         /// </summary>
         /// <param name="parent">Родительская ветвь</param>
         /// <param name="root">Корневая ветвь дерева</param>
         /// <param name="value">Объект для хранения в листе</param>
-        public Leaf(Branch? parent, Branch root, T value) : base(value.AABB, parent, root)
+        public Leaf(Branch? parent, Branch root, DBVH3D<T> owner, T value) : base(value.AABB, parent, root, owner)
         {
             _value = value;
             _value.Location = this;
@@ -832,24 +926,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         {
             lock (Root)
             {
-                Monitor.Enter(Root);
-
-                // if (Parent == null)
-                // {
-                //     OptimizedAdd(_value);
-                //     return;
-                // }
-                Root.Remove(_value);
-                Root.OptimizedAdd(_value);
-                // Parent.UpdateAABB();
-                //
-                // if (Parent.AABB.ContainsInclusive(_value.AABB))
-                // {
-                //     Parent.OptimizedAdd(_value);
-                //     return;
-                // }
-
-                Monitor.Exit(Root);
+                Owner.RelocateValue(_value);
             }
         }
 
@@ -863,8 +940,8 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
             if (Parent == null) return;
             if (Parent.Left == this)
             {
-                var node = new Branch(Parent, Root);
-                node.Left = new Leaf(node, Root, value);
+                var node = new Branch(Parent, Root, Owner);
+                node.Left = new Leaf(node, Root, Owner, value);
                 node.Right = this;
                 Parent.Left = node;
                 Parent = node;
@@ -872,8 +949,8 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
             }
             else
             {
-                var node = new Branch(Parent, Root);
-                node.Left = new Leaf(node, Root, value);
+                var node = new Branch(Parent, Root, Owner);
+                node.Left = new Leaf(node, Root, Owner, value);
                 node.Right = this;
                 Parent.Right = node;
                 Parent = node;
@@ -896,7 +973,7 @@ public class DBVH3D<T> : IReadOnlyDBVH3D<T> where T : DBVH3DTransform<T>
         /// </summary>
         /// <param name="value">Объект для удаления</param>
         public override void Remove(T value)
-        { 
+        {
             if (_value.Equals(value))
                 RemoveCurrentNode();
         }
