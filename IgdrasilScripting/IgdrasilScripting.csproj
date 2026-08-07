@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>IgdrasilEngine.Engine.Scripting</RootNamespace>
+        <Version>1.0.0</Version>
+        <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+        <ProduceReferenceAssemblyInOutDir>true</ProduceReferenceAssemblyInOutDir>
+        <Description>
+            Igdrasil Scripting - Скриптовый движок и интеграция скриптового языка для Igdrasil Engine.
+        </Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Pastel" Version="7.0.1" />
+    </ItemGroup>
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
+    </ItemGroup>
+</Project>

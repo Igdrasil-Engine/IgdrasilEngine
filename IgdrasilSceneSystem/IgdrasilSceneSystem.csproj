@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>IgdrasilEngine</RootNamespace>
+        <Version>0.9.5</Version>
+        <LangVersion>latest</LangVersion>
+        <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+        <ProduceReferenceAssemblyInOutDir>true</ProduceReferenceAssemblyInOutDir>
+        <Description>
+            Igdrasil Scene System - Система управления сценами и их содержимым для Igdrasil Engine.
+        </Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
+      <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj">
+        <Private>false</Private>
+      </ProjectReference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Engine\Render\Systems\" />
+    </ItemGroup>
+
+</Project>

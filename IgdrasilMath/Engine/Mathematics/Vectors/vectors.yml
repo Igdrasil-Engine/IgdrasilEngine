@@ -1,0 +1,484 @@
+﻿version: 1.0.0
+
+config:
+  using:
+    - System.Runtime.InteropServices
+    - IgdrasilEngine.Editor.Attributes
+    - IgdrasilEngine.Engine.Attributes
+    - IgdrasilEngine.Engine.Mathematics.Matrices
+
+  namespace: IgdrasilEngine.Engine.Mathematics.Vectors
+  attributes:
+    - "StructLayout(LayoutKind.Sequential)"
+variants:
+  HVector2:
+    dims: 2
+    type: Half
+    float_type: Half
+  
+  HVector3:
+    dims: 3
+    type: Half
+    float_type: Half
+  
+  HVector4:
+    dims: 4
+    type: Half
+    float_type: Half
+    
+  FVector2:
+    dims: 2
+    type: float
+    float_type: float
+    int_type: int
+  
+  FVector3:
+    dims: 3
+    type: float
+    float_type: float
+    int_type: int
+      
+  FVector4:
+    dims: 4
+    type: float
+    float_type: float
+    int_type: int
+      
+  DVector2:
+    dims: 2
+    type: double
+    float_type: double
+    int_type: long
+  
+  DVector3:
+    dims: 3
+    type: double
+    float_type: double
+    int_type: long
+  
+  DVector4:
+    dims: 4
+    type: double
+    float_type: double
+    int_type: long
+  
+  IVector2:
+    dims: 2
+    type: int
+    float_type: float
+  
+  IVector3:
+    dims: 3
+    type: int
+    float_type: float
+  
+  IVector4:
+    dims: 4
+    type: int
+    float_type: float
+  
+# TODO: Fix short vectors overflow issues
+#  SVector2:
+#    dims: 2
+#    type: short
+#    float_type: float
+#
+#  SVector3:
+#    dims: 3
+#    type: short
+#    float_type: float
+#
+#  SVector4:
+#    dims: 4
+#    type: short
+#    float_type: float
+  
+  LVector2:
+    dims: 2
+    type: long
+    float_type: double
+  
+  LVector3:
+    dims: 3
+    type: long
+    float_type: double
+  
+  LVector4:
+    dims: 4
+    type: long
+    float_type: double
+  
+template_file: vectors.sbncs
+
+# WARNING: inline "template" is deprecated; use "template_file" instead.
+template: |
+  {% for u in using %}
+  using {{ u }};
+  {% endfor %}
+  
+  namespace {{ namespace }};
+    
+  /// <summary>
+  /// Represents a {{ dims | length }}-dimensional vector with components of type {{ type }}.
+  /// </summary>
+  [{{ attributes | join(", ") }}]
+  public struct {{ variant }} 
+  {
+        {% for dim in dims %}
+        /// <summary>
+        /// The {{ dim }} component of the vector.
+        /// </summary>
+        [SerializableField, ShowInInspector] public {{ type }} {{ dim }};
+        {% endfor %}
+  
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ variant }}"/> struct.
+        /// {% for dim in dims %}
+        /// <param name="{{ dim | lower }}">The {{ dim }} component of the vector.</param>
+        /// {% endfor %}
+        /// </summary>
+        public {{ variant }}(
+          {%- for d in dims -%}
+          {{ type }} {{ d | lower }}{{ ", " if not loop.last }}
+          {%- endfor -%}
+        ) {
+            {% for dim in dims %}
+            {{ dim }} = {{ dim | lower }};
+            {% endfor %}
+        }
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ variant }}"/> struct by copying another vector.
+        /// <param name="other">The vector to copy.</param>
+        /// </summary>
+        public {{ variant }}({{ variant }} other) {
+            {% for dim in dims %}
+            {{ dim }} = other.{{ dim }};
+            {% endfor %}
+        }
+  
+        {%- if colors -%}
+        {%- for color in colors %}
+        /// <summary>
+        /// {{ color }} component of the vector.
+        /// </summary>
+        public {{ type }} {{ color }} => {{ dims[loop.index0] }};
+        {% endfor -%}
+        {%- endif -%}
+  
+        {%- set high_dim_vector = (type_code + "Vector" + ((dims | length) + 1) | string) -%}
+        {%- if high_dim_vector in variants %}
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ variant }}"/> struct from a {{ high_dim_vector }} by dropping extra components.
+        /// <param name="other">The {{ high_dim_vector }} to convert.</param>
+        /// </summary>
+        public {{ variant }}({{ high_dim_vector }} other) {
+            {% for dim in dims %}
+            {{ dim }} = other.{{ dim }};
+            {% endfor %}
+        }
+        {% endif -%}
+        {%- set low_dim_vector = (type_code + "Vector" + ((dims | length) - 1) | string) -%}
+        {%- if low_dim_vector in variants %}
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ variant }}"/> struct from a {{ low_dim_vector }} by adding {{dims[-1]}} component from parameter.
+        /// <param name="other">The {{ low_dim_vector }} to convert.</param>
+        /// <param name="{{ dims[-1] | lower }}">The {{ dims[-1] }} component of the vector.</param>
+        /// </summary>
+        public {{ variant }}({{ low_dim_vector }} other, {{ type }} {{ dims[-1] | lower }} = 0) {
+            {% for dim in dims[:-1] %}
+            {{ dim }} = other.{{ dim }};
+            {% endfor %}
+            {{ dims[-1] }} = {{ dims[-1] | lower }};
+        }
+        {% endif -%}
+  
+        /// <summary>
+        /// Returns squared length of the vector.
+        /// <returns>The squared length of the vector.</returns>
+        /// </summary>
+        public {{ type }} LengthSquared => 
+          {%- for dim in dims -%}
+          {{ dim }} * {{ dim }}{{ " + " if not loop.last }}
+          {%- endfor -%}
+          ;
+        /// <summary>
+        /// Returns length of the vector.
+        /// <returns>The length of the vector.</returns>
+        /// </summary>
+        public {{ float_type }} Length => {{ math.float }}.Sqrt(LengthSquared);
+        public {{ float_variant }} Normalized => {%- for dim in dims -%}
+          {{ dim }} == 0{{ " && " if not loop.last }}
+        {%- endfor -%} ? {{ float_variant }}.Zero : new {{ float_variant }}(
+        {%- for dim in dims -%}{{dim}}{{ ", " if not loop.last }} {%- endfor -%}
+        ) / Length;
+  
+        /// <summary>
+        /// Returns a vector with all components set to zero.
+        /// <returns>A zero vector.</returns>
+        /// </summary>
+        public static {{ variant }} Zero => new(
+          {%- for d in dims -%}
+          ({{ type }})0{{ ", " if not loop.last }}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Returns a vector with all components set to one.
+        /// <returns>A one vector.</returns>
+        /// </summary>
+        public static {{ variant }} One => new(
+          {%- for d in dims -%}
+          ({{ type }})1{{ ", " if not loop.last }}
+          {%- endfor -%}
+        );
+        {% for dim in dims %}
+        /// <summary>
+        /// Returns a unit vector pointing in the positive {{ dim }} direction.
+        /// <returns>A unit vector in the positive {{ dim }} direction.</returns>
+        /// </summary>
+        public static {{ variant }} {{ dir_names[loop.index0 * 2] }} => new(
+          {%- for d in dims -%}
+          {%- if d == dim -%}
+          ({{ type }})1{{ ", " if not loop.last }}
+          {%- else -%}
+          ({{ type }})0{{ ", " if not loop.last }}
+          {%- endif -%}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Returns a unit vector pointing in the negative {{ dim }} direction.
+        /// <returns>A unit vector in the negative {{ dim }} direction.</returns>
+        /// </summary>
+        public static {{ variant }} {{ dir_names[loop.index0 * 2 + 1] }} => new(
+          {%- for d in dims -%}
+          {%- if d == dim -%}
+          ({{ type }})-1{{ ", " if not loop.last }}
+          {%- else -%}
+          ({{ type }})0{{ ", " if not loop.last }}
+          {%- endif -%}
+          {%- endfor -%}
+        );
+        {% endfor %}
+  
+        public override string ToString() {
+            return $"({%- for dim in dims -%}
+            {{ "{" + dim + ":E4}" }}{{ ", " if not loop.last }}
+            {%- endfor -%})";
+        }
+        public override bool Equals(object? obj) {
+            if (obj is not {{ variant }} other) return false;
+            return {% for dim in dims -%}
+            {{ dim }} == other.{{ dim }}{{ " && " if not loop.last }}
+            {%- endfor -%}
+            ;
+        }
+        public override int GetHashCode() {
+            return HashCode.Combine(
+              {%- for dim in dims -%}
+              float.Floor({{ dim }} * 1e5f){{ ", " if not loop.last }}
+              {%- endfor -%}
+            );
+        }
+        
+        /// <summary>
+        /// Calculates the squared distance between two {{ variant }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The squared distance between the two vectors.</returns>
+        /// </summary>
+        public static {{ type }} DistanceSquared({{ variant }} a, {{ variant }} b) => (a - b).LengthSquared;
+        
+        /// <summary>
+        /// Calculates the distance between two {{ variant }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The distance between the two vectors.</returns>
+        /// </summary>
+        public static {{ float_type }} Distance({{ variant }} a, {{ variant }} b) => (a - b).Length;
+  
+        /// <summary>
+        /// Calculates the dot product of two {{ variant }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The dot product of the two vectors.</returns>
+        /// </summary>
+        public static {{ type }} Dot({{ variant }} a, {{ variant }} b) =>
+          {%- for dim in dims -%}
+          a.{{ dim }} * b.{{ dim }}{{ " + " if not loop.last }}
+          {%- endfor -%}
+          ;
+        {% if dims | length == 3 %}
+        /// <summary>
+        /// Calculates the cross product of two {{ variant }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The cross product of the two vectors.</returns>
+        /// </summary>
+        public static {{ variant }} Cross({{ variant }} a, {{ variant }} b) {
+            return new {{ variant }}(
+                a.Y * b.Z - a.Z * b.Y,
+                a.Z * b.X - a.X * b.Z,
+                a.X * b.Y - a.Y * b.X
+            );
+        }
+        {% endif %}
+        {% if dims | length == 2 %}
+        /// <summary>
+        /// Calculates the cross product (as a scalar) of two {{ variant }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The cross product (as a scalar) of the two vectors.</returns>
+        /// </summary>
+        public static {{ type }} Cross({{ variant }} a, {{ variant }} b) {
+            return a.X * b.Y - a.Y * b.X;
+        }
+        {% endif %}
+        /// <summary>
+        /// Absolute value of a {{ variant }} vector.
+        /// <param name="v">The vector.</param>
+        /// <returns>The vector with absolute component values.</returns>
+        /// </summary>
+        public static {{ variant }} Abs({{ variant }} v) => new(
+            {%- for dim in dims -%}
+            ({{ type }}){{ math.float }}.Abs(v.{{ dim }}){{ ", " if not loop.last }}
+            {%- endfor -%}
+        );
+        /// <summary>
+        /// Returns the minimum components of two {{ variant }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The vector with the minimum components.</returns>
+        /// </summary>
+        public static {{ variant }} ComponentMin({{ variant }} a, {{ variant }} b) => new(
+            {%- for dim in dims -%}
+            ({{ type }}){{ math.float }}.Min(a.{{ dim }}, b.{{ dim }}){{ ", " if not loop.last }}
+            {%- endfor -%}
+        );
+        /// <summary>
+        /// Returns the maximum components of two {{ variant }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The vector with the maximum components.</returns>
+        /// </summary>
+        public static {{ variant }} ComponentMax({{ variant }} a, {{ variant }} b) => new(
+            {%- for dim in dims -%}
+            ({{ type }}){{ math.float }}.Max(a.{{ dim }}, b.{{ dim }}){{ ", " if not loop.last }}
+            {%- endfor -%}
+        );
+        /// <summary>
+        /// Returns linearly interpolated vector between two {{ variant }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <param name="t">The interpolation factor (0.0 - 1.0).</param>
+        /// <returns>The interpolated vector.</returns>
+        /// </summary>
+        public static {{ float_variant }} Lerp({{ variant }} a, {{ variant }} b, {{ float_type}} t) => new(
+            {%- for dim in dims -%}
+            MathUtils.Lerp(a.{{ dim }}, b.{{ dim }}, t){{ ", " if not loop.last }}
+            {%- endfor -%}
+        );
+        
+        /// <summary>
+        /// Adds two {{ variant }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The sum of the two vectors.</returns>
+        /// </summary>
+        public static {{ variant }} operator +({{ variant }} a, {{ variant }} b) => new(
+          {%- for dim in dims -%}
+          a.{{ dim }} + b.{{ dim }}{{ ", " if not loop.last }}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Subtracts two {{ variant }} vectors.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The difference of the two vectors.</returns>
+        /// </summary>
+        public static {{ variant }} operator -({{ variant }} a, {{ variant }} b) => new(
+          {%- for dim in dims -%}
+          a.{{ dim }} - b.{{ dim }}{{ ", " if not loop.last }}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Multiplies a {{ variant }} vector by a scalar.
+        /// <param name="v">The vector.</param>
+        /// <param name="scalar">The scalar.</param>
+        /// <returns>The scaled vector.</returns>
+        /// </summary>
+        public static {{ variant }} operator *({{ variant }} v, {{ type }} scalar) => new(
+          {%- for dim in dims -%}
+          v.{{ dim }} * scalar{{ ", " if not loop.last }}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Multiplies a scalar by a {{ variant }} vector.
+        /// <param name="scalar">The scalar.</param>
+        /// <param name="v">The vector.</param>
+        /// <returns>The scaled vector.</returns>
+        /// </summary>
+        public static {{ variant }} operator *({{ type }} scalar, {{ variant }} v) => v * scalar;
+        /// <summary>
+        /// Multiplies a {{ variant }} vector component-wise by another {{ variant }} vector.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The component-wise multiplied vector.</returns>
+        /// </summary>
+        public static {{ variant }} operator *({{ variant }} a, {{ variant }} b) => new(
+          {%- for dim in dims -%}
+          a.{{ dim }} * b.{{ dim }}{{ ", " if not loop.last }}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Divides a {{ variant }} vector by a scalar.
+        /// <param name="v">The vector.</param>
+        /// <param name="scalar">The scalar.</param>
+        /// <returns>The scaled vector.</returns>
+        /// </summary>
+        public static {{ variant }} operator /({{ variant }} v, {{ type }} scalar) => new(
+          {%- for dim in dims -%}
+          v.{{ dim }} / scalar{{ ", " if not loop.last }}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Divides a scalar by a {{ variant }} vector.
+        /// <param name="scalar">The scalar.</param>
+        /// <param name="v">The vector.</param>
+        /// <returns>The scaled vector.</returns>
+        /// </summary>
+        public static {{ variant }} operator /({{ type }} scalar, {{ variant }} v) => new(
+          {%- for dim in dims -%}
+          scalar / v.{{ dim }}{{ ", " if not loop.last }}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Divides a {{ variant }} vector component-wise by another {{ variant }} vector.
+        /// <param name="a">The first vector.</param>
+        /// <param name="b">The second vector.</param>
+        /// <returns>The component-wise divided vector.</returns>
+        /// </summary>
+        public static {{ variant }} operator /({{ variant }} a, {{ variant }} b) => new(
+          {%- for dim in dims -%}
+          a.{{ dim }} / b.{{ dim }}{{ ", " if not loop.last }}
+          {%- endfor -%}
+        );
+        /// <summary>
+        /// Negates a {{ variant }} vector.
+        /// <param name="v">The vector.</param>
+        /// <returns>The negated vector.</returns>
+        /// </summary>
+        public static {{ variant }} operator -({{ variant }} v) => new(
+          {%- for dim in dims -%}
+          -v.{{ dim }}{{ ", " if not loop.last }}
+          {%- endfor -%}
+        );
+        {% if (dims | length == 4) and type_code in ['F', 'D'] %}
+        /// <summary>
+        /// Converts a <see cref="{{variant}}"/> to a <see cref="{{type_code}}Quaternion"/>.
+        /// <param name="v">The vector to convert.</param>
+        /// <returns>The converted quaternion.</returns>
+        /// </summary>
+        public static implicit operator {{ type_code }}Quaternion({{ variant }} v) => new(v.X, v.Y, v.Z, v.W);
+        
+        {% endif %}
+  }
+  

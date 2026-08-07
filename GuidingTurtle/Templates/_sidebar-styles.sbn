@@ -1,0 +1,189 @@
+/* ======================== SIDEBAR STYLES ======================== */
+.page-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Disable text selection during resize */
+body.resizing, body.resizing * {
+    user-select: none !important;
+    cursor: col-resize;
+}
+
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    padding: 1.5rem;
+    overflow-y: auto;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+}
+
+.sidebar.collapsed {
+    width: 0;
+    padding: 0;
+    border-right: none;
+}
+
+.sidebar.collapsed .sidebar-title,
+.sidebar.collapsed nav {
+    display: none;
+}
+
+.sidebar-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.sidebar-collapse-toggle {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    transition: background 0.2s;
+}
+
+.sidebar-collapse-toggle:hover {
+    background: var(--accent-color);
+    color: white;
+}
+
+.sidebar-collapse-toggle.collapsed {
+    transform: rotate(180deg);
+}
+
+.theme-toggle {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    transition: background 0.2s;
+}
+
+.theme-toggle:hover {
+    background: var(--accent-color);
+    color: white;
+}
+
+.sidebar nav ul {
+    list-style: none;
+}
+
+.sidebar nav ul li {
+    margin-bottom: 0.5rem;
+}
+
+.nav-item-with-children {
+    display: flex;
+    align-items: center;
+}
+
+.nav-toggle {
+    background: none;
+    border: none;
+    padding: 0.2rem 0.4rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+}
+
+.nav-toggle:hover {
+    color: var(--text-primary);
+}
+
+.nav-toggle.collapsed {
+    transform: rotate(-90deg);
+}
+
+.nav-toggle.expanded {
+    transform: rotate(0deg);
+}
+
+.sidebar nav ul li a {
+    display: block;
+    padding: 0.4rem 0.6rem;
+    border-radius: 4px;
+    transition: background 0.2s;
+    flex: 1;
+}
+
+.sidebar nav ul li a:hover {
+    background: var(--bg-tertiary);
+    text-decoration: none;
+}
+
+.sidebar nav ul li.active a {
+    background: var(--accent-color);
+    color: white;
+}
+
+.sidebar nav ul ul {
+    margin-left: 1rem;
+    margin-top: 0.25rem;
+    transition: max-height 0.3s ease, opacity 0.3s ease;
+    opacity: 1;
+}
+.sidebar nav ul ul ul {
+    overflow: hidden;
+}
+
+.sidebar nav ul ul.collapsed {
+    max-height: 0;
+    opacity: 0;
+}
+
+.sidebar-resizer {
+    width: 6px;
+    cursor: col-resize;
+    background: var(--border-color);
+    transition: background 0.2s;
+}
+
+.sidebar-resizer:hover {
+    background: var(--accent-color);
+}
+
+.back-button {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    transition: background 0.2s;
+}
+
+.back-button:hover {
+    background: var(--accent-color);
+    color: white;
+}
+

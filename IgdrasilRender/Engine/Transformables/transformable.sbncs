@@ -1,0 +1,40 @@
+{{ for u in using }}
+using {{ u }};
+{{ end }}
+
+namespace {{ namespace }};
+
+{{ naming_rules.math }}
+{{ dims = dims | string.to_int }}
+{{ "{{dims = dims | string.to_int }}" }}
+
+/// <summary>
+/// Интерфейс для {{ dims }}D трансформируемых объектов
+/// </summary>
+public interface I{{ types[type].code }}Transformable{{ dims }}D
+{
+    /// <summary>
+    /// Масштаб объекта
+    /// </summary>
+    [SerializableField, ShowInInspector] public {{ "{{ math_name type 'Vector' [dims] }}" }} Scale { get; set; }
+    /// <summary>
+    /// Позиция объекта
+    /// </summary>
+    [SerializableField, ShowInInspector] public {{ "{{ math_name type 'Vector' [dims] }}" }} Position { get; set; }
+    /// <summary>
+    /// Поворот объекта в кватернионе
+    /// </summary>
+    [SerializableField, ShowInInspector] public {{ if dims == 2 -}} {{ type }} {{- else -}} {{ "{{ math_name type 'Quaternion' [] }}" }} {{- end }} Rotation { get; set; }
+
+    /// <summary>
+    /// Применяет трансформации объекта к матрице
+    /// </summary>
+    /// <param name="transformable{{ dims }}D">Объект, трансформации которого применяются</param>
+    /// <param name="mtx">Матрица, к которой применяются трансформации</param>
+    public static void Apply(I{{ types[type].code }}Transformable{{ dims }}D transformable, ref {{ "{{ math_name type 'Matrix' [dims + 1, dims + 1] }}" }} mtx)
+    {
+        {{ "{{ math_name type 'Matrix' [dims + 1, dims + 1] }}" }}.Scale(ref mtx, transformable.Scale);
+        {{ "{{ math_name type 'Matrix' [dims + 1, dims + 1] }}" }}.Translate(ref mtx, transformable.Position);
+        {{ "{{ math_name type 'Matrix' [dims + 1, dims + 1] }}" }}.Rotate(ref mtx, transformable.Rotation);
+    }
+}

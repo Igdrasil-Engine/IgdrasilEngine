@@ -1,0 +1,95 @@
+namespace IgdrasilEngine.Engine.ECS.Events;
+
+{{- for types in (0..10) }}
+{{ types = types | string.to_int}}
+/// <summary>
+/// Событие игры с {{ types }} параметрами
+/// </summary>
+{{- for i in (0..<types) }}
+/// <typeparam name="T{{ i }}">Тип {{ i + 1 }} параметра</typeparam>
+{{- end }}
+{{-
+    name = "GameEvent"
+    if types > 0
+        name += "<"
+        for i in (0..<types)
+            name += "T" + i
+            if !for.last
+                name += ", "
+            end
+        end
+        name += ">"
+    end
+}}
+public class {{ name }} : AbstractGameEventOptimized
+{
+    /// <summary>
+    /// Вызвать все привязанные действия с переданными параметрами
+    /// </summary>
+    {{- for i in (0..<types) }}
+    /// <param name="v{{ i }}">Параметр {{ i + 1 }}</param>
+    {{- end }}
+    public void Invoke(
+        {{- for i in (0..<types) -}}
+            T{{ i }} v{{ i }}{{ if !for.last }}, {{ end }}
+        {{- end -}}
+    ) => base.Invoke(
+        {{- for i in (0..<types) -}}
+            v{{ i }}{{ if !for.last }}, {{ end }}
+        {{- end -}}
+    );
+
+    {{- for i in (0..types) }}
+    {{
+        action = "Action"
+        if i > 0
+            action += "<"
+            for j in (0..<i)
+                action += "T" + j
+                if !for.last
+                    action += ", "
+                end
+            end
+            action += ">"
+        end
+    }}
+    /// <summary>
+    /// Добавить действие c {{ i }} параметрами к событию
+    /// </summary>
+    /// <param name="action">Действие для добавления</param>
+    /// <returns>Текущий объект события</returns>
+    public {{ name }} Add({{ action }} action)
+    {
+       Add(action.Target, action.Method);
+        return this;
+    }
+
+    /// <summary>
+    /// Удалить действие c {{ i }} параметрами из события
+    /// </summary>
+    /// <param name="action">Действие для удаления</param>
+    /// <returns>Текущий объект события</returns>
+    public {{ name }} Remove({{ action }} action)
+    {
+       Remove(action.Target, action.Method);
+        return this;
+    }
+    
+    /// <summary>
+    /// Оператор добавления действия с {{ i }} параметрами к событию
+    /// </summary>
+    /// <param name="gameEvent">Событие игры</param>
+    /// <param name="action">Действие для добавления</param>
+    /// <returns>Текущий объект события</returns>
+    public static {{ name }} operator +({{ name }} gameEvent, {{ action }} action) => gameEvent.Add(action);
+    
+    /// <summary>
+    /// Оператор удаления действия с {{ i }} параметрами из события
+    /// </summary>
+    /// <param name="gameEvent">Событие игры</param>
+    /// <param name="action">Действие для удаления</param>
+    /// <returns>Текущий объект события</returns>
+    public static {{ name }} operator -({{ name }} gameEvent, {{ action }} action) => gameEvent.Remove(action);
+    {{- end }}
+}
+{{- end }}

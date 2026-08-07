@@ -1,0 +1,86 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.5.1" />
+        <PackageReference Include="NUnit" Version="4.6.0" />
+        <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" />
+        <PackageReference Include="NUnit.Analyzers" Version="4.13.0">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="coverlet.collector" Version="10.0.0">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="NUnit.Framework"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Include="..\DotJavaTests\JavaCode\**\*.*">
+        <Link>JavaCode\%(RecursiveDir)%(Filename)%(Extension)</Link>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
+      <None Update="Assets\Fonts\Silkscreen-Regular.ttf">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="Assets\Textures\Point.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="Assets\Textures\Tileset.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="freetype6.dll">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="Silkscreen-Regular.ttf">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\AstraBakery\AstraBakery.csproj" />
+      <ProjectReference Include="..\IgdrasilAI\IgdrasilAI.csproj" />
+      <ProjectReference Include="..\IgdrasilAudio\IgdrasilAudio.csproj" />
+      <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
+      <ProjectReference Include="..\IgdrasilCompute\IgdrasilCompute.csproj" />
+      <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
+      <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
+      <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
+      <ProjectReference Include="..\IgdrasilInput\IgdrasilInput.csproj" />
+      <ProjectReference Include="..\IgdrasilJavaScripting\IgdrasilJavaScripting.csproj" />
+      <ProjectReference Include="..\IgdrasilJavaScriptScripting\IgdrasilJavaScriptScripting.csproj" />
+      <ProjectReference Include="..\IgdrasilLogging\IgdrasilLogging.csproj" />
+      <ProjectReference Include="..\IgdrasilLuaScripting\IgdrasilLuaScripting.csproj" />
+      <ProjectReference Include="..\IgdrasilMath\IgdrasilMath.csproj" />
+      <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
+      <ProjectReference Include="..\IgdrasilOpenGL\IgdrasilOpenGL.csproj" />
+      <ProjectReference Include="..\IgdrasilPhysics\IgdrasilPhysics.csproj" />
+      <ProjectReference Include="..\IgdrasilProcedural\IgdrasilProcedural.csproj" />
+      <ProjectReference Include="..\IgdrasilProjectBuilder\IgdrasilProjectBuilder.csproj" />
+      <ProjectReference Include="..\IgdrasilPythonScript\IgdrasilPythonScript.csproj" />
+      <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
+      <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
+      <ProjectReference Include="..\IgdrasilUI\IgdrasilUI.csproj" />
+      <ProjectReference Include="..\IgdrasilUtilities\IgdrasilUtilities.csproj" />
+      <ProjectReference Include="..\IgdrasilVisualTesting\IgdrasilVisualTesting.csproj" />
+      <ProjectReference Include="..\IgdrasilVulkan\IgdrasilVulkan.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="TestData\Mlc\" />
+    </ItemGroup>
+
+</Project>

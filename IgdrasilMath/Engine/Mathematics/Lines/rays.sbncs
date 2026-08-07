@@ -1,0 +1,43 @@
+{{ for u in using }}
+using {{ u }};
+{{- end }}
+  
+namespace {{ namespace }};
+
+{{ naming_rules.math }}
+{{ dims = dims | string.to_int }}
+  
+/// <summary>
+/// Represents a {{ dims }}D ray defined by an origin point, direction, and length.
+/// </summary>
+[{{ attributes | array.join ", " }}]
+public struct {{ "{{ math_name type 'Ray' [dims] }}" }} 
+{
+      /// <summary>
+      /// The origin point of the ray.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ "{{ math_name type 'Vector' [dims] }}" }} Origin;
+
+      /// <summary>
+      /// The direction of the ray.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ "{{ math_name type 'Vector' [dims] }}" }} Direction;
+
+      /// <summary>
+      /// The length of the ray.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ type }} Length;
+
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Ray' [dims] }}" }}"/> struct.
+      /// </summary>
+      /// <param name="origin">The origin point of the ray.</param>
+      /// <param name="direction">The direction of the ray.</param>
+      /// <param name="length">The length of the ray.</param>
+      public {{ "{{ math_name type 'Ray' [dims] }}" }}({{ "{{ math_name type 'Vector' [dims] }}" }} origin, {{ "{{ math_name type 'Vector' [dims] }}" }} direction, {{ type }} length = float.PositiveInfinity)
+      {
+          Origin = origin;
+          Direction = direction;
+          Length = length;
+      }
+}

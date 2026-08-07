@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Version>0.9.0</Version>
+        <Description>
+            Igdrasil Logging - Лёгкая и настраиваемая система логирования для Igdrasil Engine.
+        </Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <Folder Include="Engine\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Pastel" Version="7.0.1" />
+    </ItemGroup>
+
+</Project>

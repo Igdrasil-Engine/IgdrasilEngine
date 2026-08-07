@@ -1,0 +1,63 @@
+# GuidingTurtle Configuration File
+# Конфигурация генератора документации
+
+# Настройки информации о проекте
+project:
+  solution: "IgdrasilEngine.sln"
+  name: "Igdrasil Engine"
+  version: "1.0.0"
+  description: "Модульный игровой движок на C#"
+  homepage: "https://igdrasil-project.ru"
+  private-projects:
+    - SapphireCodegen
+    - GuidingTurtle
+    - IgdrasilUtilities # Технический проект для функций которые еще не готовы к публичному релизу
+    - ModularEngineUnitTests
+    - TestEnvironment
+    - EngineUnitTests
+    # Приватны пока в процессе разработки
+    - IgdrasilNetworking
+    - IgdrasilDisco
+    - AstraBakery
+    - IgdrasilUI
+    - IgdrasilPhysics
+    - IgdrasilProcedural
+    - IgdrasilVulkan
+  include-private-projects: false
+
+# Параметры входной документации и структуры
+generator:
+  template-path: "Templates"
+  default-template-name: "page"
+  error-template-name: "error"
+  content-path: "Docs"
+  include-private-docs: false
+  index-page-names:
+    - "index.md"
+
+# Настройки API экстракции и анализа кода
+api:
+  enable-api-extraction: true
+  include-non-public-members: false
+  include-remarks: false
+  doc-config:
+    layout: "api"
+
+# Параметры вывода и оформления результата
+output:
+  output-path: "docs"
+
+# Настройки кеша рендера
+cache:
+  {}
+
+# Правила построения навигации
+navigation:
+  base-url: "/Igdrasil-Engine"
+
+# Настройки перекрестных ссылок между API и гайдами
+linker:
+  api-path: "api"
+  docs-path: "docs"
+  enable-markdown-api-links: true
+  enable-api-markdown-links: true

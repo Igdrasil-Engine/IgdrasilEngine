@@ -1,0 +1,86 @@
+﻿dim_names: [X, Y, Z, W]
+directions:
+  X:
+    positive: Right
+    negative: Left
+  Y:
+    positive: Up
+    negative: Down
+  Z:
+    positive: Forward
+    negative: Backward
+  W:
+    positive: Ana
+    negative: Kata
+
+colors:
+  - long: Red
+    short: R
+  - long: Green
+    short: G
+  - long: Blue
+    short: B
+  - long: Alpha
+    short: A
+
+types:
+  Half:
+    code: H
+    math: Half
+    signed: true
+    epsilons: [(Half)1e-1, (Half)1e1]
+  float:
+    code: F
+    math: MathF
+    signed: true
+    epsilons: [1e-4f, 1e4f]
+  double:
+    code: D
+    math: Math
+    signed: true
+    epsilons: [1e-10, 1e10]
+  long:
+    code: L
+    math: long
+    signed: true
+  ulong:
+    code: UL
+    math: ulong
+    signed: false
+  int:
+    code: I
+    math: int
+    signed: true
+  uint:
+    code: UI
+    math: uint
+    signed: false
+  short:
+    code: S
+    math: short
+    signed: true
+  ushort:
+    code: US
+    math: ushort
+    signed: false
+  byte:
+    code: B
+    math: byte
+    signed: fals
+  sbyte:
+    code: SB
+    math: sbyte
+    signed: true
+
+naming_rules:
+  math: |
+    {{ func math_name(type, kind, dims) 
+    $str = types[type].code + kind
+    for dim in dims
+      $str += dim
+      if !for.last 
+        $str += "x"
+      end
+    end
+    ret $str
+    end }}

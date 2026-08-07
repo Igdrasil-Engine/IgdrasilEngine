@@ -1,0 +1,15 @@
+namespace IgdrasilEngine.Engine.Scripting.Modules.Scene;
+
+/// <summary>
+/// Convenience bundle to register scene modules (scene + events).
+/// </summary>
+public static class SceneModuleBundle
+{
+    public static void RegisterModules<TResult, TScript, T>(IScriptEngine<TResult, TScript, T> engine)
+        where T : IModuleInterface
+    {
+        if (engine == null) throw new ArgumentNullException(nameof(engine));
+        engine.RegisterModule(new SceneModule<T>());
+        engine.RegisterModule(new SceneEventsModule<T>());
+    }
+}

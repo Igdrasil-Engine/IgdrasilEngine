@@ -1,0 +1,197 @@
+﻿{{ for u in using }}
+using {{ u }};
+{{ end }}
+
+namespace {{ namespace }};
+
+{{ naming_rules.math }}
+  
+/// <summary>
+/// Represents a quaternion with {{ type }} components.
+/// </summary>
+[{{ attributes | array.join ", " }}]
+public struct {{ "{{ math_name type 'Quaternion' [] }}" }}
+{
+      {{- for dim in dims }}
+      /// <summary>
+      /// The {{ dim }} component of the vector.
+      /// </summary>
+      [SerializableField, ShowInInspector] public {{ type }} {{ dim }};
+      {{- end }}
+
+      public {{ "{{ math_name type 'Vector' [4] }}" }} ToVector4() => new(X, Y, Z, W);
+
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Quaternion' [] }}" }}"/> struct.
+      /// </summary>
+      /// {{ for dim in dims }}
+      /// <param name="{{ dim | string.downcase }}">The {{ dim }} component of the vector.</param>
+      /// {{ end }}
+      public {{ "{{ math_name type 'Quaternion' [] }}" }}(
+        {{- for d in dims -}}
+        {{ type }} {{ d | string.downcase }}{{ if ! for.last }}, {{ end }}
+        {{- end -}}
+      ) {
+      {{- for dim in dims }}
+          {{ dim }} = {{ dim | string.downcase }};
+      {{- end }}
+      }
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Quaternion' [] }}" }}"/> struct by copying another vector.
+      /// </summary>
+      /// <param name="other">The vector to copy.</param>
+      public {{ "{{ math_name type 'Quaternion' [] }}" }}({{ "{{ math_name type 'Quaternion' [] }}" }} other) {
+      {{- for dim in dims }}
+          {{ dim }} = other.{{ dim }};
+      {{- end }}
+      }
+      /// <summary>
+      /// Initializes a new instance of the <see cref="{{ "{{ math_name type 'Quaternion' [] }}" }}"/> struct from an axis and an angle.
+      /// </summary>
+      public {{ "{{ math_name type 'Quaternion' [] }}" }}({{ "{{ math_name type 'Vector' [3] }}" }} axis, {{type}} angle)
+      {
+          axis = axis.Normalized;
+          var sin = {{types[type].math}}.Sin(angle / 2);
+          X = axis.X * sin;
+          Y = axis.Y * sin;
+          Z = axis.Z * sin;
+          W = {{types[type].math}}.Cos(angle / 2);
+      }
+      /// <summary>
+      /// Returns squared length of the vector.
+      /// </summary>
+      /// <returns>The squared length of the vector.</returns>
+      public {{ type }} LengthSquared => 
+        {{- for dim in dims -}}
+        {{ dim }} * {{ dim }}{{ if ! for.last }} + {{ end }}
+        {{- end -}}
+        ;
+      /// <summary>
+      /// Returns length of the vector.
+      /// </summary>
+      /// <returns>The length of the vector.</returns>
+      public {{ type }} Length => {{ types[type].math }}.Sqrt(LengthSquared);
+
+      /// <summary>
+      /// Returns the conjugate of the quaternion.
+      /// </summary>
+      /// <returns>The conjugate quaternion.</returns>
+      public {{ "{{ math_name type 'Quaternion' [] }}" }} Сonjugate => new(-X, -Y, -Z, W);
+      /// <summary>
+      /// Returns the inverse of the quaternion.
+      /// </summary>
+      /// <returns>The inverse quaternion.</returns>
+      public {{ "{{ math_name type 'Quaternion' [] }}" }} Inverse
+      {
+          get
+          {
+              var q = Сonjugate;
+              var sqr = LengthSquared;
+              q.X /= sqr;
+              q.Y /= sqr;
+              q.Z /= sqr;
+              q.W /= sqr;
+              return q;
+          }
+      }
+      /// <summary>
+      /// Returns the vector part of the quaternion.
+      /// </summary>
+      /// <returns>The vector part.</returns>
+      private {{ "{{ math_name type 'Vector' [3] }}" }} Vector => new(X, Y, Z);
+      /// <summary>
+      /// Returns the identity quaternion.
+      /// </summary>
+      /// <returns>The identity quaternion.</returns>
+      public static {{ "{{ math_name type 'Quaternion' [] }}" }} Identity => new(0, 0, 0, 1);
+
+      public static {{ "{{ math_name type 'Quaternion' [] }}" }} operator *({{ "{{ math_name type 'Quaternion' [] }}" }} a, {{ "{{ math_name type 'Quaternion' [] }}" }} b)
+      {
+          var aVec = a.Vector;
+          var bVec = b.Vector;
+          var vec = a.W * bVec + b.W * aVec + {{ "{{ math_name type 'Vector' [3] }}" }}.Cross(aVec, bVec);
+          return new {{ "{{ math_name type 'Quaternion' [] }}" }}(
+              vec.X,
+              vec.Y,
+              vec.Z,
+              a.W * b.W - {{ "{{ math_name type 'Vector' [3] }}" }}.Dot(aVec, bVec)
+          );
+      }
+      public static {{ "{{ math_name type 'Vector' [3] }}" }} operator *({{ "{{ math_name type 'Vector' [3] }}" }} vec, {{ "{{ math_name type 'Quaternion' [] }}" }} q)
+      {
+          var qVec = q.Vector;
+          var c1 = vec * q.W * q.W;
+          var c2 = 2 * q.W * {{ "{{ math_name type 'Vector' [3] }}" }}.Cross(qVec, vec);
+          var c3 = vec * qVec.LengthSquared - 2 * qVec * {{ "{{ math_name type 'Vector' [3] }}" }}.Dot(qVec, vec);
+          return c1 + c2 - c3;
+      }
+      public static {{ "{{ math_name type 'Vector' [3] }}" }} operator *({{ "{{ math_name type 'Quaternion' [] }}" }} b, {{ "{{ math_name type 'Vector' [3] }}" }} vec) => vec * b;
+    
+      public static {{ "{{ math_name type 'Quaternion' [] }}" }} Exp({{ "{{ math_name type 'Quaternion' [] }}" }} q)
+      {
+          var exp = {{ types[type].math }}.Exp(q.W);
+          var len = q.Vector.Length;
+          var f = {{ types[type].math }}.Sin(len) * exp / len;
+          return new {{ "{{ math_name type 'Quaternion' [] }}" }}(
+              q.X * f,
+              q.Y * f,
+              q.Z * f,
+              {{ types[type].math }}.Cos(len) * exp
+          );
+      }
+      public static {{ "{{ math_name type 'Quaternion' [] }}" }} Log({{ "{{ math_name type 'Quaternion' [] }}" }} q)
+      {
+          var qLen = q.Length;
+          var vLen = q.Vector.Length;
+          var f = {{ types[type].math }}.Acos(q.W / qLen) / vLen;
+          return new {{ "{{ math_name type 'Quaternion' [] }}" }}(
+              q.X * f,
+              q.Y * f,
+              q.Z * f,
+              {{ types[type].math }}.Log(qLen)
+          );
+      }
+      public static {{ "{{ math_name type 'Quaternion' [] }}" }} Pow({{ "{{ math_name type 'Quaternion' [] }}" }} q, {{type}} p)
+      {
+          var log = Log(q);
+          log.X *= p;
+          log.Y *= p;
+          log.Z *= p;
+          log.W *= p;
+          return Exp(log);
+      }
+      public static {{ "{{ math_name type 'Quaternion' [] }}" }} Lerp({{ "{{ math_name type 'Quaternion' [] }}" }} a, {{ "{{ math_name type 'Quaternion' [] }}" }} b, {{type}} t)
+      {
+          return new {{ "{{ math_name type 'Quaternion' [] }}" }}(
+              MathUtils.Lerp(a.X, b.X, t),
+              MathUtils.Lerp(a.Y, b.Y, t),
+              MathUtils.Lerp(a.Z, b.Z, t),
+              MathUtils.Lerp(a.W, b.W, t)
+          );
+      }
+      public static {{ "{{ math_name type 'Quaternion' [] }}" }} Slerp({{ "{{ math_name type 'Quaternion' [] }}" }} a, {{ "{{ math_name type 'Quaternion' [] }}" }} b, {{type}} t)
+      {
+          return a * Pow(a.Inverse * b, t);
+      }
+
+
+      public override string ToString() {
+          return $"({{- for dim in dims -}}
+          {{ "{" + dim + ":4f}" }}{{ if ! for.last }}, {{ end }}
+          {{- end -}})";
+      }
+      public override bool Equals(object? obj) {
+          if (obj is not {{ "{{ math_name type 'Quaternion' [] }}" }} other) return false;
+          return {{ for dim in dims -}}
+          {{ dim }} == other.{{ dim }}{{ if ! for.last }} && {{ end }}
+          {{- end -}}
+          ;
+      }
+      public override int GetHashCode() {
+          return HashCode.Combine(
+            {{- for dim in dims -}}
+            {{ dim }}{{ if ! for.last }}, {{ end }}
+            {{- end -}}
+          );
+      }
+}

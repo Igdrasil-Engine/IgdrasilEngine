@@ -1,0 +1,124 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>IgdrasilEngine.Engine.Scripting.Lua</RootNamespace>
+        <Version>1.0.0</Version>
+        <Description>
+            Igdrasil Lua Scripting - Интеграция языка Lua и его диалектов (MoonScript) в Igdrasil Engine.
+        </Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="NLua" Version="1.7.9" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="moonscript\cmd\args.lua" />
+      <None Remove="moonscript\cmd\coverage.lua" />
+      <None Remove="moonscript\cmd\lint.lua" />
+      <None Remove="moonscript\cmd\moonc.lua" />
+      <None Remove="moonscript\cmd\watchers.lua" />
+      <None Remove="moonscript\compile\statement.lua" />
+      <None Remove="moonscript\compile\value.lua" />
+      <None Remove="moonscript\parse\env.lua" />
+      <None Remove="moonscript\parse\literals.lua" />
+      <None Remove="moonscript\parse\util.lua" />
+      <None Remove="moonscript\transform\accumulator.lua" />
+      <None Remove="moonscript\transform\class.lua" />
+      <None Remove="moonscript\transform\comprehension.lua" />
+      <None Remove="moonscript\transform\destructure.lua" />
+      <None Remove="moonscript\transform\names.lua" />
+      <None Remove="moonscript\transform\statement.lua" />
+      <None Remove="moonscript\transform\statements.lua" />
+      <None Remove="moonscript\transform\transformer.lua" />
+      <None Remove="moonscript\transform\value.lua" />
+      <None Remove="moonscript\base.lua" />
+      <None Remove="moonscript\compile.lua" />
+      <None Remove="moonscript\data.lua" />
+      <None Remove="moonscript\dump.lua" />
+      <None Remove="moonscript\errors.lua" />
+      <None Remove="moonscript\init.lua" />
+      <None Remove="moonscript\line_tables.lua" />
+      <None Remove="moonscript\parse.lua" />
+      <None Remove="moonscript\runtime_compiler.lua" />
+      <None Remove="moonscript\transform.lua" />
+      <None Remove="moonscript\types.lua" />
+      <None Remove="moonscript\util.lua" />
+      <None Remove="moonscript\version.lua" />
+      <None Update="lua\lpeg.dll">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="lpeg.dll">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Include="lua\moonscript\base.lua" />
+      <EmbeddedResource Include="lua\moonscript\cmd\args.lua" />
+      <EmbeddedResource Include="lua\moonscript\cmd\coverage.lua" />
+      <EmbeddedResource Include="lua\moonscript\cmd\lint.lua" />
+      <EmbeddedResource Include="lua\moonscript\cmd\moonc.lua" />
+      <EmbeddedResource Include="lua\moonscript\cmd\watchers.lua" />
+      <EmbeddedResource Include="lua\moonscript\compile.lua" />
+      <EmbeddedResource Include="lua\moonscript\compile\statement.lua" />
+      <EmbeddedResource Include="lua\moonscript\compile\value.lua" />
+      <EmbeddedResource Include="lua\moonscript\data.lua" />
+      <EmbeddedResource Include="lua\moonscript\dump.lua" />
+      <EmbeddedResource Include="lua\moonscript\errors.lua" />
+      <EmbeddedResource Include="lua\moonscript\init.lua" />
+      <EmbeddedResource Include="lua\moonscript\line_tables.lua" />
+      <EmbeddedResource Include="lua\moonscript\parse.lua" />
+      <EmbeddedResource Include="lua\moonscript\parse\env.lua" />
+      <EmbeddedResource Include="lua\moonscript\parse\literals.lua" />
+      <EmbeddedResource Include="lua\moonscript\parse\util.lua" />
+      <EmbeddedResource Include="lua\moonscript\transform.lua" />
+      <EmbeddedResource Include="lua\moonscript\transform\accumulator.lua" />
+      <EmbeddedResource Include="lua\moonscript\transform\class.lua" />
+      <EmbeddedResource Include="lua\moonscript\transform\comprehension.lua" />
+      <EmbeddedResource Include="lua\moonscript\transform\destructure.lua" />
+      <EmbeddedResource Include="lua\moonscript\transform\names.lua" />
+      <EmbeddedResource Include="lua\moonscript\transform\statement.lua" />
+      <EmbeddedResource Include="lua\moonscript\transform\statements.lua" />
+      <EmbeddedResource Include="lua\moonscript\transform\transformer.lua" />
+      <EmbeddedResource Include="lua\moonscript\transform\value.lua" />
+      <EmbeddedResource Include="lua\moonscript\types.lua" />
+      <EmbeddedResource Include="lua\moonscript\util.lua" />
+      <EmbeddedResource Include="lua\moonscript\version.lua" />
+      <EmbeddedResource Include="lua\compiler.lua" />
+      <None Remove="lua\lpeg.lua" />
+      <None Remove="Debugger\Resources\assets\add.gif" />
+      <None Remove="Debugger\Resources\assets\breakpoint.gif" />
+      <None Remove="Debugger\Resources\assets\moonsharp.png" />
+      <None Remove="Debugger\Resources\assets\pause.gif" />
+      <None Remove="Debugger\Resources\assets\remove.gif" />
+      <None Remove="Debugger\Resources\assets\run.gif" />
+      <None Remove="Debugger\Resources\assets\step_current.gif" />
+      <None Remove="Debugger\Resources\assets\stepin.gif" />
+      <None Remove="Debugger\Resources\assets\stepout.gif" />
+      <None Remove="Debugger\Resources\assets\stepover.gif" />
+      <None Remove="Debugger\Resources\assets\Ubuntu-B.ttf" />
+      <None Remove="Debugger\Resources\assets\Ubuntu-R.ttf" />
+      <None Remove="Debugger\Resources\assets\UbuntuMono-R.ttf" />
+      <None Remove="Debugger\Resources\bootstrap.min.css" />
+      <None Remove="Debugger\Resources\bootstrap.min.js" />
+      <None Remove="Debugger\Resources\jquery.min.js" />
+      <None Remove="Debugger\Resources\JumpPage.html" />
+      <None Remove="Debugger\Resources\Main.css" />
+      <None Remove="Debugger\Resources\Main.html" />
+      <None Remove="Debugger\Resources\Main.swf" />
+      <None Remove="Debugger\Resources\moonsharpdbg.png" />
+      <None Remove="Debugger\Resources\MXFTEText.css" />
+      <None Remove="Debugger\Resources\playerProductInstall.swf" />
+      <None Remove="Debugger\Resources\swfobject.js" />
+      <None Remove="Debugger\Resources\theme.css" />
+    </ItemGroup>
+
+</Project>

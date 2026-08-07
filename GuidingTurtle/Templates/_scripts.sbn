@@ -1,0 +1,151 @@
+<script>
+    function toggleTheme() {
+        const html = document.documentElement;
+        const isDark = html.classList.toggle('dark-mode');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    }
+    
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark-mode');
+    }
+
+    function toggleNav(button) {
+        const navListId = button.getAttribute('data-toggle');
+        const navList = document.getElementById(navListId);
+        
+        if (!navList) return;
+        
+        const isCollapsed = navList.classList.contains('collapsed');
+        
+        if (isCollapsed) {
+            // Развернуть
+            navList.classList.remove('collapsed');
+            button.classList.remove('collapsed');
+            button.classList.add('expanded');
+            localStorage.setItem(`nav-${navListId}`, 'expanded');
+        } else {
+            // Свернуть
+            navList.classList.add('collapsed');
+            button.classList.remove('expanded');
+            button.classList.add('collapsed');
+            localStorage.setItem(`nav-${navListId}`, 'collapsed');
+        }
+    }
+
+    // Восстанавливаем состояние навигации из localStorage при загрузке
+    window.addEventListener('load', function() {
+        const toggles = document.querySelectorAll('.nav-toggle');
+        toggles.forEach(toggle => {
+            const navListId = toggle.getAttribute('data-toggle');
+            const state = localStorage.getItem(`nav-${navListId}`);
+            const navList = document.getElementById(navListId);
+            if (!navList) return;
+
+            if (state === 'expanded') {
+                navList.classList.remove('collapsed');
+                toggle.classList.remove('collapsed');
+                toggle.classList.add('expanded');
+            } else if (state === 'collapsed') {
+                navList.classList.add('collapsed');
+                toggle.classList.remove('expanded');
+                toggle.classList.add('collapsed');
+            } else {
+                // No state saved: default collapsed already set in HTML
+            }
+        });
+
+        // Инициализация ширины сайдбара
+        initSidebarWidth();
+        // Восстановление состояния сворачивания сайдбара
+        const sidebar = document.getElementById('sidebar');
+        const collapsed = localStorage.getItem('sidebar-collapsed') === 'true';
+        if (collapsed) {
+            sidebar.classList.add('collapsed');
+            sidebar.style.width = '0px';
+            const btn = document.querySelector('.sidebar-collapse-toggle');
+            if (btn) btn.classList.add('collapsed');
+        } else {
+            const savedWidth = localStorage.getItem('sidebar-width');
+            if (savedWidth) sidebar.style.width = `${savedWidth}px`;
+        }
+        
+        // Настройка ресайзера
+        const resizer = document.getElementById('sidebarResizer');
+        setupSidebarResizer(sidebar, resizer);
+    });
+
+    function toggleSidebarCollapse() {
+        const sidebar = document.getElementById('sidebar');
+        const btn = document.querySelector('.sidebar-collapse-toggle');
+        const isCollapsed = sidebar.classList.contains('collapsed');
+
+        if (!isCollapsed) {
+            // Collapse: store current width and set to 0
+            const widthPx = parseInt(getComputedStyle(sidebar).width, 10);
+            localStorage.setItem('sidebar-last-width', widthPx.toString());
+            sidebar.classList.add('collapsed');
+            sidebar.style.width = '0px';
+            if (btn) { btn.classList.add('collapsed'); }
+            localStorage.setItem('sidebar-collapsed', 'true');
+        } else {
+            // Expand: restore width
+            sidebar.classList.remove('collapsed');
+            const savedWidth = localStorage.getItem('sidebar-width') || localStorage.getItem('sidebar-last-width');
+            if (savedWidth) sidebar.style.width = `${savedWidth}px`; else sidebar.style.width = '';
+            if (btn) { btn.classList.remove('collapsed'); }
+            localStorage.setItem('sidebar-collapsed', 'false');
+        }
+    }
+
+    function initSidebarWidth() {
+        const sidebar = document.getElementById('sidebar');
+        const savedWidth = localStorage.getItem('sidebar-width');
+        if (savedWidth) {
+            sidebar.style.width = `${savedWidth}px`;
+        }
+    }
+
+    function setupSidebarResizer(sidebar, resizer) {
+        let startX = 0;
+        let startWidth = 0;
+        const minWidth = 200;
+        const maxWidth = 500;
+
+        function onMouseMove(e) {
+            const dx = e.clientX - startX;
+            let newWidth = startWidth + dx;
+            newWidth = Math.max(minWidth, Math.min(maxWidth, newWidth));
+            sidebar.style.width = `${newWidth}px`;
+        }
+
+        function onMouseUp() {
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            document.body.classList.remove('resizing');
+            const widthPx = parseInt(getComputedStyle(sidebar).width, 10);
+            localStorage.setItem('sidebar-width', widthPx.toString());
+        }
+
+        resizer.addEventListener('mousedown', function(e) {
+            e.preventDefault();
+            if (sidebar.classList.contains('collapsed')) {
+                sidebar.classList.remove('collapsed');
+                localStorage.setItem('sidebar-collapsed', 'false');
+                const btn = document.querySelector('.sidebar-collapse-toggle');
+                if (btn) btn.classList.remove('collapsed');
+            }
+            startX = e.clientX;
+            startWidth = parseInt(getComputedStyle(sidebar).width, 10);
+            document.body.classList.add('resizing');
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+
+        // Двойной клик по ресайзеру — сброс ширины к стандартной
+        resizer.addEventListener('dblclick', function() {
+            sidebar.style.width = '';
+            localStorage.removeItem('sidebar-width');
+        });
+    }
+</script>

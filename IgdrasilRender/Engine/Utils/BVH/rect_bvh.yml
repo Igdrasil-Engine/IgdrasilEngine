@@ -1,0 +1,24 @@
+﻿version: 1.0.0
+
+config:
+  using:
+    - IgdrasilEngine.Engine.Mathematics
+    - IgdrasilEngine.Engine.Mathematics.Boxes
+    - IgdrasilEngine.Engine.Mathematics.Lines
+    - IgdrasilEngine.Engine.Mathematics.Vectors
+
+  namespace: IgdrasilEngine.Engine.Utils.BVH
+  
+variants:
+  FBVH2D:
+    dims: 2
+    type: float
+  FBVH3D:
+    dims: 3
+    type: float
+  DBVH2D:
+    dims: 2
+    type: double
+  DBVH3D:
+    dims: 3
+    type: double

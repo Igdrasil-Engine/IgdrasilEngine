@@ -1,0 +1,42 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+<!--      <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />-->
+        <ProjectReference Include="..\AstraBakery\AstraBakery.csproj" />
+        <ProjectReference Include="..\IgdrasilAudio\IgdrasilAudio.csproj" />
+      <ProjectReference Include="..\IgdrasilCompute\IgdrasilCompute.csproj" />
+      <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
+      <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
+      <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
+      <ProjectReference Include="..\IgdrasilInput\IgdrasilInput.csproj" />
+      <ProjectReference Include="..\IgdrasilJavaScriptScripting\IgdrasilJavaScriptScripting.csproj" />
+      <ProjectReference Include="..\IgdrasilLuaScripting\IgdrasilLuaScripting.csproj" />
+      <ProjectReference Include="..\IgdrasilMath\IgdrasilMath.csproj" />
+      <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
+      <ProjectReference Include="..\IgdrasilOpenGL\IgdrasilOpenGL.csproj" />
+      <ProjectReference Include="..\IgdrasilPhysics\IgdrasilPhysics.csproj" />
+      <ProjectReference Include="..\IgdrasilProjectBuilder\IgdrasilProjectBuilder.csproj" />
+      <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
+      <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
+      <ProjectReference Include="..\IgdrasilUtilities\IgdrasilUtilities.csproj" />
+      <ProjectReference Include="..\IgdrasilVulkan\IgdrasilVulkan.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Update="Tiles\tile_0093.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Update="Tiles\tile_0094.png">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
+</Project>

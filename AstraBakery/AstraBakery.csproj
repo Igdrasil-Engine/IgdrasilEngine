@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>IgdrasilEngine</RootNamespace>
+        <Version>0.1.0</Version>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+        <ProduceReferenceAssemblyInOutDir>true</ProduceReferenceAssemblyInOutDir>
+    </PropertyGroup>
+    
+    <ItemGroup>
+        <ProjectReference Include="..\IgdrasilCompute\IgdrasilCompute.csproj" />
+        <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+    </ItemGroup>
+    
+    <ItemGroup>
+      <EmbeddedResource Include="Engine\Graphics\Advanced\Engines\CL\ray_tracing.cl" />
+      <EmbeddedResource Include="Engine\Graphics\Advanced\Engines\CL\st_path_tracing.cl" />
+      <EmbeddedResource Include="Engine\Graphics\Advanced\Engines\CL\static_path_tracing.cl" />
+      <None Remove="Engine\Graphics\Advanced\Engines\CL\path_tracing.cl" />
+      <EmbeddedResource Include="Engine\Graphics\Advanced\Engines\CL\path_tracing.cl" />
+    </ItemGroup>
+</Project>

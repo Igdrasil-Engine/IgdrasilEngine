@@ -1,0 +1,103 @@
+{{ for u in using }}
+using {{ u }};
+{{ end }}
+
+namespace {{ namespace }};
+    
+{{ naming_rules.math }}
+{{ dims = dims | string.to_int }}
+{{ "{{ dims = dims | string.to_int }}" }}
+
+/// <summary>
+/// Tests for {{ "{{ math_name type 'Vector' [dims] }}" }}
+/// </summary>
+[{{ attributes | array.join ", " }}]
+public class {{ "{{ math_name type 'Vector' [dims] }}" }}{{ suffixes.fixture }}
+{
+    [{{ attribute_names.test }}]
+    public void Constants{{ suffixes.test }}()
+    {
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That({{ "{{ math_name type 'Vector' [dims] }}" }}.Zero == new {{
+                "{{ math_name type 'Vector' [dims] }}" }}(
+                    {{- for dim in (0..<dims) -}}
+                        ({{ type }})0{{ if ! for.last }}, {{ end }}
+                    {{- end -}}
+                ), Is.True, "Zero is not equal to zero.");
+            Assert.That({{ "{{ math_name type 'Vector' [dims] }}" }}.One == new {{ 
+                "{{ math_name type 'Vector' [dims] }}" }}(
+                    {{- for dim in (0..<dims) -}}
+                        ({{ type }})1{{ if ! for.last }}, {{ end }}
+                    {{- end -}}
+                ), Is.True, "One is not equal to one.");
+            {{- for dim in (0..<dims) }}
+            Assert.That({{ "{{ math_name type 'Vector' [dims] }}" }}.{{ directions[dim_names[dim]].positive }} == new {{ 
+                "{{ math_name type 'Vector' [dims] }}" }}(
+                    {{- for d in (0..<dims) -}}
+                        {{- if d == dim -}}
+                        ({{ type }})1{{ if ! for.last }}, {{ end }}
+                        {{- else -}}
+                        ({{ type }})0{{ if ! for.last }}, {{ end }}
+                        {{- end -}}
+                    {{- end -}}
+                ), Is.True, "Wrong {{ directions[dim_names[dim]].positive }}.");
+            Assert.That({{ "{{ math_name type 'Vector' [dims] }}" }}.{{ directions[dim_names[dim]].negative }} == new {{
+                "{{ math_name type 'Vector' [dims] }}" }}(
+                    {{- for d in (0..<dims) -}}
+                        {{- if d == dim -}}
+                        -({{ type }})1{{ if ! for.last }}, {{ end }}
+                        {{- else -}}
+                        ({{ type }})0{{ if ! for.last }}, {{ end }}
+                        {{- end -}}
+                    {{- end -}}
+                ), Is.True, "Wrong {{ directions[dim_names[dim]].negative }}.");
+            {{- end }}
+        }
+    }
+    
+    [{{ attribute_names.test }}]
+    public void Properties{{ suffixes.test }}()
+    {
+        using (Assert.EnterMultipleScope())
+        {
+            {{ len = 0 }}
+            var v = new {{ "{{ math_name type 'Vector' [dims] }}" }}(
+                {{- for dim in (0..<dims) -}}
+                    ({{ type }}){{ dim }}{{ if ! for.last }}, {{ end }}
+                    {{- len += dim * dim -}}
+                {{- end -}}
+            );
+            {{- for dim in (0..<dims) }}
+            Assert.That(v.{{ dim_names[dim] }}, Is.EqualTo(({{ type }}){{ dim }}));
+            Assert.That(v.{{ colors[dim].short }}, Is.EqualTo(({{ type }}){{ dim }}));
+            {{- end }}
+            Assert.That(v.LengthSquared, Is.EqualTo(({{ type }}){{ len }}));
+            {{- if type != "Half" }}
+            Assert.That(v.Length * v.Length, Is.EqualTo(({{ float_type }}){{ len }})
+            {{- if types[float_type].epsilons -}}.Within({{ types[float_type].epsilons[0] }})
+            {{- end -}}
+            );
+            Assert.That(v.Normalized * v.Length == new {{ "{{ math_name float_type 'Vector' [dims] }}" }}(v), Is.True);
+            {{- end }}
+        }
+    }
+    
+    [{{ attribute_names.test }}]
+    public void Operations{{ suffixes.test }}()
+    {
+        using (Assert.EnterMultipleScope())
+        {
+        
+        }
+    }
+    
+    [{{ attribute_names.test }}]
+    public void Constructors{{ suffixes.test }}()
+    {
+        using (Assert.EnterMultipleScope())
+        {
+        
+        }
+    }
+}

@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>IgdrasilEngine</RootNamespace>
+        <Version>0.9.0</Version>
+        <LangVersion>latest</LangVersion>
+        <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+        <ProduceReferenceAssemblyInOutDir>true</ProduceReferenceAssemblyInOutDir>
+        <Description>
+            Igdrasil Core Library - Базовая библиотека для Igdrasil Engine, предоставляющая основные функциональные возможности и утилиты для разработки игр и приложений.
+        </Description>
+    </PropertyGroup>
+    
+    <ItemGroup>
+        <PackageReference Include="LzhamWrapper" Version="0.0.2" />
+        <PackageReference Include="LZMA-SDK" Version="22.1.1" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.5-beta1" />
+        <PackageReference Include="YamlDotNet" Version="17.1.0" />
+        <PackageReference Include="ZstdNet" Version="1.5.7" />
+    </ItemGroup>
+    
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilLogging\IgdrasilLogging.csproj" />
+    </ItemGroup>
+</Project>

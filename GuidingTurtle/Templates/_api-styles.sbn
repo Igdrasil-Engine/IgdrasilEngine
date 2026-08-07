@@ -1,0 +1,110 @@
+/* ======================== API-SPECIFIC STYLES ======================== */
+.api-signature {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-left: 4px solid var(--accent-color);
+    padding: 1rem;
+    margin: 1rem 0;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.95em;
+    overflow-x: auto;
+}
+
+.api-member {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.api-member-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    gap: 0.5rem;
+}
+
+.api-kind {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+    border-radius: 3px;
+    color: white;
+    text-transform: uppercase;
+}
+
+.api-kind.class {
+    background: var(--api-class);
+}
+
+.api-kind.method {
+    background: var(--api-method);
+}
+
+.api-kind.property {
+    background: var(--api-property);
+}
+
+.api-kind.enum {
+    background: var(--api-enum);
+}
+
+.api-kind.interface {
+    background: var(--api-interface);
+}
+
+.api-member-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: 'Courier New', monospace;
+}
+
+.api-deprecated {
+    opacity: 0.7;
+    text-decoration: line-through;
+}
+
+.deprecation-notice {
+    background: #FFF3CD;
+    color: #856404;
+    border: 1px solid #FFEAA7;
+    border-radius: 4px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+html.dark-mode .deprecation-notice {
+    background: #332701;
+    color: #FFC107;
+    border-color: #664D03;
+}
+
+.toc {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+}
+
+.toc-title {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+}
+
+.toc ul {
+    list-style: none;
+    margin-left: 0;
+}
+
+.toc ul li {
+    margin-bottom: 0.25rem;
+}
+
+.toc ul li a {
+    color: var(--link-color);
+}

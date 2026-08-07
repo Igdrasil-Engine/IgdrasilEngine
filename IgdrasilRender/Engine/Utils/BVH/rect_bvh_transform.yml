@@ -1,0 +1,22 @@
+﻿version: 1.0.0
+
+config:
+  using:
+    - IgdrasilEngine.Engine.ECS
+    - IgdrasilEngine.Engine.Mathematics.Boxes
+
+  namespace: IgdrasilEngine.Engine.Utils.BVH
+  
+variants:
+  FBVH2DTransform:
+    dims: 2
+    type: float
+  FBVH3DTransform:
+    dims: 3
+    type: float
+  DBVH2DTransform:
+    dims: 2
+    type: double
+  DBVH3DTransform:
+    dims: 3
+    type: double

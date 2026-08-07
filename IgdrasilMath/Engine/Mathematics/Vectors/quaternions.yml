@@ -1,0 +1,218 @@
+﻿version: 1.0.0
+
+config:
+  dims: [ X, Y, Z, W ]
+  using:
+    - System.Runtime.InteropServices
+    - IgdrasilEngine.Editor.Attributes
+    - IgdrasilEngine.Engine.Attributes
+    - IgdrasilEngine.Engine.Mathematics.Matrices
+
+  namespace: IgdrasilEngine.Engine.Mathematics.Vectors
+  attributes:
+    - StructLayout(LayoutKind.Sequential)
+variants:
+  FQuaternion:
+    type: float
+  DQuaternion:
+    type: double
+# WARNING: inline "template" is deprecated; use "template_file" instead.
+template_file: quaternions.sbncs
+
+template: |
+  {% for u in using %}
+  using {{ u }};
+  {% endfor %}
+  
+  namespace {{ namespace }};
+    
+  /// <summary>
+  /// Represents a quaternion with {{ type }} components.
+  /// </summary>
+  [{{ attributes | join(", ") }}]
+  public struct {{ variant }}
+  {
+        {% for dim in dims %}
+        /// <summary>
+        /// The {{ dim }} component of the vector.
+        /// </summary>
+        [SerializableField, ShowInInspector] public {{ type }} {{ dim }};
+        {% endfor %}
+  
+        public {{type_code}}Vector4 ToVector4() => new(X, Y, Z, W);
+  
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ variant }}"/> struct.
+        /// {% for dim in dims %}
+        /// <param name="{{ dim | lower }}">The {{ dim }} component of the vector.</param>
+        /// {% endfor %}
+        /// </summary>
+        public {{ variant }}(
+          {%- for d in dims -%}
+          {{ type }} {{ d | lower }}{{ ", " if not loop.last }}
+          {%- endfor -%}
+        ) {
+            {% for dim in dims %}
+            {{ dim }} = {{ dim | lower }};
+            {% endfor %}
+        }
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ variant }}"/> struct by copying another vector.
+        /// <param name="other">The vector to copy.</param>
+        /// </summary>
+        public {{ variant }}({{ variant }} other) {
+            {% for dim in dims %}
+            {{ dim }} = other.{{ dim }};
+            {% endfor %}
+        }
+        /// <summary>
+        /// Initializes a new instance of the <see cref="{{ variant }}"/> struct from an axis and an angle.
+        /// </summary>
+        public {{ variant }}({{type_code}}Vector3 axis, {{type}} angle)
+        {
+            axis = axis.Normalized;
+            var sin = {{math.scalar}}.Sin(angle / 2);
+            X = axis.X * sin;
+            Y = axis.Y * sin;
+            Z = axis.Z * sin;
+            W = {{math.scalar}}.Cos(angle / 2);
+        }
+        /// <summary>
+        /// Returns squared length of the vector.
+        /// <returns>The squared length of the vector.</returns>
+        /// </summary>
+        public {{ type }} LengthSquared => 
+          {%- for dim in dims -%}
+          {{ dim }} * {{ dim }}{{ " + " if not loop.last }}
+          {%- endfor -%}
+          ;
+        /// <summary>
+        /// Returns length of the vector.
+        /// <returns>The length of the vector.</returns>
+        /// </summary>
+        public {{ type }} Length => {{ math.scalar }}.Sqrt(LengthSquared);
+  
+        /// <summary>
+        /// Returns the conjugate of the quaternion.
+        /// <returns>The conjugate quaternion.</returns>
+        /// </summary>
+        public {{ variant }} Сonjugate => new(-X, -Y, -Z, W);
+        /// <summary>
+        /// Returns the inverse of the quaternion.
+        /// <returns>The inverse quaternion.</returns>
+        /// </summary>
+        public {{ variant }} Inverse
+        {
+            get
+            {
+                var q = Сonjugate;
+                var sqr = LengthSquared;
+                q.X /= sqr;
+                q.Y /= sqr;
+                q.Z /= sqr;
+                q.W /= sqr;
+                return q;
+            }
+        }
+        /// <summary>
+        /// Returns the vector part of the quaternion.
+        /// <returns>The vector part.</returns>
+        /// </summary>
+        private {{type_code}}Vector3 Vector => new(X, Y, Z);
+        /// <summary>
+        /// Returns the identity quaternion.
+        /// <returns>The identity quaternion.</returns>
+        /// </summary>
+        public static {{ variant }} Identity => new(0, 0, 0, 1);
+  
+        public static {{ variant }} operator *({{ variant }} a, {{ variant }} b)
+        {
+            var aVec = a.Vector;
+            var bVec = b.Vector;
+            var vec = a.W * bVec + b.W * aVec + {{type_code}}Vector3.Cross(aVec, bVec);
+            return new {{ variant }}(
+                vec.X,
+                vec.Y,
+                vec.Z,
+                a.W * b.W - {{type_code}}Vector3.Dot(aVec, bVec)
+            );
+        }
+        public static {{type_code}}Vector3 operator *({{type_code}}Vector3 vec, {{ variant }} q)
+        {
+            var qVec = q.Vector;
+            var c1 = vec * q.W * q.W;
+            var c2 = 2 * q.W * {{type_code}}Vector3.Cross(qVec, vec);
+            var c3 = vec * qVec.LengthSquared - 2 * qVec * {{type_code}}Vector3.Dot(qVec, vec);
+            return c1 + c2 - c3;
+        }
+        public static {{type_code}}Vector3 operator *({{ variant }} b, {{type_code}}Vector3 vec) => vec * b;
+      
+        public static {{ variant }} Exp({{ variant }} q)
+        {
+            var exp = {{ math.scalar }}.Exp(q.W);
+            var len = q.Vector.Length;
+            var f = {{ math.scalar }}.Sin(len) * exp / len;
+            return new {{ variant }}(
+                q.X * f,
+                q.Y * f,
+                q.Z * f,
+                {{ math.scalar }}.Cos(len) * exp
+            );
+        }
+        public static {{ variant }} Log({{ variant }} q)
+        {
+            var qLen = q.Length;
+            var vLen = q.Vector.Length;
+            var f = {{ math.scalar }}.Acos(q.W / qLen) / vLen;
+            return new {{ variant }}(
+                q.X * f,
+                q.Y * f,
+                q.Z * f,
+                {{ math.scalar }}.Log(qLen)
+            );
+        }
+        public static {{ variant }} Pow({{ variant }} q, {{type}} p)
+        {
+            var log = Log(q);
+            log.X *= p;
+            log.Y *= p;
+            log.Z *= p;
+            log.W *= p;
+            return Exp(log);
+        }
+        public static {{ variant }} Lerp({{ variant }} a, {{ variant }} b, {{type}} t)
+        {
+            return new {{ variant }}(
+                MathUtils.Lerp(a.X, b.X, t),
+                MathUtils.Lerp(a.Y, b.Y, t),
+                MathUtils.Lerp(a.Z, b.Z, t),
+                MathUtils.Lerp(a.W, b.W, t)
+            );
+        }
+        public static {{ variant }} Slerp({{ variant }} a, {{ variant }} b, {{type}} t)
+        {
+            return a * Pow(a.Inverse * b, t);
+        }
+  
+  
+        public override string ToString() {
+            return $"({%- for dim in dims -%}
+            {{ "{" + dim + ":4f}" }}{{ ", " if not loop.last }}
+            {%- endfor -%})";
+        }
+        public override bool Equals(object? obj) {
+            if (obj is not {{ variant }} other) return false;
+            return {% for dim in dims -%}
+            {{ dim }} == other.{{ dim }}{{ " && " if not loop.last }}
+            {%- endfor -%}
+            ;
+        }
+        public override int GetHashCode() {
+            return HashCode.Combine(
+              {%- for dim in dims -%}
+              {{ dim }}{{ ", " if not loop.last }}
+              {%- endfor -%}
+            );
+        }
+  }
+  

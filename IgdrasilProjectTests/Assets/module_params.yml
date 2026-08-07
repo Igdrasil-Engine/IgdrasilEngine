@@ -1,0 +1,6 @@
+﻿suffixes:
+  test: Test
+  fixture: Tests
+attribute_names:
+  test: Test
+  fixture: TestFixture

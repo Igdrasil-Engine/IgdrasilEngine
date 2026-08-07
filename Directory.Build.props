@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- Генерируем XML документацию для всех проектов -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Не пропускаем отсутствующие комментарии -->
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+</Project>
