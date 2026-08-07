@@ -1,10 +1,11 @@
-﻿using IgdrasilEngine.Engine.Runtime.Task;
+﻿using IgdrasilEngine.Engine.Bifrost.Core;
+using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilLogging.Engine.Logging;
 using JetBrains.Annotations;
 using Silk.NET.Windowing;
 using static Silk.NET.Windowing.Window;
 
-namespace IgdrasilEngine.Engine.Bifrost;
+namespace IgdrasilEngine.Engine.Bifrost.Window;
 
 /// <summary>
 /// Основной класс игрового окна и рендеринга
@@ -17,13 +18,13 @@ public class GameWindow
     /// <summary>
     /// Зарегистрированные движки рендеринга
     /// </summary>
-    private static readonly Dictionary<string, IGraphicsPipeline> Pipelines = [];
+    private static readonly Dictionary<string, IRenderBackend> Pipelines = [];
 
     /// <summary>
     /// Добавление движка рендеринга
     /// </summary>
     /// <param name="pipeline">Движок рендеринга для добавления</param>
-    public static void AddRenderEngine(IGraphicsPipeline pipeline) => 
+    public static void RegisterRenderBackend(IRenderBackend pipeline) => 
         Pipelines.Add(pipeline.Name, pipeline);
     /// <summary>
     /// Удаление движка рендеринга
@@ -44,7 +45,7 @@ public class GameWindow
     /// <summary>
     /// Пайплайн рендеринга
     /// </summary>
-    private IGraphicsPipeline? _pipeline;
+    private IRenderBackend? _pipeline;
 
     /// <summary>
     /// Флаг, указывающий, что окно инициализировано
@@ -67,6 +68,11 @@ public class GameWindow
     /// Событие закрытия окна
     /// </summary>
     public event Action? Closing;
+
+    /// <summary>
+    /// Версия приложения, представленная в формате мажорной, минорной и патч-версий.
+    /// </summary>
+    public Version AppVersion { get; }
     
     /// <summary>
     /// Движок рендеринга
@@ -123,10 +129,12 @@ public class GameWindow
     /// </summary>
     /// <param name="logger">Логгер окна</param>
     /// <param name="options">Опции окна</param>
-    public GameWindow(ILogger logger, WindowOptions options)
+    /// <param name="appVersion">Версия игры</param>
+    public GameWindow(ILogger logger, WindowOptions options, Version? appVersion)
     {
         _logger = logger;
         Engine = options.Engine;
+        AppVersion = appVersion ?? new Version(1, 0, 0);
         var silkOptions = options.SilkOptions;
         if (_pipeline != null) silkOptions.API = _pipeline.WindowGraphicsAPI;
         CreateWindow(silkOptions);
@@ -159,7 +167,7 @@ public class GameWindow
     /// </summary>
     private void OnLoadCall()
     {
-        _pipeline?.Load(this);
+        _pipeline?.Load(new LoadProperties(_logger,this, DeviceSelectors.ScoreBasedSelector()));
         OnLoad?.Invoke(); // invoke user-defined load actions ONLY after the pipeline is loaded
         TaskManager.WaitAll();
         Loaded = true;
@@ -174,7 +182,7 @@ public class GameWindow
         TaskManager.RenderUpdate();
         if (_pipeline != null) OnRender?.Invoke(_pipeline, (float)delta);
         TaskManager.RenderUpdate();
-        Window.SwapBuffers();
+        if (Engine == "OpenGL") Window.SwapBuffers();
     }
     /// <summary>
     /// Закрытие окна и очистка ресурсов
@@ -194,7 +202,7 @@ public class GameWindow
     /// <summary>
     /// Событие рендеринга кадра
     /// </summary>
-    public event Action<IGraphicsPipeline, float>? OnRender;
+    public event Action<IRenderBackend, float>? OnRender;
 
     /// <summary>
     /// Событие, которое вызывается перед началом процесса смены движка рендеринга.
