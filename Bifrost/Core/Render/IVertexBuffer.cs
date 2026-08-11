@@ -1,7 +1,7 @@
 ﻿
 using IgdrasilEngine.Engine.Bifrost.Enums;
 
-namespace IgdrasilEngine.Engine.Bifrost.Core;
+namespace IgdrasilEngine.Engine.Bifrost.Core.Render;
 
 /// <summary>
 /// Интерфейс для управления вершинным буфером в OpenGL

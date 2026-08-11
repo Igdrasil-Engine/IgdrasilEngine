@@ -1,6 +1,7 @@
 ﻿using System.Text;
 using IgdrasilEngine.Engine.Bifrost.Exceptions;
 using IgdrasilEngine.Engine.Bifrost.Window;
+using IgdrasilLogging.Engine.Logging;
 using Silk.NET.Core;
 using Silk.NET.Core.Contexts;
 using Silk.NET.Core.Native;
@@ -11,6 +12,7 @@ namespace IgdrasilEngine.Engine.Bifrost.Vulkan.Core;
 
 public class VulkanInstance : IDisposable
 {
+    internal ILogger? Logger { get; }
     internal VulkanRenderBackend Backend { get; }
     internal Vk Vulkan { get; }
     internal KhrSurface? KhrSurface { get; }
@@ -61,6 +63,7 @@ public class VulkanInstance : IDisposable
             throw new BifrostBackendException(backend, "Failed to create Vulkan instance. Error code: " + code);
         vk.TryGetInstanceExtension<KhrSurface>(_instance, out var khrSurface);
         KhrSurface = khrSurface;
+        Logger = properties.Logger;
 
         SilkMarshal.Free((nint)appInfo.PApplicationName);
         SilkMarshal.Free((nint)appInfo.PEngineName);
@@ -90,6 +93,14 @@ public class VulkanInstance : IDisposable
     }
 
     public unsafe SurfaceKHR? CreateSurface(IVkSurface surface) => surface.Create<AllocationCallbacks>(_instance.ToHandle(), null).ToSurface();
+
+    public unsafe void DestroySurface(SurfaceKHR surface)
+    {
+        if (surface.Handle == 0 || KhrSurface == null)
+            return;
+
+        KhrSurface.DestroySurface(_instance, surface, null);
+    }
 
     public unsafe void Dispose()
     {

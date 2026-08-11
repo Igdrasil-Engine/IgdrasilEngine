@@ -2,7 +2,7 @@
 
 using IgdrasilEngine.Engine.Bifrost.Enums;
 
-namespace IgdrasilEngine.Engine.Bifrost.Core;
+namespace IgdrasilEngine.Engine.Bifrost.Core.Render;
 
 /// <summary>
 /// Интерфейс для управления атрибутами вершин в OpenGL

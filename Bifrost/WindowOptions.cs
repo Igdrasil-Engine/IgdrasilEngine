@@ -42,7 +42,6 @@ public class WindowOptions
         IVector2 size,
         double framesPerSecond,
         double updatesPerSecond,
-        string engine,
         string title,
         WindowState windowState,
         WindowBorder windowBorder,
@@ -64,7 +63,6 @@ public class WindowOptions
         Size = size;
         FramesPerSecond = framesPerSecond;
         UpdatesPerSecond = updatesPerSecond;
-        Engine = engine;
         Title = title;
         WindowState = windowState;
         WindowBorder = windowBorder;
@@ -93,7 +91,6 @@ public class WindowOptions
             GetConfiguredWindowDimension("Igdrasil.WindowHeight", 720));
         FramesPerSecond = 0.0;
         UpdatesPerSecond = 0.0;
-        Engine = "OpenGL";
         
         var title = GetConfiguredWindowTitle() ?? "Igdrasil Engine Window";
         try
@@ -140,9 +137,7 @@ public class WindowOptions
             GetConfiguredWindowDimension("Igdrasil.WindowWidth", 1280),
             GetConfiguredWindowDimension("Igdrasil.WindowHeight", 720));
         Default = new WindowOptions(true, new IVector2(50, 50), size, 0.0, 0.0,
-            "OpenGL", title, WindowState.Normal, WindowBorder.Resizable, true, false, VideoMode.Default);
-        DefaultVulkan = new WindowOptions(true, new IVector2(50, 50), size, 0.0, 0.0,
-            "Vulkan", title, WindowState.Normal, WindowBorder.Resizable, false, false, VideoMode.Default);
+            title, WindowState.Normal, WindowBorder.Resizable, true, false, VideoMode.Default);
     }
 
     private static string? GetConfiguredWindowTitle() =>
@@ -293,9 +288,4 @@ public class WindowOptions
     /// Класс окна
     /// </summary>
     public string? WindowClass { get; set; }
-
-    /// <summary>
-    /// Движок графики
-    /// </summary>
-    public string Engine { get; set; }
 }

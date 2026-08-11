@@ -1,4 +1,5 @@
-﻿using IgdrasilEngine.Engine.Bifrost.Window;
+﻿using IgdrasilEngine.Engine.Bifrost.Core.LogicalDevice;
+using IgdrasilEngine.Engine.Bifrost.Window;
 using Silk.NET.Windowing;
 
 namespace IgdrasilEngine.Engine.Bifrost.Core;
@@ -13,6 +14,7 @@ public interface IRenderBackend
     ILogicalDevice? LogicalDevice { get; }
     
     void Load(LoadProperties properties);
+    IRenderPresentationContext? CreatePresentationContext(RenderWindow window);
     void Unload();
 
 }

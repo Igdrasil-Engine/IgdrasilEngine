@@ -1,4 +1,5 @@
 ﻿using IgdrasilEngine.Engine.Bifrost.Core;
+using IgdrasilEngine.Engine.Bifrost.Core.LogicalDevice;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilLogging.Engine.Logging;
 using JetBrains.Annotations;
@@ -10,32 +11,32 @@ namespace IgdrasilEngine.Engine.Bifrost.Window;
 /// <summary>
 /// Основной класс игрового окна и рендеринга
 /// </summary>
-[UsedImplicitly]
-public class GameWindow
+[UsedImplicitly, Obsolete("Use IgdrasilEngine.Engine.Bifrost.Window.WindowManager instead")]
+public class OldRenderWindow
 {
     private readonly ILogger _logger;
 
     /// <summary>
     /// Зарегистрированные движки рендеринга
     /// </summary>
-    private static readonly Dictionary<string, IRenderBackend> Pipelines = [];
+    private static readonly Dictionary<string, IRenderBackend> Backends = [];
 
     /// <summary>
     /// Добавление движка рендеринга
     /// </summary>
     /// <param name="pipeline">Движок рендеринга для добавления</param>
     public static void RegisterRenderBackend(IRenderBackend pipeline) => 
-        Pipelines.Add(pipeline.Name, pipeline);
+        Backends.Add(pipeline.Name, pipeline);
     /// <summary>
     /// Удаление движка рендеринга
     /// </summary>
     /// <param name="name">Имя движка рендеринга</param>
     public static void RemoveRenderEngine(string name) => 
-        Pipelines.Remove(name);
+        Backends.Remove(name);
     /// <summary>
     /// Список доступных движков рендеринга
     /// </summary>
-    public static IReadOnlyCollection<string> RenderEngines => Pipelines.Keys;
+    public static IReadOnlyCollection<string> RenderEngines => Backends.Keys;
 
     /// <summary>
     /// Текущий движок рендеринга
@@ -68,6 +69,24 @@ public class GameWindow
     /// Событие закрытия окна
     /// </summary>
     public event Action? Closing;
+    /// <summary>
+    /// Событие рендеринга кадра
+    /// </summary>
+    public event Action? OnLoad;
+    /// <summary>
+    /// Событие рендеринга кадра
+    /// </summary>
+    public event Action<IRenderBackend, float>? OnRender;
+
+    /// <summary>
+    /// Событие, которое вызывается перед началом процесса смены движка рендеринга.
+    /// </summary>
+    public event Action? OnEngineChangeStarted;
+
+    /// <summary>
+    /// Событие, вызываемое после успешного завершения изменения движка рендеринга.
+    /// </summary>
+    public event Action? OnEngineChangeCompleted;
 
     /// <summary>
     /// Версия приложения, представленная в формате мажорной, минорной и патч-версий.
@@ -83,7 +102,7 @@ public class GameWindow
         set
         {
             _logger.Info("Changing render engine...");
-            if (Pipelines.TryGetValue(value, out var pipeline))
+            if (Backends.TryGetValue(value, out var pipeline))
             {
                 _engine = value;
                 _pipeline = pipeline;
@@ -130,10 +149,11 @@ public class GameWindow
     /// <param name="logger">Логгер окна</param>
     /// <param name="options">Опции окна</param>
     /// <param name="appVersion">Версия игры</param>
-    public GameWindow(ILogger logger, WindowOptions options, Version? appVersion)
+    /// <param name="engine">Движок рендеринга (по умолчанию Vulkan)</param>
+    public OldRenderWindow(ILogger logger, WindowOptions options, Version? appVersion, string engine = "Vulkan")
     {
         _logger = logger;
-        Engine = options.Engine;
+        Engine = engine;
         AppVersion = appVersion ?? new Version(1, 0, 0);
         var silkOptions = options.SilkOptions;
         if (_pipeline != null) silkOptions.API = _pipeline.WindowGraphicsAPI;
@@ -167,7 +187,15 @@ public class GameWindow
     /// </summary>
     private void OnLoadCall()
     {
-        _pipeline?.Load(new LoadProperties(_logger,this, DeviceSelectors.ScoreBasedSelector()));
+        _pipeline?.Load(new LoadProperties(
+            _logger,
+            null,
+            AppVersion,
+            Window.Title,
+            Window.VkSurface,
+            DeviceSelectors.Default, 
+            new LogicalDeviceCreateOptions()
+        ));
         OnLoad?.Invoke(); // invoke user-defined load actions ONLY after the pipeline is loaded
         TaskManager.WaitAll();
         Loaded = true;
@@ -195,22 +223,4 @@ public class GameWindow
         Loaded = false; 
         _logger.Info("Window closed!");
     }
-    /// <summary>
-    /// Событие рендеринга кадра
-    /// </summary>
-    public event Action? OnLoad;
-    /// <summary>
-    /// Событие рендеринга кадра
-    /// </summary>
-    public event Action<IRenderBackend, float>? OnRender;
-
-    /// <summary>
-    /// Событие, которое вызывается перед началом процесса смены движка рендеринга.
-    /// </summary>
-    public event Action? OnEngineChangeStarted;
-
-    /// <summary>
-    /// Событие, вызываемое после успешного завершения изменения движка рендеринга.
-    /// </summary>
-    public event Action? OnEngineChangeCompleted;
 }

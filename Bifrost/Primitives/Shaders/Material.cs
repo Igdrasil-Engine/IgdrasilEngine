@@ -94,10 +94,10 @@ public class Material
     /// </summary>
     private IShader? GetShader()
     {
-        var buffer = Igdrasil.Context?.GetShaderBuffer();
-        if (buffer == null || !buffer.Contains(ShaderName))
+        // var buffer = Igdrasil.Context?.GetShaderBuffer();
+        // if (buffer == null || !buffer.Contains(ShaderName))
             return null;
-        return buffer[ShaderName];
+        // return buffer[ShaderName];
     }
 
     /// <summary>
@@ -143,8 +143,9 @@ public class Material
     /// <returns>True, если шейдер существует, иначе false</returns>
     public bool IsShaderExists()
     {
-        var buffer = Igdrasil.Context?.GetShaderBuffer();
-        return buffer != null && buffer.Contains(ShaderName);
+        // var buffer = Igdrasil.Context?.GetShaderBuffer();
+        // return buffer != null && buffer.Contains(ShaderName);
+        return false;
     }
 
     /// <summary>
@@ -208,27 +209,27 @@ public class Material
     /// <param name="viewport">Вьюпорт для получения матриц преобразования</param>
     /// <param name="transform">Матрица трансформации объекта</param>
     /// <returns>True, если шейдер существует и свойства применены, иначе false</returns>
-    public bool ApplyBaseProperties(Viewport? viewport, FMatrix4x4 transform)
-    {
-        var shader = GetShader();
-        if (shader == null) return false;
-    
-        var definition = GetShaderDefinition();
-        var handledTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (definition != null)
-        {
-            foreach (var binding in definition.Bindings.Where(binding => binding.SourceKind == ShaderBindingSourceKind.Engine))
-            {
-                if (!TryResolveEngineValue(binding.SourceName, viewport, transform, out var value) || value == null)
-                    continue;
-                ApplyUniform(shader, binding.TargetName, value, binding.Transpose);
-                handledTargets.Add(binding.TargetName);
-            }
-        }
-    
-        ApplyLegacyBaseUniforms(shader, viewport, transform, handledTargets);
-        return true;
-    }
+    // public bool ApplyBaseProperties(Viewport? viewport, FMatrix4x4 transform)
+    // {
+    //     var shader = GetShader();
+    //     if (shader == null) return false;
+    //
+    //     var definition = GetShaderDefinition();
+    //     var handledTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    //     if (definition != null)
+    //     {
+    //         foreach (var binding in definition.Bindings.Where(binding => binding.SourceKind == ShaderBindingSourceKind.Engine))
+    //         {
+    //             if (!TryResolveEngineValue(binding.SourceName, viewport, transform, out var value) || value == null)
+    //                 continue;
+    //             ApplyUniform(shader, binding.TargetName, value, binding.Transpose);
+    //             handledTargets.Add(binding.TargetName);
+    //         }
+    //     }
+    //
+    //     ApplyLegacyBaseUniforms(shader, viewport, transform, handledTargets);
+    //     return true;
+    // }
 
     private void ApplyMaterialBindings(IShader shader)
     {
@@ -253,23 +254,23 @@ public class Material
         }
     }
 
-    private void ApplyLegacyBaseUniforms(IShader shader, Viewport? viewport, FMatrix4x4 transform, ISet<string> handledTargets)
-    {
-        if (!handledTargets.Contains("world_to_view"))
-            shader.SetUniform("world_to_view", viewport?.WorldToViewMatrix ?? FMatrix4x4.Identity, false);
-        if (!handledTargets.Contains("view_to_world"))
-            shader.SetUniform("view_to_world", viewport?.WorldToViewMatrix.Inverse ?? FMatrix4x4.Identity, false);
-        if (!handledTargets.Contains("view_to_screen"))
-            shader.SetUniform("view_to_screen", viewport?.ViewToScreenMatrix ?? FMatrix3x3.Identity, false);
-        if (!handledTargets.Contains("screen_to_view"))
-            shader.SetUniform("screen_to_view", viewport?.ScreenToViewMatrix ?? FMatrix3x3.Identity, false);
-        if (!handledTargets.Contains("object_to_world"))
-            shader.SetUniform("object_to_world", transform, false);
-        if (!handledTargets.Contains("world_to_object"))
-            shader.SetUniform("world_to_object", transform.Inverse, false);
-        if (!handledTargets.Contains("screen_size"))
-            shader.SetUniform("screen_size", viewport?.ViewRect ?? new IVector2(1280, 720));
-    }
+    // private void ApplyLegacyBaseUniforms(IShader shader, Viewport? viewport, FMatrix4x4 transform, ISet<string> handledTargets)
+    // {
+    //     if (!handledTargets.Contains("world_to_view"))
+    //         shader.SetUniform("world_to_view", viewport?.WorldToViewMatrix ?? FMatrix4x4.Identity, false);
+    //     if (!handledTargets.Contains("view_to_world"))
+    //         shader.SetUniform("view_to_world", viewport?.WorldToViewMatrix.Inverse ?? FMatrix4x4.Identity, false);
+    //     if (!handledTargets.Contains("view_to_screen"))
+    //         shader.SetUniform("view_to_screen", viewport?.ViewToScreenMatrix ?? FMatrix3x3.Identity, false);
+    //     if (!handledTargets.Contains("screen_to_view"))
+    //         shader.SetUniform("screen_to_view", viewport?.ScreenToViewMatrix ?? FMatrix3x3.Identity, false);
+    //     if (!handledTargets.Contains("object_to_world"))
+    //         shader.SetUniform("object_to_world", transform, false);
+    //     if (!handledTargets.Contains("world_to_object"))
+    //         shader.SetUniform("world_to_object", transform.Inverse, false);
+    //     if (!handledTargets.Contains("screen_size"))
+    //         shader.SetUniform("screen_size", viewport?.ViewRect ?? new IVector2(1280, 720));
+    // }
 
     private void TryApplyUniform(IShader shader, string name, object value, bool? transposeOverride = null)
     {
@@ -279,7 +280,7 @@ public class Material
         }
         catch (Exception ex)
         {
-            Igdrasil.Logger?.Warning($"Failed to apply uniform '{name}': {ex.Message}");
+            // Igdrasil.Logger?.Warning($"Failed to apply uniform '{name}': {ex.Message}");
         }
     }
 
@@ -289,36 +290,36 @@ public class Material
     private bool IsSamplerUniform(string name) =>
         _shaderUniformsCache?.TryGetValue(name, out var info) is true && info.IsSampler;
 
-    private static bool TryResolveEngineValue(string sourceName, Viewport? viewport, FMatrix4x4 transform, out object? value)
-    {
-        switch (NormalizeSourceName(sourceName))
-        {
-            case "worldtoview":
-                value = viewport?.WorldToViewMatrix ?? FMatrix4x4.Identity;
-                return true;
-            case "viewtoworld":
-                value = viewport?.WorldToViewMatrix.Inverse ?? FMatrix4x4.Identity;
-                return true;
-            case "viewtoscreen":
-                value = viewport?.ViewToScreenMatrix ?? FMatrix3x3.Identity;
-                return true;
-            case "screentoview":
-                value = viewport?.ScreenToViewMatrix ?? FMatrix3x3.Identity;
-                return true;
-            case "objecttoworld":
-                value = transform;
-                return true;
-            case "worldtoobject":
-                value = transform.Inverse;
-                return true;
-            case "screensize":
-                value = viewport?.ViewRect ?? new IVector2(1280, 720);
-                return true;
-            default:
-                value = null;
-                return false;
-        }
-    }
+    // private static bool TryResolveEngineValue(string sourceName, Viewport? viewport, FMatrix4x4 transform, out object? value)
+    // {
+    //     switch (NormalizeSourceName(sourceName))
+    //     {
+    //         case "worldtoview":
+    //             value = viewport?.WorldToViewMatrix ?? FMatrix4x4.Identity;
+    //             return true;
+    //         case "viewtoworld":
+    //             value = viewport?.WorldToViewMatrix.Inverse ?? FMatrix4x4.Identity;
+    //             return true;
+    //         case "viewtoscreen":
+    //             value = viewport?.ViewToScreenMatrix ?? FMatrix3x3.Identity;
+    //             return true;
+    //         case "screentoview":
+    //             value = viewport?.ScreenToViewMatrix ?? FMatrix3x3.Identity;
+    //             return true;
+    //         case "objecttoworld":
+    //             value = transform;
+    //             return true;
+    //         case "worldtoobject":
+    //             value = transform.Inverse;
+    //             return true;
+    //         case "screensize":
+    //             value = viewport?.ViewRect ?? new IVector2(1280, 720);
+    //             return true;
+    //         default:
+    //             value = null;
+    //             return false;
+    //     }
+    // }
 
     private static string NormalizeSourceName(string name) =>
         new(name.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
