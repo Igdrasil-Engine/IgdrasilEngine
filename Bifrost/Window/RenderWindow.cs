@@ -1,4 +1,5 @@
 using IgdrasilLogging.Engine.Logging;
+using Silk.NET.Maths;
 using Silk.NET.Windowing;
 using static Silk.NET.Windowing.Window;
 using IgdrasilEngine.Engine.Bifrost.Core;
@@ -16,6 +17,16 @@ public class RenderWindow
     public IWindow Window { get; private set; } = null!;
 
     public IRenderPresentationContext? PresentationContext { get; internal set; }
+
+    /// <summary>
+    /// Raised when the framebuffer size changes.
+    /// </summary>
+    public event Action<WindowFramebufferResizeEventArgs>? OnFramebufferResize;
+
+    /// <summary>
+    /// Raised after the current presentation context was invalidated.
+    /// </summary>
+    public event Action? OnPresentationInvalidated;
 
     internal RenderWindow(ILogger? logger, WindowOptions options, WindowManager manager)
     {
@@ -45,6 +56,7 @@ public class RenderWindow
 
         Window = Create(silkOptions);
         Window.Load += OnLoad;
+        Window.FramebufferResize += OnFramebufferResizeInternal;
         Window.Closing += OnClosing;
         _manager.Session.AttachWindow(_manager, this);
     }
@@ -56,6 +68,7 @@ public class RenderWindow
 
         _manager.Session.DetachWindow(this);
         Window.Load -= OnLoad;
+        Window.FramebufferResize -= OnFramebufferResizeInternal;
         Window.Closing -= OnClosing;
         Window.Close();
         Window.Dispose();
@@ -71,6 +84,25 @@ public class RenderWindow
     private void OnClosing()
     {
         Loaded = false;
+        InvalidatePresentation();
+    }
+
+    /// <summary>
+    /// Invalidates the active presentation context, forcing backend presentation resources to be recreated.
+    /// </summary>
+    public void InvalidatePresentation()
+    {
         PresentationContext?.Invalidate();
+        OnPresentationInvalidated?.Invoke();
+    }
+
+    private void OnFramebufferResizeInternal(Vector2D<int> size)
+    {
+        if (!Loaded)
+            return;
+
+        _logger?.Info($"Framebuffer resized: {Window.Title} -> {size.X}x{size.Y}");
+        InvalidatePresentation();
+        OnFramebufferResize?.Invoke(new WindowFramebufferResizeEventArgs(size));
     }
 }

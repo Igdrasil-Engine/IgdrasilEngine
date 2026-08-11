@@ -8,6 +8,7 @@ public class VulkanGraphicsQueue : IGraphicsQueue
 {
     private readonly VulkanInstance _instance;
     private readonly Queue _queue;
+    internal Queue QueueHandle => _queue;
 
     public uint FamilyIndex { get; }
 

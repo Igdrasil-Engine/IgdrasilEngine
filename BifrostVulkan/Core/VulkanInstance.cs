@@ -16,6 +16,7 @@ public class VulkanInstance : IDisposable
     internal VulkanRenderBackend Backend { get; }
     internal Vk Vulkan { get; }
     internal KhrSurface? KhrSurface { get; }
+    internal Instance InstanceHandle => _instance;
     private Instance _instance;
 
     public unsafe VulkanInstance(VulkanRenderBackend backend, Vk vk, LoadProperties properties)

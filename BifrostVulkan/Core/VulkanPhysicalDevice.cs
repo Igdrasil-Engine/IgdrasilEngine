@@ -17,6 +17,7 @@ public class VulkanPhysicalDevice : IPhysicalDevice
 {
     private readonly VulkanInstance _instance;
     private readonly PhysicalDevice _pPhysicalDevice;
+    internal PhysicalDevice PhysicalDeviceHandle => _pPhysicalDevice;
 
     internal VulkanPhysicalDevice(VulkanInstance instance, PhysicalDevice pPhysicalDevice)
     {

@@ -17,6 +17,26 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
 
     public IReadOnlyCollection<IRenderPresentationContext> PresentationContexts => _presentationContexts;
 
+    /// <summary>
+    /// Raised before the active backend is replaced.
+    /// </summary>
+    public event Action<RenderBackendSessionBackendEventArgs>? OnBackendSwitching;
+
+    /// <summary>
+    /// Raised after the active backend was replaced.
+    /// </summary>
+    public event Action<RenderBackendSessionBackendEventArgs>? OnBackendSwitched;
+
+    /// <summary>
+    /// Raised when a presentation context was attached to the session.
+    /// </summary>
+    public event Action<RenderPresentationContextEventArgs>? OnPresentationContextAttached;
+
+    /// <summary>
+    /// Raised before a presentation context is detached from the session.
+    /// </summary>
+    public event Action<RenderPresentationContextEventArgs>? OnPresentationContextDetaching;
+
     public void SwitchBackend(
         string engineName,
         IRenderBackend backend,
@@ -29,8 +49,10 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
         ArgumentNullException.ThrowIfNull(engineName);
         ArgumentNullException.ThrowIfNull(backend);
 
+        var previousBackend = Backend;
+        OnBackendSwitching?.Invoke(new RenderBackendSessionBackendEventArgs(engineName, previousBackend, backend));
         DestroyPresentationBindings();
-        Backend?.Unload();
+        previousBackend?.Unload();
         Backend = backend;
         EngineName = engineName;
         _deviceOrderFunction = deviceOrderFunction ?? DeviceSelectors.Default;
@@ -43,14 +65,28 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
             vkSurface,
             _deviceOrderFunction,
             _logicalDeviceCreateOptions));
+        OnBackendSwitched?.Invoke(new RenderBackendSessionBackendEventArgs(engineName, previousBackend, Backend));
     }
 
     public void Unload()
     {
+        if (Backend != null)
+            OnBackendSwitching?.Invoke(new RenderBackendSessionBackendEventArgs(EngineName ?? Backend.Name, Backend, null));
+
         DestroyPresentationBindings();
         Backend?.Unload();
         Backend = null;
         EngineName = null;
+        OnBackendSwitched?.Invoke(new RenderBackendSessionBackendEventArgs(string.Empty, null, null));
+    }
+
+    /// <summary>
+    /// Invalidates every active presentation context in the session.
+    /// </summary>
+    public void InvalidatePresentationContexts()
+    {
+        foreach (var context in _presentationContexts)
+            context.Invalidate();
     }
 
     internal void AttachWindow(WindowManager manager, RenderWindow window)
@@ -82,6 +118,7 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
 
         _presentationContexts.Add(context);
         window.PresentationContext = context;
+        OnPresentationContextAttached?.Invoke(new RenderPresentationContextEventArgs(window, context));
     }
 
     internal void DetachWindow(RenderWindow window)
@@ -90,6 +127,7 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
         if (context == null)
             return;
 
+        OnPresentationContextDetaching?.Invoke(new RenderPresentationContextEventArgs(window, context));
         context.Dispose();
         _presentationContexts.Remove(context);
         window.PresentationContext = null;
@@ -99,6 +137,7 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
     {
         foreach (var context in _presentationContexts)
         {
+            OnPresentationContextDetaching?.Invoke(new RenderPresentationContextEventArgs(context.Window, context));
             context.Window.PresentationContext = null;
             context.Dispose();
         }

@@ -5,12 +5,14 @@ using IgdrasilEngine.Engine.Bifrost.Vulkan.Core;
 using IgdrasilEngine.Engine.Bifrost.Window;
 using Silk.NET.Core;
 using Silk.NET.Vulkan;
+using Silk.NET.Vulkan.Extensions.KHR;
 using Silk.NET.Windowing;
 
 namespace IgdrasilEngine.Engine.Bifrost.Vulkan;
 
 public class VulkanRenderBackend : IRenderBackend
 {
+    private const string SwapchainExtensionName = "VK_KHR_swapchain";
     internal static readonly Version32 ApiVersion = Vk.Version13;
     internal static readonly Version32 EngineVersion = Vk.MakeVersion(1, 0, 0);
     public static void Initialize() => 
@@ -32,18 +34,20 @@ public class VulkanRenderBackend : IRenderBackend
     internal SurfaceKHR? Surface { get; private set; }
     internal VulkanPhysicalDevice? SelectedDevice { get; private set; }
     public ILogicalDevice? LogicalDevice { get; private set; }
+    internal VulkanLogicalDevice? VulkanLogicalDevice => LogicalDevice as VulkanLogicalDevice;
     private List<VulkanPhysicalDevice>? _devices;
 
 
     public void Load(LoadProperties properties)
     {
+        var deviceOptions = NormalizeDeviceOptions(properties);
         _vk = Vk.GetApi();
         Instance = new VulkanInstance(this, _vk, properties);
         if (properties.VkSurface != null) Surface = Instance.CreateSurface(properties.VkSurface);
         _devices = Instance.GetPhysicalDevices().OrderBy(x => properties.DeviceOrderFunction(x)).ToList();
         if (_devices.Count == 0) throw new BifrostBackendException(this, "No Vulkan devices found.");
         SelectedDevice = _devices.First();
-        LogicalDevice = SelectedDevice.CreateLogicalDevice(properties.LogicalDeviceOptions);
+        LogicalDevice = SelectedDevice.CreateLogicalDevice(deviceOptions);
     }
 
     public IRenderPresentationContext? CreatePresentationContext(RenderWindow window)
@@ -56,7 +60,7 @@ public class VulkanRenderBackend : IRenderBackend
             return null;
 
         var binding = new VulkanPresentationBinding(Instance, window, surface.Value);
-        return new VulkanPresentationContext(window, binding);
+        return new VulkanPresentationContext(this, window, binding);
     }
 
     public void Unload()
@@ -64,5 +68,21 @@ public class VulkanRenderBackend : IRenderBackend
         Instance?.Dispose();
         _vk?.Dispose();
         _vk = null;
+    }
+
+    private static LogicalDeviceCreateOptions NormalizeDeviceOptions(LoadProperties properties)
+    {
+        if (properties.VkSurface == null)
+            return properties.LogicalDeviceOptions;
+
+        if (properties.LogicalDeviceOptions.Extensions.Contains(SwapchainExtensionName, StringComparer.Ordinal))
+            return properties.LogicalDeviceOptions;
+
+        return new LogicalDeviceCreateOptions
+        {
+            Queues = properties.LogicalDeviceOptions.Queues,
+            Features = properties.LogicalDeviceOptions.Features,
+            Extensions = [.. properties.LogicalDeviceOptions.Extensions, SwapchainExtensionName]
+        };
     }
 }

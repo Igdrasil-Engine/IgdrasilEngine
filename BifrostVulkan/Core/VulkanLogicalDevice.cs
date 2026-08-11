@@ -11,6 +11,7 @@ public class VulkanLogicalDevice : ILogicalDevice
     private readonly Device _device;
     private readonly IGraphicsQueue[] _queues;
     private readonly Dictionary<GraphicsQueueRoles, IGraphicsQueue> _queuesByRole;
+    internal Device DeviceHandle => _device;
 
     public IReadOnlyCollection<IGraphicsQueue> Queues => _queues;
 
