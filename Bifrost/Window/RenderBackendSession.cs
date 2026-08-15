@@ -1,6 +1,8 @@
 using IgdrasilEngine.Engine.Bifrost.Core;
+using IgdrasilEngine.Engine.Bifrost.Core.DeviceSessions;
 using IgdrasilEngine.Engine.Bifrost.Core.LogicalDevice;
 using IgdrasilEngine.Engine.Bifrost.Core.PhysicalDevice;
+using IgdrasilEngine.Engine.Bifrost.Core.RenderPaths;
 using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.Bifrost.Window;
@@ -10,8 +12,11 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
     private readonly List<IRenderPresentationContext> _presentationContexts = [];
     private Func<IPhysicalDevice, long> _deviceOrderFunction = DeviceSelectors.Default;
     private LogicalDeviceCreateOptions _logicalDeviceCreateOptions = new();
+    private RenderPathSelectionRequest _renderPathSelectionRequest = new(RenderPathExecutionMode.Headless);
 
     public IRenderBackend? Backend { get; private set; }
+
+    public RenderDeviceSession? DeviceSession { get; private set; }
 
     public string? EngineName { get; private set; }
 
@@ -26,6 +31,16 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
     /// Raised after the active backend was replaced.
     /// </summary>
     public event Action<RenderBackendSessionBackendEventArgs>? OnBackendSwitched;
+
+    /// <summary>
+    /// Raised before the active device session is replaced.
+    /// </summary>
+    public event Action<RenderBackendSessionDeviceSessionEventArgs>? OnDeviceSessionSwitching;
+
+    /// <summary>
+    /// Raised after the active device session was replaced.
+    /// </summary>
+    public event Action<RenderBackendSessionDeviceSessionEventArgs>? OnDeviceSessionSwitched;
 
     /// <summary>
     /// Raised when a presentation context was attached to the session.
@@ -43,6 +58,7 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
         WindowManager? manager,
         Func<IPhysicalDevice, long>? deviceOrderFunction = null,
         LogicalDeviceCreateOptions? logicalDeviceOptions = null,
+        RenderPathSelectionRequest? renderPathSelectionRequest = null,
         string title = "Igdrasil Engine",
         Silk.NET.Core.Contexts.IVkSurface? vkSurface = null)
     {
@@ -57,14 +73,34 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
         EngineName = engineName;
         _deviceOrderFunction = deviceOrderFunction ?? DeviceSelectors.Default;
         _logicalDeviceCreateOptions = logicalDeviceOptions ?? new LogicalDeviceCreateOptions();
-        Backend.Load(new LoadProperties(
+        _renderPathSelectionRequest = renderPathSelectionRequest ?? ResolveDefaultRenderPathSelectionRequest(vkSurface);
+
+        var loadProperties = new LoadProperties(
             logger,
             manager,
             appVersion,
             title,
             vkSurface,
             _deviceOrderFunction,
-            _logicalDeviceCreateOptions));
+            _logicalDeviceCreateOptions);
+
+        Backend.InitializeBackend(loadProperties);
+        var physicalDevices = Backend.DiscoverPhysicalDevices();
+        if (physicalDevices.Count == 0)
+            throw new InvalidOperationException($"Render backend '{backend.Name}' did not discover any physical devices.");
+
+        var selectedPhysicalDevice = physicalDevices
+            .OrderBy(device => _deviceOrderFunction(device))
+            .First();
+
+        var previousDeviceSession = DeviceSession;
+        OnDeviceSessionSwitching?.Invoke(new RenderBackendSessionDeviceSessionEventArgs(engineName, previousDeviceSession, null));
+        DeviceSession = Backend.CreateDeviceSession(new RenderDeviceSessionCreateRequest(
+            selectedPhysicalDevice,
+            _logicalDeviceCreateOptions,
+            _renderPathSelectionRequest));
+        Backend.ActivateDeviceSession(DeviceSession);
+        OnDeviceSessionSwitched?.Invoke(new RenderBackendSessionDeviceSessionEventArgs(engineName, previousDeviceSession, DeviceSession));
         OnBackendSwitched?.Invoke(new RenderBackendSessionBackendEventArgs(engineName, previousBackend, Backend));
     }
 
@@ -73,10 +109,15 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
         if (Backend != null)
             OnBackendSwitching?.Invoke(new RenderBackendSessionBackendEventArgs(EngineName ?? Backend.Name, Backend, null));
 
+        if (DeviceSession != null)
+            OnDeviceSessionSwitching?.Invoke(new RenderBackendSessionDeviceSessionEventArgs(EngineName ?? Backend?.Name ?? string.Empty, DeviceSession, null));
+
         DestroyPresentationBindings();
         Backend?.Unload();
+        DeviceSession = null;
         Backend = null;
         EngineName = null;
+        OnDeviceSessionSwitched?.Invoke(new RenderBackendSessionDeviceSessionEventArgs(string.Empty, null, null));
         OnBackendSwitched?.Invoke(new RenderBackendSessionBackendEventArgs(string.Empty, null, null));
     }
 
@@ -108,6 +149,7 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
                 manager,
                 _deviceOrderFunction,
                 _logicalDeviceCreateOptions,
+                new RenderPathSelectionRequest(RenderPathExecutionMode.Presentation),
                 window.Window.Title,
                 window.Window.VkSurface);
         }
@@ -144,4 +186,8 @@ public class RenderBackendSession(Version appVersion, ILogger? logger)
 
         _presentationContexts.Clear();
     }
+
+    private static RenderPathSelectionRequest ResolveDefaultRenderPathSelectionRequest(
+        Silk.NET.Core.Contexts.IVkSurface? vkSurface) =>
+        new(vkSurface == null ? RenderPathExecutionMode.Headless : RenderPathExecutionMode.Presentation);
 }

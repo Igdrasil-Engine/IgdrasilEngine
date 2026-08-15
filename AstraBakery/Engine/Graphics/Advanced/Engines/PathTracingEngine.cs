@@ -9,6 +9,11 @@ using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Graphics.Advanced.Engines;
 
+/// <summary>
+/// Path tracer that builds its OpenCL kernel dynamically from the provided material and phase shaders.
+/// Unlike <see cref="StaticPathTracingEngine"/>, this variant supports runtime-configurable shading logic
+/// and volumetric phase transitions by injecting shader code into the kernel before compilation.
+/// </summary>
 public class PathTracingEngine : IRenderEngine
 {
     private readonly ComputeContext _context;

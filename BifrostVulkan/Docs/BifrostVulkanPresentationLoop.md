@@ -14,6 +14,7 @@
    - сбросить fence через `ResetFrameFence`
    - выполнить `TryPresentFrame`
 5. `VulkanPresentationLoopHost` связывает это в один вызов `TryProcessFrame(...)`.
+6. `VulkanCommandSubmissionContext` собирает и выполняет `vkQueueSubmit`, не владея логикой render plan.
 
 ## Главная точка интеграции
 
@@ -42,8 +43,9 @@ AcquireNextImage
 3. Твой render layer должен:
    - выбрать render plan / frame graph
    - записать `VkCommandBuffer`
-   - вызвать `vkQueueSubmit`
-4. В `vkQueueSubmit` нужно:
+   - собрать `VulkanCommandSubmissionRequest`
+   - вызвать `VulkanCommandSubmissionContext.Submit(...)`
+4. Внутри submit нужно:
    - ждать `frame.Resources.ImageAvailableSemaphore`
    - сигналить `frame.Resources.RenderFinishedSemaphore`
    - сигналить `frame.Resources.InFlightFence`
@@ -68,6 +70,11 @@ AcquireNextImage
 - `ImageFormat`
 - `Extent`
 - `CurrentFrameResources`
+
+Из `VulkanCommandSubmissionContext` доступны:
+
+- `CreateDefaultRenderSubmission(...)`
+- `Submit(...)`
 
 Этого уже достаточно, чтобы поверх текущего слоя построить собственный declarative renderer.
 
@@ -115,13 +122,15 @@ AcquireNextImage
 Scene / UI / Drawables
 -> Render Plan Builder
 -> Vulkan Render Executor
+-> VulkanCommandSubmissionContext
 -> VulkanPresentationLoopHost
 ```
 
 Тогда:
 
 - `Render Plan Builder` строит описание кадра
-- `Vulkan Render Executor` превращает описание в `CommandBuffer` и submit
+- `Vulkan Render Executor` превращает описание в `CommandBuffer`
+- `VulkanCommandSubmissionContext` превращает это в безопасный `vkQueueSubmit`
 - `VulkanPresentationLoopHost` координирует acquire/reset/present
 
 ## Базовый шаблон интеграции
@@ -131,13 +140,18 @@ Scene / UI / Drawables
 ```csharp
 var coordinator = new VulkanPresentationFrameCoordinator();
 var loopHost = new VulkanPresentationLoopHost(coordinator);
+var submissionContext = new VulkanCommandSubmissionContext(backend);
 
 loopHost.TryProcessFrame(context, frame =>
 {
-    // TODO: record and submit Vulkan commands here
-    // wait: frame.Resources.ImageAvailableSemaphore
-    // signal: frame.Resources.RenderFinishedSemaphore
-    // fence: frame.Resources.InFlightFence
+    // TODO: record Vulkan command buffers here
+    var commandBuffers = new[] { recordedCommandBuffer };
+    var submitRequest = submissionContext.CreateDefaultRenderSubmission(
+        frame,
+        commandBuffers,
+        new[] { PipelineStageFlags.ColorAttachmentOutputBit });
+
+    submissionContext.Submit(submitRequest);
 });
 ```
 
@@ -145,9 +159,8 @@ loopHost.TryProcessFrame(context, frame =>
 
 Если захочешь продолжить инфраструктуру, но все еще не лезть в actual rendering, дальше хорошо ложатся:
 
-1. `VulkanCommandSubmissionContext`
-2. `VulkanFrameCommandResources`
-3. `VulkanRenderExecutor`
-4. отдельный `RenderPlan` / `FrameGraph` слой
+1. `VulkanFrameCommandResources`
+2. `VulkanRenderExecutor`
+3. отдельный `RenderPlan` / `FrameGraph` слой
 
 Так presentation-слой останется тонким и не превратится в “скрытый рендерер”.

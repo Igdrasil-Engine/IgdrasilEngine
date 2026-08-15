@@ -14,6 +14,11 @@ public sealed class VulkanPresentationLoopHost(VulkanPresentationFrameCoordinato
     public event Action<VulkanPresentationFrame>? OnFrameReadyForRender;
 
     /// <summary>
+    /// Raised after the frame fence was reset and the frame is ready for queue submission.
+    /// </summary>
+    public event Action<VulkanPresentationFrame>? OnFrameReadyForSubmission;
+
+    /// <summary>
     /// Tries to process a single Vulkan presentation frame for the specified window.
     /// </summary>
     /// <param name="window">The window whose Vulkan presentation context should be processed.</param>
@@ -50,12 +55,14 @@ public sealed class VulkanPresentationLoopHost(VulkanPresentationFrameCoordinato
 
         frameCoordinator.ResetFrameFence(frame);
         OnFrameReadyForRender?.Invoke(frame);
+        OnFrameReadyForSubmission?.Invoke(frame);
 
         // TODO: Record and submit Vulkan commands here.
         // 1. Wait on frame.Resources.ImageAvailableSemaphore in vkQueueSubmit.
         // 2. Record render commands that target frame.ImageIndex / context image views.
         // 3. Signal frame.Resources.RenderFinishedSemaphore when rendering completes.
         // 4. Signal frame.Resources.InFlightFence from the same submit.
+        // Recommended integration point: VulkanCommandSubmissionContext.CreateDefaultRenderSubmission + Submit.
         renderFrame(frame);
 
         var waitSemaphores = presentWaitSemaphores

@@ -9,6 +9,11 @@ using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Graphics.Advanced.Engines;
 
+/// <summary>
+/// Monte Carlo ray tracer that performs material-driven bounce sampling with explicit light guidance.
+/// Unlike <see cref="PathTracingEngine"/>, this variant does not support runtime phase shaders and instead
+/// biases ray resampling toward registered light sources, making it better suited for direct-light-focused scenes.
+/// </summary>
 public class RayTracingEngine : IRenderEngine
 {
     private readonly Kernel _renderKernel;

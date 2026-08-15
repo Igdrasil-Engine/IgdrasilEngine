@@ -51,6 +51,8 @@
 
     <ItemGroup>
       <ProjectReference Include="..\AstraBakery\AstraBakery.csproj" />
+      <ProjectReference Include="..\Bifrost\Bifrost.csproj" />
+      <ProjectReference Include="..\BifrostVulkan\BifrostVulkan.csproj" />
       <ProjectReference Include="..\IgdrasilAI\IgdrasilAI.csproj" />
       <ProjectReference Include="..\IgdrasilAudio\IgdrasilAudio.csproj" />
       <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />

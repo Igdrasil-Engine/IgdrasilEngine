@@ -8,8 +8,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <Folder Include="Direct\" />
-      <Folder Include="Dynamic\" />
       <Folder Include="Resources\" />
     </ItemGroup>
 

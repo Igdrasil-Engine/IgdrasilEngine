@@ -3,7 +3,9 @@
     float3 direction;
     uint prev_phase_id;
     uint phase_id;
+    uint flags;
     uint property_shift;
+    float4 payload;
 };
 
 struct HitRecord {
@@ -445,6 +447,7 @@ struct Ray sampleRay(
     newRay.origin = hitPoint + ray.direction * 0.01f;
     newRay.direction = ray.direction;
     newRay.phase_id = ray.phase_id;
+    newRay.flags = ray.flags;
     return newRay; // Placeholder for actual ray generation logic
 }
 float4 sampleColor(
@@ -471,6 +474,7 @@ struct Ray samplePhaseRay(
     newRay.origin = ray.origin;
     newRay.direction = ray.direction;
     newRay.phase_id = ray.phase_id;
+    newRay.flags = ray.flags;
     return newRay; // Placeholder for actual ray generation logic
 }
 float4 samplePhaseColor(

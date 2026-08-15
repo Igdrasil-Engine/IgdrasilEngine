@@ -3,7 +3,9 @@
     float3 direction;
     uint prev_phase_id;
     uint phase_id;
+    uint flags;
     uint property_shift;
+    float4 payload;
 };
 
 struct HitRecord {
@@ -523,6 +525,7 @@ __kernel void render(
     ); // Camera position
     ray.direction = rayDirection; // Ray direction
     ray.phase_id = 0;
+    ray.flags = 0;
     ray.property_shift = 0;
     __local struct HitRecord hitRecords[maxBounces]; // Array to store hit records
     uint bounces = tracePath(ray, geometries, geometryCount, properties, seed, hitRecords); // Trace path
