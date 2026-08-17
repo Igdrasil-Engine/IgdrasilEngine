@@ -1,5 +1,6 @@
 ﻿#include "WindowManager.h"
 
+#include <algorithm>
 #include "../../Utils/BifrostLogging.h"
 #include <stdexcept>
 

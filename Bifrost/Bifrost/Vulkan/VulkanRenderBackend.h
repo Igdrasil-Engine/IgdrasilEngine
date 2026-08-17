@@ -10,7 +10,7 @@ class VulkanRenderBackend : public RenderBackend
     
 private:
     vk::raii::Context _context;
-    vk::raii::Instance* _instance;
+    vk::raii::Instance _instance = nullptr;
 
 protected:
     std::vector<PhysicalDevice*> GetPhysicalDevices() const override;

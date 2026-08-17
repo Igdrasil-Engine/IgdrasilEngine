@@ -33,7 +33,14 @@ void BackendController::SetBackend(RenderBackend* backend)
         for (auto device_vector : devices)
             deviceVector.push_back(device_vector);
         
-        std::sort(deviceVector.begin(), deviceVector.end(), _physicalDeviceOrderFunction);
+        std::sort(
+            deviceVector.begin(),
+            deviceVector.end(),
+            [this](PhysicalDevice* leftDevice, PhysicalDevice* rightDevice)
+            {
+                return _physicalDeviceOrderFunction(leftDevice) < _physicalDeviceOrderFunction(rightDevice);
+            }
+        );
         devices = deviceVector;
     }
     auto preferredDevice = devices[0];

@@ -19,6 +19,8 @@ struct RenderBackendInitProperties
 {
     const char* applicationName;
     uint32_t appVersionMajor, appVersionMinor, appVersionPatch;
+    std::vector<char const*> validationLayers;
+    bool enableValidationLayers = false;
 };
 
 class RenderBackend

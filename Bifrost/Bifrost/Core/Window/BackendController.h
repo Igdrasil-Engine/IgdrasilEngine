@@ -6,7 +6,7 @@
 class BackendController;
 
 using BackendControllerLifecycleCallback = void(*)(BackendController* window, void* userData);
-using PhysicalDeviceOrderFunction = long(*)(PhysicalDevice* leftDevice, PhysicalDevice* rightDevice);
+using PhysicalDeviceOrderFunction = long(*)(PhysicalDevice* device);
 
 class BackendController
 {
