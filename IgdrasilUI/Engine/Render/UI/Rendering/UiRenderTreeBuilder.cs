@@ -1,6 +1,5 @@
 using System.Globalization;
 using IgdrasilEngine.Engine.Mathematics.Vectors;
-using IgdrasilEngine.Engine.Render;
 using IgdrasilEngine.Engine.Render.UI.Documents;
 using IgdrasilEngine.Engine.Render.UI.Documents.Elements;
 using IgdrasilEngine.Engine.Render.UI.Layout;

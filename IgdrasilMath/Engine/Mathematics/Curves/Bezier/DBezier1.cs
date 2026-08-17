@@ -1,7 +1,4 @@
 
-using IgdrasilEngine.Engine.Mathematics.Vectors;
-
-
 namespace IgdrasilEngine.Engine.Mathematics.Curves.Bezier;
 
 

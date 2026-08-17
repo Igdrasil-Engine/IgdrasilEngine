@@ -1,7 +1,6 @@
 ﻿using System.IO.Compression;
 using System.Text;
 using System.Web;
-using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.ECS.Events;
 using IgdrasilEngine.Engine.Exceptions;
 using IgdrasilEngine.Engine.Graphics;

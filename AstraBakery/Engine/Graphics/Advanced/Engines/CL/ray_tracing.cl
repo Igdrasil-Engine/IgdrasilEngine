@@ -526,9 +526,6 @@ float lightGuidanceScore(
     float distanceSquared = max(dot(toLight, toLight), 0.0001f);
     float3 lightDirection = normalize(toLight);
 
-    if (!isLightVisible(candidateRay.origin, lightPoint, lightIndex, currentGeometryIndex, geometries, geometryCount))
-        return 0.0f;
-
     float3 normal = computeNormal(hitPoint, geometry);
     if (dot(normal, candidateRay.direction) < 0.0f)
         normal *= -1.0f;
@@ -567,7 +564,7 @@ uint traceRay(
         }
         struct Geometry geometry = geometries[geometryIndex];
         bool disableGuidance = (ray.flags & 1) != 0;
-        uint candidateCount = !disableGuidance && lightCount > 0 ? 4 : 1;
+        uint candidateCount = !disableGuidance && lightCount > 0 ? 2 : 1;
         uint selectedLight = lightCount > 0 ? lights[seed % lightCount] : 0;
         struct Ray newRay = sampleRay(minHitPoint[0], geometry, ray, seed, properties);
         float bestScore = !disableGuidance && lightCount > 0
@@ -586,6 +583,16 @@ uint traceRay(
                     bestScore = candidateScore;
                     newRay = candidateRay;
                 }
+            }
+
+            float3 lightPoint = (float3)(
+                geometries[selectedLight].transform[3],
+                geometries[selectedLight].transform[7],
+                geometries[selectedLight].transform[11]
+            );
+            if (!isLightVisible(newRay.origin, lightPoint, selectedLight, geometryIndex, geometries, geometryCount)) {
+                newRay = sampleRay(minHitPoint[0], geometry, ray, rehash(seed, candidateCount + 1), properties);
+                candidateCount = 1;
             }
         }
 

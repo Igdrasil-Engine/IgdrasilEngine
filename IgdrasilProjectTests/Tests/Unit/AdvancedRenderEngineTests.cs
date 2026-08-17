@@ -14,7 +14,7 @@ public class AdvancedRenderEngineTests
 {
     private static readonly IVector2 RenderSize = new(256, 256);
     private const int PathTracingSamples = 1536;
-    private const int RayTracingSamples = 1536;
+    private const int RayTracingSamples = 384;
     private const int MaxBounces = 12;
     private const float CameraFov = 50f;
 

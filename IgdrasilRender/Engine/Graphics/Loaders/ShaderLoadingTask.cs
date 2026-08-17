@@ -1,5 +1,4 @@
-﻿using IgdrasilEngine.Engine.Graphics.Structures;
-using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
+﻿using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 
 namespace IgdrasilEngine.Engine.Graphics.Loaders;
 /// <summary>

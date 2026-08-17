@@ -14,7 +14,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Bifrost\Bifrost.csproj" />
+      <ProjectReference Include="..\BifrostWrapper\BifrostWrapper.csproj" />
     </ItemGroup>
 
     <ItemGroup>
