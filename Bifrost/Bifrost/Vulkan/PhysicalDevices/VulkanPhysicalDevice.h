@@ -4,20 +4,24 @@
 
 #include "../../Core/PhysicalDevices/PhysicalDevice.h"
 
-class VulkanPhysicalDevice : public PhysicalDevice
+namespace bifrost::vulkan
 {
-private:
-    vk::raii::PhysicalDevice _physicalDevice;
-    void ExtractDefaultFeatures(std::set<const char*> features) const;
-protected:
-    std::set<const char*> GetFeatures() const override;
-    PhysicalDeviceProperties GetProperties() const override;
-    std::vector<QueueFamiliyProperties> GetQueueFamilies() const override;
-    std::vector<PhysicalDeviceExtensions> GetExtensions() const override;
-public:
-    explicit VulkanPhysicalDevice(const vk::raii::PhysicalDevice& physicalDevice);
-    ~VulkanPhysicalDevice() override;
-    LogicalDevice CreateLogicalDevice(const char* name) const override;
-    bool HasExtension(const char* extensionName) const override;
-    bool HasFeature(const char* featureName) const override;
-};
+    class VulkanPhysicalDevice : public PhysicalDevice
+    {
+    private:
+        vk::raii::PhysicalDevice _physicalDevice;
+        void ExtractDefaultFeatures(std::set<const char*>& features, const PhysicalDeviceFeatureQuery& query) const;
+        std::set<const char*> QueryFeaturesInternal(const PhysicalDeviceFeatureQuery& query) const override;
+    protected:
+        std::set<const char*> GetFeatures() const override;
+        PhysicalDeviceProperties GetProperties() const override;
+        std::vector<QueueFamiliyProperties> GetQueueFamilies() const override;
+        std::vector<PhysicalDeviceExtensions> GetExtensions() const override;
+    public:
+        explicit VulkanPhysicalDevice(const RenderBackend* backend, const vk::raii::PhysicalDevice& physicalDevice);
+        ~VulkanPhysicalDevice() override;
+        LogicalDevice CreateLogicalDevice(const LogicalDeviceProperties& properties) const override;
+        bool HasExtension(const char* extensionName) const override;
+        bool HasFeature(const char* featureName) const override;
+    };
+}

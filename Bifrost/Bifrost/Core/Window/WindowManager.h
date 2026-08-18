@@ -5,29 +5,33 @@
 #include "../../Utils/properties.h"
 #include <vector>
 
-class WindowManager;
 
-using WindowManagerLifecycleCallback = void(*)(WindowManager* window, void* userData);
-
-class WindowManager
+namespace bifrost
 {
-private:
-    BackendController* _backendController = nullptr;
-    std::vector<Window*> _windows;
-public:
-    WindowManager(BackendController* backendController);
-    ~WindowManager();
+    class WindowManager;
 
-    Window* AddWindow(WindowOptions options);
-    void RemoveWindow(Window* window);
+    using WindowManagerLifecycleCallback = void(*)(WindowManager* window, void* userData);
 
-    void RecreateWindows();
+    class WindowManager
+    {
+    private:
+        BackendController* _backendController = nullptr;
+        std::vector<Window*> _windows;
+    public:
+        WindowManager(BackendController* backendController);
+        ~WindowManager();
 
-    void Update() const;
+        Window* AddWindow(WindowOptions options);
+        void RemoveWindow(Window* window);
 
-    void CloseAllWindows();
+        void RecreateWindows();
 
-    GET(WindowManager, std::vector<Window*>, Windows, {
-        return _windows;
-    })
-};
+        void Update() const;
+
+        void CloseAllWindows();
+
+        GET(WindowManager, std::vector<Window*>, Windows, {
+            return _windows;
+        })
+    };
+}

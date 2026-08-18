@@ -1,9 +1,12 @@
 ﻿#pragma once
 
-class BackendWindowData
+namespace bifrost
 {
-public:
-    virtual ~BackendWindowData();
+    class BackendWindowData
+    {
+    public:
+        virtual ~BackendWindowData();
     
-    virtual void Close();
-};
+        virtual void Close();
+    };
+}

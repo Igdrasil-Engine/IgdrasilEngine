@@ -107,6 +107,7 @@
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <PreprocessorDefinitions>WIN32;_DEBUG;CPPDYNAMICLIBRARYTEMPLATE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -130,6 +131,7 @@
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <PreprocessorDefinitions>_DEBUG;CPPDYNAMICLIBRARYTEMPLATE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -155,6 +157,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <PreprocessorDefinitions>WIN32;NDEBUG;CPPDYNAMICLIBRARYTEMPLATE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -182,6 +185,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <PreprocessorDefinitions>NDEBUG;CPPDYNAMICLIBRARYTEMPLATE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -204,6 +208,7 @@
   <ItemGroup>
     <ClCompile Include="Bifrost\Core\LogicalDevices\LogicalDevice.cpp" />
     <ClCompile Include="Bifrost\Core\PhysicalDevices\PhysicalDevice.cpp" />
+    <ClCompile Include="Bifrost\Core\Queues\Queue.cpp" />
     <ClCompile Include="Bifrost\Core\RenderBackend.cpp" />
     <ClCompile Include="Bifrost\Core\Window\BackendController.cpp" />
     <ClCompile Include="Bifrost\Core\Window\BackendWindowData.cpp" />
@@ -211,21 +216,25 @@
     <ClCompile Include="Bifrost\Core\Window\WindowManager.cpp" />
     <ClCompile Include="Bifrost\Utils\BifrostLogging.cpp" />
     <ClCompile Include="Bifrost\Utils\properties.h" />
+    <ClCompile Include="Bifrost\Vulkan\LogicalDevices\VulkanLogicalDevice.cpp" />
     <ClCompile Include="Bifrost\Vulkan\PhysicalDevices\VulkanPhysicalDevice.cpp" />
     <ClCompile Include="Bifrost\Vulkan\VulkanRenderBackend.cpp" />
     <ClCompile Include="Bifrost\Vulkan\Window\VulkanWindowData.cpp" />
     <ClCompile Include="dllmain.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Bifrost\Core\PhysicalDevices\PhysicalDeviceFeatureQuery.h" />
     <ClInclude Include="Bifrost\Core\LogicalDevices\LogicalDevice.h" />
     <ClInclude Include="Bifrost\Core\PhysicalDevices\PhysicalDevice.h" />
     <ClInclude Include="Bifrost\Core\PhysicalDevices\PhysicalDeviceProperties.h" />
+    <ClInclude Include="Bifrost\Core\Queues\Queue.h" />
     <ClInclude Include="Bifrost\Core\RenderBackend.h" />
     <ClInclude Include="Bifrost\Core\Window\BackendController.h" />
     <ClInclude Include="Bifrost\Core\Window\BackendWindowData.h" />
     <ClInclude Include="Bifrost\Core\Window\Window.h" />
     <ClInclude Include="Bifrost\Core\Window\WindowManager.h" />
     <ClInclude Include="Bifrost\Utils\BifrostLogging.h" />
+    <ClInclude Include="Bifrost\Vulkan\LogicalDevices\VulkanLogicalDevice.h" />
     <ClInclude Include="Bifrost\Vulkan\PhysicalDevices\VulkanPhysicalDevice.h" />
     <ClInclude Include="Bifrost\Vulkan\VulkanRenderBackend.h" />
     <ClInclude Include="Bifrost\Vulkan\Window\VulkanWindowData.h" />

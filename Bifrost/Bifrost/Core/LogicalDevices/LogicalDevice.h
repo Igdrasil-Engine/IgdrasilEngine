@@ -1,25 +1,50 @@
 ﻿#pragma once
 
 #include "../../Utils/properties.h"
+#include "../Queues/Queue.h"
+#include <vector>
+#include <set>
 
-class LogicalDevice
+
+namespace bifrost
 {
-private:
-    const char* _name;
-    bool _released = false;
+    class PhysicalDevice;
 
-protected:
-
-    GET(LogicalDevice, bool, IsReleased, {
-        return _released;
-    })
-public:
-    LogicalDevice(const char* name);
+    struct LogicalDeviceProperties
+    {
+        const char* name;
+        std::vector<QueueProperties> queueProperties;
+        std::set<const char*> enabledFeatures;
+    };
     
-    GET(LogicalDevice, const char*, Name, {
-        return _name;
-    })
+    class LogicalDevice
+    {
+    private:
+        const char* _name;
+        bool _released = false;
+        const PhysicalDevice* _parent;
+    protected:
+        std::vector<Queue> _queues;
+        
+        GET(LogicalDevice, bool, IsReleased, {
+            return _released;
+        })
+    public:
+        LogicalDevice(const PhysicalDevice* parent, const char* name);
+    
+        GET(LogicalDevice, const char*, Name, {
+            return _name;
+        })
 
-    virtual ~LogicalDevice();
-    virtual void Release();
-};
+        GET(LogicalDevice, std::vector<Queue>, Queues, {
+            return _queues;
+        })
+
+        GET(LogicalDevice, const PhysicalDevice*, Parent, {
+            return _parent;
+        })
+        
+        virtual ~LogicalDevice();
+        virtual void Release();
+    };
+}

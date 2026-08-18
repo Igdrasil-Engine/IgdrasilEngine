@@ -5,6 +5,7 @@
 
 #include "../../Utils/BifrostLogging.h"
 
+using namespace bifrost;
 void BackendController::InvokeLifecycleCallback(BackendControllerLifecycleCallback callback, void* userData) const
 {
     if (callback != nullptr)

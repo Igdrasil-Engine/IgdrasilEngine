@@ -7,30 +7,33 @@
 
 #include <map>
 
-class VulkanRenderBackend : public RenderBackend
+namespace bifrost::vulkan
 {
+    class VulkanRenderBackend : public RenderBackend
+    {
     
-private:
-    vk::raii::Context _context;
-    vk::raii::Instance _instance = nullptr;
-    vk::raii::DebugUtilsMessengerEXT _debugMessenger = nullptr;
-    PhysicalDevice _preferredPhysicalDevice;
-    std::map<const char*, LogicalDevice> _logicalDevices;
+    private:
+        vk::raii::Context _context;
+        vk::raii::Instance _instance = nullptr;
+        vk::raii::DebugUtilsMessengerEXT _debugMessenger = nullptr;
+        PhysicalDevice _preferredPhysicalDevice = nullptr;
+        std::map<const char*, LogicalDevice> _logicalDevices;
     
-    void CreateInstance(const RenderBackendInitProperties& properties);
-    void SetupDebugMessenger(const RenderBackendInitProperties& properties);
+        void CreateInstance(const RenderBackendInitProperties& properties);
+        void SetupDebugMessenger(const RenderBackendInitProperties& properties);
 
-protected:
-    std::vector<PhysicalDevice> GetPhysicalDevices() const override;
+    protected:
+        std::vector<PhysicalDevice> GetPhysicalDevices() const override;
 
-public:
-    VulkanRenderBackend();
-    void Initialize(const RenderBackendInitProperties& properties) override;
-    void Shutdown() override;
-    BackendWindowData* InitializeWindow(Window* window) const override;
-    void SetPreferredPhysicalDevice(PhysicalDevice device) override;
-    LogicalDevice CreateLogicalDevice(const char* name) override;
-    LogicalDevice GetLogicalDevice(const char* name) override;
-    void DestroyLogicalDevice(const char* name) override;
-    void DestroyLogicalDevice(LogicalDevice device) override;
-};
+    public:
+        VulkanRenderBackend();
+        void Initialize(const RenderBackendInitProperties& properties) override;
+        void Shutdown() override;
+        BackendWindowData* InitializeWindow(Window* window) const override;
+        void SetPreferredPhysicalDevice(PhysicalDevice device) override;
+        LogicalDevice CreateLogicalDevice(const LogicalDeviceProperties& properties) override;
+        LogicalDevice GetLogicalDevice(const char* name) override;
+        void DestroyLogicalDevice(const char* name) override;
+        void DestroyLogicalDevice(LogicalDevice device) override;
+    };
+}

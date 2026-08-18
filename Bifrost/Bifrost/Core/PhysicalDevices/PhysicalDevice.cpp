@@ -1,44 +1,89 @@
-﻿#include "PhysicalDevice.h"
+#include "PhysicalDevice.h"
+
+#include <cstring>
+
+using namespace bifrost;
+namespace
+{
+    bool ContainsFeatureName(const std::set<const char*>& features, const char* featureName)
+    {
+        for (const auto* currentFeatureName : features)
+        {
+            if (strcmp(currentFeatureName, featureName) == 0)
+                return true;
+        }
+
+        return false;
+    }
+}
 
 std::set<const char*> PhysicalDevice::GetFeatures() const
 {
+    return QueryFeatures({});
+}
+
+std::set<const char*> PhysicalDevice::QueryFeaturesInternal(const PhysicalDeviceFeatureQuery& query) const
+{
+    (void)query;
     return {};
 }
 
 PhysicalDeviceProperties PhysicalDevice::GetProperties() const
 {
-    return {};   
+    return {};
 }
 
 std::vector<QueueFamiliyProperties> PhysicalDevice::GetQueueFamilies() const
 {
-    return {};  
+    return {};
 }
 
 std::vector<PhysicalDeviceExtensions> PhysicalDevice::GetExtensions() const
 {
-    return {}; 
+    return {};
 }
 
 PhysicalDevice::PhysicalDevice() :
 Features(this),
 Properties(this),
 QueueFamilies(this),
-Extensions(this)
+Extensions(this),
+Backend(this),
+_backend(nullptr)
 {
 }
 
-LogicalDevice PhysicalDevice::CreateLogicalDevice(const char* name) const
+PhysicalDevice::PhysicalDevice(const RenderBackend* backend) :
+Features(this),
+Properties(this),
+QueueFamilies(this),
+Extensions(this),
+Backend(this),
+_backend(backend)
 {
-    return {name};
+}
+
+LogicalDevice PhysicalDevice::CreateLogicalDevice(const LogicalDeviceProperties& properties) const
+{
+    return LogicalDevice(this, properties.name);
+}
+
+std::set<const char*> PhysicalDevice::QueryFeatures(const PhysicalDeviceFeatureQuery& query) const
+{
+    return QueryFeaturesInternal(query);
 }
 
 bool PhysicalDevice::HasExtension(const char* extensionName) const
 {
+    (void)extensionName;
     return false;
 }
 
 bool PhysicalDevice::HasFeature(const char* featureName) const
 {
-    return false;
+    PhysicalDeviceFeatureQuery query;
+    query.featureSets.insert("features12");
+    query.featureSets.insert("features13");
+
+    return ContainsFeatureName(QueryFeatures(query), featureName);
 }

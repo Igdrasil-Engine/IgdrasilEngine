@@ -1,18 +1,24 @@
 ﻿#include "LogicalDevice.h"
 
-LogicalDevice::LogicalDevice(const char* name) :
+using namespace bifrost;
+LogicalDevice::LogicalDevice(const PhysicalDevice* parent, const char* name) :
 _name(name),
+_parent(parent),
 IsReleased(this),
-Name(this)
+Name(this),
+Queues(this),
+Parent(this)
 {
 }
 
 LogicalDevice::~LogicalDevice()
 {
-    Release();   
+    LogicalDevice::Release();   
 }
 
 void LogicalDevice::Release()
 {
+    for (auto& queue : _queues)
+        queue.Release();
     _released = true;
 }

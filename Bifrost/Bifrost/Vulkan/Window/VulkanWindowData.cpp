@@ -1,10 +1,13 @@
 ﻿#include "VulkanWindowData.h"
 
-VulkanWindowData::VulkanWindowData(Window* window)
+namespace bifrost::vulkan
 {
-}
+    VulkanWindowData::VulkanWindowData(Window* window)
+    {
+    }
 
-void VulkanWindowData::Close()
-{
+    void VulkanWindowData::Close()
+    {
     
+    }
 }
