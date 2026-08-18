@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <vector>
+#include <Windows.h>
 
 #include "../Utils/properties.h"
 #include "LogicalDevices/LogicalDevice.h"
@@ -15,12 +16,37 @@ class Window;
 #define BIFROST_ENGINE_VERSION_MINOR 1
 #define BIFROST_ENGINE_VERSION_PATCH 0
 
+
+enum class DebugMessengerSeverity : uint32_t {
+    Debug = 1,
+    Info = 2,
+    Warning = 4,
+    Error = 8,
+    Critical = 16
+};
+#if defined(_WIN32) || defined(_WIN64)
+DEFINE_ENUM_FLAG_OPERATORS(DebugMessengerSeverity)
+#endif
+
+enum class DebugMessengerMessageType : uint32_t {
+    General = 1,
+    Validation = 2,
+    Performance = 4,
+    DeviceAddressBinding = 8
+};
+#if defined(_WIN32) || defined(_WIN64)
+DEFINE_ENUM_FLAG_OPERATORS(DebugMessengerMessageType)
+#endif
+
+
 struct RenderBackendInitProperties
 {
     const char* applicationName;
     uint32_t appVersionMajor, appVersionMinor, appVersionPatch;
     std::vector<char const*> validationLayers;
     bool enableValidationLayers = false;
+    DebugMessengerSeverity validationSeverity = DebugMessengerSeverity::Warning | DebugMessengerSeverity::Error;
+    DebugMessengerMessageType validationMessageType = DebugMessengerMessageType::General | DebugMessengerMessageType::Performance | DebugMessengerMessageType::Validation;
 };
 
 class RenderBackend
@@ -31,9 +57,9 @@ private:
 
 protected:
     explicit RenderBackend(bool useDefaultBufferSwapchain, int api = 0);
-    virtual ~RenderBackend() = default;
+    virtual ~RenderBackend();
 
-    virtual std::vector<PhysicalDevice*> GetPhysicalDevices() const = 0;
+    virtual std::vector<PhysicalDevice> GetPhysicalDevices() const = 0;
     
     
 public:
@@ -47,16 +73,16 @@ public:
     virtual void Initialize(const RenderBackendInitProperties& properties);
     virtual void Shutdown();
 
-    GET(RenderBackend, std::vector<PhysicalDevice*>, PhysicalDevices, {
+    GET(RenderBackend, std::vector<PhysicalDevice>, PhysicalDevices, {
         return GetPhysicalDevices();
     })
 
-    virtual void SetPreferredPhysicalDevice(PhysicalDevice* device);
+    virtual void SetPreferredPhysicalDevice(PhysicalDevice device);
 
-    virtual LogicalDevice* CreateLogicalDevice(const char* name);
-    virtual LogicalDevice* GetLogicalDevice(const char* name);
+    virtual LogicalDevice CreateLogicalDevice(const char* name);
+    virtual LogicalDevice GetLogicalDevice(const char* name);
     virtual void DestroyLogicalDevice(const char* name);
-    virtual void DestroyLogicalDevice(LogicalDevice* device);
+    virtual void DestroyLogicalDevice(LogicalDevice device);
     
 
     virtual BackendWindowData* InitializeWindow(Window* window) const;

@@ -28,33 +28,20 @@ void BackendController::SetBackend(RenderBackend* backend)
         return;
     }
     if (_physicalDeviceOrderFunction != nullptr)
-    {
-        std::vector<PhysicalDevice*> deviceVector;
-        for (auto device_vector : devices)
-            deviceVector.push_back(device_vector);
-        
         std::sort(
-            deviceVector.begin(),
-            deviceVector.end(),
-            [this](PhysicalDevice* leftDevice, PhysicalDevice* rightDevice)
+            devices.begin(),
+            devices.end(),
+            [this](const PhysicalDevice& leftDevice, const PhysicalDevice& rightDevice)
             {
                 return _physicalDeviceOrderFunction(leftDevice) < _physicalDeviceOrderFunction(rightDevice);
             }
         );
-        devices = deviceVector;
-    }
-    auto preferredDevice = devices[0];
-    if (preferredDevice == nullptr)
-    {
-        BF_LOG_ERROR("No physical devices found for the new backend.");
-        return;
-    }
-    _backend->SetPreferredPhysicalDevice(preferredDevice);
+    _backend->SetPreferredPhysicalDevice(devices[0]);
     InvokeLifecycleCallback(_changeBackendCompletedCallback, _changeBackendCompletedUserData);
 }
 
-BackendController::BackendController(RenderBackend* backend, const RenderBackendInitProperties& properties) :
-_properties(properties),
+BackendController::BackendController(RenderBackend* backend, RenderBackendInitProperties properties) :
+_properties(std::move(properties)),
 Backend(this),
 PhysicalDeviceOrderFunction(this),
 BackendProperties(this)

@@ -6,7 +6,7 @@
 class BackendController;
 
 using BackendControllerLifecycleCallback = void(*)(BackendController* window, void* userData);
-using PhysicalDeviceOrderFunction = long(*)(PhysicalDevice* device);
+using PhysicalDeviceOrderFunction = long(*)(const PhysicalDevice& device);
 
 class BackendController
 {
@@ -25,7 +25,7 @@ private:
     void InvokeLifecycleCallback(BackendControllerLifecycleCallback callback, void* userData) const;
     void SetBackend(RenderBackend* backend);
 public:
-    BackendController(RenderBackend* backend, const RenderBackendInitProperties& properties);
+    BackendController(RenderBackend* backend, RenderBackendInitProperties properties);
     
     GETSET(BackendController, RenderBackend*, Backend, {
         return _backend;

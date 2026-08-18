@@ -1,9 +1,9 @@
 ﻿#include "VulkanWindowData.h"
 
-VulkanWindowData::VulkanWindowData()
+VulkanWindowData::VulkanWindowData(Window* window)
 {
-    
 }
+
 void VulkanWindowData::Close()
 {
     

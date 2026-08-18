@@ -211,6 +211,7 @@
     <ClCompile Include="Bifrost\Core\Window\WindowManager.cpp" />
     <ClCompile Include="Bifrost\Utils\BifrostLogging.cpp" />
     <ClCompile Include="Bifrost\Utils\properties.h" />
+    <ClCompile Include="Bifrost\Vulkan\PhysicalDevices\VulkanPhysicalDevice.cpp" />
     <ClCompile Include="Bifrost\Vulkan\VulkanRenderBackend.cpp" />
     <ClCompile Include="Bifrost\Vulkan\Window\VulkanWindowData.cpp" />
     <ClCompile Include="dllmain.cpp" />
@@ -218,14 +219,19 @@
   <ItemGroup>
     <ClInclude Include="Bifrost\Core\LogicalDevices\LogicalDevice.h" />
     <ClInclude Include="Bifrost\Core\PhysicalDevices\PhysicalDevice.h" />
+    <ClInclude Include="Bifrost\Core\PhysicalDevices\PhysicalDeviceProperties.h" />
     <ClInclude Include="Bifrost\Core\RenderBackend.h" />
     <ClInclude Include="Bifrost\Core\Window\BackendController.h" />
     <ClInclude Include="Bifrost\Core\Window\BackendWindowData.h" />
     <ClInclude Include="Bifrost\Core\Window\Window.h" />
     <ClInclude Include="Bifrost\Core\Window\WindowManager.h" />
     <ClInclude Include="Bifrost\Utils\BifrostLogging.h" />
+    <ClInclude Include="Bifrost\Vulkan\PhysicalDevices\VulkanPhysicalDevice.h" />
     <ClInclude Include="Bifrost\Vulkan\VulkanRenderBackend.h" />
     <ClInclude Include="Bifrost\Vulkan\Window\VulkanWindowData.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Bifrost\Core\PhysicalDevices\QueueFamilyProperties.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

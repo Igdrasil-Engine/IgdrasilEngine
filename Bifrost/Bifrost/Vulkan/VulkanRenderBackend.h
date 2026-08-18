@@ -1,9 +1,11 @@
 ﻿#pragma once
 
-// #include <vulkan/vulkan.hpp>
 #define VULKAN_HPP_NO_STRUCT_CONSTRUCTORS
+// #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_raii.hpp>
 #include "../Core/RenderBackend.h"
+
+#include <map>
 
 class VulkanRenderBackend : public RenderBackend
 {
@@ -11,19 +13,24 @@ class VulkanRenderBackend : public RenderBackend
 private:
     vk::raii::Context _context;
     vk::raii::Instance _instance = nullptr;
+    vk::raii::DebugUtilsMessengerEXT _debugMessenger = nullptr;
+    PhysicalDevice _preferredPhysicalDevice;
+    std::map<const char*, LogicalDevice> _logicalDevices;
+    
+    void CreateInstance(const RenderBackendInitProperties& properties);
+    void SetupDebugMessenger(const RenderBackendInitProperties& properties);
 
 protected:
-    std::vector<PhysicalDevice*> GetPhysicalDevices() const override;
+    std::vector<PhysicalDevice> GetPhysicalDevices() const override;
 
 public:
     VulkanRenderBackend();
-    ~VulkanRenderBackend() override;
     void Initialize(const RenderBackendInitProperties& properties) override;
     void Shutdown() override;
     BackendWindowData* InitializeWindow(Window* window) const override;
-    void SetPreferredPhysicalDevice(PhysicalDevice* device) override;
-    LogicalDevice* CreateLogicalDevice(const char* name) override;
-    LogicalDevice* GetLogicalDevice(const char* name) override;
+    void SetPreferredPhysicalDevice(PhysicalDevice device) override;
+    LogicalDevice CreateLogicalDevice(const char* name) override;
+    LogicalDevice GetLogicalDevice(const char* name) override;
     void DestroyLogicalDevice(const char* name) override;
-    void DestroyLogicalDevice(LogicalDevice* device) override;
+    void DestroyLogicalDevice(LogicalDevice device) override;
 };
