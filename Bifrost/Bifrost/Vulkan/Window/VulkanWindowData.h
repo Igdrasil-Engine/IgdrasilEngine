@@ -1,14 +1,29 @@
 ﻿#pragma once
 
-#include "../../Core/Window/BackendWindowData.h"
+#include <vulkan/vulkan_raii.hpp>
+
+#include "../../Core/Window/Backend/BackendWindowData.h"
 #include "../../Core/Window/Window.h"
+
 
 namespace bifrost::vulkan
 {
     class VulkanWindowData : public BackendWindowData
     {
+        friend class VulkanLogicalDevice;
+    private:
+        const Window* _window = nullptr;
+        vk::raii::SurfaceKHR _surface = nullptr;
     public:
-        VulkanWindowData(Window* window);
+        SwapChain CreateSwapChain(const LogicalDevice& device) override;
+        explicit VulkanWindowData(const Window* window);
         void Close() override;
+
+        GET(VulkanWindowData, const vk::raii::SurfaceKHR&, Surface, {
+            return _surface;
+        })
+        GET(VulkanWindowData, const Window*, Parent, {
+            return _window;
+        })
     };
 }

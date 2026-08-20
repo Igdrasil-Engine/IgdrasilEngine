@@ -7,7 +7,7 @@
 #include "PhysicalDeviceProperties.h"
 #include "PhysicalDeviceFeatureQuery.h"
 #include "QueueFamilyProperties.h"
-#include "../LogicalDevices/LogicalDevice.h"
+#include "../Window/Backend//BackendWindowData.h"
 
 
 namespace bifrost
@@ -41,17 +41,22 @@ namespace bifrost
 
         virtual bool HasExtension(const char* extensionName) const;
         virtual bool HasFeature(const char* featureName) const;
+        
+        virtual bool IsWindowSupported(uint32_t queueFamilyIndex, const BackendWindowData* data) const;
+        virtual SurfaceCapabilities GetSurfaceCapabilities(const BackendWindowData* data) const;
+        virtual std::vector<SurfaceFormat> GetSurfaceFormats(const BackendWindowData* data) const;
+        virtual std::vector<PresentMode> GetSurfacePresentModes(const BackendWindowData* data) const;
 
-        GET(PhysicalDevice, std::set<const char*>, Features, {
+        GET(PhysicalDevice, const std::set<const char*>, Features, {
             return GetFeatures();
         })
-        GET(PhysicalDevice, PhysicalDeviceProperties, Properties, {
+        GET(PhysicalDevice, const PhysicalDeviceProperties, Properties, {
             return GetProperties();
         })
-        GET(PhysicalDevice, std::vector<QueueFamiliyProperties>, QueueFamilies, {
+        GET(PhysicalDevice, const std::vector<QueueFamiliyProperties>, QueueFamilies, {
             return GetQueueFamilies();
         })
-        GET(PhysicalDevice, std::vector<PhysicalDeviceExtensions>, Extensions, {
+        GET(PhysicalDevice, const std::vector<PhysicalDeviceExtensions>, Extensions, {
             return GetExtensions();
         })
         GET(PhysicalDevice, const RenderBackend*, Backend, {

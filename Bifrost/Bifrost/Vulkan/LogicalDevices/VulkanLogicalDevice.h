@@ -9,12 +9,15 @@ namespace bifrost::vulkan
 {
     class VulkanLogicalDevice : public LogicalDevice
     {
-        vk::Device _device;
+    private:
+        vk::raii::Device _device = nullptr;
     public:
         explicit VulkanLogicalDevice(
         const VulkanPhysicalDevice* parent,
-        const vk::raii::PhysicalDevice& physicalDevice,
         const LogicalDeviceProperties& properties);
         void Release() override;
+        GET(VulkanLogicalDevice, const vk::raii::Device&, Internal, {
+            return _device;
+        })
     };
 }

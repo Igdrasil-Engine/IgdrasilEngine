@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "../../Core/RenderBackend.h"
-#include "../../Utils/properties.h"
+#include "../../../Core/RenderBackend.h"
+#include "../../../Utils/properties.h"
 
 namespace bifrost
 {
@@ -34,7 +34,7 @@ namespace bifrost
         }, {
             SetBackend(value);
         })
-        GETSET(BackendController, PhysicalDeviceOrderFunction, PhysicalDeviceOrderFunction, {
+        GETSET(BackendController, const PhysicalDeviceOrderFunction&, PhysicalDeviceOrderFunction, {
             return _physicalDeviceOrderFunction;
         }, {
             _physicalDeviceOrderFunction = value;

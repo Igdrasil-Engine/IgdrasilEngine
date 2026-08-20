@@ -65,12 +65,27 @@ namespace bifrost
         }
     }
 
+    Extent2D Window::GetFramebufferSize() const
+    {
+        int width, height;
+        glfwGetFramebufferSize(_window, &width, &height);
+        return Extent2D{
+            static_cast<uint32_t>(width),
+            static_cast<uint32_t>(height)
+        };
+    }
+
     Window::Window(const RenderBackend* backend, const WindowOptions& options) :
     _backend(backend),
     _options(options),
     Options(this),
     IsClosed(this),
-    IsVisible(this)
+    IsVisible(this),
+    Handle(this),
+    Backend(this),
+    BackendWindowData(this),
+    NativeHandle(this),
+    FramebufferSize(this)
     {
         if (_backend == nullptr)
         {

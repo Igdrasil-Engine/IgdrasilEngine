@@ -7,7 +7,7 @@
 #include "../Utils/properties.h"
 #include "LogicalDevices/LogicalDevice.h"
 #include "PhysicalDevices/PhysicalDevice.h"
-#include "Window/BackendWindowData.h"
+#include "Window/Backend/BackendWindowData.h"
 
 
 
@@ -58,6 +58,7 @@ namespace bifrost
         int _api;
 
     protected:
+        PhysicalDevice _preferredPhysicalDevice = nullptr;
         std::vector<char const*> _layers;
         std::vector<char const*> _extensions;
         explicit RenderBackend(bool useDefaultBufferSwapchain, int api = 0);
@@ -73,10 +74,10 @@ namespace bifrost
         GET(RenderBackend, int, API, {
             return _api;
         })
-        GET(RenderBackend, std::vector<char const*>, Layers, {
+        GET(RenderBackend, const std::vector<char const*>&, Layers, {
             return _layers;
         })
-        GET(RenderBackend, std::vector<char const*>, Extensions, {
+        GET(RenderBackend, const std::vector<char const*>&, Extensions, {
             return _extensions;
         })
 

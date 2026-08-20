@@ -30,10 +30,16 @@ namespace bifrost::vulkan
         void Initialize(const RenderBackendInitProperties& properties) override;
         void Shutdown() override;
         BackendWindowData* InitializeWindow(Window* window) const override;
-        void SetPreferredPhysicalDevice(PhysicalDevice device) override;
         LogicalDevice CreateLogicalDevice(const LogicalDeviceProperties& properties) override;
         LogicalDevice GetLogicalDevice(const char* name) override;
         void DestroyLogicalDevice(const char* name) override;
         void DestroyLogicalDevice(LogicalDevice device) override;
+
+        GET(VulkanRenderBackend, const vk::raii::Context&, Context,{
+            return _context;
+        })
+        GET(VulkanRenderBackend, const vk::raii::Instance&, Instance, {
+            return _instance;
+        })
     };
 }

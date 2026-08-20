@@ -32,6 +32,7 @@ namespace bifrost
 
     void RenderBackend::SetPreferredPhysicalDevice(PhysicalDevice device)
     {
+        _preferredPhysicalDevice = device;
     }
 
     LogicalDevice RenderBackend::CreateLogicalDevice(const LogicalDeviceProperties& properties)

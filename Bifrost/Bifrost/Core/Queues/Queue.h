@@ -3,8 +3,12 @@
 #include <vector>
 #include <Windows.h>
 
+#include "../../Utils/properties.h"
+
 namespace bifrost
 {
+    class LogicalDevice;
+
     enum class QueueCreateFlags : uint32_t
     {
         Protected = 0,
@@ -25,8 +29,27 @@ namespace bifrost
     
     class Queue
     {
+    private:
+        bool _released = false;
+        uint32_t _familyIndex;
+        uint32_t _queueIndex;
+        const LogicalDevice* _logicalDevice;
     public:
+        Queue(const LogicalDevice* logicalDevice, uint32_t familyIndex, uint32_t queueIndex);
         virtual ~Queue();
         virtual void Release();
+
+        GET(Queue, bool, IsReleased, {
+            return _released;
+        })
+        GET(Queue, uint32_t, FamilyIndex, {
+            return _familyIndex;
+        })
+        GET(Queue, uint32_t, QueueIndex, {
+            return _queueIndex;
+        })
+        GET(Queue, const LogicalDevice*, Parent, {
+            return _logicalDevice;
+        })
     };
 }

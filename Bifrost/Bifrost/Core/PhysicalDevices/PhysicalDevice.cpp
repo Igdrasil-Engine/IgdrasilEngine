@@ -43,6 +43,27 @@ std::vector<PhysicalDeviceExtensions> PhysicalDevice::GetExtensions() const
     return {};
 }
 
+bool PhysicalDevice::IsWindowSupported(uint32_t queueFamilyIndex, const BackendWindowData* data) const
+{
+    return false;
+}
+
+SurfaceCapabilities PhysicalDevice::GetSurfaceCapabilities(const BackendWindowData* data) const
+{
+    return {};
+}
+
+std::vector<SurfaceFormat> PhysicalDevice::GetSurfaceFormats(const BackendWindowData* data) const
+{
+    return {};
+}
+
+std::vector<PresentMode> PhysicalDevice::GetSurfacePresentModes(const BackendWindowData* data) const
+{
+    (void)data;
+    return {};
+}
+
 PhysicalDevice::PhysicalDevice() :
 Features(this),
 Properties(this),

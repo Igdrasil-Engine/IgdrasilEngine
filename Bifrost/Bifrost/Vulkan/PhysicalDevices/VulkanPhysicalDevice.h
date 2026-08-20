@@ -23,5 +23,14 @@ namespace bifrost::vulkan
         LogicalDevice CreateLogicalDevice(const LogicalDeviceProperties& properties) const override;
         bool HasExtension(const char* extensionName) const override;
         bool HasFeature(const char* featureName) const override;
+        
+        bool IsWindowSupported(uint32_t queueFamilyIndex, const BackendWindowData* data) const override;
+        SurfaceCapabilities GetSurfaceCapabilities(const BackendWindowData* data) const override;
+        std::vector<SurfaceFormat> GetSurfaceFormats(const BackendWindowData* data) const override;
+        std::vector<PresentMode> GetSurfacePresentModes(const BackendWindowData* data) const override;
+        
+        GET(VulkanPhysicalDevice, const vk::raii::PhysicalDevice&, Internal, {
+            return _physicalDevice;
+        })
     };
 }

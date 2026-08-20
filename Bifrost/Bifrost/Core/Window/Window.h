@@ -1,7 +1,12 @@
 ﻿#pragma once
 
-#include <vector>
+#define VK_USE_PLATFORM_WIN32_KHR
+#define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
+#define GLFW_EXPOSE_NATIVE_WIN32
+#include <GLFW/glfw3native.h>
+
+#include "Backend/BackendWindowData.h"
 #include "../../Core/RenderBackend.h"
 
 namespace bifrost
@@ -73,6 +78,8 @@ namespace bifrost
         BackendWindowData* _backendWindowData = nullptr;
 
         void InvokeLifecycleCallback(WindowLifecycleCallback callback, void* userData) const;
+
+        Extent2D GetFramebufferSize() const;
     
     public:
         Window(const RenderBackend* backend, const WindowOptions& options);
@@ -126,6 +133,21 @@ namespace bifrost
         })
         GET(Window, bool, IsVisible, {
             return _isVisible;
+        })
+        GET(Window, GLFWwindow*, Handle, {
+            return _window;
+        })
+        GET(Window, const RenderBackend*, Backend, {
+            return _backend;
+        })
+        GET(Window, const BackendWindowData*, BackendWindowData, {
+            return _backendWindowData;
+        })
+        GET(Window, HWND, NativeHandle, {
+            return glfwGetWin32Window(_window);
+        })
+        GET(Window, Extent2D, FramebufferSize, {
+            return GetFramebufferSize();
         })
     };
 }

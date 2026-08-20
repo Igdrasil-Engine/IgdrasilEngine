@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <vector>
 
-#include "../../Utils/BifrostLogging.h"
+#include "../../../Utils/BifrostLogging.h"
 
 using namespace bifrost;
 void BackendController::InvokeLifecycleCallback(BackendControllerLifecycleCallback callback, void* userData) const

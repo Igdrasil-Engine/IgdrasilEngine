@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include "BackendController.h"
 #include "Window.h"
 #include "../../Utils/properties.h"
 #include <vector>
+#include "Backend/BackendController.h"
 
 
 namespace bifrost
@@ -30,7 +30,7 @@ namespace bifrost
 
         void CloseAllWindows();
 
-        GET(WindowManager, std::vector<Window*>, Windows, {
+        GET(WindowManager, const std::vector<Window*>, Windows, {
             return _windows;
         })
     };

@@ -22,3 +22,8 @@ void LogicalDevice::Release()
         queue.Release();
     _released = true;
 }
+
+void LogicalDevice::WaitIdle() const
+{
+    
+}

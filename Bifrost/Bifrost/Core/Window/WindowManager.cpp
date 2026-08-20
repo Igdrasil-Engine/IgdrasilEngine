@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include "../../Utils/BifrostLogging.h"
+#include "Backend/BackendController.h"
 #include <stdexcept>
+
 
 namespace bifrost
 {

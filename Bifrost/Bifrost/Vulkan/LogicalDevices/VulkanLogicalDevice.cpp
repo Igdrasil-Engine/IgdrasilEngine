@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../../Core/RenderBackend.h"
+#include "../Queues/VulkanQueue.h"
 
 namespace bifrost::vulkan
 {
@@ -196,15 +197,15 @@ namespace bifrost::vulkan
 
     VulkanLogicalDevice::VulkanLogicalDevice(
         const VulkanPhysicalDevice* parent,
-        const vk::raii::PhysicalDevice& physicalDevice,
         const LogicalDeviceProperties& properties) :
-        LogicalDevice(parent, properties.name)
+    LogicalDevice(parent, properties.name),
+    Internal(this)
     {
         std::vector<vk::DeviceQueueCreateInfo> infos(properties.queueProperties.size());
         for (size_t i = 0; i < properties.queueProperties.size(); i++)
         {
             const auto& queueProperties = properties.queueProperties.at(i);
-            vk::DeviceQueueCreateInfo info {};
+            vk::DeviceQueueCreateInfo info{};
             info.queueFamilyIndex = queueProperties.familyIndex;
             info.queueCount = static_cast<uint32_t>(queueProperties.queuePriorities.size());
             info.pQueuePriorities = queueProperties.queuePriorities.data();
@@ -212,21 +213,21 @@ namespace bifrost::vulkan
             vk::DeviceQueueCreateFlags flags(0);
             if ((queueProperties.queueCreateFlags & QueueCreateFlags::Protected) == QueueCreateFlags::Protected)
                 flags |= vk::DeviceQueueCreateFlagBits::eProtected;
-            if ((queueProperties.queueCreateFlags & QueueCreateFlags::InternallySynchronized) == QueueCreateFlags::InternallySynchronized)
+            if ((queueProperties.queueCreateFlags & QueueCreateFlags::InternallySynchronized) ==
+                QueueCreateFlags::InternallySynchronized)
                 flags |= vk::DeviceQueueCreateFlagBits::eInternallySynchronizedKHR;
 
             info.flags = flags;
             infos[i] = info;
         }
 
-        const auto extensions = parent->getBackend()->getExtensions();
-        vk::DeviceCreateInfo deviceCreateInfo {};
+        vk::DeviceCreateInfo deviceCreateInfo{};
         deviceCreateInfo.queueCreateInfoCount = static_cast<uint32_t>(properties.queueProperties.size());
         deviceCreateInfo.pQueueCreateInfos = infos.data();
-        deviceCreateInfo.ppEnabledExtensionNames = extensions.data();
-        deviceCreateInfo.enabledExtensionCount = static_cast<uint32_t>(extensions.size());
+        deviceCreateInfo.ppEnabledExtensionNames = properties.enabledExtensions.data();
+        deviceCreateInfo.enabledExtensionCount = static_cast<uint32_t>(properties.enabledExtensions.size());
 
-        auto supportedFeatureChain = physicalDevice.getFeatures2<
+        auto supportedFeatureChain = parent->getInternal().getFeatures2<
             vk::PhysicalDeviceFeatures2,
             vk::PhysicalDeviceVulkan11Features,
             vk::PhysicalDeviceVulkan12Features,
@@ -246,15 +247,18 @@ namespace bifrost::vulkan
         auto& enabledFeatures11 = enabledFeatureChain.get<vk::PhysicalDeviceVulkan11Features>();
         auto& enabledFeatures12 = enabledFeatureChain.get<vk::PhysicalDeviceVulkan12Features>();
         auto& enabledFeatures13 = enabledFeatureChain.get<vk::PhysicalDeviceVulkan13Features>();
-        auto& enabledExtendedDynamicStateFeatures = enabledFeatureChain.get<vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>();
+        auto& enabledExtendedDynamicStateFeatures = enabledFeatureChain.get<
+            vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>();
 
         const auto& supportedFeatures2 = supportedFeatureChain.get<vk::PhysicalDeviceFeatures2>();
         const auto& supportedFeatures11 = supportedFeatureChain.get<vk::PhysicalDeviceVulkan11Features>();
         const auto& supportedFeatures12 = supportedFeatureChain.get<vk::PhysicalDeviceVulkan12Features>();
         const auto& supportedFeatures13 = supportedFeatureChain.get<vk::PhysicalDeviceVulkan13Features>();
-        const auto& supportedExtendedDynamicStateFeatures = supportedFeatureChain.get<vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>();
+        const auto& supportedExtendedDynamicStateFeatures = supportedFeatureChain.get<
+            vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>();
 
-        EnableDefaultFeaturesIfRequested(properties.enabledFeatures, supportedFeatures2.features, enabledFeatures2.features);
+        EnableDefaultFeaturesIfRequested(properties.enabledFeatures, supportedFeatures2.features,
+                                         enabledFeatures2.features);
         EnableVulkan11FeaturesIfRequested(properties.enabledFeatures, supportedFeatures11, enabledFeatures11);
         EnableVulkan12FeaturesIfRequested(properties.enabledFeatures, supportedFeatures12, enabledFeatures12);
         EnableVulkan13FeaturesIfRequested(properties.enabledFeatures, supportedFeatures13, enabledFeatures13);
@@ -265,12 +269,20 @@ namespace bifrost::vulkan
             enabledExtendedDynamicStateFeatures.extendedDynamicState);
 
         deviceCreateInfo.pNext = &enabledFeatureChain.get<vk::PhysicalDeviceFeatures2>();
-        _device = vk::raii::Device(physicalDevice, deviceCreateInfo);
+        _device = vk::raii::Device(parent->getInternal(), deviceCreateInfo);
+        for (const auto queueProperties : properties.queueProperties)
+            for (auto i = 0; i < queueProperties.queuePriorities.size(); i++)
+                _queues.push_back(VulkanQueue(
+                    this,
+                    vk::raii::Queue(_device, queueProperties.familyIndex, static_cast<uint32_t>(i)),
+                    queueProperties.familyIndex,
+                    static_cast<uint32_t>(i)
+                ));
     }
 
     void VulkanLogicalDevice::Release()
     {
         _device.waitIdle();
-        _device.destroy();
+        _device.release();
     }
 }

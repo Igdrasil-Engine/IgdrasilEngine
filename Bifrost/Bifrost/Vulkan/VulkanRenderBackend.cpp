@@ -1,7 +1,6 @@
 #include "VulkanRenderBackend.h"
 
 #include <algorithm>
-#include <cstring>
 #include <stdexcept>
 
 #include "Window/VulkanWindowData.h"
@@ -13,7 +12,10 @@
 
 namespace bifrost::vulkan
 {
-    VulkanRenderBackend::VulkanRenderBackend() : RenderBackend(false)
+    VulkanRenderBackend::VulkanRenderBackend() :
+    RenderBackend(false),
+    Context(this),
+    Instance(this)
     {
     }
 
@@ -198,11 +200,6 @@ namespace bifrost::vulkan
     BackendWindowData* VulkanRenderBackend::InitializeWindow(Window* window) const
     {
         return new VulkanWindowData(window);
-    }
-
-    void VulkanRenderBackend::SetPreferredPhysicalDevice(PhysicalDevice device)
-    {
-        _preferredPhysicalDevice = device;
     }
 
     LogicalDevice VulkanRenderBackend::CreateLogicalDevice(const LogicalDeviceProperties& properties)

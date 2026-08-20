@@ -15,6 +15,7 @@ namespace bifrost
         const char* name;
         std::vector<QueueProperties> queueProperties;
         std::set<const char*> enabledFeatures;
+        std::vector<const char*> enabledExtensions;
     };
     
     class LogicalDevice
@@ -36,7 +37,7 @@ namespace bifrost
             return _name;
         })
 
-        GET(LogicalDevice, std::vector<Queue>, Queues, {
+        GET(LogicalDevice, const std::vector<Queue>&, Queues, {
             return _queues;
         })
 
@@ -46,5 +47,7 @@ namespace bifrost
         
         virtual ~LogicalDevice();
         virtual void Release();
+
+        virtual void WaitIdle() const;
     };
 }
