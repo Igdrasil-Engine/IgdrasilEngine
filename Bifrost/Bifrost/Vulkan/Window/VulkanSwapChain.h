@@ -8,9 +8,9 @@ namespace bifrost::vulkan
     class VulkanSwapChain : public SwapChain
     {
     private:
+        const LogicalDevice _device;
         vk::raii::SwapchainKHR _swapChain = nullptr;
         std::vector<vk::raii::ImageView> swapChainImageViews;
-        const LogicalDevice _device;
 
     public:
         VulkanSwapChain(const VulkanWindowData* windowData, const LogicalDevice& device);
