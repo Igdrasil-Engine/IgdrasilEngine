@@ -13,3 +13,5 @@ and primitives build on this layer.
 - [Views, samplers and descriptors](descriptors/index.md)
 - [Shaders, pipeline layouts and execution](pipelines/index.md)
 - [Frame acquisition, presentation and resize](frames/index.md)
+- [Examples](examples/index.md)
+- [Bifrost Forge: high-level rendering](forge/index.md)

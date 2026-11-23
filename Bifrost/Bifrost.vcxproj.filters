@@ -212,4 +212,8 @@
     <ClInclude Include="Bifrost\Core\Frames\FrameLoop.h"><Filter>Header Files</Filter></ClInclude>
     <ClCompile Include="Bifrost\Core\Frames\FrameLoop.cpp"><Filter>Source Files</Filter></ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Bifrost\Forge\**\*.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Forge\**\*.h"><Filter>Header Files</Filter></ClInclude>
+  </ItemGroup>
 </Project>

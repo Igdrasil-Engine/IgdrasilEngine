@@ -591,6 +591,10 @@
   <ItemGroup>
     <Content Include="Bifrost\Core\PhysicalDevices\QueueFamilyProperties.h" />
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Bifrost\Forge\**\*.cpp" />
+    <ClInclude Include="Bifrost\Forge\**\*.h" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

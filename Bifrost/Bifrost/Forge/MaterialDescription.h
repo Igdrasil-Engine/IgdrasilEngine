@@ -1,0 +1,7 @@
+#pragma once
+#include "../Core/Shaders/ShaderProperties.h"
+namespace bifrost::forge
+{
+    /// Vertex attributes 0/1/2 = position/UV/normal. Set 0: binding 0 matrices+tint; binding 1 combined texture/sampler.
+    struct MaterialDescription { ShaderProperties vertexShader, fragmentShader; };
+}

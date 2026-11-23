@@ -132,14 +132,28 @@ for SDK paths and test-mode switches. Native sources are still built into one DL
 this change preserves the Core/adapter source boundary without splitting projects.
 
 Pass `--vulkan-frames-only` to the Vulkan-enabled test executable to run just the
-window test. The local baseline completed 25 frames including cancellation and
-resize/minimize/restore. A later repeat reported validation errors: `imageUsage`
-was 16 (`ColorAttachment`) before the native swapchain creation call and 25
-(`ColorAttachment | Storage | TransferSrc`) after it, although the API input is
-const. Disabling implicit layers did not remove this mutation; `RTSSHooks64.dll`
-was also present in the process. The exact source of the native interception has
-not been established. Do not suppress these validation failures or treat that run
-as clean. The local device does not expose the presentation-fence extension, so
-the strict GPU variant is skipped; its capability gate is covered by native tests.
+window test. The test checks validation errors through shutdown before reporting
+success. The local baseline completes 25 frames including cancellation and
+resize/minimize/restore with validation and synchronization validation enabled.
+The local device does not expose the presentation-fence extension, so the strict
+GPU variant is skipped; its capability gate is covered by native tests.
+
+## RTSS interference with validation
+
+RTSS can modify the const input to `vkCreateSwapchainKHR`. An x64 hardware write
+watchpoint identified `RTSSHooks64.dll` adding `TransferSrc` and `Storage` to
+`imageUsage`: the adapter passed 16 (`ColorAttachment`), but the native call
+returned with 25 (`ColorAttachment | Storage | TransferSrc`). The captured native
+instructions were `or dword ptr [rcx+38h],1` and `or dword ptr [rax+38h],8`.
+Storage usage is unsupported for the selected sRGB swapchain format, causing
+swapchain and image-view validation errors. Disabling Vulkan implicit layers
+alone did not prevent this injected hook.
+
+Close RTSS for the test, or add `BifrostResourceTests.exe` to RTSS and set
+**Application detection level = None**. After RTSS was closed, both the isolated
+window test and the complete Vulkan-enabled suite passed with zero validation
+errors. Validation remains enabled; no format substitution or error filtering is
+needed in the adapter. If RTSS is restarted without a test-specific exclusion,
+the errors can return.
 
 The implementation, tests and documentation were AI-assisted.

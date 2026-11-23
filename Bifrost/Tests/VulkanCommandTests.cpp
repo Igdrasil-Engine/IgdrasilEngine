@@ -86,6 +86,20 @@ void RunVulkanCommandTests()
         const auto features = native.getFeatures2<vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceVulkan12Features, vk::PhysicalDeviceVulkan13Features>();
         const bool timeline = features.get<vk::PhysicalDeviceVulkan12Features>().timelineSemaphore;
         vulkan::VulkanPhysicalDevice physical(nullptr, native);
+        // Both feature collectors must update the caller's result, rather than a copy.
+        PhysicalDeviceFeatureQuery query{};
+        query.includeDefaultFeatures = false;
+        query.featureSets = {"Vulkan12", "Vulkan13"};
+        query.requestedFeatureNames = {"timelineSemaphore", "dynamicRendering"};
+        const auto queried = physical.QueryFeatures(query);
+        const auto contains = [&queried](const char* name)
+        {
+            for (const auto* feature : queried) if (std::strcmp(feature, name) == 0) return true;
+            return false;
+        };
+        Check(contains("timelineSemaphore") == timeline, "Query API lost Vulkan12 features.");
+        Check(contains("dynamicRendering") == bool(features.get<vk::PhysicalDeviceVulkan13Features>().dynamicRendering),
+            "Query API lost Vulkan13 features.");
         LogicalDeviceProperties properties{};
         properties.name = "command tests";
         properties.queueProperties.push_back({family, {1.0f}, QueueCreateFlags::None});

@@ -35,8 +35,9 @@ namespace
         PipelineBarrierInfo end{}; end.sourceStages = PipelineStage::ColorAttachmentOutput; end.destinationStages = PipelineStage::BottomOfPipe;
         end.imageBarriers = {image}; frame.commands->PipelineBarrier(end);
     }
-    bool RunWindow(bool requestMaintenance)
+    bool RunWindow(bool requestMaintenance, const std::atomic<uint32_t>& errors)
     {
+        const auto initialErrors = errors.load();
         vulkan::VulkanRenderBackend backend;
         vk::raii::Context probe; bool validation = false, sync = false;
         for (const auto& layer : probe.enumerateInstanceLayerProperties())
@@ -126,6 +127,7 @@ namespace
         }
         Check(restored, "Frame loop did not resume after restore.");
         frames.WaitIdle(); windowData->DestroySwapChain(swapchain); window.Close(); backend.Shutdown();
+        Check(errors.load() == initialErrors, "Native WSI validation reported errors.");
         std::cout << "Vulkan WSI 25 frames, cancel, resize/minimize/restore passed; present fences " << (maintenance ? "enabled" : "baseline")
             << ", sync validation " << (sync ? "enabled" : "unavailable") << ".\n";
         return true;
@@ -136,8 +138,8 @@ void RunVulkanFrameTests()
     std::atomic<uint32_t> errors{0}; bfSetLogCallback(Capture, &errors);
     try
     {
-        RunWindow(false);
-        if (!RunWindow(true)) std::cout << "Presentation fence extension unavailable; strict WSI variant skipped.\n";
+        RunWindow(false, errors);
+        if (!RunWindow(true, errors)) std::cout << "Presentation fence extension unavailable; strict WSI variant skipped.\n";
         bfClearLogCallback(); Check(errors == 0, "Native WSI validation reported errors.");
     }
     catch (...) { bfClearLogCallback(); throw; }

@@ -1,0 +1,15 @@
+#pragma once
+#include "../Matrix4.h"
+#include <memory>
+namespace bifrost::forge::detail
+{
+    struct MeshState; struct MaterialState; struct TextureState;
+    struct DrawRequest
+    {
+        std::shared_ptr<MeshState> mesh;
+        std::shared_ptr<MaterialState> material;
+        std::shared_ptr<TextureState> texture;
+        Matrix4 transform;
+        std::array<float, 4> color;
+    };
+}

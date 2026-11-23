@@ -203,7 +203,7 @@ namespace bifrost::vulkan
 
     static void AddVulkan12Features(
         const PhysicalDeviceFeatureQuery& query,
-        std::set<const char*> features,
+        std::set<const char*>& features,
         const vk::PhysicalDeviceVulkan12Features& vkFeatures)
     {
         TryAddFeature(features, query, vkFeatures.samplerMirrorClampToEdge, "samplerMirrorClampToEdge");
@@ -257,7 +257,7 @@ namespace bifrost::vulkan
     
     static void AddVulkan13Features(
         const PhysicalDeviceFeatureQuery& query,
-        std::set<const char*> features,
+        std::set<const char*>& features,
         const vk::PhysicalDeviceVulkan13Features& vkFeatures)
     {
         TryAddFeature(features, query, vkFeatures.robustImageAccess, "robustImageAccess");
