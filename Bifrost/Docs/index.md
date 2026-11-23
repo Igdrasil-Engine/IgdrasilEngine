@@ -8,3 +8,8 @@ translate these objects into their native graphics API. Higher-level rendering o
 and primitives build on this layer.
 
 - [Resource ownership and lifetime](resources/index.md)
+- [Commands and synchronization](commands/index.md)
+- [Buffers, images and memory](memory/index.md)
+- [Views, samplers and descriptors](descriptors/index.md)
+- [Shaders, pipeline layouts and execution](pipelines/index.md)
+- [Frame acquisition, presentation and resize](frames/index.md)

@@ -24,17 +24,76 @@
       <ExceptionHandling>Sync</ExceptionHandling>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
+      <PreprocessorDefinitions>BIFROST_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link><SubSystem>Console</SubSystem></Link>
   </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(EnableVulkanTests)'=='true'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(VulkanSdkDir)\Include;$(GlfwSdkDir)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>BIFROST_VULKAN_TESTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(VulkanSdkDir)\Lib;$(GlfwSdkDir)\lib-vc2019;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>vulkan-1.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup Condition="'$(EnableVulkanTests)'=='true'">
+    <ClCompile Include="VulkanCommandTests.cpp" />
+    <ClCompile Include="VulkanResourceTests.cpp" />
+    <ClCompile Include="VulkanDescriptorTests.cpp" />
+    <ClCompile Include="VulkanPipelineTests.cpp" />
+    <ClCompile Include="VulkanFrameTests.cpp" />
+    <ClCompile Include="..\Bifrost\Vulkan\**\*.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Window\Window.cpp" />
+  </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ResourceLifetimeTests.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Frames\FrameLoop.cpp" />
+    <ClCompile Include="..\Bifrost\Utils\BifrostLogging.cpp" />
+    <ClCompile Include="..\Bifrost\OpenCL\OpenCLComputePipeline.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Pipelines\PipelineLayout.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Pipelines\PipelineLayoutSignature.cpp" />
+    <ClCompile Include="..\Bifrost\Core\LogicalDevices\LogicalDevicePipelines.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Commands\PipelineCommands.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Resources\DeviceResource.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Images\ImageView.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Buffers\BufferView.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Descriptors\DescriptorSetLayout.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Descriptors\DescriptorPool.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Descriptors\DescriptorSet.cpp" />
+    <ClCompile Include="..\Bifrost\Core\LogicalDevices\LogicalDeviceDescriptors.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Memory\DeviceMemory.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Images\Image.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Images\CopyTexelSize.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Commands\ResourceCommands.cpp" />
+    <ClCompile Include="CommandTests.cpp" />
+    <ClCompile Include="MemoryTests.cpp" />
+    <ClCompile Include="DescriptorTests.cpp" />
+    <ClCompile Include="PipelineTests.cpp" />
+    <ClCompile Include="FrameTests.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Commands\CommandBuffer.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Commands\CommandPool.cpp" />
     <ClCompile Include="..\Bifrost\Core\RenderBackend.cpp" />
     <ClCompile Include="..\Bifrost\Core\LogicalDevices\LogicalDevice.cpp" />
     <ClCompile Include="..\Bifrost\Core\PhysicalDevices\PhysicalDevice.cpp" />
     <ClCompile Include="..\Bifrost\Core\Queues\Queue.cpp" />
     <ClCompile Include="..\Bifrost\Core\Window\Backend\BackendWindowData.cpp" />
     <ClCompile Include="..\Bifrost\Core\Window\Backend\SwapChain.cpp" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EnableVulkanTests)'=='true'">
+    <CustomBuild Include="Shaders\pipeline.comp">
+      <Command>&quot;$(VulkanSdkDir)\Bin\glslangValidator.exe&quot; -V --target-env vulkan1.1 -o &quot;$(OutDir)pipeline.comp.spv&quot; &quot;%(FullPath)&quot;</Command>
+      <Outputs>$(OutDir)pipeline.comp.spv</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Shaders\pipeline.vert">
+      <Command>&quot;$(VulkanSdkDir)\Bin\glslangValidator.exe&quot; -V --target-env vulkan1.1 -o &quot;$(OutDir)pipeline.vert.spv&quot; &quot;%(FullPath)&quot;</Command>
+      <Outputs>$(OutDir)pipeline.vert.spv</Outputs>
+    </CustomBuild>
+    <CustomBuild Include="Shaders\pipeline.frag">
+      <Command>&quot;$(VulkanSdkDir)\Bin\glslangValidator.exe&quot; -V --target-env vulkan1.1 -o &quot;$(OutDir)pipeline.frag.spv&quot; &quot;%(FullPath)&quot;</Command>
+      <Outputs>$(OutDir)pipeline.frag.spv</Outputs>
+    </CustomBuild>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

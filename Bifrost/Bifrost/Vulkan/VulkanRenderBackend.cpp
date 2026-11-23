@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <cstring>
 
 #include "Window/VulkanWindowData.h"
 
@@ -63,7 +64,7 @@ namespace bifrost::vulkan
             BIFROST_ENGINE_VERSION_MINOR,
             BIFROST_ENGINE_VERSION_PATCH
         );
-        appInfo.apiVersion = vk::ApiVersion14;
+        appInfo.apiVersion = (std::min)(_context.enumerateInstanceVersion(), vk::ApiVersion14);
 
         // Layers 
         std::vector<char const*> requiredLayers;
@@ -94,7 +95,9 @@ namespace bifrost::vulkan
 
         // Extensions
         uint32_t glfwExtensionCount = 0;
+        if (!glfwInit()) throw std::runtime_error("GLFW initialization failed before surface extension discovery.");
         auto glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
+        if (!glfwExtensions || !glfwExtensionCount) throw std::runtime_error("GLFW did not report required Vulkan surface extensions.");
 
         std::vector requiredExtensions(glfwExtensions, glfwExtensions + glfwExtensionCount);
         if (properties.enableValidationLayers)
@@ -102,6 +105,35 @@ namespace bifrost::vulkan
         
         // Check if the required extensions are supported by the Vulkan implementation.
         auto extensionProperties = _context.enumerateInstanceExtensionProperties();
+        vk::ValidationFeatureEnableEXT synchronization = vk::ValidationFeatureEnableEXT::eSynchronizationValidation;
+        vk::ValidationFeaturesEXT validation{};
+        if (properties.enableValidationLayers && properties.enableSynchronizationValidation)
+        {
+            bool supported = false;
+            for (const auto* layer : requiredLayers)
+            {
+                const std::string name(layer);
+                for (const auto& extension : _context.enumerateInstanceExtensionProperties(name))
+                    if (std::strcmp(extension.extensionName, VK_EXT_VALIDATION_FEATURES_EXTENSION_NAME) == 0) supported = true;
+            }
+            if (!supported) throw std::logic_error("Requested synchronization validation is not available.");
+            requiredExtensions.push_back(VK_EXT_VALIDATION_FEATURES_EXTENSION_NAME);
+            // Layer-provided extensions are valid instance extensions too.
+            vk::ExtensionProperties featureExtension{}; std::memcpy(featureExtension.extensionName.data(), VK_EXT_VALIDATION_FEATURES_EXTENSION_NAME, sizeof(VK_EXT_VALIDATION_FEATURES_EXTENSION_NAME));
+            extensionProperties.push_back(featureExtension);
+            validation.enabledValidationFeatureCount = 1; validation.pEnabledValidationFeatures = &synchronization;
+        }
+        auto available = [&extensionProperties](const char* name)
+        {
+            return std::any_of(extensionProperties.begin(), extensionProperties.end(), [name](const auto& extension)
+                { return std::strcmp(extension.extensionName, name) == 0; });
+        };
+        if (available(VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME))
+        {
+            requiredExtensions.push_back(VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME);
+            if (available(VK_EXT_SURFACE_MAINTENANCE_1_EXTENSION_NAME)) requiredExtensions.push_back(VK_EXT_SURFACE_MAINTENANCE_1_EXTENSION_NAME);
+            if (available(VK_KHR_SURFACE_MAINTENANCE_1_EXTENSION_NAME)) requiredExtensions.push_back(VK_KHR_SURFACE_MAINTENANCE_1_EXTENSION_NAME);
+        }
         auto unsupportedPropertyIt =
             std::find_if(
                 requiredExtensions.begin(),
@@ -122,6 +154,7 @@ namespace bifrost::vulkan
         }
 
         vk::InstanceCreateInfo createInfo{};
+        if (validation.enabledValidationFeatureCount) createInfo.pNext = &validation;
         createInfo.pApplicationInfo = &appInfo;
         createInfo.enabledExtensionCount = requiredExtensions.size();
         createInfo.ppEnabledExtensionNames = requiredExtensions.data();

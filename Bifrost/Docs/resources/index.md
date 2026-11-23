@@ -15,6 +15,13 @@ backend-independent values.
 | Physical device | Render backend | Backend shutdown or reinitialization |
 | Logical device created through the backend | Render backend | Device destruction or backend shutdown |
 | Queue | Logical device | Device release |
+| Command pool, fence, semaphore | Logical device | Device release or DestroyResource() |
+| Command buffer | Command pool | Buffer Free(), pool/device release |
+| Buffer and image | Logical device | Device release or DestroyResource() |
+| Dedicated DeviceMemory allocation | Buffer or image | Resource release |
+| ImageView, BufferView, Sampler, descriptor layout/pool | Logical device | Device release or DestroyResource() |
+| DescriptorSet | DescriptorPool | Free(), Reset(), pool/device release |
+| FrameLoop and swapchain image/view wrappers | SwapChain | Release(), recreation (images/views), window close |
 | Window backend data and surface | Window | Window close |
 | Swap chain | Window backend data | Window backend data close |
 
@@ -78,6 +85,7 @@ MSBuild Bifrost/Tests/BifrostResourceTests.vcxproj /p:Configuration=Debug /p:Pla
 
 They verify concrete types, stable device identity, owned names, duplicate and
 foreign-device rejection, dependency order, and repeated cleanup. They do not
-exercise GPU submission or presentation.
+exercise GPU submission or presentation by default. The optional Vulkan test mode
+is described in [Commands and synchronization](../commands/index.md).
 
 This ownership implementation and its tests were AI-assisted.

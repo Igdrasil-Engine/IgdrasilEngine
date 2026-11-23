@@ -9,9 +9,12 @@ namespace bifrost::vulkan
     {
     private:
         vk::raii::Queue _queue = nullptr;
+    protected:
+        void SubmitInternal(const QueueSubmitInfo& info, Fence* fence) override;
     public:
         VulkanQueue(const LogicalDevice* logicalDevice, vk::raii::Queue queue, uint32_t familyIndex, uint32_t queueIndex);
         void Release() override;
+        void WaitIdle() const override;
         GET(VulkanQueue, const vk::raii::Queue&, Internal, {
             return _queue;
         })

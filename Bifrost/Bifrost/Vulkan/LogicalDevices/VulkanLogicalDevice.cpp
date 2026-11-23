@@ -7,6 +7,11 @@
 
 #include "../../Core/RenderBackend.h"
 #include "../Queues/VulkanQueue.h"
+#include "../Commands/VulkanCommandPool.h"
+#include "../Synchronization/VulkanFence.h"
+#include "../Synchronization/VulkanSemaphore.h"
+#include "../Buffers/VulkanBuffer.h"
+#include "../Images/VulkanImage.h"
 
 namespace bifrost::vulkan
 {
@@ -270,7 +275,23 @@ namespace bifrost::vulkan
             enabledExtendedDynamicStateFeatures.extendedDynamicState);
 
         deviceCreateInfo.pNext = &enabledFeatureChain.get<vk::PhysicalDeviceFeatures2>();
+        vk::PhysicalDeviceSwapchainMaintenance1FeaturesEXT maintenance{};
+        if (HasEnabledFeature(properties.enabledFeatures, "swapchainMaintenance1"))
+        {
+            bool enabled = false;
+            for (const auto* extension : properties.enabledExtensions)
+                if (extension && (std::strcmp(extension, VK_EXT_SWAPCHAIN_MAINTENANCE_1_EXTENSION_NAME) == 0 ||
+                    std::strcmp(extension, VK_KHR_SWAPCHAIN_MAINTENANCE_1_EXTENSION_NAME) == 0)) enabled = true;
+            if (!enabled) throw std::invalid_argument("swapchainMaintenance1 requires its device extension to be enabled.");
+            const auto supported = parent->getInternal().getFeatures2<vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceSwapchainMaintenance1FeaturesEXT>();
+            if (!supported.get<vk::PhysicalDeviceSwapchainMaintenance1FeaturesEXT>().swapchainMaintenance1)
+                throw std::logic_error("swapchainMaintenance1 is not supported by this device.");
+            maintenance.swapchainMaintenance1 = true; maintenance.pNext = &enabledFeatureChain.get<vk::PhysicalDeviceFeatures2>(); deviceCreateInfo.pNext = &maintenance;
+        }
         _device = vk::raii::Device(parent->getInternal(), deviceCreateInfo);
+        _timelineSemaphoreEnabled = HasEnabledFeature(properties.enabledFeatures, "timelineSemaphore");
+        for (const auto* feature : properties.enabledFeatures) if (feature) _enabledFeatures.insert(feature);
+        for (const auto* extension : properties.enabledExtensions) if (extension) _enabledExtensions.insert(extension);
         for (size_t family = 0; family < properties.queueProperties.size(); ++family)
         {
             const auto& queueProperties = properties.queueProperties[family];
@@ -309,5 +330,23 @@ namespace bifrost::vulkan
         if (getIsReleased())
             throw std::logic_error("Cannot wait for a released logical device.");
         _device.waitIdle();
+    }
+
+    std::unique_ptr<CommandPool> VulkanLogicalDevice::CreateCommandPoolInternal(const CommandPoolProperties& properties)
+    { return std::make_unique<VulkanCommandPool>(*this, properties); }
+
+    std::unique_ptr<Buffer> VulkanLogicalDevice::CreateBufferInternal(const BufferProperties& properties)
+    { return std::make_unique<VulkanBuffer>(*this, properties); }
+    std::unique_ptr<Image> VulkanLogicalDevice::CreateImageInternal(const ImageProperties& properties)
+    { return std::make_unique<VulkanImage>(*this, properties); }
+
+    std::unique_ptr<Fence> VulkanLogicalDevice::CreateFenceInternal(bool signaled)
+    { return std::make_unique<VulkanFence>(*this, signaled); }
+
+    std::unique_ptr<Semaphore> VulkanLogicalDevice::CreateSemaphoreInternal(const SemaphoreProperties& properties)
+    {
+        if (properties.type == SemaphoreType::Timeline && !_timelineSemaphoreEnabled)
+            throw std::logic_error("Enable timelineSemaphore when creating the logical device.");
+        return std::make_unique<VulkanSemaphore>(*this, properties);
     }
 }

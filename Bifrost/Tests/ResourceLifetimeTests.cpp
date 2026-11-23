@@ -5,6 +5,15 @@
 #include <type_traits>
 
 using namespace bifrost;
+void RunCommandTests();
+void RunMemoryTests();
+void RunDescriptorTests();
+void RunPipelineTests();
+void RunFrameTests();
+#ifdef BIFROST_VULKAN_TESTS
+void RunVulkanCommandTests();
+void RunVulkanFrameTests();
+#endif
 
 static_assert(!std::is_copy_constructible_v<PhysicalDevice>);
 static_assert(!std::is_move_constructible_v<LogicalDevice>);
@@ -108,15 +117,31 @@ void BackendDestructionDetachesSurvivingWindowData()
     Check(events.size() == 5, "Surviving window accessed its destroyed backend.");
 }
 
-int main()
+int main(int argc, char** argv)
 {
     try
     {
+#ifdef BIFROST_VULKAN_TESTS
+        if (argc == 2 && std::string(argv[1]) == "--vulkan-frames-only")
+        {
+            RunVulkanFrameTests();
+            return 0;
+        }
+#endif
         DeviceDestructionPreservesTypesAndReleasesDependents();
         ShutdownClosesWindowsBeforeDestroyingDevices();
         ReleasedDevicesRejectNewDependentsAndForeignHandles();
         BackendDestructionDetachesSurvivingWindowData();
-        std::cout << "4 resource lifetime tests passed.\n";
+        RunCommandTests();
+        RunMemoryTests();
+        RunDescriptorTests();
+        RunPipelineTests();
+        RunFrameTests();
+#ifdef BIFROST_VULKAN_TESTS
+        RunVulkanCommandTests();
+        RunVulkanFrameTests();
+#endif
+        std::cout << "27 Bifrost native test scenarios passed.\n";
         return 0;
     }
     catch (const std::exception& e)

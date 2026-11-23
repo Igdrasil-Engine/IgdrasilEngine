@@ -52,6 +52,7 @@ namespace bifrost
         bool enableValidationLayers = false;
         DebugMessengerSeverity validationSeverity = DebugMessengerSeverity::Warning | DebugMessengerSeverity::Error;
         DebugMessengerMessageType validationMessageType = DebugMessengerMessageType::General | DebugMessengerMessageType::Performance | DebugMessengerMessageType::Validation;
+        bool enableSynchronizationValidation = false;
     };
 
     class RenderBackend

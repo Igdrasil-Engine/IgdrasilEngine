@@ -4,10 +4,12 @@
 #include <Windows.h>
 
 #include "../../Utils/properties.h"
+#include "QueueSubmitInfo.h"
 
 namespace bifrost
 {
     class LogicalDevice;
+    class Fence;
 
     enum class QueueCreateFlags : uint32_t
     {
@@ -35,6 +37,8 @@ namespace bifrost
         uint32_t _familyIndex;
         uint32_t _queueIndex;
         const LogicalDevice* _logicalDevice;
+    protected:
+        virtual void SubmitInternal(const QueueSubmitInfo& info, Fence* fence);
     public:
         Queue(const LogicalDevice* logicalDevice, uint32_t familyIndex, uint32_t queueIndex);
         virtual ~Queue();
@@ -43,6 +47,9 @@ namespace bifrost
         Queue(Queue&&) = delete;
         Queue& operator=(Queue&&) = delete;
         virtual void Release();
+        /// Submit executable primary buffers. The caller tracks GPU completion and serializes queue access.
+        void Submit(const QueueSubmitInfo& info, Fence* fence = nullptr);
+        virtual void WaitIdle() const;
 
         GET(Queue, bool, IsReleased, {
             return _released;

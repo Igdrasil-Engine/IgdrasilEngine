@@ -15,7 +15,7 @@ namespace bifrost::vulkan
         const Window* _window = nullptr;
         vk::raii::SurfaceKHR _surface = nullptr;
     public:
-        SwapChain& CreateSwapChain(LogicalDevice& device) override;
+        SwapChain& CreateSwapChain(LogicalDevice& device, const SwapChainProperties& properties = {}) override;
         explicit VulkanWindowData(const Window* window);
         ~VulkanWindowData() override;
         void Close() override;

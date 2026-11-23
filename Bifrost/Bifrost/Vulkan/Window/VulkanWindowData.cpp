@@ -34,11 +34,11 @@ namespace bifrost::vulkan
         Close();
     }
 
-    SwapChain& VulkanWindowData::CreateSwapChain(LogicalDevice& device)
+    SwapChain& VulkanWindowData::CreateSwapChain(LogicalDevice& device, const SwapChainProperties& properties)
     {
         if (_window == nullptr || device.getParent() == nullptr || device.getParent()->getBackend() != _backend)
             throw std::invalid_argument("Swap chain requires an open window and a device from the same backend.");
-        auto swapChain = std::make_unique<VulkanSwapChain>(this, device);
+        auto swapChain = std::make_unique<VulkanSwapChain>(this, device, properties);
         auto& result = *swapChain;
         _swapChains.push_back(std::move(swapChain));
         return result;

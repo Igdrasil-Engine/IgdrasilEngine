@@ -144,7 +144,7 @@ namespace bifrost
         GET(Window, const RenderBackend*, Backend, {
             return _backend;
         })
-        GET(Window, const BackendWindowData*, BackendWindowData, {
+        GET(Window, bifrost::BackendWindowData*, BackendWindowData, {
             return _backendWindowData;
         })
         GET(Window, HWND, NativeHandle, {

@@ -9,7 +9,7 @@ public:
     TestWindowData(const bifrost::RenderBackend* backend, std::vector<std::string>& events)
         : BackendWindowData(backend), _events(events) {}
     ~TestWindowData() override { Close(); }
-    bifrost::SwapChain& CreateSwapChain(bifrost::LogicalDevice& device) override
+    bifrost::SwapChain& CreateSwapChain(bifrost::LogicalDevice& device, const bifrost::SwapChainProperties& = {}) override
     {
         auto chain = std::make_unique<TestSwapChain>(device, _events);
         auto& result = *chain;

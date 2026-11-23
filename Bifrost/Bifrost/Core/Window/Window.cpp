@@ -67,6 +67,7 @@ namespace bifrost
 
     Extent2D Window::GetFramebufferSize() const
     {
+        if (!_window || _isClosed) return {0, 0};
         int width, height;
         glfwGetFramebufferSize(_window, &width, &height);
         return Extent2D{
@@ -140,7 +141,13 @@ namespace bifrost
             glfwTerminate();
             return;
         }
-        _backendWindowData = _backend->InitializeWindow(this);
+        try { _backendWindowData = _backend->InitializeWindow(this); }
+        catch (...)
+        {
+            glfwDestroyWindow(_window); _window = nullptr;
+            if (g_glfwWindowCount == 0) glfwTerminate();
+            throw;
+        }
 
         ++g_glfwWindowCount;
         glfwSetWindowUserPointer(_window, this);
