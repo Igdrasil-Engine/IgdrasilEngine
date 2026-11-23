@@ -58,9 +58,9 @@ namespace bifrost::vulkan
 
     VulkanPhysicalDevice::~VulkanPhysicalDevice() = default;
 
-    LogicalDevice VulkanPhysicalDevice::CreateLogicalDevice(const LogicalDeviceProperties& properties) const
+    std::unique_ptr<LogicalDevice> VulkanPhysicalDevice::CreateLogicalDevice(const LogicalDeviceProperties& properties) const
     {
-        return VulkanLogicalDevice(this, properties);
+        return std::make_unique<VulkanLogicalDevice>(this, properties);
     }
 
     bool VulkanPhysicalDevice::HasExtension(const char* extensionName) const

@@ -7,8 +7,8 @@ namespace bifrost::utils
     {
     public:
         virtual ~Converter() = default;
-        virtual To Convert(const From& from) { return nullptr; }
-        virtual From Convert(const To& to) { return nullptr; }
+        virtual To Convert(const From& from) = 0;
+        virtual From Convert(const To& to) = 0;
     };
     
     template <typename From, typename MultipleFrom, typename To>
@@ -16,9 +16,9 @@ namespace bifrost::utils
     {
     public:
         virtual ~MultipleConverter() = default;
-        virtual To Convert(const From& from) { return nullptr; }
-        virtual From Convert(const To& to) { return nullptr; }
-        virtual To ConvertMultiple(const MultipleFrom& from) { return nullptr; }
-        virtual MultipleFrom ConvertMultiple(const To& to) { return nullptr; }
+        virtual To Convert(const From& from) = 0;
+        virtual From Convert(const To& to) = 0;
+        virtual To ConvertMultiple(const MultipleFrom& from) = 0;
+        virtual MultipleFrom ConvertMultiple(const To& to) = 0;
     };
 }

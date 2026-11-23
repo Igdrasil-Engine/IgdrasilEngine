@@ -20,6 +20,10 @@ namespace bifrost
     public:
         WindowManager(BackendController* backendController);
         ~WindowManager();
+        WindowManager(const WindowManager&) = delete;
+        WindowManager& operator=(const WindowManager&) = delete;
+        WindowManager(WindowManager&&) = delete;
+        WindowManager& operator=(WindowManager&&) = delete;
 
         Window* AddWindow(WindowOptions options);
         void RemoveWindow(Window* window);

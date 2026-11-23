@@ -19,6 +19,11 @@ namespace bifrost::vulkan
     {
     }
 
+    VulkanRenderBackend::~VulkanRenderBackend()
+    {
+        Shutdown();
+    }
+
     static VKAPI_ATTR vk::Bool32 VKAPI_CALL DebugCallback(vk::DebugUtilsMessageSeverityFlagBitsEXT       severity,
                                                           vk::DebugUtilsMessageTypeFlagsEXT              type,
                                                           const vk::DebugUtilsMessengerCallbackDataEXT * pCallbackData,
@@ -161,40 +166,34 @@ namespace bifrost::vulkan
 
     void VulkanRenderBackend::Initialize(const RenderBackendInitProperties& properties)
     {
+        Shutdown();
         try
         {
             CreateInstance(properties);
             SetupDebugMessenger(properties);
+            for (const auto& device : _instance.enumeratePhysicalDevices())
+                _physicalDevices.push_back(std::make_unique<VulkanPhysicalDevice>(this, device));
         
         }
         catch (const vk::SystemError& e)
         {
             BF_LOG_ERROR(("Failed to initialize VulkanRenderBackend: " + std::string(e.what())).c_str());
+            Shutdown();
             throw;
         }
         catch (const std::exception& e)
         {
             BF_LOG_ERROR(("Failed to initialize VulkanRenderBackend: " + std::string(e.what())).c_str());
+            Shutdown();
             throw;
         }
     }
 
     void VulkanRenderBackend::Shutdown()
     {
-        for (auto& device : _logicalDevices)
-            device.second.Release();
-        _logicalDevices.clear();
-        _debugMessenger.release();
-        _instance.release();
-    }
-
-    std::vector<PhysicalDevice> VulkanRenderBackend::GetPhysicalDevices() const
-    {
-        const auto physicalDevices = _instance.enumeratePhysicalDevices();
-        std::vector<PhysicalDevice> devices(physicalDevices.size());
-        for (size_t i = 0; i < physicalDevices.size(); i++)
-            devices[i] = static_cast<PhysicalDevice>(VulkanPhysicalDevice(this, physicalDevices[i]));
-        return devices;
+        RenderBackend::Shutdown();
+        _debugMessenger.clear();
+        _instance.clear();
     }
 
     BackendWindowData* VulkanRenderBackend::InitializeWindow(Window* window) const
@@ -202,27 +201,4 @@ namespace bifrost::vulkan
         return new VulkanWindowData(window);
     }
 
-    LogicalDevice VulkanRenderBackend::CreateLogicalDevice(const LogicalDeviceProperties& properties)
-    {
-        const auto device = _preferredPhysicalDevice.CreateLogicalDevice(properties);
-        _logicalDevices.insert_or_assign(properties.name, device);
-        return device;
-    }
-
-    LogicalDevice VulkanRenderBackend::GetLogicalDevice(const char* name)
-    {
-        return _logicalDevices.at(name);
-    }
-
-    void VulkanRenderBackend::DestroyLogicalDevice(const char* name)
-    {
-        auto device = _logicalDevices.at(name);
-        device.Release();
-        _logicalDevices.erase(name);
-    }
-
-    void VulkanRenderBackend::DestroyLogicalDevice(LogicalDevice device)
-    {
-        DestroyLogicalDevice(device.Name);
-    }
 }

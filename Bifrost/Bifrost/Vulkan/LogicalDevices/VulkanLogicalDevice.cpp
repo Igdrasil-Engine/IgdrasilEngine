@@ -3,6 +3,7 @@
 #include <cstring>
 #include <stdexcept>
 #include <vector>
+#include "../../Utils/BifrostLogging.h"
 
 #include "../../Core/RenderBackend.h"
 #include "../Queues/VulkanQueue.h"
@@ -270,19 +271,43 @@ namespace bifrost::vulkan
 
         deviceCreateInfo.pNext = &enabledFeatureChain.get<vk::PhysicalDeviceFeatures2>();
         _device = vk::raii::Device(parent->getInternal(), deviceCreateInfo);
-        for (const auto queueProperties : properties.queueProperties)
-            for (auto i = 0; i < queueProperties.queuePriorities.size(); i++)
-                _queues.push_back(VulkanQueue(
+        for (size_t family = 0; family < properties.queueProperties.size(); ++family)
+        {
+            const auto& queueProperties = properties.queueProperties[family];
+            for (uint32_t i = 0; i < queueProperties.queuePriorities.size(); i++)
+            {
+                vk::DeviceQueueInfo2 queueInfo{};
+                queueInfo.flags = infos[family].flags;
+                queueInfo.queueFamilyIndex = queueProperties.familyIndex;
+                queueInfo.queueIndex = i;
+                _queues.push_back(std::make_unique<VulkanQueue>(
                     this,
-                    vk::raii::Queue(_device, queueProperties.familyIndex, static_cast<uint32_t>(i)),
+                    vk::raii::Queue(_device, queueInfo),
                     queueProperties.familyIndex,
-                    static_cast<uint32_t>(i)
+                    i
                 ));
+            }
+        }
     }
 
     void VulkanLogicalDevice::Release()
     {
+        if (getIsReleased()) return;
+        try { WaitIdle(); }
+        catch (const std::exception& e) { BF_LOG_ERROR(e.what()); }
+        LogicalDevice::Release();
+        _device.clear();
+    }
+
+    VulkanLogicalDevice::~VulkanLogicalDevice()
+    {
+        Release();
+    }
+
+    void VulkanLogicalDevice::WaitIdle() const
+    {
+        if (getIsReleased())
+            throw std::logic_error("Cannot wait for a released logical device.");
         _device.waitIdle();
-        _device.release();
     }
 }

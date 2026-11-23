@@ -210,6 +210,8 @@
     <ClCompile Include="Bifrost\Core\PhysicalDevices\PhysicalDevice.cpp" />
     <ClCompile Include="Bifrost\Core\Queues\Queue.cpp" />
     <ClCompile Include="Bifrost\Core\RenderBackend.cpp" />
+    <ClCompile Include="Bifrost\Core\Shaders\Shader.cpp" />
+    <ClCompile Include="Bifrost\Core\Shaders\ShaderStage.cpp" />
     <ClCompile Include="Bifrost\Core\Window\Backend\BackendController.cpp">
       <RuntimeLibrary>MultiThreadedDebugDll</RuntimeLibrary>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -371,6 +373,7 @@
     <ClCompile Include="Bifrost\Vulkan\PhysicalDevices\VulkanPhysicalDevice.cpp" />
     <ClCompile Include="Bifrost\Vulkan\Queues\VulkanQueue.cpp" />
     <ClCompile Include="Bifrost\Vulkan\VulkanRenderBackend.cpp" />
+    <ClCompile Include="Bifrost\Core\Window\Backend\SwapChain.cpp" />
     <ClCompile Include="Bifrost\Vulkan\Window\VulkanSwapChain.cpp" />
     <ClCompile Include="Bifrost\Vulkan\Window\VulkanWindowData.cpp" />
     <ClCompile Include="dllmain.cpp" />
@@ -382,6 +385,8 @@
     <ClInclude Include="Bifrost\Core\PhysicalDevices\PhysicalDeviceProperties.h" />
     <ClInclude Include="Bifrost\Core\Queues\Queue.h" />
     <ClInclude Include="Bifrost\Core\RenderBackend.h" />
+    <ClInclude Include="Bifrost\Core\Shaders\Shader.h" />
+    <ClInclude Include="Bifrost\Core\Shaders\ShaderStage.h" />
     <ClInclude Include="Bifrost\Core\Window\Backend\BackendController.h" />
     <ClInclude Include="Bifrost\Core\Window\Backend\BackendWindowData.h" />
     <ClInclude Include="Bifrost\Core\Window\Window.h" />

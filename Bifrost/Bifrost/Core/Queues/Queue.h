@@ -11,8 +11,9 @@ namespace bifrost
 
     enum class QueueCreateFlags : uint32_t
     {
-        Protected = 0,
-        InternallySynchronized
+        None = 0,
+        Protected = 1,
+        InternallySynchronized = 2
     };
 
 #if defined(_WIN32) || defined(_WIN64)
@@ -24,7 +25,7 @@ namespace bifrost
     {
         uint32_t familyIndex;
         std::vector<float> queuePriorities;
-        QueueCreateFlags queueCreateFlags;
+        QueueCreateFlags queueCreateFlags = QueueCreateFlags::None;
     };
     
     class Queue
@@ -37,6 +38,10 @@ namespace bifrost
     public:
         Queue(const LogicalDevice* logicalDevice, uint32_t familyIndex, uint32_t queueIndex);
         virtual ~Queue();
+        Queue(const Queue&) = delete;
+        Queue& operator=(const Queue&) = delete;
+        Queue(Queue&&) = delete;
+        Queue& operator=(Queue&&) = delete;
         virtual void Release();
 
         GET(Queue, bool, IsReleased, {

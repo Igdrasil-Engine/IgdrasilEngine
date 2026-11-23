@@ -3,6 +3,8 @@
 // #include <cstdint> // Necessary for uint32_t
 #include <limits> // Necessary for std::numeric_limits
 #include <algorithm> // Necessary for std::clamp
+#include <stdexcept>
+#include "../../Utils/BifrostLogging.h"
 
 #include "VulkanSwapChain.h"
 
@@ -22,16 +24,24 @@ namespace bifrost::vulkan
         PresentMode::Immediate
     };
 
-    VulkanSwapChain::VulkanSwapChain(const VulkanWindowData* windowData, const LogicalDevice& device) :
-    _device(device),
+    VulkanSwapChain::VulkanSwapChain(const VulkanWindowData* windowData, LogicalDevice& device) :
+    bifrost::SwapChain(device),
+    _windowData(windowData),
     SwapChain(this),
-    Device(this),
     SwapChainImageViews(this)
     {
-        const auto& vkDevice = dynamic_cast<const VulkanLogicalDevice&>(device);
+        Create();
+    }
+
+    void VulkanSwapChain::Create()
+    {
+        const auto* windowData = _windowData;
+        const auto& vkDevice = dynamic_cast<const VulkanLogicalDevice&>(*getDevice());
         const auto formats = vkDevice.getParent()->GetSurfaceFormats(windowData);
         const auto capabilities = vkDevice.getParent()->GetSurfaceCapabilities(windowData);
         const auto presentModes = vkDevice.getParent()->GetSurfacePresentModes(windowData);
+        if (formats.empty() || presentModes.empty())
+            throw std::runtime_error("The surface has no supported formats or present modes.");
 
         const auto formatIt = std::find_if(
             formats.begin(),
@@ -91,8 +101,11 @@ namespace bifrost::vulkan
         swapChainCreateInfo.clipped = VK_TRUE;
         swapChainCreateInfo.compositeAlpha = vk::CompositeAlphaFlagBitsKHR::eOpaque;
         swapChainCreateInfo.oldSwapchain = nullptr;
-        _swapChain = vk::raii::SwapchainKHR(vkDevice.Internal, swapChainCreateInfo);
-        const auto swapChainImages = _swapChain.getImages();
+        if (extent.width == 0 || extent.height == 0)
+            throw std::runtime_error("Cannot create a swap chain for a zero-sized framebuffer.");
+        auto newSwapChain = vk::raii::SwapchainKHR(vkDevice.getInternal(), swapChainCreateInfo);
+        const auto swapChainImages = newSwapChain.getImages();
+        std::vector<vk::raii::ImageView> newImageViews;
 
         vk::ImageViewCreateInfo imageViewCreateInfo;
         imageViewCreateInfo.viewType = vk::ImageViewType::e2D;
@@ -115,21 +128,38 @@ namespace bifrost::vulkan
         for (auto &image : swapChainImages)
         {
             imageViewCreateInfo.image = image;
-            swapChainImageViews.emplace_back(vkDevice.Internal, imageViewCreateInfo);
+            newImageViews.emplace_back(vkDevice.getInternal(), imageViewCreateInfo);
         }
+        swapChainImageViews.clear();
+        _swapChain = std::move(newSwapChain);
+        swapChainImageViews = std::move(newImageViews);
     }
 
     void VulkanSwapChain::Recreate()
     {
-        _device.WaitIdle();
-        _swapChain.release();
-
-        // TODO: Implement swap chain recreation
+        if (getIsReleased())
+            throw std::logic_error("Cannot recreate a released swap chain.");
+        const auto size = _windowData->getParent()->getFramebufferSize();
+        if (size.width == 0 || size.height == 0) return;
+        getDevice()->WaitIdle();
+        swapChainImageViews.clear();
+        _swapChain.clear();
+        Create();
     }
 
     void VulkanSwapChain::Release()
     {
-        SwapChain::Release();
-        _swapChain.release();
+        if (getIsReleased()) return;
+        try { getDevice()->WaitIdle(); }
+        catch (const std::exception& e) { BF_LOG_ERROR(e.what()); }
+        swapChainImageViews.clear();
+        _swapChain.clear();
+        _windowData = nullptr;
+        bifrost::SwapChain::Release();
+    }
+
+    VulkanSwapChain::~VulkanSwapChain()
+    {
+        Release();
     }
 }

@@ -15,12 +15,12 @@ namespace bifrost::vulkan
     private:
         Converters() = delete;
     public:
-        static converters::ColorSpaceConverter ColorSpaceConverter;
-        static converters::FormatConverter FormatConverter;
-        static converters::PresentModeConverter PresentModeConverter;
-        static converters::SurfaceTransformConverter SurfaceTransformConverter;
-        static converters::ImageUsageConverter ImageUsageConverter;
-        static converters::CompositeAlphaConverter CompositeAlphaConverter;
-        static converters::QueueFamilyFlagsConverter QueueFamilyFlagsConverter;
+        inline static converters::ColorSpaceConverter ColorSpaceConverter;
+        inline static converters::FormatConverter FormatConverter;
+        inline static converters::PresentModeConverter PresentModeConverter;
+        inline static converters::SurfaceTransformConverter SurfaceTransformConverter;
+        inline static converters::ImageUsageConverter ImageUsageConverter;
+        inline static converters::CompositeAlphaConverter CompositeAlphaConverter;
+        inline static converters::QueueFamilyFlagsConverter QueueFamilyFlagsConverter;
     };
 }

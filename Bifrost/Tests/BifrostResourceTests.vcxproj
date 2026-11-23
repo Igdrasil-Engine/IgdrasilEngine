@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{36033CA0-187D-4629-AD7B-B2A650724246}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(MSBuildThisFileDirectory)..\..\artifacts\BifrostResourceTests\bin\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)..\..\artifacts\BifrostResourceTests\obj\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link><SubSystem>Console</SubSystem></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="ResourceLifetimeTests.cpp" />
+    <ClCompile Include="..\Bifrost\Core\RenderBackend.cpp" />
+    <ClCompile Include="..\Bifrost\Core\LogicalDevices\LogicalDevice.cpp" />
+    <ClCompile Include="..\Bifrost\Core\PhysicalDevices\PhysicalDevice.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Queues\Queue.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Window\Backend\BackendWindowData.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Window\Backend\SwapChain.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

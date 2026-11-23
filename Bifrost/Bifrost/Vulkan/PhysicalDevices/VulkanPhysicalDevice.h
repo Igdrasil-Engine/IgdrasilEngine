@@ -20,7 +20,7 @@ namespace bifrost::vulkan
     public:
         explicit VulkanPhysicalDevice(const RenderBackend* backend, const vk::raii::PhysicalDevice& physicalDevice);
         ~VulkanPhysicalDevice() override;
-        LogicalDevice CreateLogicalDevice(const LogicalDeviceProperties& properties) const override;
+        std::unique_ptr<LogicalDevice> CreateLogicalDevice(const LogicalDeviceProperties& properties) const override;
         bool HasExtension(const char* extensionName) const override;
         bool HasFeature(const char* featureName) const override;
         

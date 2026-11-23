@@ -55,8 +55,8 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         get => _chunkSize;
         set {
             _chunkSize = value;
-            _tilemap.GridSize = ChunkSize;
-            _data.GridSize = ChunkSize;
+            // _tilemap.GridSize = ChunkSize;
+            // _data.GridSize = ChunkSize;
             OnChunkResize?.Invoke();
         }
     }
@@ -85,11 +85,11 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     /// <summary>
     /// Тайлмап.
     /// </summary>
-    [SerializableField] private readonly ChunkedDictionary3DI<int> _tilemap = [];
+    [SerializableField] private readonly Dictionary<IVector3, int> _tilemap = [];
     /// <summary>
     /// Данные тайлов.
     /// </summary>
-    private readonly ChunkedDictionary3DI<Dictionary<string, object>> _data = [];
+    private readonly Dictionary<IVector3, Dictionary<string, object>> _data = [];
     /// <summary>
     /// Отрисовщик тайлмапа.
     /// </summary>

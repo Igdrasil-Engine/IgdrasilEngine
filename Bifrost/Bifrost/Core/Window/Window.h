@@ -84,6 +84,10 @@ namespace bifrost
     public:
         Window(const RenderBackend* backend, const WindowOptions& options);
         ~Window();
+        Window(const Window&) = delete;
+        Window& operator=(const Window&) = delete;
+        Window(Window&&) = delete;
+        Window& operator=(Window&&) = delete;
         void SetCreatedCallback(WindowLifecycleCallback callback, void* userData = nullptr);
         void SetShownCallback(WindowLifecycleCallback callback, void* userData = nullptr);
         void SetHiddenCallback(WindowLifecycleCallback callback, void* userData = nullptr);

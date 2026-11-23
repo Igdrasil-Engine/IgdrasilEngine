@@ -84,9 +84,9 @@ _backend(backend)
 {
 }
 
-LogicalDevice PhysicalDevice::CreateLogicalDevice(const LogicalDeviceProperties& properties) const
+std::unique_ptr<LogicalDevice> PhysicalDevice::CreateLogicalDevice(const LogicalDeviceProperties& properties) const
 {
-    return LogicalDevice(this, properties.name);
+    return std::make_unique<LogicalDevice>(this, properties.name);
 }
 
 std::set<const char*> PhysicalDevice::QueryFeatures(const PhysicalDeviceFeatureQuery& query) const

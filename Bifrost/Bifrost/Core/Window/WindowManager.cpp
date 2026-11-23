@@ -74,7 +74,10 @@ namespace bifrost
     void WindowManager::CloseAllWindows()
     {
         for (const auto& window : _windows)
+        {
             window->Close();
+            delete window;
+        }
         _windows.clear();
     }
 }

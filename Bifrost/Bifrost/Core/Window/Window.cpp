@@ -523,6 +523,7 @@ namespace bifrost
         {
             _backendWindowData->Close();
             delete _backendWindowData;
+            const_cast<Window*>(this)->_backendWindowData = nullptr;
         }
 
         InvokeLifecycleCallback(_closedCallback, _closedCallbackUserData);

@@ -2,6 +2,9 @@
 
 #include <cstdint>
 #include <vector>
+#include <memory>
+#include <map>
+#include <string>
 #include <Windows.h>
 
 #include "../Utils/properties.h"
@@ -53,21 +56,31 @@ namespace bifrost
 
     class RenderBackend
     {
+        friend class BackendWindowData;
     private:
         bool _useDefaultBufferSwapchain;
         int _api;
+        mutable std::vector<BackendWindowData*> _windows;
+        void RegisterWindow(BackendWindowData* window) const;
+        void UnregisterWindow(BackendWindowData* window) const;
 
     protected:
-        PhysicalDevice _preferredPhysicalDevice = nullptr;
+        PhysicalDevice* _preferredPhysicalDevice = nullptr;
+        std::vector<std::unique_ptr<PhysicalDevice>> _physicalDevices;
+        std::map<std::string, std::unique_ptr<LogicalDevice>> _logicalDevices;
         std::vector<char const*> _layers;
         std::vector<char const*> _extensions;
         explicit RenderBackend(bool useDefaultBufferSwapchain, int api = 0);
-        virtual ~RenderBackend();
 
-        virtual std::vector<PhysicalDevice> GetPhysicalDevices() const = 0;
+        virtual std::vector<PhysicalDevice*> GetPhysicalDevices() const;
     
     
     public:
+        virtual ~RenderBackend();
+        RenderBackend(const RenderBackend&) = delete;
+        RenderBackend& operator=(const RenderBackend&) = delete;
+        RenderBackend(RenderBackend&&) = delete;
+        RenderBackend& operator=(RenderBackend&&) = delete;
         GET(RenderBackend, bool, UseDefaultBufferSwapchain, {
             return _useDefaultBufferSwapchain;
         })
@@ -84,16 +97,18 @@ namespace bifrost
         virtual void Initialize(const RenderBackendInitProperties& properties);
         virtual void Shutdown();
 
-        GET(RenderBackend, std::vector<PhysicalDevice>, PhysicalDevices, {
+        // Borrowed handles remain valid until Shutdown().
+        GET(RenderBackend, std::vector<PhysicalDevice*>, PhysicalDevices, {
             return GetPhysicalDevices();
         })
 
-        virtual void SetPreferredPhysicalDevice(PhysicalDevice device);
+        virtual void SetPreferredPhysicalDevice(PhysicalDevice* device);
 
-        virtual LogicalDevice CreateLogicalDevice(const LogicalDeviceProperties& properties);
-        virtual LogicalDevice GetLogicalDevice(const char* name);
+        // The backend owns the returned device until DestroyLogicalDevice() or Shutdown().
+        virtual LogicalDevice& CreateLogicalDevice(const LogicalDeviceProperties& properties);
+        virtual LogicalDevice& GetLogicalDevice(const char* name);
         virtual void DestroyLogicalDevice(const char* name);
-        virtual void DestroyLogicalDevice(LogicalDevice device);
+        virtual void DestroyLogicalDevice(LogicalDevice& device);
     
 
         virtual BackendWindowData* InitializeWindow(Window* window) const;

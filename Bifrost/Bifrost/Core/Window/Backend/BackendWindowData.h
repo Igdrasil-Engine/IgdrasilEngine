@@ -1,11 +1,13 @@
 ﻿#pragma once
 #include <cstdint>
+#include <memory>
 #include <Windows.h>
 #include "../../LogicalDevices/LogicalDevice.h"
 #include "SwapChain.h"
 
 namespace bifrost
 {
+    class RenderBackend;
     struct Extent2D
     {
         uint32_t width;
@@ -479,15 +481,24 @@ namespace bifrost
     class BackendWindowData
     {
     protected:
-        std::vector<SwapChain> _swapChains;
+        const RenderBackend* _backend;
+        std::vector<std::unique_ptr<SwapChain>> _swapChains;
     public:
-        BackendWindowData();
-        virtual SwapChain CreateSwapChain(const LogicalDevice& device);
+        explicit BackendWindowData(const RenderBackend* backend = nullptr);
+        BackendWindowData(const BackendWindowData&) = delete;
+        BackendWindowData& operator=(const BackendWindowData&) = delete;
+        BackendWindowData(BackendWindowData&&) = delete;
+        BackendWindowData& operator=(BackendWindowData&&) = delete;
+        // Borrowed reference, valid until Close().
+        virtual SwapChain& CreateSwapChain(LogicalDevice& device);
         virtual ~BackendWindowData();
         
         virtual void Close();
-        GET(BackendWindowData, const std::vector<SwapChain>&, SwapChains, {
-            return _swapChains;
+        GET(BackendWindowData, std::vector<SwapChain*>, SwapChains, {
+            std::vector<SwapChain*> swapChains;
+            for (const auto& swapChain : _swapChains)
+                swapChains.push_back(swapChain.get());
+            return swapChains;
         })
     };
 }

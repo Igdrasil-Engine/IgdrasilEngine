@@ -32,9 +32,9 @@ void BackendController::SetBackend(RenderBackend* backend)
         std::sort(
             devices.begin(),
             devices.end(),
-            [this](const PhysicalDevice& leftDevice, const PhysicalDevice& rightDevice)
+            [this](const PhysicalDevice* leftDevice, const PhysicalDevice* rightDevice)
             {
-                return _physicalDeviceOrderFunction(leftDevice) < _physicalDeviceOrderFunction(rightDevice);
+                return _physicalDeviceOrderFunction(*leftDevice) < _physicalDeviceOrderFunction(*rightDevice);
             }
         );
     _backend->SetPreferredPhysicalDevice(devices[0]);

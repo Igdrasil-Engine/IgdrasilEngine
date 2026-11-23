@@ -16,6 +16,8 @@ namespace bifrost::vulkan
         const VulkanPhysicalDevice* parent,
         const LogicalDeviceProperties& properties);
         void Release() override;
+        ~VulkanLogicalDevice() override;
+        void WaitIdle() const override;
         GET(VulkanLogicalDevice, const vk::raii::Device&, Internal, {
             return _device;
         })

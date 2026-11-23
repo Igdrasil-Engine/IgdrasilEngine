@@ -3,6 +3,7 @@
 #include "../../Utils/properties.h"
 #include <set>
 #include <vector>
+#include <memory>
 
 #include "PhysicalDeviceProperties.h"
 #include "PhysicalDeviceFeatureQuery.h"
@@ -36,7 +37,12 @@ namespace bifrost
         PhysicalDevice();
         PhysicalDevice(const RenderBackend* backend);
         virtual ~PhysicalDevice() = default;
-        virtual LogicalDevice CreateLogicalDevice(const LogicalDeviceProperties& properties) const;
+        PhysicalDevice(const PhysicalDevice&) = delete;
+        PhysicalDevice& operator=(const PhysicalDevice&) = delete;
+        PhysicalDevice(PhysicalDevice&&) = delete;
+        PhysicalDevice& operator=(PhysicalDevice&&) = delete;
+        // Transfers ownership to the caller; the physical device must outlive the result.
+        virtual std::unique_ptr<LogicalDevice> CreateLogicalDevice(const LogicalDeviceProperties& properties) const;
         virtual std::set<const char*> QueryFeatures(const PhysicalDeviceFeatureQuery& query) const;
 
         virtual bool HasExtension(const char* extensionName) const;
