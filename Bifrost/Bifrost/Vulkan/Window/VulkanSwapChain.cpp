@@ -10,6 +10,7 @@
 #include "../../Core/Resources/EnumFlags.h"
 #include "../../Utils/BifrostLogging.h"
 #include <algorithm>
+#include <string>
 namespace bifrost::vulkan
 {
     namespace
@@ -100,6 +101,10 @@ namespace bifrost::vulkan
         for (auto candidate : {CompositeAlphaFlag::Opaque, CompositeAlphaFlag::PreMultiplied, CompositeAlphaFlag::PostMultiplied, CompositeAlphaFlag::Inherit})
             if ((capabilities.supportedCompositeAlpha & candidate) == candidate) { info.compositeAlpha = Converters::CompositeAlphaConverter.Convert(candidate); break; }
         auto replacement = vk::raii::SwapchainKHR(device.getInternal(), info);
+        const char* modeName = mode == PresentMode::Mailbox ? "Mailbox" : mode == PresentMode::Immediate ? "Immediate" :
+            mode == PresentMode::FifoRelaxed ? "FIFO relaxed" : "FIFO";
+        BF_LOG_INFO((std::string("Swapchain present mode: ") + modeName + "; extent: " +
+            std::to_string(width) + "x" + std::to_string(height)).c_str());
         std::vector<std::unique_ptr<Image>> images; std::vector<std::unique_ptr<ImageView>> views;
         std::vector<vk::raii::Fence> fences;
         for (auto handle : replacement.getImages())

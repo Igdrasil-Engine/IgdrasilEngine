@@ -212,7 +212,7 @@
     <ClCompile Include="Bifrost\Core\RenderBackend.cpp" />
     <ClCompile Include="Bifrost\Core\Shaders\Shader.cpp" />
     <ClCompile Include="Bifrost\Core\Shaders\ShaderStage.cpp" />
-    <ClCompile Include="Bifrost\Core\Window\Backend\BackendController.cpp">
+    <ClCompile Include="Bifrost\Core\Window\Backend\BackendController.cpp" Condition="'$(Configuration)'=='Debug'">
       <RuntimeLibrary>MultiThreadedDebugDll</RuntimeLibrary>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <Optimization>Disabled</Optimization>
@@ -285,7 +285,8 @@
       <AdditionalIncludeDirectories>D:\VulkanSDK\1.4.357.0\Include;D:\Projects\CppProjects\_Libs\glfw-3.5.1.bin.WIN64\include;</AdditionalIncludeDirectories>
       <LinkCompiled>true</LinkCompiled>
     </ClCompile>
-    <ClCompile Include="Bifrost\Core\Window\Backend\BackendWindowData.cpp">
+    <ClCompile Include="Bifrost\Core\Window\Backend\BackendController.cpp" Condition="'$(Configuration)'!='Debug'" />
+    <ClCompile Include="Bifrost\Core\Window\Backend\BackendWindowData.cpp" Condition="'$(Configuration)'=='Debug'">
       <RuntimeLibrary>MultiThreadedDebugDll</RuntimeLibrary>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <Optimization>Disabled</Optimization>
@@ -358,6 +359,7 @@
       <AdditionalIncludeDirectories>D:\VulkanSDK\1.4.357.0\Include;D:\Projects\CppProjects\_Libs\glfw-3.5.1.bin.WIN64\include;</AdditionalIncludeDirectories>
       <LinkCompiled>true</LinkCompiled>
     </ClCompile>
+    <ClCompile Include="Bifrost\Core\Window\Backend\BackendWindowData.cpp" Condition="'$(Configuration)'!='Debug'" />
     <ClCompile Include="Bifrost\Core\Window\Window.cpp" />
     <ClCompile Include="Bifrost\Core\Window\WindowManager.cpp" />
     <ClCompile Include="Bifrost\Utils\BifrostLogging.cpp" />
@@ -594,6 +596,10 @@
   <ItemGroup>
     <ClCompile Include="Bifrost\Forge\**\*.cpp" />
     <ClInclude Include="Bifrost\Forge\**\*.h" />
+    <ClCompile Include="Bifrost\Interop\Forge\**\*.cpp" />
+    <ClInclude Include="Bifrost\Interop\Forge\**\*.h" />
+    <ClCompile Include="Bifrost\Vulkan\Forge\**\*.cpp" />
+    <ClInclude Include="Bifrost\Vulkan\Forge\**\*.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -4,7 +4,6 @@ order: 1
 category: Architecture
 tags: [bifrost, vulkan, shaders, slang, rune]
 related-api:
-  - VulkanRenderBackend
   - VulkanShaderCompilerLibraryFactory
   - VulkanSlangShaderCompiler
   - VulkanRuneShaderCompiler
@@ -16,7 +15,8 @@ related-api:
 
 ## Что зарегистрировано
 
-`VulkanRenderBackend` отдает `ShaderCompilers`, собранный через `VulkanShaderCompilerLibraryFactory`.
+`VulkanShaderCompilerLibraryFactory` создаёт библиотеку compiler-ов без создания
+Vulkan instance, устройства или окна.
 
 Сейчас в библиотеке два compiler-а:
 
@@ -45,15 +45,17 @@ related-api:
 - `VulkanSlangShaderCompiler`
 - `SPIR-V`
 
-Сейчас lowering реализован через `RunePassthroughToSlangLowerer`, то есть временно ожидает Slang-совместимый текст. Это дает уже правильную архитектуру цепочки, но еще не означает, что собственный синтаксис `Rune` полностью готов.
+По умолчанию `RuneSemanticToSlangLowerer` преобразует определения Rune и генерирует
+декларации свойств/привязок. Для исходника отдельной стадии сохранён fallback
+`RunePassthroughToSlangLowerer`.
 
 ## Пример
 
 ```csharp
-var backend = new VulkanRenderBackend();
+var library = VulkanShaderCompilerLibraryFactory.CreateDefault();
 
 var target = new ShaderCompilationTarget(
-    backend.Name,
+    "Vulkan",
     ShaderArtifactFormat.SpirV,
     VulkanShaderCompilationProfiles.SpirV);
 
@@ -64,11 +66,11 @@ var stage = new ShaderStageDefinition(
     sourcePath: "Shaders/Lit.slang",
     code: null);
 
-var result = backend.ShaderCompilers.Compile(new ShaderCompilationRequest(target, stage, "Lit.Fragment"));
+var result = library.Compile(new ShaderCompilationRequest(target, stage, "Lit.Fragment"));
 ```
 
 ## Следующие шаги
 
 1. Встроить compilation requests в resource pipeline или asset pipeline.
 2. Добавить cache metadata: source hash, target profile, compiler version.
-3. Заменить passthrough lowering на реальный `Rune -> Slang` compiler, вероятно через промежуточный IR или генерацию Slang.
+3. Развивать семантическое lowering Rune независимо от native рендера.

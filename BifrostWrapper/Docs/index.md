@@ -7,8 +7,21 @@ tags: [bifrost, rendering]
 
 # Bifrost
 
-Документация по новому ядру `Bifrost` и связанным системам.
+Управляемая обёртка встроенного Bifrost Forge, подготовка шейдеров и CPU-утилиты
+для ресурсов. Окна, устройства и GPU-команды исполняет нативный Bifrost.
 
 ## Разделы
 
 - [Shader System](./shaders/)
+- [Bifrost Forge из C#](./forge/)
+
+## Состав библиотеки
+
+- `Forge` — контекст, окно, ресурсы и кадры через C ABI.
+- `Shaders` и определения в `Primitives/Shaders` — компиляция, Rune, shader metadata.
+- `Core/RenderPaths` — независимый выбор описания пути рендера и его требований.
+- `Projections` — математические проекции на IgdrasilMath.
+- `Primitives/Image/RawImage`, `Primitives/Font`, `Tools/AtlasGenerator` — CPU-подготовка изображений и атласов.
+
+Устаревшие managed-окна, device sessions, presentation loop, GPU-интерфейсы и
+заглушки удалены после переноса выполнения рендера в native Forge.

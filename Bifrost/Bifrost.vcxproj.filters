@@ -216,4 +216,10 @@
     <ClCompile Include="Bifrost\Forge\**\*.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClInclude Include="Bifrost\Forge\**\*.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Bifrost\Interop\Forge\**\*.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Interop\Forge\**\*.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Forge\**\*.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Forge\**\*.h"><Filter>Header Files</Filter></ClInclude>
+  </ItemGroup>
 </Project>

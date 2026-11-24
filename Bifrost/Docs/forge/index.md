@@ -84,8 +84,9 @@ operations. Pipelines are cached per material and target color format.
 The vertex contract, single texture binding and window target form the first
 implementation's scope. Extensible material schemas, offscreen targets, custom
 passes, transparency and asynchronous upload can extend the same module later.
-There is no C# ABI for Forge yet; its sources are included in the native Bifrost
-project, following the existing Core/adapter build arrangement.
+The C# binding in `BifrostWrapper/Forge` uses the versioned C ABI in
+`Interop/Forge`. See [Bifrost Forge from C#](../../../BifrostWrapper/Docs/forge/index.md).
+The native sources remain included in Bifrost alongside Core and the adapters.
 
 ## Frames and ownership
 

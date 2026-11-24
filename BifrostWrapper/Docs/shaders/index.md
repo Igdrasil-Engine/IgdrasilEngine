@@ -4,7 +4,6 @@ order: 1
 category: Architecture
 tags: [bifrost, shaders, compilation, rune]
 related-api:
-  - IRenderBackend
   - IShaderCompiler
   - ShaderCompilerLibrary
   - ShaderStageDefinition
@@ -17,7 +16,7 @@ related-api:
 ## Идея
 
 - `ShaderStageDefinition` хранит stage, язык (`Rune`, `Slang`, `Glsl`), entry point и источник.
-- `IRenderBackend` публикует `ShaderCompilers`, то есть набор compiler-ов именно этого backend-а.
+- `IShaderCompilerLibrary` хранит набор compiler-ов выбранной цели независимо от окна и устройства.
 - `ShaderCompilerLibrary` выбирает лучший compiler по `CanCompile(...)` и `Priority`.
 
 Это позволяет не делать вид, что все backend-ы одинаковые:
@@ -30,9 +29,9 @@ related-api:
 
 ```csharp
 var target = new ShaderCompilationTarget(
-    backendName: backend.Name,
+    backendName: "Vulkan",
     preferredFormat: ShaderArtifactFormat.SpirV,
-    profile: "sm_6_5");
+    profile: VulkanShaderCompilationProfiles.SpirV);
 
 var stage = new ShaderStageDefinition(
     ShaderType.VertexShader,
@@ -42,7 +41,9 @@ var stage = new ShaderStageDefinition(
     code: null);
 
 var request = new ShaderCompilationRequest(target, stage, "Triangle.Vertex");
-var result = backend.ShaderCompilers.Compile(request);
+// Factory находится в IgdrasilEngine.Engine.Bifrost.Vulkan.Shaders.Compilation.
+var library = VulkanShaderCompilerLibraryFactory.CreateDefault();
+var result = library.Compile(request);
 ```
 
 ## Текущий статус
@@ -52,10 +53,14 @@ var result = backend.ShaderCompilers.Compile(request);
   - `VulkanSlangShaderCompiler`
   - `VulkanRuneShaderCompiler`
 - `VulkanRuneShaderCompiler` теперь строит цепочку `Rune -> Slang -> SPIR-V`.
-- Текущий lowering из `Rune` пока passthrough, то есть ожидает Slang-совместимый текст и лишь резервирует правильную архитектурную точку для будущего настоящего DSL-компилятора.
+- `RuneSemanticToSlangLowerer` генерирует Slang-декларации из Rune properties/bindings;
+  `RunePassthroughToSlangLowerer` сохранён как fallback для готового stage source.
+- Артефакты vertex/fragment SPIR-V с entry point `main` передаются Forge через
+  `ForgeMaterialDescription.FromArtifacts`. Декларации bindings должны соответствовать
+  текущему [контракту Forge](../forge/index.md).
 
 ## Что дальше
 
 1. Подключить compilation step в будущий render pipeline или resource pipeline.
 2. Добавить cache key по stage source + target profile + compiler version.
-3. Заменить passthrough lowering на настоящий `Rune` compiler и добавить отдельный путь для `OpenGL`.
+3. Развивать Rune lowering и новые цели компиляции отдельно от native render runtime.

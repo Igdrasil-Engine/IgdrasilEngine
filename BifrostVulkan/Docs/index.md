@@ -7,9 +7,13 @@ tags: [bifrost, vulkan]
 
 # Bifrost Vulkan
 
-Документация по Vulkan backend для `Bifrost`.
+Управляемые инструменты компиляции шейдеров для Vulkan и каталог render-path metadata.
+Исполнение Vulkan и presentation находятся в нативном адаптере Bifrost; C#-доступ
+к рендеру предоставляет [Bifrost Forge](../../BifrostWrapper/Docs/forge/index.md).
 
 ## Разделы
 
 - [Shader Compilation](./shaders/)
-- [Presentation Loop](./BifrostVulkanPresentationLoop.md)
+
+`VulkanRenderPathCatalog` сохраняет описания путей для выбора конфигурации.
+Каталог не создаёт устройства и не исполняет GPU-команды.

@@ -1,0 +1,96 @@
+using IgdrasilEngine.Engine.Bifrost.Forge.Interop;
+using IgdrasilEngine.Engine.Bifrost.Primitives.Shaders;
+
+namespace IgdrasilEngine.Engine.Bifrost.Forge;
+
+/// <summary>Managed owner of a native Forge context. Open a window before creating resources.</summary>
+public sealed class ForgeContext : ForgeObject
+{
+    private ForgeContext(ulong handle) : base(handle, null) { }
+
+    /// <summary>Creates the Vulkan-backed Forge context on the current thread. Validation also enables synchronization validation.</summary>
+    public static ForgeContext CreateVulkan(bool validation = false)
+    {
+        if (!OperatingSystem.IsWindows() || !Environment.Is64BitProcess)
+            throw new PlatformNotSupportedException("The current Forge bridge requires Windows x64.");
+        if (ForgeNative.AbiVersion() != 1) throw new NotSupportedException("Unsupported Bifrost Forge native ABI version.");
+        ForgeNative.Check(ForgeNative.CreateContext(1, validation ? 1 : 0, out var handle));
+        return new ForgeContext(handle);
+    }
+
+    /// <summary>Drains releases queued by finalizers for the current rendering thread.</summary>
+    public static void DrainPendingReleases() => ForgeNative.Check(ForgeNative.DrainReleases());
+
+    /// <summary>Creates a native window, surface and frame loop.</summary>
+    public ForgeWindow OpenWindow(ForgeWindowOptions? options = null)
+    {
+        CheckUsable();
+        options ??= new ForgeWindowOptions();
+        ArgumentNullException.ThrowIfNull(options.Title);
+        if (options.Title.Contains('\0')) throw new ArgumentException("Window title contains a null character.", nameof(options));
+        ForgeNative.Check(ForgeNative.OpenWindow(Handle, options.Title, options.Width, options.Height, options.FramesInFlight,
+            options.Resizable ? 1 : 0, options.VerticalSync ? 1 : 0, out var handle));
+        return new ForgeWindow(handle, this);
+    }
+
+    /// <summary>Copies and uploads indexed triangle geometry into device-local memory.</summary>
+    public unsafe ForgeMesh CreateMesh(ReadOnlySpan<ForgeVertex> vertices, ReadOnlySpan<uint> indices)
+    {
+        CheckUsable();
+        fixed (ForgeVertex* v = vertices)
+        fixed (uint* i = indices)
+        {
+            ForgeNative.Check(ForgeNative.CreateMesh(Handle, v, (ulong)vertices.Length, i, (ulong)indices.Length, out var handle));
+            return new ForgeMesh(handle, this);
+        }
+    }
+
+    /// <summary>Copies and uploads tightly packed RGBA8 pixels. Textures use one mip, linear filtering and repeat addressing.</summary>
+    public unsafe ForgeTexture CreateTexture(uint width, uint height, ReadOnlySpan<byte> rgba, bool srgb = true)
+    {
+        CheckUsable();
+        fixed (byte* pixels = rgba)
+        {
+            ForgeNative.Check(ForgeNative.CreateTexture(Handle, width, height, srgb ? 1 : 0, pixels, (ulong)rgba.Length, out var handle));
+            return new ForgeTexture(handle, this);
+        }
+    }
+
+    /// <summary>Creates a material instance with immutable shader stages; assign a texture before drawing.</summary>
+    public unsafe ForgeMaterial CreateMaterial(ForgeMaterialDescription description)
+    {
+        CheckUsable();
+        ArgumentNullException.ThrowIfNull(description);
+        ArgumentNullException.ThrowIfNull(description.Vertex);
+        ArgumentNullException.ThrowIfNull(description.Fragment);
+        ValidateShader(description.Vertex); ValidateShader(description.Fragment);
+        fixed (byte* vertex = description.Vertex.Code)
+        fixed (byte* fragment = description.Fragment.Code)
+        {
+            ForgeNative.Check(ForgeNative.CreateMaterial(Handle, description.Vertex.Format, vertex, (ulong)description.Vertex.Code.Length,
+                description.Fragment.Format, fragment, (ulong)description.Fragment.Code.Length, out var handle));
+            return new ForgeMaterial(handle, this);
+        }
+    }
+
+    /// <summary>Compiles a shader description and creates its material on the context's rendering thread.</summary>
+    /// <param name="definition">Shader stages using the Forge resource layout.</param>
+    /// <param name="compiler">Compiler service configured for this context's backend.</param>
+    /// <param name="passName">Optional exact pass name.</param>
+    /// <param name="warning">Optional compiler warning receiver.</param>
+    /// <returns>The material; assign a texture before drawing.</returns>
+    public ForgeMaterial CreateMaterial(IShaderDefinitionSource definition, ForgeMaterialCompiler compiler,
+        string? passName = null, Action<string>? warning = null)
+    {
+        CheckUsable();
+        ArgumentNullException.ThrowIfNull(compiler);
+        return CreateMaterial(compiler.Compile(definition, passName, warning));
+    }
+
+    private static void ValidateShader(ForgeShaderCode shader)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(shader.Format);
+        ArgumentNullException.ThrowIfNull(shader.Code);
+        if (shader.Format.Contains('\0')) throw new ArgumentException("Shader format contains a null character.");
+    }
+}

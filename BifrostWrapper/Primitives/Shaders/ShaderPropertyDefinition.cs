@@ -1,6 +1,5 @@
 using System.Globalization;
 using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Bifrost.Enums;
 using IgdrasilEngine.Engine.Mathematics.Vectors;
 
 namespace IgdrasilEngine.Engine.Bifrost.Primitives.Shaders;
@@ -78,19 +77,6 @@ public class ShaderPropertyDefinition : IEquatable<ShaderPropertyDefinition>
             _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "\"\""
         };
     }
-
-    public static ShaderPropertyType FromUniformType(GraphicsType type) => type switch
-    {
-        GraphicsType.Int => ShaderPropertyType.Int,
-        GraphicsType.UnsignedInt => ShaderPropertyType.UInt,
-        GraphicsType.Float => ShaderPropertyType.Float,
-        GraphicsType.Double => ShaderPropertyType.Double,
-        GraphicsType.FloatVector2 => ShaderPropertyType.Vector2,
-        GraphicsType.FloatVector3 => ShaderPropertyType.Vector3,
-        GraphicsType.FloatVector4 => ShaderPropertyType.Vector4,
-        GraphicsType.Sampler2D => ShaderPropertyType.Texture2D,
-        _ => ShaderPropertyType.String
-    };
 
     public bool Equals(ShaderPropertyDefinition? other)
     {

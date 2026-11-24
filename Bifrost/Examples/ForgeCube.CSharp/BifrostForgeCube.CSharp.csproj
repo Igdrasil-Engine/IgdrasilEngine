@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\..\artifacts\BifrostForgeCube.CSharp\$(Configuration)\</OutputPath>
+    <NativeBifrostPath Condition="'$(NativeBifrostPath)'==''">$(MSBuildThisFileDirectory)..\..\..\artifacts\BifrostFrames\bin\Bifrost.dll</NativeBifrostPath>
+    <VulkanSdkDir Condition="'$(VulkanSdkDir)'==''">$(VULKAN_SDK)</VulkanSdkDir>
+    <VulkanSdkDir Condition="'$(VulkanSdkDir)'==''">D:\VulkanSDK\1.4.357.0</VulkanSdkDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BifrostWrapper\BifrostWrapper.csproj" />
+    <ProjectReference Include="..\..\..\BifrostVulkan\BifrostVulkan.csproj" />
+    <None Update="cube.rune" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckNativeForge" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(NativeBifrostPath)')" Text="Build Bifrost.dll first with Build.ps1, or set NativeBifrostPath." />
+  </Target>
+  <Target Name="CopyNativeForge" AfterTargets="Build">
+    <Copy SourceFiles="$(NativeBifrostPath)" DestinationFiles="$(TargetDir)Bifrost.dll" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

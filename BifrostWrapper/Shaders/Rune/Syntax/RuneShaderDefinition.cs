@@ -342,20 +342,9 @@ public partial class RuneShaderDefinition : IEquatable<RuneShaderDefinition>, IS
             }
 
             var sourcePath = UnwrapQuotedString(value);
-            var fullPath = Path.Combine(baseDirectory, sourcePath);
-            stages.Add(File.Exists(fullPath)
-                ? new ShaderStageDefinition(
-                    stageType,
-                    ShaderSourceLanguage.Rune,
-                    "main",
-                    sourcePath,
-                    File.ReadAllText(fullPath))
-                : new ShaderStageDefinition(
-                    stageType,
-                    ShaderSourceLanguage.Rune,
-                    "main",
-                    null,
-                    sourcePath));
+            var fullPath = Path.GetFullPath(Path.Combine(baseDirectory, sourcePath));
+            stages.Add(new ShaderStageDefinition(stageType, ShaderSourceLanguage.Rune, "main",
+                fullPath, File.Exists(fullPath) ? File.ReadAllText(fullPath) : null));
         }
 
         return new ShaderPassDefinition(passMatch.Groups["name"].Success ? passMatch.Groups["name"].Value : null, stages);
