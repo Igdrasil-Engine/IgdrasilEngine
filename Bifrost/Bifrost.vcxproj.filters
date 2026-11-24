@@ -202,6 +202,7 @@
   <ItemGroup>
     <ClInclude Include="Bifrost\Core\Frames\SwapChainStatus.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Bifrost\Core\Frames\SwapChainProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\PresentMode.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Bifrost\Core\Frames\SwapChainInfo.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Bifrost\Core\Frames\SwapChainAcquireResult.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Bifrost\Core\Frames\FrameStatus.h"><Filter>Header Files</Filter></ClInclude>

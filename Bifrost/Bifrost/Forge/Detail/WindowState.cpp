@@ -10,6 +10,7 @@
 #include "../../Core/Commands/CommandBuffer.h"
 #include "../../Core/Pipelines/GraphicsPipeline.h"
 #include "../../Utils/BifrostLogging.h"
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 namespace bifrost::forge::detail
@@ -47,9 +48,12 @@ namespace bifrost::forge::detail
                 {
                     if (slot.pool) owner->device->DestroyResource(*slot.pool);
                     slot.pool = nullptr;
+                    slot.sets.clear();
+                    slot.descriptorTextures.clear();
                     slot.retained.clear();
                     for (auto* uniform : slot.uniforms) owner->device->DestroyResource(*uniform);
                     slot.uniforms.clear();
+                    slot.mappedUniforms.clear();
                 }
                 ClearDepth();
             }
@@ -76,18 +80,32 @@ namespace bifrost::forge::detail
         if (!draws.empty() && (!slot.pool || slot.capacity < draws.size()))
         {
             if (slot.pool) device.DestroyResource(*slot.pool);
+            slot.sets.clear();
+            slot.descriptorTextures.clear();
             slot.pool = nullptr; slot.capacity = 1;
             while (slot.capacity < draws.size()) slot.capacity *= 2;
             DescriptorPoolProperties p{}; p.maxSets = slot.capacity;
             p.sizes = {{DescriptorType::UniformBuffer,slot.capacity}, {DescriptorType::CombinedImageSampler,slot.capacity}};
             slot.pool = &device.CreateDescriptorPool(p);
+            slot.sets.reserve(slot.capacity);
         }
+        // Grow both arrays before allocation so their indices stay paired if an
+        // allocation fails. The slot fence has completed before this method runs.
+        slot.descriptorTextures.resize((std::max)(slot.descriptorTextures.size(), draws.size()));
+        while (slot.sets.size() < draws.size())
+            slot.sets.push_back(&slot.pool->Allocate(*owner->bindings));
+        slot.uniforms.reserve(draws.size()); slot.mappedUniforms.reserve(draws.size());
         while (slot.uniforms.size() < draws.size())
         {
             BufferProperties p{}; p.size = sizeof(FrameUniforms); p.usage = BufferUsage::Uniform;
             p.requiredMemory = MemoryProperty::HostVisible; p.preferredMemory = MemoryProperty::HostCoherent;
             auto& uniform = device.CreateBuffer(p);
-            try { slot.uniforms.push_back(&uniform); } catch (...) { device.DestroyResource(uniform); throw; }
+            try
+            {
+                auto* mapped = uniform.getMemory().Map();
+                slot.uniforms.push_back(&uniform); slot.mappedUniforms.push_back(mapped);
+            }
+            catch (...) { device.DestroyResource(uniform); throw; }
         }
         Matrix4 projection{}; projection.values.fill(0);
         const auto f = 1.0f / std::tan(view.verticalFovRadians / 2.0f);
@@ -96,17 +114,23 @@ namespace bifrost::forge::detail
         projection.values[10] = view.farPlane / (view.nearPlane - view.farPlane);
         projection.values[11] = -1;
         projection.values[14] = view.farPlane * view.nearPlane / (view.nearPlane - view.farPlane);
-        std::vector<DescriptorSet*> sets;
         PipelineBarrierInfo host{}; host.sourceStages = PipelineStage::Host; host.destinationStages = PipelineStage::VertexShader;
         for (size_t i = 0; i < draws.size(); ++i)
         {
             FrameUniforms data{draws[i].transform, view.view, projection, draws[i].color};
-            auto& memory = slot.uniforms[i]->getMemory(); std::memcpy(memory.Map(), &data, sizeof(data)); memory.Flush(0,sizeof(data)); memory.Unmap();
-            auto& set = slot.pool->Allocate(*owner->bindings);
-            DescriptorWrite uniform{}; uniform.binding = 0; uniform.buffers = {{slot.uniforms[i],0,sizeof(data)}};
-            DescriptorWrite texture{}; texture.binding = 1;
-            texture.images = {{draws[i].texture->sampler,draws[i].texture->view,ImageLayout::ShaderReadOnlyOptimal}};
-            set.Update({uniform,texture}); sets.push_back(&set);
+            auto& memory = slot.uniforms[i]->getMemory();
+            std::memcpy(slot.mappedUniforms[i], &data, sizeof(data)); memory.Flush(0,sizeof(data));
+            // Uniform buffers are stable per slot/index; changing their contents
+            // does not change a descriptor. TextureState owns immutable views and
+            // samplers. Rebind only when this draw's snapshot points elsewhere.
+            if (slot.descriptorTextures[i].lock() != draws[i].texture)
+            {
+                DescriptorWrite uniform{}; uniform.binding = 0; uniform.buffers = {{slot.uniforms[i],0,sizeof(data)}};
+                DescriptorWrite texture{}; texture.binding = 1;
+                texture.images = {{draws[i].texture->sampler,draws[i].texture->view,ImageLayout::ShaderReadOnlyOptimal}};
+                slot.sets[i]->Update({uniform,texture});
+                slot.descriptorTextures[i] = draws[i].texture;
+            }
             BufferMemoryBarrier barrier{}; barrier.buffer = slot.uniforms[i]; barrier.size = sizeof(data);
             barrier.sourceAccess = AccessFlags::HostWrite; barrier.destinationAccess = AccessFlags::UniformRead;
             host.bufferBarriers.push_back(barrier);
@@ -126,11 +150,22 @@ namespace bifrost::forge::detail
         RenderingAttachment z{}; z.view = slot.depthView; z.layout = ImageLayout::DepthStencilAttachmentOptimal;
         RenderingInfo rendering{}; rendering.area = {0,0,current.width,current.height}; rendering.colors = {target}; rendering.depth = &z;
         command.BeginRendering(rendering); command.SetViewport({0,0,float(current.width),float(current.height),0,1}); command.SetScissor(rendering.area);
+        GraphicsPipeline* boundPipeline = nullptr;
+        const MeshState* boundMesh = nullptr;
         for (size_t i = 0; i < draws.size(); ++i)
         {
-            command.BindPipeline(draws[i].material->Pipeline(current.format));
-            command.BindVertexBuffers(0,{draws[i].mesh->vertices},{0}); command.BindIndexBuffer(*draws[i].mesh->indices,0,IndexType::Uint32);
-            command.BindDescriptorSets(PipelineBindPoint::Graphics,*owner->layout,0,{sets[i]}); command.DrawIndexed(draws[i].mesh->indexCount);
+            auto& pipeline = draws[i].material->Pipeline(current.format);
+            if (boundPipeline != &pipeline)
+            {
+                command.BindPipeline(pipeline);
+                boundPipeline = &pipeline;
+            }
+            if (boundMesh != draws[i].mesh.get())
+            {
+                command.BindVertexBuffers(0,{draws[i].mesh->vertices},{0}); command.BindIndexBuffer(*draws[i].mesh->indices,0,IndexType::Uint32);
+                boundMesh = draws[i].mesh.get();
+            }
+            command.BindDescriptorSets(PipelineBindPoint::Graphics,*owner->layout,0,{slot.sets[i]}); command.DrawIndexed(draws[i].mesh->indexCount);
         }
         command.EndRendering();
         color.oldLayout = ImageLayout::ColorAttachmentOptimal; color.newLayout = ImageLayout::PresentSource;

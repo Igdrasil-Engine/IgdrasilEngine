@@ -30,8 +30,8 @@ namespace bifrost::forge
         try
         {
             auto& slot = _state->slots.at(next.frame.slot);
-            // Release descriptor dependencies before dropping GPU retention references.
-            if (slot.pool) slot.pool->Reset();
+            // The slot fence has completed. Reuse descriptor sets instead of freeing
+            // them: Vulkan descriptor destruction conservatively waits the whole device.
             slot.retained.clear();
         }
         catch (...) { _state->Cancel(next.frame.serial); throw; }

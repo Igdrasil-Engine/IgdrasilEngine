@@ -11,6 +11,7 @@
     <VulkanSdkDir Condition="'$(VulkanSdkDir)'==''">D:\VulkanSDK\1.4.357.0</VulkanSdkDir>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\SharedBenchmark\*.cs" Link="Benchmark\%(Filename)%(Extension)" />
     <ProjectReference Include="..\..\..\BifrostWrapper\BifrostWrapper.csproj" />
     <ProjectReference Include="..\..\..\BifrostVulkan\BifrostVulkan.csproj" />
     <None Update="cube.rune" CopyToOutputDirectory="PreserveNewest" />

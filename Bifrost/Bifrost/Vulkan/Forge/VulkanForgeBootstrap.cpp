@@ -22,9 +22,16 @@ namespace bifrost::vulkan
 
     bifrost::LogicalDevice& CreateForgeDevice(bifrost::RenderBackend& backend, bifrost::BackendWindowData& window)
     {
+        return CreateForgeDeviceWithName(backend, window, {});
+    }
+
+    bifrost::LogicalDevice& CreateForgeDeviceWithName(bifrost::RenderBackend& backend, bifrost::BackendWindowData& window, const std::string& deviceName)
+    {
         for (auto* candidate : backend.getPhysicalDevices())
         {
             auto& physical = dynamic_cast<bifrost::vulkan::VulkanPhysicalDevice&>(*candidate);
+            const auto deviceProperties = physical.getInternal().getProperties();
+            if (!deviceName.empty() && std::string(deviceProperties.deviceName.data()).find(deviceName) == std::string::npos) continue;
             const auto version = physical.getProperties();
             bifrost::PhysicalDeviceFeatureQuery query{};
             query.includeDefaultFeatures = false;
@@ -71,10 +78,10 @@ namespace bifrost::vulkan
                 }
             }
             backend.SetPreferredPhysicalDevice(candidate);
-            const auto deviceProperties = physical.getInternal().getProperties();
             BF_LOG_INFO((std::string("Forge GPU: ") + deviceProperties.deviceName.data()).c_str());
             return backend.CreateLogicalDevice(properties);
         }
-        throw std::runtime_error("No Vulkan 1.3 device with dynamic rendering and window presentation is available.");
+        throw std::runtime_error("No compatible Vulkan 1.3 device with dynamic rendering and window presentation matches: " +
+            (deviceName.empty() ? std::string("automatic selection") : deviceName));
     }
 }

@@ -7,6 +7,7 @@
 #include "../Images/Image.h"
 #include "../Images/ImageView.h"
 #include "../../Utils/BifrostLogging.h"
+#include <algorithm>
 namespace bifrost
 {
     FrameLoop::FrameLoop(SwapChain& swapChain, const FrameLoopProperties& properties) : _swapChain(swapChain), _properties(properties)
@@ -50,6 +51,9 @@ namespace bifrost
             if (slot.acquisitionPending && slot.acquired) { slot.acquired->Wait(); slot.acquisitionPending = false; }
         }
         _swapChain.WaitForPresentation();
+        // WaitIdle also marks slots unsubmitted; no image may keep a fence that
+        // will next be reset without passing through the submitted-slot wait.
+        std::fill(_imageFences.begin(), _imageFences.end(), nullptr);
     }
     void FrameLoop::PrepareRecreation()
     {
@@ -86,7 +90,15 @@ namespace bifrost
         if (_swapChain.NeedsRecreation()) { _swapChain.Recreate(); recreated = true; }
         if (_swapChain.IsSuspended() || !_swapChain.getInfo().imageCount) return {FrameStatus::Suspended};
         auto& slot = _slots[_slot];
-        if (slot.submitted) { slot.completed->Wait(); slot.submitted = false; }
+        if (slot.submitted)
+        {
+            slot.completed->Wait();
+            // This fence is about to be reused for a different submission. Completed
+            // images must not retain it and accidentally wait for that future work.
+            for (auto& fence : _imageFences)
+                if (fence == slot.completed) fence = nullptr;
+            slot.submitted = false;
+        }
         if (slot.acquisitionPending) { slot.acquired->Wait(); slot.acquisitionPending = false; }
         slot.acquired->Reset();
         const auto acquisition = _swapChain.AcquireNextImage(*slot.available, slot.acquired, _properties.acquireTimeout);

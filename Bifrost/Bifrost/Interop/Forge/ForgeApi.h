@@ -21,8 +21,15 @@ BF_FORGE_API const char* BF_FORGE_CALL bfForgeLastError(void);
 BF_FORGE_API void BF_FORGE_CALL bfForgeRelease(uint64_t handle);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDrainReleases(void);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateContext(uint32_t backend, int32_t validation, uint64_t* result);
+// Additive ABI v1 entry: copied, case-sensitive GPU-name substring, selected when opening the first window.
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateContextWithDevice(uint32_t backend, int32_t validation, const char* deviceName, uint64_t* result);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeOpenWindow(uint64_t context, const char* title, uint32_t width, uint32_t height,
     uint32_t framesInFlight, int32_t resizable, int32_t vsync, uint64_t* result);
+// presentMode: -1 automatic; 0 Immediate; 1 Mailbox; 2 FIFO; 3 FIFO relaxed. Explicit modes never fall back.
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeOpenWindowWithPresentMode(uint64_t context, const char* title, uint32_t width, uint32_t height,
+    uint32_t framesInFlight, int32_t resizable, int32_t vsync, int32_t presentMode, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeOpenWindowConfigured(uint64_t context, const char* title, uint32_t width, uint32_t height,
+    uint32_t framesInFlight, int32_t resizable, int32_t vsync, int32_t presentMode, uint32_t preferredImageCount, uint64_t* result);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeUpdateWindow(uint64_t window, int32_t* open);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCloseWindow(uint64_t window);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeResizeWindow(uint64_t window, uint32_t width, uint32_t height);

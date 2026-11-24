@@ -21,8 +21,9 @@ namespace bifrost::forge
     RenderContext::~RenderContext() { for (auto& weak : _windows) if (auto window = weak.lock()) window->Close(); }
     RenderWindow RenderContext::OpenWindow(const WindowOptions& p)
     {
-        if (!p.width || !p.height || p.width > INT_MAX || p.height > INT_MAX || !p.framesInFlight || p.framesInFlight > 8)
-            throw std::invalid_argument("Forge window needs positive dimensions and 1..8 frame slots.");
+        if (!p.width || !p.height || p.width > INT_MAX || p.height > INT_MAX || !p.framesInFlight || p.framesInFlight > 8 ||
+            !p.preferredImageCount || p.preferredImageCount > 8)
+            throw std::invalid_argument("Forge window needs positive dimensions, 1..8 frame slots and 1..8 swapchain images.");
         auto state = std::make_shared<detail::WindowState>(); state->owner = _state;
         state->title = p.title;
         bifrost::WindowOptions options{}; options.Title = state->title.c_str(); options.Monitor = {100,100,int(p.width),int(p.height),60,0};
@@ -39,6 +40,8 @@ namespace bifrost::forge
             _state->device = &selected;
         }
         SwapChainProperties chain{}; chain.verticalSync = p.verticalSync;
+        chain.presentMode = p.presentMode;
+        chain.preferredImageCount = p.preferredImageCount;
         state->swapchain = &surface->CreateSwapChain(*_state->device, chain);
         if (!_state->graphics) _state->graphics = state->swapchain->getProperties().graphicsQueue;
         if (_state->graphics != state->swapchain->getProperties().graphicsQueue)

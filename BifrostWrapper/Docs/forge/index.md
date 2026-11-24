@@ -43,6 +43,10 @@ synchronization validation и проверяет 120 кадров, resize/minimi
 
 ### Замер FPS
 
+Актуальное исследование одинаковой политики вывода и исправлений fence/ресурсов:
+[профилирование цикла кадра](./performance/). Таблицы ниже — предыдущая серия,
+до этих исправлений; их нельзя напрямую смешивать с новыми замерами.
+
 В C#-примере VSync выключен по умолчанию; `--vsync` включает его для сравнения.
 Настройка библиотеки `ForgeWindowOptions.VerticalSync` по-прежнему задаётся приложением.
 В активном цикле нет программного ограничителя кадров. Пауза 10 мс применяется
@@ -80,6 +84,74 @@ GPU/оконной системы, а не GPU timestamp или задержка
 системы и режима питания. RTX 3070 Laptop в этих замерах не использовалась.
 Сырые результаты сохранены в `artifacts/BifrostForgeBenchmark/vsync.txt`,
 `uncapped-1.txt` и `uncapped-2.txt`.
+
+### Выбор GPU и сравнение со старым IgdrasilRender
+
+Forge принимает имя устройства или его **регистрозависимую подстроку**:
+
+```csharp
+using var context = ForgeContext.CreateVulkan("RTX 3070", validation: false);
+```
+
+Выбирается первое совместимое устройство с совпадающим именем; если его нет,
+`OpenWindow` завершится ошибкой без перехода на другой GPU. Прежний вызов
+`CreateVulkan(bool)` и его ABI сохранены. Выбор происходит при открытии первого
+окна, когда известна поддержка presentation для surface.
+
+```powershell
+& ./artifacts/BifrostForgeCube.CSharp/Release/net8.0/BifrostForgeCube.CSharp.exe --benchmark --gpu 'RTX 3070'
+& ./artifacts/BifrostForgeCube.CSharp/Release/net8.0/BifrostForgeCube.CSharp.exe --benchmark --gpu Intel
+
+dotnet build ./Bifrost/Examples/LegacyCube.CSharp/LegacyCube.CSharp.csproj -c Release
+& ./Bifrost/Examples/LegacyCube.CSharp/Run.ps1 -Gpu NVIDIA -Benchmark
+& ./Bifrost/Examples/LegacyCube.CSharp/Run.ps1 -Gpu Intel -Benchmark
+# Без -Benchmark окно работает до закрытия; -Capture сохраняет cube.png и закрывает его.
+```
+
+Старый пример использует настоящий `GameWindow`, `Material`, `IRenderContext` и
+OpenGL-адаптер IgdrasilRender, без ECS и менеджера сцены. Общие CPU-данные куба
+и vertex struct подключены как исходники; зависимости на runtime Forge нет.
+Геометрия (24 вершины/36 индексов), текстура 64×64, освещение, FOV 50°, матрицы
+вращения, окно 960×640 и интервалы 2+10 секунд совпадают. Отдельная проверка
+`-Capture` читает framebuffer и проверяет GL error вне измерительного интервала.
+
+У OpenGL GPU выбирает Windows до создания контекста. `Run.ps1` временно задаёт
+предпочтение только для `LegacyCube.CSharp.exe` и восстанавливает прежнее значение
+в `finally`; реальный renderer проверяется через `--expect-gpu`. Для Vulkan
+выбор выполняет сам адаптер Forge, без изменения системных настроек.
+
+Это сравнение **двух реализаций полного render loop**, включая SwapBuffers/present,
+а не изолированной скорости GPU или стоимости абстракций. В старом пути обычные
+uniforms и синхронизация драйвера OpenGL; в Forge — uniform buffer, дескрипторы,
+два кадра в полёте и явная Vulkan-синхронизация. Дополнительная загрузка sRGB
+текстуры и запросы OpenGL диагностики выполняются только при подготовке ресурсов.
+Фактический present mode также может различаться: на этом ноутбуке Intel выбрал
+Immediate, RTX — Mailbox. Вертикальная синхронизация запрашивается выключенной
+в обоих примерах. Замеряйте при разблокированном сеансе с видимым окном, без
+параллельных сборок; результаты при заблокированной Windows не сопоставимы.
+
+В открытом сеансе 24.11.2026 выполнено по два последовательных прогона без VSync,
+с Release-сборками и без validation; во время этих прогонов агент не запускал сборки:
+
+| Реализация | Intel UHD, FPS | RTX 3070 Laptop, FPS |
+| --- | ---: | ---: |
+| Forge / Vulkan | 1485,9–1559,5 | 272,9–288,0 |
+| IgdrasilRender / OpenGL | 2326,6–2983,6 | 1358,1–1686,3 |
+
+Сырые результаты находятся в `artifacts/BifrostForgeBenchmark/`:
+`intel-visible-1/2.txt`, `rtx3070-visible-1/2.txt`,
+`legacy-intel-visible-1/2.txt`, `legacy-rtx3070-visible-1/2.txt`.
+Это диапазоны двух прогонов, без статистической оценки доверия. Замеры до
+разблокировки сеанса, в том числе `intel-current.txt`, `rtx3070-1/2.txt` и
+`legacy-default.txt`, в таблицу не входят. Старые результаты выше также нельзя
+смешивать с этой серией. По этому тесту нельзя установить, какая доля различия
+связана с CPU, драйвером, синхронизацией или оконным выводом; нужны отдельные
+измерения CPU/GPU и одинаковый present mode. Forge на RTX также прошёл
+120 кадров smoke-test с validation и изменением размера/минимизацией.
+
+В старом `GLVertexBuffer` исправлена подготовка буфера: `_target` и размер элемента
+теперь задаются до первого `Bind()`, который ранее получал target=0 и генерировал
+`GL_INVALID_ENUM`. Это исправление и новый пример подготовлены с помощью ИИ.
 
 ## Минимальный цикл
 

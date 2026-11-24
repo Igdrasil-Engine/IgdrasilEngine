@@ -141,7 +141,7 @@ int main(int argc, char** argv)
         RunVulkanCommandTests();
         RunVulkanFrameTests();
 #endif
-        std::cout << "27 Bifrost native test scenarios passed.\n";
+        std::cout << "29 Bifrost native test scenarios passed.\n";
         return 0;
     }
     catch (const std::exception& e)

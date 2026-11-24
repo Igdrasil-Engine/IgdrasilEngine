@@ -12,6 +12,14 @@ namespace IgdrasilProjectTests.Tests.Unit;
 [TestFixture]
 public class BifrostForgeInteropTests
 {
+    [TestCase("")]
+    [TestCase(" ")]
+    [TestCase("RTX\0Intel")]
+    public void RejectsInvalidGpuNameBeforeCallingNativeCode(string deviceName)
+    {
+        Assert.Throws<ArgumentException>(new TestDelegate(() => ForgeContext.CreateVulkan(deviceName)));
+    }
+
     [Test]
     public void VertexAndMatrixLayoutMatchNativeAbi()
     {

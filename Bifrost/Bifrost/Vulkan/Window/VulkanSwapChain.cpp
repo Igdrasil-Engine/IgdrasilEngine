@@ -79,6 +79,12 @@ namespace bifrost::vulkan
         if (!_properties.verticalSync)
             for (auto preferred : {PresentMode::Mailbox, PresentMode::Immediate, PresentMode::FifoRelaxed, PresentMode::Fifo})
                 if (std::find(modes.begin(), modes.end(), preferred) != modes.end()) { mode = preferred; break; }
+        if (_properties.presentMode)
+        {
+            mode = *_properties.presentMode;
+            if (std::find(modes.begin(), modes.end(), mode) == modes.end())
+                throw std::invalid_argument("The explicitly requested present mode is not supported by this surface.");
+        }
         const auto framebuffer = _windowData->getParent()->getFramebufferSize();
         uint32_t width = capabilities.currentExtent.width, height = capabilities.currentExtent.height;
         if (width == UINT32_MAX)
@@ -103,8 +109,6 @@ namespace bifrost::vulkan
         auto replacement = vk::raii::SwapchainKHR(device.getInternal(), info);
         const char* modeName = mode == PresentMode::Mailbox ? "Mailbox" : mode == PresentMode::Immediate ? "Immediate" :
             mode == PresentMode::FifoRelaxed ? "FIFO relaxed" : "FIFO";
-        BF_LOG_INFO((std::string("Swapchain present mode: ") + modeName + "; extent: " +
-            std::to_string(width) + "x" + std::to_string(height)).c_str());
         std::vector<std::unique_ptr<Image>> images; std::vector<std::unique_ptr<ImageView>> views;
         std::vector<vk::raii::Fence> fences;
         for (auto handle : replacement.getImages())
@@ -118,6 +122,8 @@ namespace bifrost::vulkan
         _swapChain = std::move(replacement); _images = std::move(images); _views = std::move(views); _presentFences = std::move(fences);
         _presentPending.assign(_images.size(), false); _framebufferWidth = framebuffer.width; _framebufferHeight = framebuffer.height;
         _info.width = width; _info.height = height; _info.imageCount = static_cast<uint32_t>(_images.size()); _info.format = format.format;
+        BF_LOG_INFO((std::string("Swapchain present mode: ") + modeName + "; extent: " +
+            std::to_string(width) + "x" + std::to_string(height) + "; images: " + std::to_string(_info.imageCount)).c_str());
     }
     void VulkanSwapChain::WaitForPresentation()
     {

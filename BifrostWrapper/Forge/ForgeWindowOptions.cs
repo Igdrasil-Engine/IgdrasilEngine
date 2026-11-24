@@ -7,6 +7,10 @@ public sealed record ForgeWindowOptions
     public uint Width { get; init; } = 960;
     public uint Height { get; init; } = 640;
     public uint FramesInFlight { get; init; } = 2;
+    /// <summary>Requested swapchain image count, 1..8. The surface may clamp this count; distinct from FramesInFlight.</summary>
+    public uint PreferredImageCount { get; init; } = 3;
     public bool Resizable { get; init; } = true;
     public bool VerticalSync { get; init; } = true;
+    /// <summary>Explicit presentation mode, or Automatic to follow VerticalSync. Unsupported explicit modes fail.</summary>
+    public ForgePresentMode PresentMode { get; init; } = ForgePresentMode.Automatic;
 }

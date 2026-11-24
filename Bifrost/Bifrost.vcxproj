@@ -212,6 +212,7 @@
     <ClCompile Include="Bifrost\Core\RenderBackend.cpp" />
     <ClCompile Include="Bifrost\Core\Shaders\Shader.cpp" />
     <ClCompile Include="Bifrost\Core\Shaders\ShaderStage.cpp" />
+    <ClInclude Include="Bifrost\Core\Frames\PresentMode.h" />
     <ClCompile Include="Bifrost\Core\Window\Backend\BackendController.cpp" Condition="'$(Configuration)'=='Debug'">
       <RuntimeLibrary>MultiThreadedDebugDll</RuntimeLibrary>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>

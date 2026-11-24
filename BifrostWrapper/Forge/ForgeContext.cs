@@ -18,6 +18,21 @@ public sealed class ForgeContext : ForgeObject
         return new ForgeContext(handle);
     }
 
+    /// <summary>Creates a Vulkan context selecting the first compatible GPU containing the case-sensitive name substring.</summary>
+    /// <param name="deviceName">GPU name or substring; an unmatched name fails when opening the first window without fallback.</param>
+    /// <param name="validation">Whether to enable validation and synchronization validation.</param>
+    /// <returns>A context bound to the current thread.</returns>
+    public static ForgeContext CreateVulkan(string deviceName, bool validation = false)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(deviceName);
+        if (deviceName.Contains('\0')) throw new ArgumentException("GPU name contains a null character.", nameof(deviceName));
+        if (!OperatingSystem.IsWindows() || !Environment.Is64BitProcess)
+            throw new PlatformNotSupportedException("The current Forge bridge requires Windows x64.");
+        if (ForgeNative.AbiVersion() != 1) throw new NotSupportedException("Unsupported Bifrost Forge native ABI version.");
+        ForgeNative.Check(ForgeNative.CreateContextWithDevice(1, validation ? 1 : 0, deviceName, out var handle));
+        return new ForgeContext(handle);
+    }
+
     /// <summary>Drains releases queued by finalizers for the current rendering thread.</summary>
     public static void DrainPendingReleases() => ForgeNative.Check(ForgeNative.DrainReleases());
 
@@ -28,8 +43,15 @@ public sealed class ForgeContext : ForgeObject
         options ??= new ForgeWindowOptions();
         ArgumentNullException.ThrowIfNull(options.Title);
         if (options.Title.Contains('\0')) throw new ArgumentException("Window title contains a null character.", nameof(options));
-        ForgeNative.Check(ForgeNative.OpenWindow(Handle, options.Title, options.Width, options.Height, options.FramesInFlight,
-            options.Resizable ? 1 : 0, options.VerticalSync ? 1 : 0, out var handle));
+        if (!Enum.IsDefined(options.PresentMode)) throw new ArgumentOutOfRangeException(nameof(options), "Invalid present mode.");
+        if (options.PreferredImageCount is < 1 or > 8) throw new ArgumentOutOfRangeException(nameof(options), "Preferred image count must be 1..8.");
+        ulong handle;
+        var status = options.PresentMode == ForgePresentMode.Automatic && options.PreferredImageCount == 3
+            ? ForgeNative.OpenWindow(Handle, options.Title, options.Width, options.Height, options.FramesInFlight,
+                options.Resizable ? 1 : 0, options.VerticalSync ? 1 : 0, out handle)
+            : ForgeNative.OpenWindowConfigured(Handle, options.Title, options.Width, options.Height, options.FramesInFlight,
+                options.Resizable ? 1 : 0, options.VerticalSync ? 1 : 0, (int)options.PresentMode, options.PreferredImageCount, out handle);
+        ForgeNative.Check(status);
         return new ForgeWindow(handle, this);
     }
 

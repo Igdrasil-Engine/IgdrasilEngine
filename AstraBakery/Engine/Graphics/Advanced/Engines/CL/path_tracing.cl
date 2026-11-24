@@ -1,4 +1,4 @@
-﻿struct Ray {
+struct Ray {
     float3 origin;
     float3 direction;
     uint prev_phase_id;
@@ -7,6 +7,16 @@
     uint property_shift;
     float4 payload;
 };
+struct OutsideRay {
+    float3 origin;
+    float3 direction;
+    float4 tracedColor; // Background throughput (legacy name)
+    float4 emission;
+    uint seed;
+    uint escaped;
+};
+
+typedef char OutsideRaySizeCheck[sizeof(struct OutsideRay) == 80 ? 1 : -1];
 
 struct HitRecord {
     struct Ray ray;
@@ -439,11 +449,11 @@ struct Ray sampleRay(
     struct Geometry geometry,
     struct Ray ray,
     uint seed,
-    float* properties
+    __global const float* properties
 ) { 
     // Injection point for ray sampling logic
     // SAMPLE_RAY
-    struct Ray newRay;
+    struct Ray newRay = ray;
     newRay.origin = hitPoint + ray.direction * 0.01f;
     newRay.direction = ray.direction;
     newRay.phase_id = ray.phase_id;
@@ -455,7 +465,7 @@ float4 sampleColor(
     struct Geometry geometry,
     float4 color,
     uint seed,
-    float* properties
+    __global const float* properties
 ) {
     // Injection point for color sampling logic
     // SAMPLE_COLOR
@@ -466,11 +476,11 @@ struct Ray samplePhaseRay(
     float3 hitPoint,
     struct Ray ray,
     uint seed,
-    float* properties
+    __global const float* properties
 ) { 
     // Injection point for phase sampling logic
     // SAMPLE_PHASE_RAY
-    struct Ray newRay;
+    struct Ray newRay = ray;
     newRay.origin = ray.origin;
     newRay.direction = ray.direction;
     newRay.phase_id = ray.phase_id;
@@ -481,77 +491,130 @@ float4 samplePhaseColor(
     struct HitRecord hitRecord,
     float4 color,
     uint seed,
-    float* properties
+    __global const float* properties
 ) {
     // Injection point for phase color sampling logic
     // SAMPLE_PHASE_COLOR
     return color; // Placeholder for actual shading logic
 }
-
-const int maxBounces = 8/* MAX_BOUNCE*/; // Maximum number of bounces for path tracing
-
-uint tracePath(
+float4 sampleBackgroundImmediate(
     struct Ray ray,
-    struct Geometry* geometries,
-    uint geometryCount,
-    float* properties,
     uint seed,
-    struct HitRecord* hitRecords
+    __global const float* properties,
+    float4 backgroundColor
+) {
+    // Injection point for background sampling logic
+    // SAMPLE_BACKGROUND_IMMEDIATE
+    return backgroundColor;
+}
+float4 sampleBackgroundLate(
+    struct OutsideRay outsideRay,
+    uint seed,
+    __global const float* properties,
+    float4 backgroundColor
+) {
+    // Injection point for background sampling logic
+    // SAMPLE_BACKGROUND_LATE
+    return outsideRay.emission + outsideRay.tracedColor * backgroundColor;
+}
+
+#define maxBounces 8/* MAX_BOUNCE*/ // Maximum number of bounces for path tracing
+
+#define TRACE_ESCAPED 0u
+#define TRACE_BOUNCE_LIMIT 1u
+
+struct TraceResult {
+    uint bounces;
+    uint termination;
+};
+
+struct TraceResult tracePath(
+    struct Ray* ray,
+    __global const struct Geometry* geometries,
+    uint geometryCount,
+    __global const float* properties,
+    uint seed,
+    struct HitRecord* hitRecords,
+    float maxTransitDistance
 ) {
     for (uint i = 0; i < maxBounces; i++) {
         seed = rehash(seed, i);
         uint geometryIndex = -1;
-        float dst = 1e5;
-        float3 minHitPoint[1];
+        float dst = maxTransitDistance;
+        float3 minHitPoint[1] = { ray[0].origin + normalize(ray[0].direction) * dst };
         float3 hitPoint[1];
         for (uint j = 0; j < geometryCount; j++)
-            if (intersect(ray, geometries[j], hitPoint) && dst > length(hitPoint[0] - ray.origin)) {
-                dst = length(hitPoint[0] - ray.origin); // Update distance to hit point
+            if (intersect(ray[0], geometries[j], hitPoint) && dst > length(hitPoint[0] - ray[0].origin)) {
+                dst = length(hitPoint[0] - ray[0].origin); // Update distance to hit point
                 geometryIndex = j;
                 minHitPoint[0] = hitPoint[0];
             }
 
-        struct Ray phaseRay = samplePhaseRay(minHitPoint[0], ray, seed, properties);
+        struct Ray phaseRay = samplePhaseRay(minHitPoint[0], ray[0], seed, properties);
         if ( 
-            phaseRay.phase_id != ray.phase_id
-            || distance(phaseRay.origin, ray.origin) > 0.001 
-            || distance(phaseRay.direction, ray.direction) > 0.001  
+            phaseRay.phase_id != ray[0].phase_id
+            || distance(phaseRay.origin, ray[0].origin) > 0.001 
+            || distance(phaseRay.direction, ray[0].direction) > 0.001  
         ) {
-            ray = phaseRay; // Update ray if ray has changed due to phase function
-            struct HitRecord hitRecord;
+            ray[0] = phaseRay; // Update ray if ray has changed due to phase function
+            struct HitRecord hitRecord = {0};
             hitRecord.hit = false;
-            hitRecord.point = ray.origin;
-            hitRecord.ray = ray;
+            hitRecord.point = ray[0].origin;
+            hitRecord.ray = ray[0];
             hitRecords[i] = hitRecord;
         }
         else {
             if (geometryIndex == -1) {
-                return i; // No intersection, return number of bounces
+                return (struct TraceResult){ i, TRACE_ESCAPED };
             }
             struct Geometry geometry = geometries[geometryIndex];
-            ray = sampleRay(minHitPoint[0], geometry, ray, seed, properties);
-            struct HitRecord hitRecord;
+            ray[0] = sampleRay(minHitPoint[0], geometry, ray[0], seed, properties);
+            struct HitRecord hitRecord = {0};
             hitRecord.hit = true;
             hitRecord.point = minHitPoint[0];
-            hitRecord.ray = ray;
+            hitRecord.ray = ray[0];
             hitRecord.geometry_id = geometryIndex;
             hitRecords[i] = hitRecord;
         }
     }
-    return maxBounces; // Return max bounces if all intersections are valid
+    return (struct TraceResult){ maxBounces, TRACE_BOUNCE_LIMIT };
+}
+
+float4 evaluatePath(
+    const struct HitRecord* hitRecords,
+    uint bounces,
+    __global const struct Geometry* geometries,
+    float4 color,
+    uint seed,
+    __global const float* properties
+) {
+    for (int i = (int)bounces - 1; i >= 0; --i) {
+        if (hitRecords[i].hit)
+            color = sampleColor(hitRecords[i], geometries[hitRecords[i].geometry_id],
+                color, rehash(seed, i), properties);
+        else
+            color = samplePhaseColor(hitRecords[i], color, rehash(seed, i), properties);
+    }
+    return color;
+}
+
+void accumulate(__global float* image, size_t index, float4 color, int samples) {
+    if (samples <= 0) return;
+    vstore4(vload4(index, image) + color / (float)samples, index, image);
 }
 
 __kernel void render(
     __global struct Geometry* geometries,
     uint geometryCount,
-    __global float* properties,
+    __global const float* properties,
     __global float* image,
     uint seed,
 
     float16 transform,
     float fov,
     int samples,
-    float4 backgroundColor
+    float4 backgroundColor,
+    float maxTransitDistance
 ) {
     int2 pixel = (int2)(get_global_id(0), get_global_id(1));
     seed = rehash(seed, pixel.x);
@@ -570,49 +633,105 @@ __kernel void render(
         cos(uv.x * fov) * cos(uv.y * fov)
     );
     float4 dir = mul(transform, rayDirection, 0.0f);
-    rayDirection = normalize(rayDirection); // Normalize direction vector
-    struct Ray ray;
-    ray.origin = (float3)(
+    rayDirection = normalize(dir.xyz); // Normalize direction vector
+    struct Ray ray[1] = {0};
+    ray[0].origin = (float3)(
         transform[3],
         transform[7],
         transform[11]
     ); // Camera position
-    ray.direction = rayDirection; // Ray direction
-    ray.phase_id = 0;
-    ray.property_shift = 0;
-    __local struct HitRecord hitRecords[maxBounces]; // Array to store hit records
-    uint bounces = tracePath(ray, geometries, geometryCount, properties, seed, hitRecords); // Trace path
+    ray[0].direction = rayDirection; // Ray direction
+    ray[0].phase_id = 0;
+    ray[0].property_shift = 0;
+    struct HitRecord hitRecords[maxBounces];
+    struct TraceResult result = tracePath(ray, geometries, geometryCount,
+        properties, seed, hitRecords, maxTransitDistance);
+    uint backgroundSeed = rehash(seed, result.bounces);
+    uint colorSeed = rehash(backgroundSeed, result.bounces);
+    size_t index = get_global_id(0) + get_global_id(1) * get_global_size(0);
+    float4 color = result.termination == TRACE_ESCAPED
+        ? sampleBackgroundImmediate(ray[0], backgroundSeed, properties, backgroundColor)
+        : (float4)(0.0f);
+    color = evaluatePath(hitRecords, result.bounces, geometries, color, colorSeed, properties);
+    accumulate(image, index, color, samples);
+}
 
-    seed = rehash(seed, bounces);
-    float4 color = backgroundColor;
-    for (int i = bounces - 1; i >= 0; i--)
-        if (hitRecords[i].hit)
-            color = sampleColor(
-                hitRecords[i], 
-                geometries[hitRecords[i].geometry_id], 
-                color,
-                rehash(seed, i),
-                properties
-            );
-        else 
-            color = samplePhaseColor(
-                hitRecords[i], 
-                color,
-                rehash(seed, i),
-                properties
-            );
-    // color = (float4)(
-    //     (float)bounces / maxBounces,
-    //     0.0f,
-    //     1.0f - (float)bounces / maxBounces,
-    //     1.0f
-    // );
-    color /= samples;
-    int pixelIndex = (pixel.x + pixel.y * get_global_size(0)) * 4;
-    image[pixelIndex] += color.x;
-    image[pixelIndex + 1] += color.y;
-    image[pixelIndex + 2] += color.z;
-    image[pixelIndex + 3] += color.w;
+// One record per pixel per sample. Dispatch composeLate before reusing a slot.
+__kernel void renderLate(
+    __global const struct Geometry* geometries,
+    uint geometryCount,
+    __global const float* properties,
+    __global struct OutsideRay* outsideRays,
+    uint seed,
+    float16 transform,
+    float fov,
+    float maxTransitDistance,
+    uint sampleIndex
+) {
+    int2 pixel = (int2)(get_global_id(0), get_global_id(1));
+    seed = rehash(seed, pixel.x);
+    seed = rehash(seed, pixel.y);
+    float size = min(get_global_size(0), get_global_size(1));
+    float2 uv = (float2)(
+        ((float)pixel.x + (float)(seed & 0xFF) / 0xFF - 0.5f * (1 + get_global_size(0))) / size,
+        ((float)pixel.y + (float)((seed >> 8) & 0xFF) / 0xFF - 0.5f * (1 + get_global_size(1))) / size
+    );
+    seed = rehash(seed, get_global_size(0));
+    seed = rehash(seed, get_global_size(1));
+
+    float3 rayDirection = (float3)(
+        sin(uv.x * fov) * cos(uv.y * fov),
+        sin(uv.y * fov),
+        cos(uv.x * fov) * cos(uv.y * fov)
+    );
+    float4 dir = mul(transform, rayDirection, 0.0f);
+    rayDirection = normalize(dir.xyz); // Normalize direction vector
+    struct Ray ray[1] = {0};
+    ray[0].origin = (float3)(
+        transform[3],
+        transform[7],
+        transform[11]
+    ); // Camera position
+    ray[0].direction = rayDirection; // Ray direction
+    ray[0].phase_id = 0;
+    ray[0].property_shift = 0;
+    struct HitRecord hitRecords[maxBounces];
+    struct TraceResult result = tracePath(ray, geometries, geometryCount,
+        properties, seed, hitRecords, maxTransitDistance);
+    uint backgroundSeed = rehash(seed, result.bounces);
+    uint colorSeed = rehash(backgroundSeed, result.bounces);
+    size_t index = get_global_id(0) + get_global_id(1) * get_global_size(0);
+    struct OutsideRay outside = {0};
+    outside.origin = ray[0].origin;
+    outside.direction = ray[0].direction;
+    outside.seed = backgroundSeed;
+    outside.escaped = result.termination == TRACE_ESCAPED;
+    outside.emission = evaluatePath(hitRecords, result.bounces, geometries,
+        (float4)(0.0f), colorSeed, properties);
+    if (outside.escaped) {
+        outside.tracedColor = evaluatePath(hitRecords, result.bounces, geometries,
+            (float4)(1.0f), colorSeed, properties) - outside.emission;
+    }
+    size_t stride = get_global_size(0) * get_global_size(1);
+    outsideRays[(size_t)sampleIndex * stride + index] = outside;
+}
+
+// Dispatch once per sample, in order, or with explicit event dependencies.
+__kernel void composeLate(
+    __global const struct OutsideRay* outsideRays,
+    __global const float* properties,
+    __global float* image,
+    uint sampleIndex,
+    int samples,
+    float4 backgroundColor
+) {
+    size_t stride = get_global_size(0) * get_global_size(1);
+    size_t index = get_global_id(0) + get_global_id(1) * get_global_size(0);
+    struct OutsideRay outside = outsideRays[(size_t)sampleIndex * stride + index];
+    float4 color = outside.escaped
+        ? sampleBackgroundLate(outside, outside.seed, properties, backgroundColor)
+        : outside.emission;
+    accumulate(image, index, color, samples);
 }
 
 __kernel void clear(

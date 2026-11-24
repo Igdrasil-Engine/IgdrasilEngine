@@ -74,8 +74,29 @@ void SubmissionFailurePoisonsTheLoopWithoutDeadlockingCleanup()
     frames.Release(); Check(frames.getIsReleased(), "Cleanup waited on a fence from a failed submit.");
 }
 
+void CompletedImagesDoNotWaitForReusedFrameFences(bool waitIdle)
+{
+    std::vector<std::string> events; TestLogicalDevice device(nullptr,"fence reuse",events); TestFrameSwapChain swap(device,events);
+    auto& queue = dynamic_cast<TestQueue&>(*device.getQueues()[0]); queue.DeferCompletion();
+    auto& frames = swap.CreateFrameLoop();
+    auto frame = frames.BeginFrame(); frames.EndFrame(frame.frame); // slot 0 / image 0
+    frame = frames.BeginFrame(); frames.EndFrame(frame.frame);     // slot 1 / image 1
+    queue.CompleteSubmission(0);
+    if (waitIdle) { queue.CompleteSubmission(1); frames.WaitIdle(); }
+    frame = frames.BeginFrame(); frames.EndFrame(frame.frame);     // slot 0 / image 2, reuses fence 0
+    queue.CompleteSubmission(1);
+    Check(!queue.IsSubmissionComplete(2),"Test must leave image 2 in flight.");
+    frame = frames.BeginFrame();                                  // image 0 is free; image 2 is unrelated
+    Check(frame.status == FrameStatus::Ready && frame.frame.imageIndex == 0,"Completed image inherited an unrelated in-flight fence.");
+    frames.EndFrame(frame.frame);
+    queue.CompleteSubmission(2); queue.CompleteSubmission(3);
+    frames.WaitIdle();
+}
+
 void RunFrameTests()
 {
+    CompletedImagesDoNotWaitForReusedFrameFences(false);
+    CompletedImagesDoNotWaitForReusedFrameFences(true);
     FrameSlotsAndPresentationSemaphoresHaveDifferentIndices(); AcquisitionFailuresDoNotResetTheSubmitFence();
     ResizeMinimizeAndSuboptimalResultsAreRecoverable(); CancellationConsumesAcquisitionAndSurfaceLossStopsTheLoop();
     SubmissionFailurePoisonsTheLoopWithoutDeadlockingCleanup();

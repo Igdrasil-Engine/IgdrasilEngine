@@ -25,6 +25,8 @@
 
     <ItemGroup>
         <Using Include="NUnit.Framework"/>
+        <Compile Include="..\Bifrost\Examples\SharedBenchmark\*.cs" Link="Benchmark\%(Filename)%(Extension)" />
+        <Compile Include="..\Bifrost\Examples\ForgeCube.CSharp\CubeData.cs" Link="Benchmark\CubeData.cs" />
     </ItemGroup>
 
     <ItemGroup>

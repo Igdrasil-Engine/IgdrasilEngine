@@ -6,6 +6,7 @@
 #include "SwapChain.h"
 #include "../../Resources/Format.h"
 #include "../../Images/ImageUsageFlags.h"
+#include "../../Frames/PresentMode.h"
 
 namespace bifrost
 {
@@ -73,18 +74,6 @@ namespace bifrost
         ColorSpace colorSpace;
         Format format;
     };
-    enum class PresentMode
-    {
-        Immediate,
-        Mailbox,
-        Fifo,
-        FifoRelaxed,
-        SharedDemandRefresh,
-        SharedContinuousRefresh,
-        FifoLatestReady,
-        // FifoLatestReadyEXT,
-        Undefined
-      };
 
 #if defined(_WIN32) || defined(_WIN64)
     DEFINE_ENUM_FLAG_OPERATORS(SurfaceTransformFlag)

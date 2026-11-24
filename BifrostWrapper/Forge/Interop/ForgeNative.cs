@@ -25,9 +25,14 @@ internal static unsafe class ForgeNative
     internal static extern int DrainReleases();
     [DllImport(Library, EntryPoint = "bfForgeCreateContext", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int CreateContext(uint backend, int validation, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeCreateContextWithDevice", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int CreateContextWithDevice(uint backend, int validation, [MarshalAs(UnmanagedType.LPUTF8Str)] string deviceName, out ulong result);
     [DllImport(Library, EntryPoint = "bfForgeOpenWindow", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int OpenWindow(ForgeSafeHandle context, [MarshalAs(UnmanagedType.LPUTF8Str)] string title,
         uint width, uint height, uint slots, int resizable, int vsync, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeOpenWindowConfigured", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int OpenWindowConfigured(ForgeSafeHandle context, [MarshalAs(UnmanagedType.LPUTF8Str)] string title,
+        uint width, uint height, uint slots, int resizable, int vsync, int presentMode, uint imageCount, out ulong result);
     [DllImport(Library, EntryPoint = "bfForgeUpdateWindow", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int UpdateWindow(ForgeSafeHandle window, out int open);
     [DllImport(Library, EntryPoint = "bfForgeCloseWindow", CallingConvention = Convention, ExactSpelling = true)]

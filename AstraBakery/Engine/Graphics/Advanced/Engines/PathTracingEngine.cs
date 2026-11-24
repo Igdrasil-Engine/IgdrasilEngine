@@ -18,6 +18,9 @@ public class PathTracingEngine : IRenderEngine
 {
     private readonly ComputeContext _context;
     private readonly Kernel _renderKernel;
+    private readonly Kernel _renderLateKernel;
+    private readonly Kernel _composeLateKernel;
+    private const uint OutsideRayBytes = 80;
     private readonly Kernel _clearKernel;
     private readonly Kernel _drawKernel;
     
@@ -60,6 +63,8 @@ public class PathTracingEngine : IRenderEngine
     public float Fov = 60;
     public int Samples = 256;
     public float Exposure = 1;
+    public bool UseLateBackground = false;
+    public float MaxTransitDistance = 1e5f;
     public FVector4 BackgroundColor = Colors.Black;
     public ulong Seed = (ulong)DateTime.Now.Ticks;
     private readonly ILogger _logger;
@@ -71,7 +76,9 @@ public class PathTracingEngine : IRenderEngine
         CommandQueue queue,
         SamplingShader[] shaders, 
         SamplingShader[] phaseShaders,
-        int maxBounces = 8
+        int maxBounces = 8,
+        string backgroundImmediateShader = "",
+        string backgroundLateShader = ""
     )
     {
         _context = context;
@@ -97,8 +104,12 @@ public class PathTracingEngine : IRenderEngine
             $"switch (hitRecord.ray.phase_id) {{\n{string.Join("\n",phaseShaders.Select((shader, i) => $"case {i}: {{\n{shader.ColorSamplingShader}\n}}"))}\n}}"
         );
         
+        code = code.Replace("// SAMPLE_BACKGROUND_IMMEDIATE", backgroundImmediateShader);
+        code = code.Replace("// SAMPLE_BACKGROUND_LATE", backgroundLateShader);
         var program = new Program(device, code);
         _renderKernel = program.CreateKernel("render");
+        _renderLateKernel = program.CreateKernel("renderLate");
+        _composeLateKernel = program.CreateKernel("composeLate");
         _clearKernel = program.CreateKernel("clear");
         _drawKernel = program.CreateKernel("draw");
     }
@@ -108,27 +119,61 @@ public class PathTracingEngine : IRenderEngine
         if (_imageData == null || _image == null) 
             return new RawImage();
         
+        if (Samples <= 0) throw new ArgumentOutOfRangeException(nameof(Samples));
+        if (!float.IsFinite(MaxTransitDistance) || MaxTransitDistance <= 0)
+            throw new ArgumentOutOfRangeException(nameof(MaxTransitDistance));
         var width = (nuint)ImageSize.X;
         var height = (nuint)ImageSize.Y;
         _clearKernel.SetArgument(0, _imageData);
         _clearKernel.Run(_queue, [width, height, 4], [1, 1, 1]);
         
         _logger.Info("Rendering...");
-        _renderKernel.SetArgument(0, scene.Geometry);
-        _renderKernel.SetArgument(1, scene.Geometry.Data.Count);
-        _renderKernel.SetArgument(2, scene.Properties);
-        _renderKernel.SetArgument(3, _imageData);
-        _renderKernel.SetArgument(5, CameraTransform);
-        _renderKernel.SetArgument(6, MathF.PI * Fov / 180);
-        _renderKernel.SetArgument(7, Samples);
-        _renderKernel.SetArgument(8, BackgroundColor);
-        var random = new Random(Seed);
-        for (var i = 0; i < Samples; i++)
+        if (UseLateBackground)
         {
-            _renderKernel.SetArgument(4, random.NextUInt());
-            _renderKernel.Run(_queue, [width, height], [1, 1]);
+            using var outside = new MemoryObject<byte>(_context,
+                checked((uint)width * (uint)height * OutsideRayBytes), MemFlags.ReadWrite);
+            _renderLateKernel.SetArgument(0, scene.Geometry);
+            _renderLateKernel.SetArgument(1, scene.Geometry.Data.Count);
+            _renderLateKernel.SetArgument(2, scene.Properties);
+            _renderLateKernel.SetArgument(3, outside);
+            _renderLateKernel.SetArgument(5, CameraTransform);
+            _renderLateKernel.SetArgument(6, MathF.PI * Fov / 180);
+            _renderLateKernel.SetArgument(7, MaxTransitDistance);
+            _renderLateKernel.SetArgument(8, 0u);
+            _composeLateKernel.SetArgument(0, outside);
+            _composeLateKernel.SetArgument(1, scene.Properties);
+            _composeLateKernel.SetArgument(2, _imageData);
+            _composeLateKernel.SetArgument(3, 0u);
+            _composeLateKernel.SetArgument(4, Samples);
+            _composeLateKernel.SetArgument(5, BackgroundColor);
+            var random = new Random(Seed);
+            for (var i = 0; i < Samples; i++)
+            {
+                _renderLateKernel.SetArgument(4, random.NextUInt());
+                _renderLateKernel.Run(_queue, [width, height], [1, 1]);
+                _composeLateKernel.Run(_queue, [width, height], [1, 1]);
+            }
+            _queue.Wait();
         }
-        _queue.Wait();
+        else
+        {
+            _renderKernel.SetArgument(0, scene.Geometry);
+            _renderKernel.SetArgument(1, scene.Geometry.Data.Count);
+            _renderKernel.SetArgument(2, scene.Properties);
+            _renderKernel.SetArgument(3, _imageData);
+            _renderKernel.SetArgument(5, CameraTransform);
+            _renderKernel.SetArgument(6, MathF.PI * Fov / 180);
+            _renderKernel.SetArgument(7, Samples);
+            _renderKernel.SetArgument(8, BackgroundColor);
+            _renderKernel.SetArgument(9, MaxTransitDistance);
+            var random = new Random(Seed);
+            for (var i = 0; i < Samples; i++)
+            {
+                _renderKernel.SetArgument(4, random.NextUInt());
+                _renderKernel.Run(_queue, [width, height], [1, 1]);
+            }
+            _queue.Wait();
+        }
         _logger.Info("Rendering completed!");
         _logger.Info("Drawing image...");
         _drawKernel.SetArgument(0, _imageData);

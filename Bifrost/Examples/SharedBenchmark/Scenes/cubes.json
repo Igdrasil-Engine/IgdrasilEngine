@@ -1,0 +1,14 @@
+{
+  "name": "Automatic grid of 10000 cubes",
+  "autoFit": true,
+  "fitMargin": 1.1,
+  "groups": [
+    {
+      "name": "Cubes",
+      "count": 10000,
+      "columns": 100,
+      "spacing": 0.04,
+      "scale": 0.01
+    }
+  ]
+}

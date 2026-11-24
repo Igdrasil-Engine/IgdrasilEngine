@@ -78,6 +78,18 @@ extern "C"
         catch (...) { /* SafeHandle finalization must not throw across the ABI. */ }
     }
     int32_t bfForgeDrainReleases() { return Guard([] {}); }
+    int32_t bfForgeCreateContextWithDevice(uint32_t backend, int32_t validation, const char* deviceName, uint64_t* result)
+    {
+        return Result(result,[&]
+        {
+            Require(backend == 1,"This Forge build supports the Vulkan backend (1).");
+            Require(deviceName && *deviceName,"A nonempty GPU name is required.");
+            const std::string name(deviceName);
+            return Put(std::make_shared<forge::RenderContext>(vulkan::CreateForgeBackend(validation != 0),
+                [name](RenderBackend& renderBackend, BackendWindowData& window) -> LogicalDevice&
+                { return vulkan::CreateForgeDeviceWithName(renderBackend, window, name); }));
+        });
+    }
     int32_t bfForgeCreateContext(uint32_t backend, int32_t validation, uint64_t* result)
     {
         return Result(result,[&]
@@ -88,10 +100,21 @@ extern "C"
     }
     int32_t bfForgeOpenWindow(uint64_t context, const char* title, uint32_t width, uint32_t height, uint32_t slots, int32_t resizable, int32_t vsync, uint64_t* result)
     {
+        return bfForgeOpenWindowWithPresentMode(context,title,width,height,slots,resizable,vsync,-1,result);
+    }
+    int32_t bfForgeOpenWindowWithPresentMode(uint64_t context, const char* title, uint32_t width, uint32_t height, uint32_t slots, int32_t resizable, int32_t vsync, int32_t presentMode, uint64_t* result)
+    {
+        return bfForgeOpenWindowConfigured(context,title,width,height,slots,resizable,vsync,presentMode,3,result);
+    }
+    int32_t bfForgeOpenWindowConfigured(uint64_t context, const char* title, uint32_t width, uint32_t height, uint32_t slots, int32_t resizable, int32_t vsync, int32_t presentMode, uint32_t preferredImageCount, uint64_t* result)
+    {
         return Result(result,[&]
         {
             Require(title != nullptr,"Missing window title."); forge::WindowOptions p;
             p.title = title; p.width = width; p.height = height; p.framesInFlight = slots; p.resizable = resizable != 0; p.verticalSync = vsync != 0;
+            Require(presentMode >= -1 && presentMode <= 3,"Invalid explicit present mode.");
+            if (presentMode >= 0) p.presentMode = static_cast<PresentMode>(presentMode);
+            p.preferredImageCount = preferredImageCount;
             return Put(std::make_shared<forge::RenderWindow>(Get<forge::RenderContext>(context)->OpenWindow(p)));
         });
     }
