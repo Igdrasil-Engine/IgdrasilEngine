@@ -29,6 +29,16 @@ public sealed class ForgeFrame : ForgeObject
         ForgeNative.Check(ForgeNative.Draw(Handle, mesh.Handle, material.Handle, in native));
     }
 
+    /// <summary>Queues a snapshot with an atlas UV transform. Shaders may opt into the trailing Forge frame uniform.</summary>
+    public void Draw(ForgeMesh mesh, ForgeMaterial material, FMatrix4x4 transform, ForgeUvTransform uvTransform)
+    {
+        CheckUsable(); ArgumentNullException.ThrowIfNull(mesh); ArgumentNullException.ThrowIfNull(material);
+        CheckCompatible(mesh); CheckCompatible(material);
+        var native = ForgeMatrixPacking.ToNative(transform);
+        var uv = uvTransform.ToNative();
+        ForgeNative.Check(ForgeNative.DrawWithUv(Handle, mesh.Handle, material.Handle, in native, in uv));
+    }
+
     /// <summary>Records, submits and presents the frame, then disposes its managed handle.</summary>
     public void Present()
     {

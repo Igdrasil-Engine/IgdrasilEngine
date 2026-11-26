@@ -11,5 +11,6 @@ namespace bifrost::forge::detail
         std::shared_ptr<TextureState> texture;
         Matrix4 transform;
         std::array<float, 4> color;
+        std::array<float, 4> uvTransform = {1,1,0,0};
     };
 }

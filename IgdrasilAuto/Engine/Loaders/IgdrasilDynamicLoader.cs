@@ -3,7 +3,7 @@ using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.Runtime.ResourceManagement;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilLogging.Engine.Logging;
-using static IgdrasilEngine.Engine.Igdrasil;
+using static IgdrasilEngine.Engine.Legacy.IgdrasilLegacy;
 
 namespace IgdrasilEngine.Engine.Loaders;
 

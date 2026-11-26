@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Description>Igdrasil game loop and ECS rendering bridge for Bifrost Forge.</Description>
+    <RootNamespace>IgdrasilEngine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BifrostWrapper\BifrostWrapper.csproj" />
+    <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
+    <ProjectReference Include="..\IgdrasilTasks\IgdrasilTasks.csproj" />
+    <InternalsVisibleTo Include="IgdrasilProjectTests" />
+  </ItemGroup>
+</Project>

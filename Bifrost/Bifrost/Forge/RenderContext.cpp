@@ -83,6 +83,7 @@ namespace bifrost::forge
         if (!data.width || !data.height || uint64_t(data.width) * data.height > SIZE_MAX / 4 ||
             uint64_t(data.width) * data.height * 4 != data.rgba.size()) throw std::invalid_argument("Texture needs tightly packed width*height RGBA8 pixels.");
         auto state = std::make_shared<detail::TextureState>(); state->owner = _state;
+        state->width = data.width; state->height = data.height; state->srgb = data.srgb;
         ImageProperties p{}; p.extent = {data.width,data.height,1}; p.format = data.srgb ? Format::R8G8B8A8Srgb : Format::R8G8B8A8Unorm;
         p.usage = ImageUsageFlags::TransferDst | ImageUsageFlags::Sampled; state->image = &_state->device->CreateImage(p);
         _state->Upload(data.rgba.data(), data.rgba.size(), [&](CommandBuffer& commands, Buffer& staging)
@@ -105,6 +106,9 @@ namespace bifrost::forge
     {
         _state->RequireDevice();
         auto state = std::make_shared<detail::MaterialState>(); state->owner = _state;
+        state->depthTest = description.depthTest;
+        state->depthWrite = description.depthWrite;
+        state->premultipliedAlphaBlend = description.premultipliedAlphaBlend;
         state->vertex = &_state->device->CreateShader(description.vertexShader);
         state->fragment = &_state->device->CreateShader(description.fragmentShader);
         Material result; result._state = std::move(state); return result;

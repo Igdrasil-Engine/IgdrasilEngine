@@ -89,8 +89,10 @@ public sealed class ForgeContext : ForgeObject
         fixed (byte* vertex = description.Vertex.Code)
         fixed (byte* fragment = description.Fragment.Code)
         {
-            ForgeNative.Check(ForgeNative.CreateMaterial(Handle, description.Vertex.Format, vertex, (ulong)description.Vertex.Code.Length,
-                description.Fragment.Format, fragment, (ulong)description.Fragment.Code.Length, out var handle));
+            var options = description.Options ?? new ForgeMaterialOptions();
+            ForgeNative.Check(ForgeNative.CreateMaterialConfigured(Handle, description.Vertex.Format, vertex, (ulong)description.Vertex.Code.Length,
+                description.Fragment.Format, fragment, (ulong)description.Fragment.Code.Length, options.DepthTest ? 1 : 0,
+                options.DepthWrite ? 1 : 0, options.PremultipliedAlphaBlend ? 1 : 0, out var handle));
             return new ForgeMaterial(handle, this);
         }
     }

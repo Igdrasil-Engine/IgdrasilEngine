@@ -117,7 +117,7 @@ namespace bifrost::forge::detail
         PipelineBarrierInfo host{}; host.sourceStages = PipelineStage::Host; host.destinationStages = PipelineStage::VertexShader;
         for (size_t i = 0; i < draws.size(); ++i)
         {
-            FrameUniforms data{draws[i].transform, view.view, projection, draws[i].color};
+            FrameUniforms data{draws[i].transform, view.view, projection, draws[i].color, draws[i].uvTransform};
             auto& memory = slot.uniforms[i]->getMemory();
             std::memcpy(slot.mappedUniforms[i], &data, sizeof(data)); memory.Flush(0,sizeof(data));
             // Uniform buffers are stable per slot/index; changing their contents

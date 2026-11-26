@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>IgdrasilEngine</RootNamespace>
+    <Version>1.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Description>Backend-neutral retained-mode UI documents, layout, events and draw commands.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
+    <ProjectReference Include="..\IgdrasilMath\IgdrasilMath.csproj" />
+    <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
+    <ProjectReference Include="..\SynLex\SynLex.csproj" />
+  </ItemGroup>
+</Project>

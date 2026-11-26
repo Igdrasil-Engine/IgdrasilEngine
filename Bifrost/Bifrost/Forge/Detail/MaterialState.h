@@ -11,6 +11,8 @@ namespace bifrost::forge::detail
         std::array<float, 4> color = {1,1,1,1};
         Shader* vertex = nullptr;
         Shader* fragment = nullptr;
+        bool depthTest = true, depthWrite = true;
+        bool premultipliedAlphaBlend = false;
         std::map<Format, GraphicsPipeline*> pipelines;
         ~MaterialState();
         GraphicsPipeline& Pipeline(Format format);

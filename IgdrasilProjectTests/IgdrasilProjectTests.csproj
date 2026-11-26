@@ -75,6 +75,7 @@
       <ProjectReference Include="..\IgdrasilProjectBuilder\IgdrasilProjectBuilder.csproj" />
       <ProjectReference Include="..\IgdrasilPythonScript\IgdrasilPythonScript.csproj" />
       <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilRuntime\IgdrasilRuntime.csproj" />
       <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
       <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
       <ProjectReference Include="..\IgdrasilUI\IgdrasilUI.csproj" />

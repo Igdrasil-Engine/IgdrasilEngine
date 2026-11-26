@@ -22,4 +22,6 @@ public sealed class ProjectBuildManifest
     public bool? EncryptAssemblyBundle { get; init; }
     public bool? ObfuscateManagedBootstrap { get; init; }
     public string? ManagedBootstrapObfuscatorCommand { get; init; }
+    public bool? UseForgeRuntime { get; init; }
+    public string? BifrostNativeLibraryPath { get; init; }
 }

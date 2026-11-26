@@ -1,6 +1,5 @@
 ﻿using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Render.Components;
-using IgdrasilEngine.Engine.SceneManagement;
 
 namespace IgdrasilEngine.Engine.Render.Systems;
 
@@ -17,7 +16,6 @@ public class CameraProcessor : Engine.ECS.System
     {
         foreach (var camera in entity.GetComponents<Camera>())
             camera.Viewport?.Start();
-        SceneManager.Current?.CameraBuffer.Add(entity);
     }
     /// <summary>
     /// Вызывается при завершении обработки сущности
@@ -27,6 +25,5 @@ public class CameraProcessor : Engine.ECS.System
     {
         foreach (var camera in entity.GetComponents<Camera>())
             camera.Viewport?.Stop();
-        SceneManager.Current?.CameraBuffer.Remove(entity);
     }
 }

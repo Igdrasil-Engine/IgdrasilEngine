@@ -15,11 +15,11 @@ using IgdrasilEngine.Engine.Utils;
 using IgdrasilLogging.Engine.Logging;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
-namespace IgdrasilEngine.Engine;
+namespace IgdrasilEngine.Engine.Legacy;
 /// <summary>
 /// Класс для инициализации и управления основными подсистемами движка Igdrasil
 /// </summary>
-public static class Igdrasil
+public static class IgdrasilLegacy
 {
     /// <summary>
     /// Менеджер ассетов движка
@@ -73,9 +73,9 @@ public static class Igdrasil
     internal static readonly ILogger Logger = GetLogger("Igdrasil Engine");
     
     /// <summary>
-    /// Инициализация статического класса Igdrasil
+    /// Инициализация статического класса legacy Igdrasil
     /// </summary>
-    static Igdrasil()
+    static IgdrasilLegacy()
     {
         Thread.CurrentThread.Name = "Engine Init Worker";
         ResourceHelper.Logger = Logger;

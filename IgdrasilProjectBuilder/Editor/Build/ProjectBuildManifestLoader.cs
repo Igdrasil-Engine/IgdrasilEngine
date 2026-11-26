@@ -84,7 +84,9 @@ public sealed class ProjectBuildManifestLoader
             UseHostFxrBootloader = GetBool(root, "useHostFxrBootloader"),
             EncryptAssemblyBundle = GetBool(root, "encryptAssemblyBundle"),
             ObfuscateManagedBootstrap = GetBool(root, "obfuscateManagedBootstrap"),
-            ManagedBootstrapObfuscatorCommand = GetString(root, "managedBootstrapObfuscatorCommand")
+            ManagedBootstrapObfuscatorCommand = GetString(root, "managedBootstrapObfuscatorCommand"),
+            UseForgeRuntime = GetBool(root, "useForgeRuntime"),
+            BifrostNativeLibraryPath = GetString(root, "bifrostNativeLibraryPath")
         };
     }
 

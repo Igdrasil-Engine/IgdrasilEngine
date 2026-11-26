@@ -28,6 +28,8 @@ public sealed class CopyDistributionNode : BuildNode
         PruneDistributionDirectory(request, bundledNames, entryAssemblyName, bootstrapAssemblyName, bootloaderName);
 
         var copiedFiles = new List<string>();
+        if (request.UseForgeRuntime)
+            copiedFiles.Add(CopyForgeRuntime(request));
         foreach (var file in Directory.GetFiles(request.StagingDirectory, "*", SearchOption.AllDirectories))
         {
             var relativePath = Path.GetRelativePath(request.StagingDirectory, file);
@@ -53,6 +55,19 @@ public sealed class CopyDistributionNode : BuildNode
         context.SetArtifact("copied-files", copiedFiles);
         progress?.Report($"Copied runtime files: {copiedFiles.Count}");
         return Task.CompletedTask;
+    }
+
+    private static string CopyForgeRuntime(ProjectBuildRequest request)
+    {
+        var source = request.BifrostNativeLibraryPath;
+        if (string.IsNullOrWhiteSpace(source))
+            source = Path.Combine(request.ProjectRoot, "Bifrost", "bin", "x64", request.Configuration, "Bifrost.dll");
+        source = Path.GetFullPath(source);
+        if (!File.Exists(source))
+            throw new FileNotFoundException("Forge build requires Bifrost.dll. Build Bifrost x64 first or set bifrostNativeLibraryPath.", source);
+        var destination = Path.Combine(request.DistributionDirectory, "Bifrost.dll");
+        File.Copy(source, destination, overwrite: true);
+        return destination;
     }
 
     private static void PruneDistributionDirectory(

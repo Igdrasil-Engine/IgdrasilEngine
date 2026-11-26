@@ -1,4 +1,5 @@
 #pragma once
+#include "TextureData.h"
 #include <memory>
 namespace bifrost::forge
 {
@@ -11,5 +12,7 @@ namespace bifrost::forge
     public:
         Texture() = default;
         explicit operator bool() const noexcept { return bool(_state); }
+        /// Replaces all texels in an existing texture. Dimensions and color-space stay immutable.
+        void Update(const TextureData& data);
     };
 }

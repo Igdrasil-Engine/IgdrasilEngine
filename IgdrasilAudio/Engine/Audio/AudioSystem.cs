@@ -1,5 +1,6 @@
 ﻿using FFMpegCore;
 using IgdrasilEngine.Engine.Mathematics.Vectors;
+using IgdrasilEngine.Engine.Utils;
 using IgdrasilLogging.Engine.Logging;
 using Silk.NET.OpenAL;
 
@@ -7,7 +8,7 @@ namespace IgdrasilEngine.Engine.Audio;
 
 internal static unsafe class AudioSystem
 {
-    internal static readonly ILogger Logger = Igdrasil.GetLogger("Audio System");
+    internal static ILogger Logger => ResourceHelper.Logger ?? LoggerFactory.NullLogger;
     private static readonly AL Al;
     private static readonly ALContext Context;
     private static Device* _device;

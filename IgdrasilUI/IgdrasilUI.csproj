@@ -16,9 +16,32 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Compile Remove="Engine\Render\UI\Documents\**\*.cs" />
+      <Compile Remove="Engine\Render\UI\Events\**\*.cs" />
+      <Compile Remove="Engine\Render\UI\Layout\**\*.cs" />
+      <Compile Remove="Engine\Render\UI\Parsing\**\*.cs" />
+      <Compile Remove="Engine\Render\UI\Runtime\**\*.cs" />
+      <Compile Remove="Engine\Render\UI\Styles\**\*.cs" />
+      <Compile Remove="Engine\Render\UI\Components\UiDocumentComponent.cs" />
+      <Compile Remove="Engine\Render\UI\Systems\UiRuntimeSystem.cs" />
+      <Compile Remove="Engine\Render\UI\Rendering\IUiRenderCommand.cs" />
+      <Compile Remove="Engine\Render\UI\Rendering\UiDrawImageCommand.cs" />
+      <Compile Remove="Engine\Render\UI\Rendering\UiDrawRectCommand.cs" />
+      <Compile Remove="Engine\Render\UI\Rendering\UiDrawTextCommand.cs" />
+      <Compile Remove="Engine\Render\UI\Rendering\UiRenderCache.cs" />
+      <Compile Remove="Engine\Render\UI\Rendering\UiRenderTreeBuilder.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Silk.NET.OpenGL" Version="2.23.0" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
       <ProjectReference Include="..\IgdrasilMath\IgdrasilMath.csproj" />
       <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
+      <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilUI.Core\IgdrasilUI.Core.csproj" />
       <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
       <ProjectReference Include="..\SynLex\SynLex.csproj" />
     </ItemGroup>

@@ -5,7 +5,7 @@ using IgdrasilEngine.Engine.Bifrost.Shaders.Models;
 namespace IgdrasilEngine.Engine.Bifrost.Forge;
 
 /// <summary>Shader stages following Forge's matrices/tint and combined-image-sampler binding convention.</summary>
-public sealed record ForgeMaterialDescription(ForgeShaderCode Vertex, ForgeShaderCode Fragment)
+public sealed record ForgeMaterialDescription(ForgeShaderCode Vertex, ForgeShaderCode Fragment, ForgeMaterialOptions? Options = null)
 {
     /// <summary>Adapts existing compiler artifacts to Forge's current SPIR-V/main-entry-point shader contract.</summary>
     public static ForgeMaterialDescription FromArtifacts(CompiledShaderArtifact vertex, CompiledShaderArtifact fragment)

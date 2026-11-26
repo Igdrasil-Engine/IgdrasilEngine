@@ -18,6 +18,7 @@
       <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
       <ProjectReference Include="..\IgdrasilPhysics\IgdrasilPhysics.csproj" />
       <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilRuntime\IgdrasilRuntime.csproj" />
       <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
       <ProjectReference Include="..\IgdrasilUtilities\IgdrasilUtilities.csproj" />
     </ItemGroup>

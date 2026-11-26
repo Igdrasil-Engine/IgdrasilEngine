@@ -47,9 +47,15 @@ internal static unsafe class ForgeNative
     internal static extern int CreateMesh(ForgeSafeHandle context, ForgeVertex* vertices, ulong vertexCount, uint* indices, ulong indexCount, out ulong result);
     [DllImport(Library, EntryPoint = "bfForgeCreateTexture", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int CreateTexture(ForgeSafeHandle context, uint width, uint height, int srgb, byte* pixels, ulong length, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeUpdateTexture", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int UpdateTexture(ForgeSafeHandle texture, uint width, uint height, int srgb, byte* pixels, ulong length);
     [DllImport(Library, EntryPoint = "bfForgeCreateMaterial", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int CreateMaterial(ForgeSafeHandle context, [MarshalAs(UnmanagedType.LPUTF8Str)] string vertexFormat, byte* vertexCode,
         ulong vertexLength, [MarshalAs(UnmanagedType.LPUTF8Str)] string fragmentFormat, byte* fragmentCode, ulong fragmentLength, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeCreateMaterialConfigured", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int CreateMaterialConfigured(ForgeSafeHandle context, [MarshalAs(UnmanagedType.LPUTF8Str)] string vertexFormat, byte* vertexCode,
+        ulong vertexLength, [MarshalAs(UnmanagedType.LPUTF8Str)] string fragmentFormat, byte* fragmentCode, ulong fragmentLength,
+        int depthTest, int depthWrite, int premultipliedAlphaBlend, out ulong result);
     [DllImport(Library, EntryPoint = "bfForgeSetTexture", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int SetTexture(ForgeSafeHandle material, ForgeSafeHandle texture);
     [DllImport(Library, EntryPoint = "bfForgeSetBaseColor", CallingConvention = Convention, ExactSpelling = true)]
@@ -58,6 +64,8 @@ internal static unsafe class ForgeNative
     internal static extern int SetView(ForgeSafeHandle frame, in FMatrix4x4 view, float fov, float nearPlane, float farPlane, in FVector4 clear);
     [DllImport(Library, EntryPoint = "bfForgeDraw", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int Draw(ForgeSafeHandle frame, ForgeSafeHandle mesh, ForgeSafeHandle material, in FMatrix4x4 model);
+    [DllImport(Library, EntryPoint = "bfForgeDrawWithUv", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int DrawWithUv(ForgeSafeHandle frame, ForgeSafeHandle mesh, ForgeSafeHandle material, in FMatrix4x4 model, in FVector4 uvTransform);
     [DllImport(Library, EntryPoint = "bfForgePresent", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int Present(ForgeSafeHandle frame);
     [DllImport(Library, EntryPoint = "bfForgeCancel", CallingConvention = Convention, ExactSpelling = true)]

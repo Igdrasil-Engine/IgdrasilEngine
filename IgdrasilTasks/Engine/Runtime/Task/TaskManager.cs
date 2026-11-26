@@ -48,6 +48,9 @@ public static class TaskManager
     /// Инициализирован ли менеджер задач
     /// </summary>
     private static bool _initialized;
+
+    /// <summary>Whether a running host currently owns the task queues.</summary>
+    public static bool IsInitialized => _initialized;
     /// <summary>
     /// Рендерится ли в многопоточном режиме
     /// </summary>

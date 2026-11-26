@@ -12,32 +12,32 @@ namespace IgdrasilEngine.Engine.Transformables;
 /// Компонент трансформации для 3D объектов
 /// </summary>
 [Serializable, LimitCount]
-public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
+public class DTransform3D : DBVH3DTransform<DTransform3D>, IDTransformable3D
 {
     /// <summary>
     /// Родительский трансформ
     /// </summary>
-    private FTransform2D? _parent;
+    private DTransform3D? _parent;
     /// <summary>
     /// Локальная позиция
     /// </summary>
-    private FVector2 _position = FVector2.Zero;
+    private DVector3 _position = DVector3.Zero;
     /// <summary>
     /// Локальный масштаб
     /// </summary>
-    private FVector2 _scale = FVector2.One;
+    private DVector3 _scale = DVector3.One;
     /// <summary>
     /// Локальное вращение
     /// </summary>
-    private float _rotation = 0;
+    private DQuaternion _rotation = DQuaternion.Identity;
     /// <summary>
     /// Дочерние трансформы
     /// </summary>
-    private readonly List<FTransform2D> _children = [];
+    private readonly List<DTransform3D> _children = [];
     /// <summary>
     /// Родительский трансформ
     /// </summary>
-    [SerializableField, ShowInInspector] public FTransform2D? Parent
+    [SerializableField, ShowInInspector] public DTransform3D? Parent
     {
         get => _parent;
         set
@@ -60,12 +60,12 @@ public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
     /// <summary>
     /// Сущность, к которой прикреплен этот компонент
     /// </summary>
-    [SerializableField, ShowInInspector] public override Entity? Entity { get; protected set; }
+    [SerializableField, ShowInInspector] public override Entity? Entity { get; protected internal set; }
 
     /// <summary>
     /// Позиция трансформа
     /// </summary>
-    [SerializableField, ShowInInspector] public FVector2 Position
+    [SerializableField, ShowInInspector] public DVector3 Position
     {
         get => _position;
         set
@@ -77,7 +77,7 @@ public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
     /// <summary>
     /// Масштаб трансформа
     /// </summary>
-    [SerializableField, ShowInInspector] public FVector2 Scale
+    [SerializableField, ShowInInspector] public DVector3 Scale
     {
         get => _scale;
         set
@@ -89,7 +89,7 @@ public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
     /// <summary>
     /// Вращение трансформа
     /// </summary>
-    [SerializableField, ShowInInspector] public float Rotation
+    [SerializableField, ShowInInspector] public DQuaternion Rotation
     {
         get => _rotation;
         set
@@ -102,11 +102,11 @@ public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
     /// <summary>
     /// Граничная коробка трансформа в локальных координатах
     /// </summary>
-    private FBox2 _boundaryBox = new(-0.5f, -0.5f, 0.5f, 0.5f);
+    private DBox3 _boundaryBox = new(-0.5f, -0.5f, -0.5f, 0.5f, 0.5f, 0.5f);
     /// <summary>
     /// Граничная коробка трансформа в локальных координатах
     /// </summary>
-    [SerializableField, ShowInInspector] public FBox2 BoundaryBox
+    [SerializableField, ShowInInspector] public DBox3 BoundaryBox
     {
         get => _boundaryBox;
         set
@@ -118,24 +118,39 @@ public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
     /// <summary>
     /// Ограничивающая коробка трансформа в глобальных координатах
     /// </summary>
-    public override FBox2 AABB
+    public override DBox3 AABB
     {
         get
         {
             var transform = ToMatrix();
-            var p1 = new FVector2(transform * new FVector3(BoundaryBox.Max.X, BoundaryBox.Max.Y, 1));
-            var p2 = new FVector2(transform * new FVector3(BoundaryBox.Min.X, BoundaryBox.Max.Y, 1));
-            var p3 = new FVector2(transform * new FVector3(BoundaryBox.Max.X, BoundaryBox.Min.Y, 1));
-            var p4 = new FVector2(transform * new FVector3(BoundaryBox.Min.X, BoundaryBox.Min.Y, 1));
-
-            return new FBox2(
-                FVector2.ComponentMin(
-                    FVector2.ComponentMin(p1, p2),
-                    FVector2.ComponentMin(p3, p4)
+            var p1 = new DVector3(transform * new DVector4(BoundaryBox.Max.X, BoundaryBox.Max.Y, BoundaryBox.Max.Z, 1));
+            var p2 = new DVector3(transform * new DVector4(BoundaryBox.Min.X, BoundaryBox.Max.Y, BoundaryBox.Max.Z, 1));
+            var p3 = new DVector3(transform * new DVector4(BoundaryBox.Max.X, BoundaryBox.Min.Y, BoundaryBox.Max.Z, 1));
+            var p4 = new DVector3(transform * new DVector4(BoundaryBox.Min.X, BoundaryBox.Min.Y, BoundaryBox.Max.Z, 1));
+            var p5 = new DVector3(transform * new DVector4(BoundaryBox.Max.X, BoundaryBox.Max.Y, BoundaryBox.Min.Z, 1));
+            var p6 = new DVector3(transform * new DVector4(BoundaryBox.Min.X, BoundaryBox.Max.Y, BoundaryBox.Min.Z, 1));
+            var p7 = new DVector3(transform * new DVector4(BoundaryBox.Max.X, BoundaryBox.Min.Y, BoundaryBox.Min.Z, 1));
+            var p8 = new DVector3(transform * new DVector4(BoundaryBox.Min.X, BoundaryBox.Min.Y, BoundaryBox.Min.Z, 1));
+            return new DBox3(
+                DVector3.ComponentMin(
+                    DVector3.ComponentMin(
+                        DVector3.ComponentMin(p1, p2),
+                        DVector3.ComponentMin(p3, p4)
+                    ),
+                    DVector3.ComponentMin(
+                        DVector3.ComponentMin(p5, p6),
+                        DVector3.ComponentMin(p7, p8)
+                    )
                 ),
-                FVector2.ComponentMax(
-                    FVector2.ComponentMax(p1, p2),
-                    FVector2.ComponentMax(p3, p4)
+                DVector3.ComponentMax(
+                    DVector3.ComponentMax(
+                        DVector3.ComponentMax(p1, p2),
+                        DVector3.ComponentMax(p3, p4)
+                    ),
+                    DVector3.ComponentMax(
+                        DVector3.ComponentMax(p5, p6),
+                        DVector3.ComponentMax(p7, p8)
+                    )
                 )
             );
         }
@@ -143,12 +158,12 @@ public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
     /// <summary>
     /// Конструктор трансформа
     /// </summary>
-    private FTransform2D() { }
+    private DTransform3D() { }
     /// <summary>
     /// Конструктор трансформа
     /// </summary>
     /// <param name="parent">Родительский трансформ</param>
-    public FTransform2D(FTransform2D? parent = null) => Parent = parent;
+    public DTransform3D(DTransform3D? parent = null) => Parent = parent;
     /// <summary>
     /// Количество дочерних трансформов
     /// </summary>
@@ -159,9 +174,9 @@ public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
     /// </summary>
     /// <param name="index">Индекс дочернего трансформа</param>
     /// <returns>Дочерний трансформ</returns>
-    public FTransform2D GetChild(int index) => _children[index];
+    public DTransform3D GetChild(int index) => _children[index];
 
-    // [ShowInInspector(false)] public FVector2 GlobalPosition
+    // [ShowInInspector(false)] public DVector3 GlobalPosition
     // {
     //     get
     //     {
@@ -169,7 +184,7 @@ public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
     //         return _parent.GlobalPosition + _position;
     //     }
     // }
-    // [ShowInInspector(false)] public FVector2 GlobalScale
+    // [ShowInInspector(false)] public DVector3 GlobalScale
     // {
     //     get
     //     {
@@ -177,7 +192,7 @@ public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
     //         return _parent.GlobalScale + _scale;
     //     }
     // }
-    // [ShowInInspector(false)] public FQuaternion GlobalRotation
+    // [ShowInInspector(false)] public DQuaternion GlobalRotation
     // {
     //     get
     //     {
@@ -190,20 +205,20 @@ public class FTransform2D : FBVH2DTransform<FTransform2D>, IFTransformable2D
     /// Применяет трансформацию к матрице
     /// </summary>
     /// <param name="transform">Матрица трансформации</param>
-    public void Apply(ref FMatrix3x3 transform)
+    public void Apply(ref DMatrix4x4 transform)
     { 
         _parent?.Apply(ref transform);
-        FMatrix3x3.Translate(ref transform, Position);
-        FMatrix3x3.Rotate(ref transform, Rotation);
-        FMatrix3x3.Scale(ref transform, Scale);
+        DMatrix4x4.Translate(ref transform, Position);
+        DMatrix4x4.Rotate(ref transform, Rotation);
+        DMatrix4x4.Scale(ref transform, Scale);
     }
     /// <summary>
     /// Преобразует трансформ в матрицу
     /// </summary>
     /// <returns>Матрица трансформации</returns>
-    public FMatrix3x3 ToMatrix()
+    public DMatrix4x4 ToMatrix()
     {
-        var matrix = FMatrix3x3.Identity;
+        var matrix = DMatrix4x4.Identity;
         Apply(ref matrix);
         return matrix;
     }

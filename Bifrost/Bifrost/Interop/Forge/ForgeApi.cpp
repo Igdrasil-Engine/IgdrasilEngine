@@ -151,13 +151,31 @@ extern "C"
             return Put(std::make_shared<forge::Texture>(Get<forge::RenderContext>(context)->CreateTexture(data)));
         });
     }
+    int32_t bfForgeUpdateTexture(uint64_t texture, uint32_t width, uint32_t height, int32_t srgb, const uint8_t* pixels, uint64_t length)
+    {
+        return Guard([&]
+        {
+            Require(pixels && width && height && uint64_t(width)*height <= SIZE_MAX/4 && uint64_t(width)*height*4 == length,
+                "Invalid RGBA8 texture memory or size.");
+            forge::TextureData data; data.width = width; data.height = height; data.srgb = srgb != 0;
+            data.rgba.assign(pixels,pixels+size_t(length));
+            Get<forge::Texture>(texture)->Update(data);
+        });
+    }
     int32_t bfForgeCreateMaterial(uint64_t context, const char* vf, const uint8_t* vc, uint64_t vl, const char* ff, const uint8_t* fc, uint64_t fl, uint64_t* result)
+    {
+        return bfForgeCreateMaterialConfigured(context, vf, vc, vl, ff, fc, fl, 1, 1, 0, result);
+    }
+    int32_t bfForgeCreateMaterialConfigured(uint64_t context, const char* vf, const uint8_t* vc, uint64_t vl, const char* ff, const uint8_t* fc, uint64_t fl,
+        int32_t depthTest, int32_t depthWrite, int32_t premultipliedAlphaBlend, uint64_t* result)
     {
         return Result(result,[&]
         {
             Require(vf && ff && vc && fc && vl && fl && vl <= SIZE_MAX && fl <= SIZE_MAX,"Invalid shader memory.");
             forge::MaterialDescription p; p.vertexShader.codeFormat = vf; p.vertexShader.code.assign(vc,vc+size_t(vl));
             p.fragmentShader.codeFormat = ff; p.fragmentShader.code.assign(fc,fc+size_t(fl));
+            p.depthTest = depthTest != 0; p.depthWrite = depthWrite != 0;
+            p.premultipliedAlphaBlend = premultipliedAlphaBlend != 0;
             return Put(std::make_shared<forge::Material>(Get<forge::RenderContext>(context)->CreateMaterial(p)));
         });
     }
@@ -170,6 +188,8 @@ extern "C"
     }
     int32_t bfForgeDraw(uint64_t frame, uint64_t mesh, uint64_t material, const float* matrix)
     { return Guard([&] { Get<forge::Frame>(frame)->Draw(*Get<forge::Mesh>(mesh),*Get<forge::Material>(material),Matrix(matrix)); }); }
+    int32_t bfForgeDrawWithUv(uint64_t frame, uint64_t mesh, uint64_t material, const float* matrix, const float* uvTransform)
+    { return Guard([&] { Get<forge::Frame>(frame)->Draw(*Get<forge::Mesh>(mesh),*Get<forge::Material>(material),Matrix(matrix),Color(uvTransform)); }); }
     int32_t bfForgePresent(uint64_t frame) { return Guard([&] { Get<forge::Frame>(frame)->Present(); }); }
     int32_t bfForgeCancel(uint64_t frame) { return Guard([&] { Get<forge::Frame>(frame)->Cancel(); }); }
 }

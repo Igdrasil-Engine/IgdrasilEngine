@@ -7,6 +7,7 @@ using IgdrasilEngine.Engine.Graphics.Projections;
 using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 using IgdrasilEngine.Engine.Input;
+using IgdrasilEngine.Engine.Legacy.SceneRendering;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
 using IgdrasilEngine.Engine.IO.Assets;
@@ -35,7 +36,7 @@ public class WindowTest
     {
         var scene = new Scene();
         Igdrasil.InitializeWindow(WindowOptions.Default);
-        SceneManager.Initialize();
+        LegacySceneHost.Initialize();
         SceneManager.Add("scene", scene);
         SceneManager.Load("scene");
         Igdrasil.Start();
@@ -291,7 +292,7 @@ public class WindowTest
         Igdrasil.LogLevel = LoggingLevel.All;
         OpenGL.Initialize();
         Igdrasil.InitializeWindow(WindowOptions.Default);
-        SceneManager.Initialize(new Dictionary<string, string>
+        LegacySceneHost.Initialize(new Dictionary<string, string>
             {
                 { "Game", "Scenes/Game.scene" }
             }

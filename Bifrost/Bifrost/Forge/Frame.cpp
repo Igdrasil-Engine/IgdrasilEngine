@@ -35,13 +35,18 @@ namespace bifrost::forge
     }
     void Frame::Draw(const Mesh& mesh, const Material& material, const Matrix4& transform)
     {
+        Draw(mesh, material, transform, {1,1,0,0});
+    }
+    void Frame::Draw(const Mesh& mesh, const Material& material, const Matrix4& transform, const std::array<float, 4>& uvTransform)
+    {
         CheckActive();
         if (!mesh._state || !material._state || !material._state->texture ||
             mesh._state->owner != _window->owner || material._state->owner != _window->owner)
             throw std::invalid_argument("Draw needs a mesh and textured material from this Forge context.");
         if (_draws.size() >= 65536) throw std::length_error("Forge frame draw limit exceeded.");
         for (auto v : transform.values) if (!std::isfinite(v)) throw std::invalid_argument("Transform matrix must be finite.");
-        _draws.push_back({mesh._state, material._state, material._state->texture, transform, material._state->color});
+        for (auto v : uvTransform) if (!std::isfinite(v)) throw std::invalid_argument("UV transform must be finite.");
+        _draws.push_back({mesh._state, material._state, material._state->texture, transform, material._state->color, uvTransform});
     }
     void Frame::Present()
     {

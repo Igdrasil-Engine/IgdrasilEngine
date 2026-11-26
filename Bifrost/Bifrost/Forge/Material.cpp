@@ -39,7 +39,18 @@ namespace bifrost::forge::detail
         GraphicsPipelineProperties p{}; p.layout = owner->layout;
         p.stages = {{vertex, ShaderStageFlags::Vertex}, {fragment, ShaderStageFlags::Fragment}};
         p.state.colorFormats = {format}; p.state.depthFormat = Format::D32Sfloat;
-        p.state.depthTest = p.state.depthWrite = true;
+        p.state.depthTest = depthTest;
+        p.state.depthWrite = depthWrite;
+        if (premultipliedAlphaBlend)
+        {
+            ColorBlendAttachment blend{};
+            blend.enable = true;
+            blend.sourceColor = BlendFactor::One;
+            blend.destinationColor = BlendFactor::OneMinusSourceAlpha;
+            blend.sourceAlpha = BlendFactor::One;
+            blend.destinationAlpha = BlendFactor::OneMinusSourceAlpha;
+            p.state.blends = {blend};
+        }
         p.state.vertexBindings = {{0, sizeof(Vertex), VertexInputRate::Vertex}};
         p.state.vertexAttributes = {{0,0,Format::R32G32B32Sfloat,offsetof(Vertex,position)},
             {1,0,Format::R32G32Sfloat,offsetof(Vertex,uv)}, {2,0,Format::R32G32B32Sfloat,offsetof(Vertex,normal)}};

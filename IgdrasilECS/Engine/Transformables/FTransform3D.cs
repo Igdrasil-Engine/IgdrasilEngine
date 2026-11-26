@@ -60,7 +60,7 @@ public class FTransform3D : FBVH3DTransform<FTransform3D>, IFTransformable3D
     /// <summary>
     /// Сущность, к которой прикреплен этот компонент
     /// </summary>
-    [SerializableField, ShowInInspector] public override Entity? Entity { get; protected set; }
+    [SerializableField, ShowInInspector] public override Entity? Entity { get; protected internal set; }
 
     /// <summary>
     /// Позиция трансформа

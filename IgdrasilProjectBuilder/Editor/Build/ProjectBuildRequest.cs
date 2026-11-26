@@ -28,5 +28,9 @@ public sealed class ProjectBuildRequest
     public string? ManagedBootstrapObfuscatorCommand { get; init; }
     public string? BundleSecret { get; init; }
     public string? NativeBootloaderProjectDirectory { get; init; }
+    /// <summary>Builds and packages the Forge runtime; set false only for an explicit legacy project.</summary>
+    public bool UseForgeRuntime { get; init; } = true;
+    /// <summary>Optional absolute path to the Bifrost native DLL. The default is the matching engine build output.</summary>
+    public string? BifrostNativeLibraryPath { get; init; }
     public string[] ExcludedAssemblyNames { get; init; } = ["IgdrasilCore"];
 }

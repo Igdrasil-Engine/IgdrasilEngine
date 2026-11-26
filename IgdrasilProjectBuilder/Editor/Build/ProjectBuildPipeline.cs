@@ -95,6 +95,10 @@ public sealed class ProjectBuildPipeline
                 : manifest.ManagedBootstrapObfuscatorCommand,
             BundleSecret = request.BundleSecret,
             NativeBootloaderProjectDirectory = request.NativeBootloaderProjectDirectory,
+            UseForgeRuntime = manifest?.UseForgeRuntime ?? request.UseForgeRuntime,
+            BifrostNativeLibraryPath = string.IsNullOrWhiteSpace(manifest?.BifrostNativeLibraryPath)
+                ? request.BifrostNativeLibraryPath
+                : ResolveAssetDirectory(manifest.BifrostNativeLibraryPath, request.TargetProjectPath),
             ExcludedAssemblyNames = manifest?.ExcludedAssemblyNames is { Length: > 0 }
                 ? manifest.ExcludedAssemblyNames
                 : request.ExcludedAssemblyNames,
@@ -116,6 +120,8 @@ public sealed class ProjectBuildPipeline
     {
         if (request.BundleAssemblies && request.EncryptAssemblyBundle && string.IsNullOrWhiteSpace(request.BundleSecret))
             throw new InvalidOperationException("A bundle secret is required when encrypted assembly bundles are enabled.");
+        if (request.UseForgeRuntime && !File.ReadAllText(request.TargetProjectPath).Contains("IgdrasilRuntime", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Forge builds must reference IgdrasilRuntime. Set useForgeRuntime to false only for an explicit legacy project.");
     }
 
     private static void PrepareOutputDirectories(ProjectBuildRequest request, IProgress<string>? progress)
