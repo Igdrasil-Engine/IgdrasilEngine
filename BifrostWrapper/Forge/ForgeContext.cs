@@ -36,6 +36,20 @@ public sealed class ForgeContext : ForgeObject
     /// <summary>Drains releases queued by finalizers for the current rendering thread.</summary>
     public static void DrainPendingReleases() => ForgeNative.Check(ForgeNative.DrainReleases());
 
+    /// <summary>Queries the actual Vulkan device and export support after a window has initialized the context.</summary>
+    /// <returns>Raw Khronos identities and Vulkan-only export capabilities, not a promise that OpenCL can import them.</returns>
+    public unsafe ForgeDeviceInteropInfo GetDeviceInteropInfo()
+    {
+        CheckUsable();
+        var deviceUuid = new byte[16];
+        var driverUuid = new byte[16];
+        uint flags;
+        fixed (byte* device = deviceUuid)
+        fixed (byte* driver = driverUuid)
+            ForgeNative.Check(ForgeNative.GetDeviceInteropInfo(Handle, device, driver, out flags));
+        return new ForgeDeviceInteropInfo(deviceUuid, driverUuid, flags);
+    }
+
     /// <summary>Creates a native window, surface and frame loop.</summary>
     public ForgeWindow OpenWindow(ForgeWindowOptions? options = null)
     {
@@ -46,11 +60,9 @@ public sealed class ForgeContext : ForgeObject
         if (!Enum.IsDefined(options.PresentMode)) throw new ArgumentOutOfRangeException(nameof(options), "Invalid present mode.");
         if (options.PreferredImageCount is < 1 or > 8) throw new ArgumentOutOfRangeException(nameof(options), "Preferred image count must be 1..8.");
         ulong handle;
-        var status = options.PresentMode == ForgePresentMode.Automatic && options.PreferredImageCount == 3
-            ? ForgeNative.OpenWindow(Handle, options.Title, options.Width, options.Height, options.FramesInFlight,
-                options.Resizable ? 1 : 0, options.VerticalSync ? 1 : 0, out handle)
-            : ForgeNative.OpenWindowConfigured(Handle, options.Title, options.Width, options.Height, options.FramesInFlight,
-                options.Resizable ? 1 : 0, options.VerticalSync ? 1 : 0, (int)options.PresentMode, options.PreferredImageCount, out handle);
+        var status = ForgeNative.OpenWindowAppearance(Handle, options.Title, options.Width, options.Height, options.FramesInFlight,
+            options.Resizable ? 1 : 0, options.VerticalSync ? 1 : 0, (int)options.PresentMode, options.PreferredImageCount,
+            (int)options.Mode, (int)options.Border, (int)options.InitialState, options.X, options.Y, options.MonitorIndex, options.RefreshRate, out handle);
         ForgeNative.Check(status);
         return new ForgeWindow(handle, this);
     }
@@ -78,6 +90,18 @@ public sealed class ForgeContext : ForgeObject
         }
     }
 
+    /// <summary>Creates an optimal-tiling, exportable linear RGBA8 texture for one external compute write.</summary>
+    /// <param name="width">Positive texture width.</param>
+    /// <param name="height">Positive texture height.</param>
+    /// <returns>A texture that cannot be bound until its external write has been published.</returns>
+    public ForgeTexture CreateExternalTexture(uint width, uint height)
+    {
+        CheckUsable();
+        if (width == 0 || height == 0) throw new ArgumentOutOfRangeException(nameof(width));
+        ForgeNative.Check(ForgeNative.CreateExternalTexture(Handle, width, height, out var texture));
+        return new ForgeTexture(texture, this);
+    }
+
     /// <summary>Creates a material instance with immutable shader stages; assign a texture before drawing.</summary>
     public unsafe ForgeMaterial CreateMaterial(ForgeMaterialDescription description)
     {
@@ -92,9 +116,19 @@ public sealed class ForgeContext : ForgeObject
             var options = description.Options ?? new ForgeMaterialOptions();
             ForgeNative.Check(ForgeNative.CreateMaterialConfigured(Handle, description.Vertex.Format, vertex, (ulong)description.Vertex.Code.Length,
                 description.Fragment.Format, fragment, (ulong)description.Fragment.Code.Length, options.DepthTest ? 1 : 0,
-                options.DepthWrite ? 1 : 0, options.PremultipliedAlphaBlend ? 1 : 0, out var handle));
+                options.DepthWrite ? 1 : 0, options.PremultipliedAlphaBlend ? 1 : 0, options.Instanced ? 1 : 0, out var handle));
             return new ForgeMaterial(handle, this);
         }
+    }
+
+    /// <summary>Uploads immutable per-instance data for one instanced draw.</summary>
+    public unsafe ForgeInstanceBuffer CreateInstanceBuffer(ReadOnlySpan<ForgeInstance> instances)
+    {
+        CheckUsable();
+        var native = new ForgeNativeInstance[instances.Length];
+        for (var i = 0; i < instances.Length; i++) native[i] = instances[i].ToNative();
+        fixed (ForgeNativeInstance* data = native)
+        { ForgeNative.Check(ForgeNative.CreateInstanceBuffer(Handle, data, (ulong)native.Length, out var handle)); return new ForgeInstanceBuffer(handle, this); }
     }
 
     /// <summary>Compiles a shader description and creates its material on the context's rendering thread.</summary>

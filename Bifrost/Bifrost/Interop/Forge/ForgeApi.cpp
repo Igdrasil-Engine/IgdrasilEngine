@@ -2,6 +2,7 @@
 #include "ForgeApi.h"
 #include "ForgeHandleEntry.h"
 #include "../../Vulkan/Forge/VulkanForgeBootstrap.h"
+#include "../../Vulkan/PhysicalDevices/VulkanPhysicalDevice.h"
 #include <mutex>
 #include <unordered_map>
 #include <cstring>
@@ -63,6 +64,51 @@ extern "C"
 {
     uint32_t bfForgeAbiVersion() { return 1; }
     const char* bfForgeLastError() { return lastError; }
+    int32_t bfForgeGetDeviceInteropInfo(uint64_t context, uint8_t* deviceUuid, uint8_t* driverUuid, uint32_t* flags)
+    {
+        if (deviceUuid) std::memset(deviceUuid, 0, 16);
+        if (driverUuid) std::memset(driverUuid, 0, 16);
+        if (flags) *flags = 0;
+        return Guard([&]
+        {
+            Require(deviceUuid && driverUuid && flags, "Missing interop identity output.");
+            const auto& physical = dynamic_cast<const vulkan::VulkanPhysicalDevice&>(Get<forge::RenderContext>(context)->GetPhysicalDevice());
+            const auto properties = physical.getInternal().getProperties2<vk::PhysicalDeviceProperties2, vk::PhysicalDeviceIDProperties>();
+            const auto& identity = properties.get<vk::PhysicalDeviceIDProperties>();
+            std::memcpy(deviceUuid, identity.deviceUUID.data(), 16);
+            std::memcpy(driverUuid, identity.driverUUID.data(), 16);
+#ifdef _WIN32
+            if (physical.HasExtension("VK_KHR_external_semaphore_win32"))
+            {
+                vk::PhysicalDeviceExternalSemaphoreInfo info{};
+                info.handleType = vk::ExternalSemaphoreHandleTypeFlagBits::eOpaqueWin32;
+                const auto result = physical.getInternal().getExternalSemaphoreProperties(info);
+                if ((result.externalSemaphoreFeatures & vk::ExternalSemaphoreFeatureFlagBits::eExportable) &&
+                    (result.compatibleHandleTypes & vk::ExternalSemaphoreHandleTypeFlagBits::eOpaqueWin32)) *flags |= 2;
+            }
+            if (physical.HasExtension("VK_KHR_external_memory_win32"))
+            {
+                vk::PhysicalDeviceExternalImageFormatInfo external{};
+                external.handleType = vk::ExternalMemoryHandleTypeFlagBits::eOpaqueWin32;
+                vk::PhysicalDeviceImageFormatInfo2 info{};
+                info.pNext = &external;
+                info.format = vk::Format::eR8G8B8A8Unorm;
+                info.type = vk::ImageType::e2D;
+                info.tiling = vk::ImageTiling::eOptimal;
+                info.usage = vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eStorage;
+                try
+                {
+                    const auto result = physical.getInternal().getImageFormatProperties2<vk::ImageFormatProperties2, vk::ExternalImageFormatProperties>(info);
+                    const auto& memory = result.get<vk::ExternalImageFormatProperties>().externalMemoryProperties;
+                    if ((memory.externalMemoryFeatures & vk::ExternalMemoryFeatureFlagBits::eExportable) &&
+                        (memory.compatibleHandleTypes & vk::ExternalMemoryHandleTypeFlagBits::eOpaqueWin32)) *flags |= 1;
+                }
+                catch (const vk::SystemError& error)
+                { if (error.code().value() != int(vk::Result::eErrorFormatNotSupported)) throw; }
+            }
+#endif
+        });
+    }
     void bfForgeRelease(uint64_t id)
     {
         try
@@ -107,6 +153,8 @@ extern "C"
         return bfForgeOpenWindowConfigured(context,title,width,height,slots,resizable,vsync,presentMode,3,result);
     }
     int32_t bfForgeOpenWindowConfigured(uint64_t context, const char* title, uint32_t width, uint32_t height, uint32_t slots, int32_t resizable, int32_t vsync, int32_t presentMode, uint32_t preferredImageCount, uint64_t* result)
+    { return bfForgeOpenWindowAppearance(context,title,width,height,slots,resizable,vsync,presentMode,preferredImageCount,0,1,0,100,100,0,60,result); }
+    int32_t bfForgeOpenWindowAppearance(uint64_t context, const char* title, uint32_t width, uint32_t height, uint32_t slots, int32_t resizable, int32_t vsync, int32_t presentMode, uint32_t preferredImageCount, int32_t mode, int32_t border, int32_t state, int32_t x, int32_t y, int32_t monitorIndex, int32_t refreshRate, uint64_t* result)
     {
         return Result(result,[&]
         {
@@ -115,14 +163,22 @@ extern "C"
             Require(presentMode >= -1 && presentMode <= 3,"Invalid explicit present mode.");
             if (presentMode >= 0) p.presentMode = static_cast<PresentMode>(presentMode);
             p.preferredImageCount = preferredImageCount;
+            Require(mode >= 0 && mode <= 1 && border >= 0 && border <= 2 && state >= 0 && state <= 2 && monitorIndex >= 0 && refreshRate > 0,"Invalid window appearance.");
+            p.mode = static_cast<WindowMode>(mode); p.border = static_cast<WindowBorder>(border); p.state = static_cast<bifrost::WindowState>(state); p.x = x; p.y = y; p.monitorIndex = monitorIndex; p.refreshRate = refreshRate;
             return Put(std::make_shared<forge::RenderWindow>(Get<forge::RenderContext>(context)->OpenWindow(p)));
         });
     }
     int32_t bfForgeUpdateWindow(uint64_t window, int32_t* open)
     { if (open) *open = 0; return Guard([&] { Require(open != nullptr,"Missing result pointer."); *open = Get<forge::RenderWindow>(window)->Update() ? 1 : 0; }); }
+    int32_t bfForgeSetCursorCaptured(uint64_t window, int32_t captured)
+    { return Guard([&] { Get<forge::RenderWindow>(window)->SetCursorCaptured(captured != 0); }); }
+    int32_t bfForgeGetCursorCaptured(uint64_t window, int32_t* captured)
+    { if (captured) *captured = 0; return Guard([&] { Require(captured != nullptr, "Missing cursor capture result."); *captured = Get<forge::RenderWindow>(window)->IsCursorCaptured() ? 1 : 0; }); }
     int32_t bfForgeCloseWindow(uint64_t window) { return Guard([&] { Get<forge::RenderWindow>(window)->Close(); }); }
     int32_t bfForgeResizeWindow(uint64_t window, uint32_t width, uint32_t height) { return Guard([&] { Get<forge::RenderWindow>(window)->SetSize(width,height); }); }
     int32_t bfForgeMinimizeWindow(uint64_t window, int32_t minimized) { return Guard([&] { Get<forge::RenderWindow>(window)->SetMinimized(minimized != 0); }); }
+    int32_t bfForgeDrainWindowInput(uint64_t window, void* events, uint32_t capacity, uint32_t* count)
+    { if (count) *count = 0; return Guard([&] { Require(count != nullptr, "Missing input event count."); Require(!capacity || events != nullptr, "Missing input event buffer."); *count = Get<forge::RenderWindow>(window)->DrainInput(static_cast<forge::detail::InputEvent*>(events), capacity); }); }
     int32_t bfForgeBeginFrame(uint64_t window, uint64_t* result)
     {
         return Result(result,[&]() -> uint64_t
@@ -141,6 +197,12 @@ extern "C"
             data.vertices.assign(v,v+size_t(vertexCount)); data.indices.assign(indices,indices+size_t(indexCount));
             return Put(std::make_shared<forge::Mesh>(Get<forge::RenderContext>(context)->CreateMesh(data)));
         });
+    }
+    int32_t bfForgeCreateInstanceBuffer(uint64_t context, const void* instances, uint64_t count, uint64_t* result)
+    {
+        return Result(result,[&] { Require(instances && count && count <= UINT32_MAX && count <= SIZE_MAX / sizeof(forge::InstanceData),"Invalid instance data.");
+            const auto* source = static_cast<const forge::InstanceData*>(instances); std::vector<forge::InstanceData> data(source, source + size_t(count));
+            return Put(std::make_shared<forge::InstanceBuffer>(Get<forge::RenderContext>(context)->CreateInstanceBuffer(data))); });
     }
     int32_t bfForgeCreateTexture(uint64_t context, uint32_t width, uint32_t height, int32_t srgb, const uint8_t* pixels, uint64_t length, uint64_t* result)
     {
@@ -164,10 +226,10 @@ extern "C"
     }
     int32_t bfForgeCreateMaterial(uint64_t context, const char* vf, const uint8_t* vc, uint64_t vl, const char* ff, const uint8_t* fc, uint64_t fl, uint64_t* result)
     {
-        return bfForgeCreateMaterialConfigured(context, vf, vc, vl, ff, fc, fl, 1, 1, 0, result);
+        return bfForgeCreateMaterialConfigured(context, vf, vc, vl, ff, fc, fl, 1, 1, 0, 0, result);
     }
     int32_t bfForgeCreateMaterialConfigured(uint64_t context, const char* vf, const uint8_t* vc, uint64_t vl, const char* ff, const uint8_t* fc, uint64_t fl,
-        int32_t depthTest, int32_t depthWrite, int32_t premultipliedAlphaBlend, uint64_t* result)
+        int32_t depthTest, int32_t depthWrite, int32_t premultipliedAlphaBlend, int32_t instanced, uint64_t* result)
     {
         return Result(result,[&]
         {
@@ -176,9 +238,28 @@ extern "C"
             p.fragmentShader.codeFormat = ff; p.fragmentShader.code.assign(fc,fc+size_t(fl));
             p.depthTest = depthTest != 0; p.depthWrite = depthWrite != 0;
             p.premultipliedAlphaBlend = premultipliedAlphaBlend != 0;
+            p.instanced = instanced != 0;
             return Put(std::make_shared<forge::Material>(Get<forge::RenderContext>(context)->CreateMaterial(p)));
         });
     }
+    int32_t bfForgeCreateExternalTexture(uint64_t context, uint32_t width, uint32_t height, uint64_t* result)
+    { return Result(result, [&] { return Put(std::make_shared<forge::Texture>(Get<forge::RenderContext>(context)->CreateExternalTexture(width, height))); }); }
+    int32_t bfForgeRetainTexture(uint64_t texture, uint64_t* result)
+    { return Result(result, [&] { return Put(std::make_shared<forge::Texture>(*Get<forge::Texture>(texture))); }); }
+    int32_t bfForgeExportExternalTexture(uint64_t texture, intptr_t* memory, intptr_t* toCompute, intptr_t* toGraphics, uint32_t* width, uint32_t* height)
+    {
+        if (memory) *memory = 0; if (toCompute) *toCompute = 0; if (toGraphics) *toGraphics = 0;
+        if (width) *width = 0; if (height) *height = 0;
+        return Guard([&]
+        {
+            Require(memory && toCompute && toGraphics && width && height, "Missing external texture export output.");
+            void* m = nullptr; void* a = nullptr; void* b = nullptr;
+            Get<forge::Texture>(texture)->ExportExternalHandles(m, a, b, *width, *height);
+            *memory = reinterpret_cast<intptr_t>(m); *toCompute = reinterpret_cast<intptr_t>(a); *toGraphics = reinterpret_cast<intptr_t>(b);
+        });
+    }
+    int32_t bfForgePublishExternalTexture(uint64_t texture)
+    { return Guard([&] { Get<forge::Texture>(texture)->PublishExternalWrite(); }); }
     int32_t bfForgeSetTexture(uint64_t material, uint64_t texture) { return Guard([&] { Get<forge::Material>(material)->SetTexture(*Get<forge::Texture>(texture)); }); }
     int32_t bfForgeSetBaseColor(uint64_t material, const float* rgba) { return Guard([&] { Get<forge::Material>(material)->SetBaseColor(Color(rgba)); }); }
     int32_t bfForgeSetView(uint64_t frame, const float* matrix, float fov, float nearPlane, float farPlane, const float* clear)
@@ -190,6 +271,8 @@ extern "C"
     { return Guard([&] { Get<forge::Frame>(frame)->Draw(*Get<forge::Mesh>(mesh),*Get<forge::Material>(material),Matrix(matrix)); }); }
     int32_t bfForgeDrawWithUv(uint64_t frame, uint64_t mesh, uint64_t material, const float* matrix, const float* uvTransform)
     { return Guard([&] { Get<forge::Frame>(frame)->Draw(*Get<forge::Mesh>(mesh),*Get<forge::Material>(material),Matrix(matrix),Color(uvTransform)); }); }
+    int32_t bfForgeDrawInstanced(uint64_t frame, uint64_t mesh, uint64_t material, uint64_t instances)
+    { return Guard([&] { Get<forge::Frame>(frame)->DrawInstanced(*Get<forge::Mesh>(mesh),*Get<forge::Material>(material),*Get<forge::InstanceBuffer>(instances)); }); }
     int32_t bfForgePresent(uint64_t frame) { return Guard([&] { Get<forge::Frame>(frame)->Present(); }); }
     int32_t bfForgeCancel(uint64_t frame) { return Guard([&] { Get<forge::Frame>(frame)->Cancel(); }); }
 }

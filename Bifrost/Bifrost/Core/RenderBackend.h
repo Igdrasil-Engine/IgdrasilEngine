@@ -5,7 +5,7 @@
 #include <memory>
 #include <map>
 #include <string>
-#include <Windows.h>
+#include "../Utils/EnumFlags.h"
 
 #include "../Utils/properties.h"
 #include "LogicalDevices/LogicalDevice.h"
@@ -29,9 +29,7 @@ namespace bifrost
         Error = 8,
         Critical = 16
     };
-#if defined(_WIN32) || defined(_WIN64)
     DEFINE_ENUM_FLAG_OPERATORS(DebugMessengerSeverity)
-    #endif
 
     enum class DebugMessengerMessageType : uint32_t {
         General = 1,
@@ -39,9 +37,7 @@ namespace bifrost
         Performance = 4,
         DeviceAddressBinding = 8
     };
-#if defined(_WIN32) || defined(_WIN64)
     DEFINE_ENUM_FLAG_OPERATORS(DebugMessengerMessageType)
-    #endif
 
 
     struct RenderBackendInitProperties

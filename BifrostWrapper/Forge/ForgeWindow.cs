@@ -13,6 +13,30 @@ public sealed class ForgeWindow : ForgeObject
         CheckUsable(); ForgeNative.Check(ForgeNative.UpdateWindow(Handle, out var open)); return open != 0;
     }
 
+    /// <summary>Drains GLFW events accumulated since the preceding call, preserving callback order.</summary>
+    public unsafe IReadOnlyList<ForgeInputEvent> DrainInput()
+    {
+        CheckUsable();
+        var native = new ForgeNativeInputEvent[256];
+        fixed (ForgeNativeInputEvent* events = native)
+        {
+            ForgeNative.Check(ForgeNative.DrainWindowInput(Handle, events, (uint)native.Length, out var count));
+            var result = new ForgeInputEvent[count];
+            for (var i = 0; i < count; i++) result[i] = new ForgeInputEvent((ForgeInputEventType)native[i].Type, native[i].Code, native[i].Action, native[i].X, native[i].Y);
+            return result;
+        }
+    }
+
+    /// <summary>Whether this window currently owns unlimited cursor motion.</summary>
+    public bool IsCursorCaptured
+    {
+        get { CheckUsable(); ForgeNative.Check(ForgeNative.GetCursorCaptured(Handle, out var captured)); return captured != 0; }
+    }
+
+    /// <summary>Captures unlimited cursor motion, or restores the previous cursor mode and position. Focus loss releases capture automatically.</summary>
+    /// <param name="captured">Whether to capture the cursor while this window has focus.</param>
+    public void SetCursorCaptured(bool captured) { CheckUsable(); ForgeNative.Check(ForgeNative.SetCursorCaptured(Handle, captured ? 1 : 0)); }
+
     /// <summary>Acquires a frame, or returns null when suspended/not ready. Dispose unpresented frames to cancel them.</summary>
     public ForgeFrame? BeginFrame()
     {

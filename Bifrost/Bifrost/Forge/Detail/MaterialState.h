@@ -13,6 +13,7 @@ namespace bifrost::forge::detail
         Shader* fragment = nullptr;
         bool depthTest = true, depthWrite = true;
         bool premultipliedAlphaBlend = false;
+        bool instanced = false;
         std::map<Format, GraphicsPipeline*> pipelines;
         ~MaterialState();
         GraphicsPipeline& Pipeline(Format format);

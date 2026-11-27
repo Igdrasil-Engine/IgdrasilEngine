@@ -18,6 +18,10 @@ extern "C" {
 // Status 0 = success. No C++ exception crosses this interface. Inputs are copied.
 BF_FORGE_API uint32_t BF_FORGE_CALL bfForgeAbiVersion(void);
 BF_FORGE_API const char* BF_FORGE_CALL bfForgeLastError(void);
+// Requires an opened window. UUID outputs are 16 raw Khronos bytes each. Flags:
+// 1 = exportable optimal-tiling RGBA8 UNORM sampled/storage image, 2 = exportable binary semaphore.
+// Win32 opaque NT handles only. These are Vulkan capabilities, not an OpenCL compatibility guarantee.
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeGetDeviceInteropInfo(uint64_t context, uint8_t* deviceUuid, uint8_t* driverUuid, uint32_t* flags);
 BF_FORGE_API void BF_FORGE_CALL bfForgeRelease(uint64_t handle);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDrainReleases(void);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateContext(uint32_t backend, int32_t validation, uint64_t* result);
@@ -30,30 +34,46 @@ BF_FORGE_API int32_t BF_FORGE_CALL bfForgeOpenWindowWithPresentMode(uint64_t con
     uint32_t framesInFlight, int32_t resizable, int32_t vsync, int32_t presentMode, uint64_t* result);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeOpenWindowConfigured(uint64_t context, const char* title, uint32_t width, uint32_t height,
     uint32_t framesInFlight, int32_t resizable, int32_t vsync, int32_t presentMode, uint32_t preferredImageCount, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeOpenWindowAppearance(uint64_t context, const char* title, uint32_t width, uint32_t height, uint32_t framesInFlight, int32_t resizable, int32_t vsync, int32_t presentMode, uint32_t preferredImageCount, int32_t mode, int32_t border, int32_t state, int32_t x, int32_t y, int32_t monitorIndex, int32_t refreshRate, uint64_t* result);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeUpdateWindow(uint64_t window, int32_t* open);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCloseWindow(uint64_t window);
+// Additive ABI v1 entries: unlimited cursor motion, with position restored on release/focus loss.
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetCursorCaptured(uint64_t window, int32_t captured);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeGetCursorCaptured(uint64_t window, int32_t* captured);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeResizeWindow(uint64_t window, uint32_t width, uint32_t height);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeMinimizeWindow(uint64_t window, int32_t minimized);
+// Writes up to capacity events of { uint32 type; int32 code; int32 action; double x; double y; } and returns count.
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDrainWindowInput(uint64_t window, void* events, uint32_t capacity, uint32_t* count);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeBeginFrame(uint64_t window, uint64_t* result);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateMesh(uint64_t context, const void* vertices, uint64_t vertexCount,
     const uint32_t* indices, uint64_t indexCount, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateInstanceBuffer(uint64_t context, const void* instances, uint64_t count, uint64_t* result);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateTexture(uint64_t context, uint32_t width, uint32_t height,
     int32_t srgb, const uint8_t* pixels, uint64_t length, uint64_t* result);
 // Replaces all pixels while preserving the texture's original width, height and color-space.
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeUpdateTexture(uint64_t texture, uint32_t width, uint32_t height,
     int32_t srgb, const uint8_t* pixels, uint64_t length);
+// External textures are linear RGBA8, single publication, same creating-thread affinity.
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateExternalTexture(uint64_t context, uint32_t width, uint32_t height, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeRetainTexture(uint64_t texture, uint64_t* result);
+// Exported NT handles remain caller-owned; close them only after releasing imported CL objects.
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeExportExternalTexture(uint64_t texture, intptr_t* memory, intptr_t* toCompute,
+    intptr_t* toGraphics, uint32_t* width, uint32_t* height);
+// Caller must have submitted CL memory release and compute semaphore signal before publishing.
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgePublishExternalTexture(uint64_t texture);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateMaterial(uint64_t context, const char* vertexFormat, const uint8_t* vertexCode,
     uint64_t vertexLength, const char* fragmentFormat, const uint8_t* fragmentCode, uint64_t fragmentLength, uint64_t* result);
 // Additive ABI v1 entry. The final flags select depth testing, depth writes and premultiplied-alpha blending.
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateMaterialConfigured(uint64_t context, const char* vertexFormat, const uint8_t* vertexCode,
     uint64_t vertexLength, const char* fragmentFormat, const uint8_t* fragmentCode, uint64_t fragmentLength,
-    int32_t depthTest, int32_t depthWrite, int32_t premultipliedAlphaBlend, uint64_t* result);
+    int32_t depthTest, int32_t depthWrite, int32_t premultipliedAlphaBlend, int32_t instanced, uint64_t* result);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetTexture(uint64_t material, uint64_t texture);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetBaseColor(uint64_t material, const float* rgba);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetView(uint64_t frame, const float* matrix, float fov, float nearPlane, float farPlane, const float* clearColor);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDraw(uint64_t frame, uint64_t mesh, uint64_t material, const float* matrix);
 // uvTransform is scale.x, scale.y, offset.x, offset.y and is applied by shaders that declare it.
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDrawWithUv(uint64_t frame, uint64_t mesh, uint64_t material, const float* matrix, const float* uvTransform);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDrawInstanced(uint64_t frame, uint64_t mesh, uint64_t material, uint64_t instances);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgePresent(uint64_t frame);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCancel(uint64_t frame);
 #ifdef __cplusplus

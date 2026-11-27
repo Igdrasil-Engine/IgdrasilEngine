@@ -4,8 +4,10 @@
 #include "MeshData.h"
 #include "TextureData.h"
 #include "MaterialDescription.h"
+#include "InstanceData.h"
+#include "InstanceBuffer.h"
 #include <functional>
-namespace bifrost { class RenderBackend; class LogicalDevice; class BackendWindowData; }
+namespace bifrost { class RenderBackend; class LogicalDevice; class PhysicalDevice; class BackendWindowData; }
 namespace bifrost::forge
 {
     namespace detail { struct DeviceState; }
@@ -21,8 +23,13 @@ namespace bifrost::forge
         RenderContext(const RenderContext&) = delete;
         RenderContext& operator=(const RenderContext&) = delete;
         RenderWindow OpenWindow(const WindowOptions& options = {});
+        /// Physical device actually selected after a window has initialized the context.
+        const PhysicalDevice& GetPhysicalDevice() const;
         Mesh CreateMesh(const MeshData& data);
         Texture CreateTexture(const TextureData& data);
+        /// Creates a compute-written RGBA8 UNORM texture, unavailable to materials until published.
+        Texture CreateExternalTexture(uint32_t width, uint32_t height);
         Material CreateMaterial(const MaterialDescription& description);
+        InstanceBuffer CreateInstanceBuffer(const std::vector<InstanceData>& instances);
     };
 }

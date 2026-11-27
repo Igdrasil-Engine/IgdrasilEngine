@@ -30,6 +30,8 @@ static async Task<int> RunBuildAsync(BuildCommand command)
     try
     {
         var result = await BuildProjectAsync(command, progress);
+        foreach (var target in result.TargetResults)
+            Console.WriteLine($"{target.RuntimeIdentifier}: {target.DistributionDirectory}".Pastel(Color.LightGreen));
         Console.WriteLine($"Distribution: {result.DistributionDirectory}".Pastel(Color.LightGreen));
         if (result.AssemblyBundlePath is not null)
             Console.WriteLine($"Assembly bundle: {result.AssemblyBundlePath}".Pastel(Color.LightGreen));
@@ -75,6 +77,9 @@ static async Task<int> RunBuildAndLaunchAsync(BuildRunCommand command)
     try
     {
         var result = await BuildProjectAsync(command, progress);
+        if (result.TargetResults.Count > 0)
+            result = result.TargetResults.FirstOrDefault(target => target.RuntimeIdentifier == System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier)
+                     ?? throw new InvalidOperationException("Build succeeded, but no target matches this host for build-run. Use build or include the host target.");
         var launchPath = result.BootloaderPath
                          ?? result.BootstrapPath
                          ?? ResolveLaunchPath(
@@ -134,6 +139,8 @@ static async Task<ProjectBuildResult> BuildProjectAsync(BuildOptions options, IP
         DistributionDirectory = distributionDirectory,
         BuildManifestPath = options.BuildManifest,
         Configuration = options.Configuration,
+        Targets = options.Targets.Any() ? options.Targets.ToArray() : null,
+        SelfContained = options.SelfContained,
         GameName = Path.GetFileNameWithoutExtension(targetProjectPath),
         WindowTitle = options.WindowTitle ?? string.Empty,
         WindowWidth = options.WindowWidth,
@@ -188,6 +195,18 @@ static async Task<int> RunRawProjectAsync(RunCommand command)
         throw new FileNotFoundException("Built game assembly was not found for raw launch.", entryAssemblyPath);
 
     var manifest = LoadRunManifest(command, targetProjectPath, rawOutputDirectory);
+    var runtimeFiles = await ForgeRuntimeDeployment.CopyAsync(new ProjectBuildRequest
+    {
+        TargetProjectPath = targetProjectPath,
+        ProjectRoot = Directory.GetCurrentDirectory(),
+        StagingDirectory = rawOutputDirectory,
+        DistributionDirectory = rawOutputDirectory,
+        Configuration = command.Configuration,
+        UseForgeRuntime = manifest?.UseForgeRuntime ?? true,
+        BifrostNativeLibraryPath = manifest?.BifrostNativeLibraryPath
+    }, progress);
+    if (runtimeFiles.Count > 0)
+        progress.Report($"Deployed Forge native runtime: {string.Join(", ", runtimeFiles.Select(Path.GetFileName))}");
     PrepareRawAssets(manifest, targetProjectPath, rawOutputDirectory, progress);
 
     if (command.WaitForDebugger)
@@ -221,10 +240,19 @@ static async Task<int> RunRawProjectAsync(RunCommand command)
 
 static string ResolveLaunchPath(string distributionDirectory, string bootloaderName, string bootstrapName)
 {
+    if (!OperatingSystem.IsWindows())
+    {
+        var linuxLauncher = Path.Combine(Path.GetFullPath(distributionDirectory), bootloaderName);
+        if (File.Exists(linuxLauncher)) return linuxLauncher;
+    }
     var distPath = Path.GetFullPath(distributionDirectory);
+    var portableBootstrap = Path.Combine(distPath, "runtime", bootstrapName + (OperatingSystem.IsWindows() ? ".exe" : ""));
     var bootloaderPath = Path.Combine(distPath, $"{bootloaderName}.exe");
     if (File.Exists(bootloaderPath))
         return bootloaderPath;
+
+    if (File.Exists(portableBootstrap))
+        return portableBootstrap;
 
     var bootstrapPath = Path.Combine(distPath, $"{bootstrapName}.dll");
     if (File.Exists(bootstrapPath))
@@ -508,6 +536,10 @@ static string QuoteArgument(string value)
 
 internal abstract class BuildOptions
 {
+    [Option("self-contained", HelpText = "true or false: package a private .NET runtime; overrides selfContained in the manifest.")]
+    public bool? SelfContained { get; init; }
+    [Option("targets", Separator = ',', HelpText = "Override manifest targets, e.g. win-x64,linux-x64.")]
+    public IEnumerable<string> Targets { get; init; } = [];
     [Option('p', "project", Required = true, HelpText = "Path to the game .csproj file.")]
     public required string Project { get; init; }
 

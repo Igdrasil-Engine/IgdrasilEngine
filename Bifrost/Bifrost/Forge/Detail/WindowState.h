@@ -1,9 +1,11 @@
 #pragma once
 #include "DeviceState.h"
 #include "SlotResources.h"
+#include "InputEvent.h"
 #include "../RenderView.h"
 #include "../../Core/Window/Window.h"
 #include "../../Core/Frames/FrameContext.h"
+#include <deque>
 namespace bifrost { class FrameLoop; }
 namespace bifrost::forge::detail
 {
@@ -19,10 +21,17 @@ namespace bifrost::forge::detail
         uint64_t generation = UINT64_MAX;
         uint32_t width = 0, height = 0;
         std::vector<SlotResources> slots;
+        std::deque<InputEvent> input;
+        bool cursorCaptured = false;
+        double savedCursorX = 0, savedCursorY = 0;
+        int savedCursorMode = GLFW_CURSOR_NORMAL, savedRawMotion = GLFW_FALSE;
+        void SetCursorCaptured(bool captured);
         ~WindowState();
         void Close() noexcept;
         void Cancel(uint64_t serial) noexcept;
         void ClearDepth();
         void Record(const RenderView& view, const std::vector<DrawRequest>& draws);
+        void AttachInput();
+        uint32_t DrainInput(InputEvent* destination, uint32_t capacity);
     };
 }

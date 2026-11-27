@@ -54,6 +54,11 @@ namespace bifrost::vulkan
             bifrost::LogicalDeviceProperties properties{};
             properties.name = "forge";
             properties.enabledExtensions = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
+#ifdef _WIN32
+            // Optional interop features are negotiated again for each resource format/handle.
+            for (const auto* extension : {"VK_KHR_external_memory_win32", "VK_KHR_external_semaphore_win32"})
+                if (physical.HasExtension(extension)) properties.enabledExtensions.push_back(extension);
+#endif
             properties.enabledFeatures = {"dynamicRendering"};
             properties.queueProperties = {{graphics, {1.0f}, bifrost::QueueCreateFlags::None}};
             if (graphics != present) properties.queueProperties.push_back({present, {1.0f}, bifrost::QueueCreateFlags::None});

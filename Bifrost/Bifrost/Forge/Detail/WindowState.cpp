@@ -2,6 +2,7 @@
 #include "FrameUniforms.h"
 #include "MeshState.h"
 #include "MaterialState.h"
+#include "InstanceBufferState.h"
 #include "../../Core/Frames/FrameLoop.h"
 #include "../../Core/Buffers/Buffer.h"
 #include "../../Core/Images/Image.h"
@@ -13,8 +14,25 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <unordered_map>
 namespace bifrost::forge::detail
 {
+    namespace
+    {
+        std::unordered_map<GLFWwindow*, WindowState*> inputWindows;
+        WindowState* InputState(GLFWwindow* handle) { auto found = inputWindows.find(handle); return found == inputWindows.end() ? nullptr : found->second; }
+        void Push(GLFWwindow* handle, InputEvent event) { if (auto* state = InputState(handle)) { if (state->input.size() == 4096) state->input.pop_front(); state->input.push_back(event); } }
+        void Key(GLFWwindow* h, int key, int, int action, int) { Push(h, {1,key,action}); }
+        void MouseButton(GLFWwindow* h, int button, int action, int) { Push(h, {2,button,action}); }
+        void Cursor(GLFWwindow* h, double x, double y) { Push(h, {3,0,0,x,y}); }
+        void Scroll(GLFWwindow* h, double x, double y) { Push(h, {4,0,0,x,y}); }
+        void Character(GLFWwindow* h, unsigned int codepoint) { Push(h, {5,int32_t(codepoint)}); }
+        void Focus(GLFWwindow* h, int focused)
+        {
+            if (!focused) if (auto* state = InputState(h)) state->SetCursorCaptured(false);
+            Push(h, {6,0,focused});
+        }
+    }
     WindowState::~WindowState() { Close(); }
     void WindowState::Cancel(uint64_t serial) noexcept
     {
@@ -36,6 +54,7 @@ namespace bifrost::forge::detail
     void WindowState::Close() noexcept
     {
         if (closed) return;
+        SetCursorCaptured(false);
         Cancel(current.serial);
         closed = true;
         try
@@ -59,8 +78,43 @@ namespace bifrost::forge::detail
             }
         }
         catch (const std::exception& e) { BF_LOG_ERROR(e.what()); }
-        try { if (window) window->Close(); } catch (const std::exception& e) { BF_LOG_ERROR(e.what()); }
+        try { if (window) { inputWindows.erase(window->getHandle()); window->Close(); } } catch (const std::exception& e) { BF_LOG_ERROR(e.what()); }
         loop = nullptr; swapchain = nullptr;
+    }
+    void WindowState::AttachInput()
+    {
+        auto* handle = window->getHandle(); inputWindows[handle] = this;
+        window->SetKeyCallback(Key); window->SetMouseButtonCallback(MouseButton); window->SetCursorPosCallback(Cursor);
+        window->SetScrollCallback(Scroll); window->SetCharCallback(Character); window->SetWindowFocusCallback(Focus);
+    }
+    void WindowState::SetCursorCaptured(bool captured)
+    {
+        if (captured == cursorCaptured || !window || window->getIsClosed()) return;
+        auto* handle = window->getHandle();
+        if (captured)
+        {
+            if (!glfwGetWindowAttrib(handle, GLFW_FOCUSED)) return;
+            glfwGetCursorPos(handle, &savedCursorX, &savedCursorY);
+            savedCursorMode = glfwGetInputMode(handle, GLFW_CURSOR);
+            if (glfwRawMouseMotionSupported()) savedRawMotion = glfwGetInputMode(handle, GLFW_RAW_MOUSE_MOTION);
+            cursorCaptured = true;
+            glfwSetInputMode(handle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+            if (glfwRawMouseMotionSupported()) glfwSetInputMode(handle, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+        }
+        else
+        {
+            cursorCaptured = false;
+            if (glfwRawMouseMotionSupported()) glfwSetInputMode(handle, GLFW_RAW_MOUSE_MOTION, savedRawMotion);
+            glfwSetInputMode(handle, GLFW_CURSOR, savedCursorMode);
+            glfwSetCursorPos(handle, savedCursorX, savedCursorY);
+        }
+    }
+    uint32_t WindowState::DrainInput(InputEvent* destination, uint32_t capacity)
+    {
+        if (!destination || !capacity) return 0;
+        const auto count = (std::min)(capacity, uint32_t(input.size()));
+        for (uint32_t i = 0; i < count; ++i) { destination[i] = input.front(); input.pop_front(); }
+        return count;
     }
     void WindowState::Record(const RenderView& view, const std::vector<DrawRequest>& draws)
     {
@@ -152,6 +206,7 @@ namespace bifrost::forge::detail
         command.BeginRendering(rendering); command.SetViewport({0,0,float(current.width),float(current.height),0,1}); command.SetScissor(rendering.area);
         GraphicsPipeline* boundPipeline = nullptr;
         const MeshState* boundMesh = nullptr;
+        const InstanceBufferState* boundInstances = nullptr;
         for (size_t i = 0; i < draws.size(); ++i)
         {
             auto& pipeline = draws[i].material->Pipeline(current.format);
@@ -160,12 +215,15 @@ namespace bifrost::forge::detail
                 command.BindPipeline(pipeline);
                 boundPipeline = &pipeline;
             }
-            if (boundMesh != draws[i].mesh.get())
+            if (boundMesh != draws[i].mesh.get() || boundInstances != draws[i].instances.get())
             {
-                command.BindVertexBuffers(0,{draws[i].mesh->vertices},{0}); command.BindIndexBuffer(*draws[i].mesh->indices,0,IndexType::Uint32);
-                boundMesh = draws[i].mesh.get();
+                std::vector<Buffer*> buffers = {draws[i].mesh->vertices}; std::vector<uint64_t> offsets = {0};
+                if (draws[i].instances) { buffers.push_back(draws[i].instances->buffer); offsets.push_back(0); }
+                command.BindVertexBuffers(0,buffers,offsets); command.BindIndexBuffer(*draws[i].mesh->indices,0,IndexType::Uint32);
+                boundMesh = draws[i].mesh.get(); boundInstances = draws[i].instances.get();
             }
-            command.BindDescriptorSets(PipelineBindPoint::Graphics,*owner->layout,0,{slot.sets[i]}); command.DrawIndexed(draws[i].mesh->indexCount);
+            command.BindDescriptorSets(PipelineBindPoint::Graphics,*owner->layout,0,{slot.sets[i]});
+            command.DrawIndexed(draws[i].mesh->indexCount, draws[i].instances ? draws[i].instances->count : 1);
         }
         command.EndRendering();
         color.oldLayout = ImageLayout::ColorAttachmentOptimal; color.newLayout = ImageLayout::PresentSource;

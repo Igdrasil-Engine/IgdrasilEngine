@@ -8,6 +8,7 @@
 #include "../Core/Images/ImageView.h"
 #include "../Core/Samplers/Sampler.h"
 #include "../Utils/BifrostLogging.h"
+#include "../Vulkan/Forge/VulkanExternalImage.h"
 #include <stdexcept>
 namespace bifrost::forge::detail
 {
@@ -17,7 +18,8 @@ namespace bifrost::forge::detail
         {
             if (sampler) owner->device->DestroyResource(*sampler);
             if (view) owner->device->DestroyResource(*view);
-            if (image) owner->device->DestroyResource(*image);
+            if (image && !external) owner->device->DestroyResource(*image);
+            external.reset();
         }
         catch (const std::exception& e) { BF_LOG_ERROR(e.what()); }
     }
@@ -27,6 +29,7 @@ namespace bifrost::forge
 {
     void Texture::Update(const TextureData& data)
     {
+        if (_state && _state->external) throw std::logic_error("Published external textures are immutable.");
         if (!_state || !_state->image || !_state->owner)
             throw std::logic_error("Texture handle is empty.");
         if (data.width != _state->width || data.height != _state->height || data.srgb != _state->srgb ||

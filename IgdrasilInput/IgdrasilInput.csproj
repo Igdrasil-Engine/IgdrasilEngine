@@ -16,6 +16,7 @@
     </ItemGroup>
     <ItemGroup>
       <ProjectReference Include="..\IgdrasilMath\IgdrasilMath.csproj" />
-      <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
+      <Compile Remove="LegacyGlobalUsings.cs" />
     </ItemGroup>
 </Project>

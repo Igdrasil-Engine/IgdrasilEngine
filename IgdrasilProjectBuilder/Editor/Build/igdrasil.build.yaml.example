@@ -1,3 +1,5 @@
+targets: [win-x64, linux-x64]
+selfContained: false
 gameName: SpaceExplorationProject
 windowTitle: Space Exploration Project
 windowWidth: 1280
@@ -25,7 +27,6 @@ useHostFxrBootloader: false
 encryptAssemblyBundle: true
 obfuscateManagedBootstrap: false
 useForgeRuntime: true
-bifrostNativeLibraryPath: ../../Bifrost/bin/x64/Release/Bifrost.dll
 excludedAssemblyNames:
   - IgdrasilCore
 nodeGraph:

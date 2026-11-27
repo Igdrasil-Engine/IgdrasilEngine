@@ -8,7 +8,7 @@ public sealed class CopyDistributionNode : BuildNode
     {
     }
 
-    public override Task ExecuteAsync(
+    public override async Task ExecuteAsync(
         BuildContext context,
         IProgress<string>? progress = null,
         CancellationToken cancellationToken = default)
@@ -28,8 +28,6 @@ public sealed class CopyDistributionNode : BuildNode
         PruneDistributionDirectory(request, bundledNames, entryAssemblyName, bootstrapAssemblyName, bootloaderName);
 
         var copiedFiles = new List<string>();
-        if (request.UseForgeRuntime)
-            copiedFiles.Add(CopyForgeRuntime(request));
         foreach (var file in Directory.GetFiles(request.StagingDirectory, "*", SearchOption.AllDirectories))
         {
             var relativePath = Path.GetRelativePath(request.StagingDirectory, file);
@@ -52,22 +50,11 @@ public sealed class CopyDistributionNode : BuildNode
             copiedFiles.Add(destinationPath);
         }
 
+        copiedFiles.AddRange(await ForgeRuntimeDeployment.CopyAsync(request, progress, cancellationToken));
+        if (request.SelfContained == true && !BuildTarget.IsLinux(request.RuntimeIdentifier) && (request.BuildBootloader || request.UseForgeRuntime))
+            copiedFiles.AddRange(WindowsCppRuntimeDeployment.Copy(request));
         context.SetArtifact("copied-files", copiedFiles);
         progress?.Report($"Copied runtime files: {copiedFiles.Count}");
-        return Task.CompletedTask;
-    }
-
-    private static string CopyForgeRuntime(ProjectBuildRequest request)
-    {
-        var source = request.BifrostNativeLibraryPath;
-        if (string.IsNullOrWhiteSpace(source))
-            source = Path.Combine(request.ProjectRoot, "Bifrost", "bin", "x64", request.Configuration, "Bifrost.dll");
-        source = Path.GetFullPath(source);
-        if (!File.Exists(source))
-            throw new FileNotFoundException("Forge build requires Bifrost.dll. Build Bifrost x64 first or set bifrostNativeLibraryPath.", source);
-        var destination = Path.Combine(request.DistributionDirectory, "Bifrost.dll");
-        File.Copy(source, destination, overwrite: true);
-        return destination;
     }
 
     private static void PruneDistributionDirectory(
@@ -80,6 +67,8 @@ public sealed class CopyDistributionNode : BuildNode
         foreach (var file in Directory.GetFiles(request.DistributionDirectory, "*", SearchOption.AllDirectories))
         {
             var relativePath = Path.GetRelativePath(request.DistributionDirectory, file);
+            if (request.SelfContained == true && relativePath.StartsWith("runtime" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                continue;
             var fileName = Path.GetFileName(file);
             if (ShouldSkipDistributionPath(relativePath)
                 || (request.BuildBootloader && BelongsToBundledAssembly(relativePath, fileName, bundledNames))

@@ -17,6 +17,9 @@ public sealed class ProjectLauncherBuilder
 
         Directory.CreateDirectory(request.OutputDirectory);
 
+        if (BuildTarget.IsLinux(request.RuntimeIdentifier))
+            return await BuildLinuxAsync(request, progress, cancellationToken);
+
         var msbuildPath = FindMsBuildPath();
         if (msbuildPath is null)
             throw new InvalidOperationException("MSBuild for C++ was not found. Install Visual Studio C++ build tools or add MSBuild.exe to PATH.");
@@ -71,6 +74,32 @@ public sealed class ProjectLauncherBuilder
         return RenameBootloaderArtifacts(request);
     }
 
+    private static async Task<string> BuildLinuxAsync(LauncherBuildRequest request,
+        IProgress<string>? progress, CancellationToken cancellationToken)
+    {
+        if (!HasEmbeddedBootstrapPayload(request))
+            throw new InvalidOperationException("Linux bootloader requires a complete managed bootstrap payload.");
+        var workDirectory = Path.Combine(request.OutputDirectory, "_launcher");
+        Directory.CreateDirectory(workDirectory);
+        var sourcePath = Path.Combine(workDirectory, "main_linux.cpp");
+        File.Copy(Path.Combine(request.ProjectDirectory, "src", "main_linux.cpp"), sourcePath, overwrite: true);
+        var header = await BuildEmbeddedPayloadHeaderAsync(request, cancellationToken);
+        header = header.Replace("wchar_t", "char", StringComparison.Ordinal).Replace("L\"", "\"", StringComparison.Ordinal);
+        await File.WriteAllTextAsync(Path.Combine(workDirectory, EmbeddedPayloadHeaderFileName), header,
+            new UTF8Encoding(false), cancellationToken);
+        var outputPath = Path.Combine(request.OutputDirectory, request.BootloaderName);
+        var source = await LinuxNativeToolchain.PathAsync(sourcePath, request.WslDistribution, cancellationToken);
+        var output = await LinuxNativeToolchain.PathAsync(outputPath, request.WslDistribution, cancellationToken);
+        await LinuxNativeToolchain.RunAsync("g++", ["-std=c++17", "-O2", source, "-o", output],
+            request.ProjectDirectory, request.WslDistribution, progress, cancellationToken);
+        if (!File.Exists(outputPath))
+            throw new FileNotFoundException("Linux bootloader compilation produced no executable.", outputPath);
+        // DrvFS mounts may not persist the executable bit, so set it in Linux explicitly.
+        await LinuxNativeToolchain.RunAsync("chmod", ["+x", output], request.ProjectDirectory,
+            request.WslDistribution, progress, cancellationToken);
+        return outputPath;
+    }
+
     private static string BuildMsBuildScript(string vcEnvironmentScriptPath, string msbuildPath, LauncherBuildRequest request)
     {
         var outDir = EnsureTrailingSlash(Path.GetFullPath(request.OutputDirectory));
@@ -107,7 +136,7 @@ public sealed class ProjectLauncherBuilder
         return destinationExePath;
     }
 
-    private static string? FindMsBuildPath()
+    internal static string? FindMsBuildPath()
     {
         var candidates = new List<string>();
         var pathMsBuild = FindExecutableInPath("MSBuild.exe");
@@ -129,6 +158,9 @@ public sealed class ProjectLauncherBuilder
             };
 
             process.StartInfo.ArgumentList.Add("-latest");
+            // Standalone Build Tools installations are excluded by vswhere unless all products are requested.
+            process.StartInfo.ArgumentList.Add("-products");
+            process.StartInfo.ArgumentList.Add("*");
             process.StartInfo.ArgumentList.Add("-requires");
             process.StartInfo.ArgumentList.Add("Microsoft.Component.MSBuild");
             process.StartInfo.ArgumentList.Add("-find");
@@ -157,13 +189,13 @@ public sealed class ProjectLauncherBuilder
         return candidates.FirstOrDefault(File.Exists);
     }
 
-    private static string? FindVcEnvironmentScriptPath(string msbuildPath)
+    internal static string? FindVcEnvironmentScriptPath(string msbuildPath)
     {
         try
         {
             var msbuildDirectory = new DirectoryInfo(Path.GetDirectoryName(msbuildPath)!);
-            var installationRoot = msbuildDirectory.Parent?.Parent?.Parent?.Parent;
-            if (installationRoot is not null)
+            // MSBuild may live in Bin or Bin/amd64. Locate VC scripts by walking ancestors instead of a fixed depth.
+            for (var installationRoot = msbuildDirectory; installationRoot is not null; installationRoot = installationRoot.Parent)
             {
                 var vcVarsCandidate = Path.Combine(installationRoot.FullName, "VC", "Auxiliary", "Build", "vcvars64.bat");
                 if (File.Exists(vcVarsCandidate))
@@ -226,7 +258,7 @@ public sealed class ProjectLauncherBuilder
         return null;
     }
 
-    private static string BuildVcEnvironmentCall(string vcEnvironmentScriptPath)
+    internal static string BuildVcEnvironmentCall(string vcEnvironmentScriptPath)
     {
         var fileName = Path.GetFileName(vcEnvironmentScriptPath);
         if (fileName.Equals("vcvars64.bat", StringComparison.OrdinalIgnoreCase))
@@ -235,7 +267,7 @@ public sealed class ProjectLauncherBuilder
         return $"call {QuoteForCmd(vcEnvironmentScriptPath)} -arch=x64";
     }
 
-    private static string FormatMsBuildPropertyValue(string value)
+    internal static string FormatMsBuildPropertyValue(string value)
     {
         if (value.Contains(' '))
         {
@@ -248,7 +280,7 @@ public sealed class ProjectLauncherBuilder
         return value;
     }
 
-    private static string QuoteForCmd(string value) => $"\"{value}\"";
+    internal static string QuoteForCmd(string value) => $"\"{value}\"";
 
     private static void RenameIfExists(string sourcePath, string destinationPath)
     {
@@ -264,7 +296,7 @@ public sealed class ProjectLauncherBuilder
         File.Move(sourcePath, destinationPath);
     }
 
-    private static string EnsureTrailingSlash(string path)
+    internal static string EnsureTrailingSlash(string path)
     {
         if (path.EndsWith(Path.DirectorySeparatorChar) || path.EndsWith(Path.AltDirectorySeparatorChar))
             return path;
@@ -273,14 +305,27 @@ public sealed class ProjectLauncherBuilder
     }
 
     private static bool HasEmbeddedBootstrapPayload(LauncherBuildRequest request) =>
-        File.Exists(request.BootstrapDllPath)
+        request.SelfContained || (File.Exists(request.BootstrapDllPath)
         && File.Exists(request.BootstrapDepsJsonPath)
-        && File.Exists(request.BootstrapRuntimeConfigPath);
+        && File.Exists(request.BootstrapRuntimeConfigPath));
 
     private static async Task<string> BuildEmbeddedPayloadHeaderAsync(
         LauncherBuildRequest request,
         CancellationToken cancellationToken)
     {
+        if (request.SelfContained)
+        {
+            var executable = "runtime/" + request.EntryAssemblyName + (BuildTarget.IsLinux(request.RuntimeIdentifier) ? "" : ".exe");
+            return $$"""
+                #pragma once
+                #define IGDRASIL_SELF_CONTAINED 1
+                namespace bootloader_payload
+                {
+                    inline constexpr wchar_t kBootstrapExecutablePath[] = L"{{EscapeWideLiteral(executable)}}";
+                    inline constexpr wchar_t kLaunchBaseDirectoryEnv[] = L"IGDRASIL_LAUNCH_BASE_DIRECTORY";
+                }
+                """;
+        }
         var dllBytes = await File.ReadAllBytesAsync(request.BootstrapDllPath!, cancellationToken);
         var depsBytes = await File.ReadAllBytesAsync(request.BootstrapDepsJsonPath!, cancellationToken);
         var runtimeConfigBytes = await File.ReadAllBytesAsync(request.BootstrapRuntimeConfigPath!, cancellationToken);

@@ -3,7 +3,7 @@
 #include <memory>
 namespace bifrost::forge::detail
 {
-    struct MeshState; struct MaterialState; struct TextureState;
+    struct MeshState; struct MaterialState; struct TextureState; struct InstanceBufferState;
     struct DrawRequest
     {
         std::shared_ptr<MeshState> mesh;
@@ -12,5 +12,6 @@ namespace bifrost::forge::detail
         Matrix4 transform;
         std::array<float, 4> color;
         std::array<float, 4> uvTransform = {1,1,0,0};
+        std::shared_ptr<InstanceBufferState> instances;
     };
 }

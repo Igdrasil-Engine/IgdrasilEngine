@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <cstdint>
 #include <vector>
-#include <Windows.h>
+#include "../../Utils/EnumFlags.h"
 
 #include "../../Utils/properties.h"
 #include "QueueSubmitInfo.h"
@@ -18,9 +18,7 @@ namespace bifrost
         InternallySynchronized = 2
     };
 
-#if defined(_WIN32) || defined(_WIN64)
     DEFINE_ENUM_FLAG_OPERATORS(QueueCreateFlags)
-#endif
 
     
     struct QueueProperties

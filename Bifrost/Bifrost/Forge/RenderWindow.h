@@ -1,5 +1,6 @@
 #pragma once
 #include "Frame.h"
+#include "Detail/InputEvent.h"
 namespace bifrost::forge
 {
     class RenderContext;
@@ -16,9 +17,13 @@ namespace bifrost::forge
         RenderWindow(const RenderWindow&) = delete;
         RenderWindow& operator=(const RenderWindow&) = delete;
         bool Update();
+        /// Hides and releases cursor bounds during camera look; restores its position on release.
+        bool IsCursorCaptured() const;
         Frame BeginFrame();
         void SetSize(uint32_t width, uint32_t height);
         void SetMinimized(bool minimized);
+        void SetCursorCaptured(bool captured);
+        uint32_t DrainInput(detail::InputEvent* destination, uint32_t capacity);
         void Close() noexcept;
     };
 }

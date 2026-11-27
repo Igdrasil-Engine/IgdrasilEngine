@@ -3,6 +3,8 @@
 #include "Detail/MeshState.h"
 #include "Detail/TextureState.h"
 #include "Detail/MaterialState.h"
+#include "Detail/InstanceBufferState.h"
+#include "InstanceBuffer.h"
 #include "../Core/Frames/FrameLoop.h"
 #include "../Core/Buffers/Buffer.h"
 #include "../Core/Images/Image.h"
@@ -26,10 +28,11 @@ namespace bifrost::forge
             throw std::invalid_argument("Forge window needs positive dimensions, 1..8 frame slots and 1..8 swapchain images.");
         auto state = std::make_shared<detail::WindowState>(); state->owner = _state;
         state->title = p.title;
-        bifrost::WindowOptions options{}; options.Title = state->title.c_str(); options.Monitor = {100,100,int(p.width),int(p.height),60,0};
-        options.Resizable = p.resizable; options.CursorEnabled = true; options.Border = WindowBorder::Normal;
-        options.Mode = WindowMode::Windowed; options.State = bifrost::WindowState::Normal;
+        bifrost::WindowOptions options{}; options.Title = state->title.c_str(); options.Monitor = {p.x,p.y,int(p.width),int(p.height),p.refreshRate,p.monitorIndex};
+        options.Resizable = p.resizable; options.CursorEnabled = true; options.Border = p.border;
+        options.Mode = p.mode; options.State = p.state;
         state->window = std::make_unique<Window>(_state->backend.get(), options);
+        state->AttachInput();
         auto* surface = state->window->getBackendWindowData();
         if (!surface) throw std::runtime_error("Adapter did not create window presentation data.");
         if (!_state->device)
@@ -77,6 +80,11 @@ namespace bifrost::forge
         });
         Mesh result; result._state = std::move(state); return result;
     }
+    const PhysicalDevice& RenderContext::GetPhysicalDevice() const
+    {
+        _state->RequireDevice();
+        return *_state->device->getParent();
+    }
     Texture RenderContext::CreateTexture(const TextureData& data)
     {
         _state->RequireDevice();
@@ -109,8 +117,25 @@ namespace bifrost::forge
         state->depthTest = description.depthTest;
         state->depthWrite = description.depthWrite;
         state->premultipliedAlphaBlend = description.premultipliedAlphaBlend;
+        state->instanced = description.instanced;
         state->vertex = &_state->device->CreateShader(description.vertexShader);
         state->fragment = &_state->device->CreateShader(description.fragmentShader);
         Material result; result._state = std::move(state); return result;
+    }
+    InstanceBuffer RenderContext::CreateInstanceBuffer(const std::vector<InstanceData>& instances)
+    {
+        _state->RequireDevice();
+        if (instances.empty() || instances.size() > UINT32_MAX || instances.size() > SIZE_MAX / sizeof(InstanceData))
+            throw std::invalid_argument("Forge instance buffer needs 1..UINT32_MAX instances.");
+        auto state = std::make_shared<detail::InstanceBufferState>(); state->owner = _state; state->count = uint32_t(instances.size());
+        BufferProperties p{}; p.size = instances.size() * sizeof(InstanceData); p.usage = BufferUsage::Vertex | BufferUsage::TransferDestination;
+        state->buffer = &_state->device->CreateBuffer(p);
+        _state->Upload(instances.data(), size_t(p.size), [&](CommandBuffer& commands, Buffer& staging)
+        {
+            commands.CopyBuffer(staging, *state->buffer, {{0,0,p.size}});
+            PipelineBarrierInfo ready{}; ready.sourceStages = PipelineStage::Transfer; ready.destinationStages = PipelineStage::VertexInput;
+            ready.memoryBarriers = {{AccessFlags::TransferWrite, AccessFlags::VertexAttributeRead}}; commands.PipelineBarrier(ready);
+        });
+        InstanceBuffer result; result._state = std::move(state); return result;
     }
 }

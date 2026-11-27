@@ -2,6 +2,12 @@ namespace IgdrasilEngine.Editor.Build;
 
 public sealed class ProjectBuildManifest
 {
+    /// <summary>Target runtime identifiers, currently win-x64 and linux-x64.</summary>
+    public string[]? Targets { get; init; }
+    /// <summary>Optional WSL distribution used for Linux native compilation from Windows.</summary>
+    public string? WslDistribution { get; init; }
+    /// <summary>Packages a private .NET runtime for each target when enabled.</summary>
+    public bool? SelfContained { get; init; }
     public string[]? Nodes { get; init; }
     public ProjectBuildNodeManifest[]? NodeGraph { get; init; }
     public string? GameName { get; init; }

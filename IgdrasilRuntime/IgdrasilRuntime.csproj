@@ -11,6 +11,8 @@
     <ProjectReference Include="..\BifrostWrapper\BifrostWrapper.csproj" />
     <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
     <ProjectReference Include="..\IgdrasilTasks\IgdrasilTasks.csproj" />
+    <ProjectReference Include="..\IgdrasilInput\IgdrasilInput.csproj" />
+    <ProjectReference Include="..\IgdrasilInput.Forge\IgdrasilInput.Forge.csproj" />
     <InternalsVisibleTo Include="IgdrasilProjectTests" />
   </ItemGroup>
 </Project>

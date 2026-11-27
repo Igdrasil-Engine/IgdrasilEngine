@@ -2,6 +2,7 @@
 #include "Detail/WindowState.h"
 #include "Detail/MeshState.h"
 #include "Detail/MaterialState.h"
+#include "Detail/InstanceBufferState.h"
 #include "../Core/Frames/FrameLoop.h"
 #include <cmath>
 #include <stdexcept>
@@ -40,13 +41,22 @@ namespace bifrost::forge
     void Frame::Draw(const Mesh& mesh, const Material& material, const Matrix4& transform, const std::array<float, 4>& uvTransform)
     {
         CheckActive();
-        if (!mesh._state || !material._state || !material._state->texture ||
+        if (!mesh._state || !material._state || !material._state->texture || material._state->instanced ||
             mesh._state->owner != _window->owner || material._state->owner != _window->owner)
             throw std::invalid_argument("Draw needs a mesh and textured material from this Forge context.");
         if (_draws.size() >= 65536) throw std::length_error("Forge frame draw limit exceeded.");
         for (auto v : transform.values) if (!std::isfinite(v)) throw std::invalid_argument("Transform matrix must be finite.");
         for (auto v : uvTransform) if (!std::isfinite(v)) throw std::invalid_argument("UV transform must be finite.");
-        _draws.push_back({mesh._state, material._state, material._state->texture, transform, material._state->color, uvTransform});
+        _draws.push_back({mesh._state, material._state, material._state->texture, transform, material._state->color, uvTransform, nullptr});
+    }
+    void Frame::DrawInstanced(const Mesh& mesh, const Material& material, const InstanceBuffer& instances)
+    {
+        CheckActive();
+        if (!mesh._state || !material._state || !instances._state || !material._state->texture || !material._state->instanced ||
+            mesh._state->owner != _window->owner || material._state->owner != _window->owner || instances._state->owner != _window->owner)
+            throw std::invalid_argument("Instanced draw needs same-context mesh, instanced textured material and instance buffer.");
+        if (_draws.size() >= 65536) throw std::length_error("Forge frame draw limit exceeded.");
+        _draws.push_back({mesh._state, material._state, material._state->texture, {}, material._state->color, {1,1,0,0}, instances._state});
     }
     void Frame::Present()
     {

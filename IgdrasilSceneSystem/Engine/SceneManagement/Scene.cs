@@ -17,6 +17,10 @@ public class Scene : Collection
     /// </summary>
     public IReadOnlyFBVH3D<FTransform3D> Transforms => TransformBuffer;
 
+    /// <summary>Applies synchronous transform changes with one spatial-tree rebuild after the callback.</summary>
+    /// <param name="update">Owner-thread transform changes; run spatial queries after this callback completes.</param>
+    public void UpdateTransforms(Action update) => TransformBuffer.BatchUpdate(update);
+
     /// <summary>
     /// Конструктор сцены (приватный для предотвращения создания без параметров)
     /// </summary>

@@ -31,6 +31,8 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     /// </summary>
     private readonly Branch _root;
     private readonly List<T> _items = new();
+    private int _batchDepth;
+    private bool _rebuildPending;
 
     /// <summary>
     /// Инициализирует новый экземпляр 3D BVH структуры с пустым корневым узлом.
@@ -40,6 +42,27 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
         _root = new Branch(null, null!, this);
         _root.Root = _root;
         _root.Owner = this;
+    }
+
+    /// <summary>
+    /// Applies synchronous mutations while rebuilding the tree only once at the outermost batch boundary.
+    /// Tree queries and location-based traversal should run after the callback has completed.
+    /// The final rebuild also runs when the callback throws; mutations are not rolled back.
+    /// </summary>
+    /// <param name="mutation">Synchronous additions, removals or transform changes; do not await inside it.</param>
+    public void BatchUpdate(Action mutation)
+    {
+        ArgumentNullException.ThrowIfNull(mutation);
+        lock (_root)
+        {
+            _batchDepth++;
+            try { mutation(); }
+            finally
+            {
+                _batchDepth--;
+                if (_batchDepth == 0 && _rebuildPending) RebuildTree();
+            }
+        }
     }
 
     private void MutateAndRebuild(Action mutation)
@@ -53,6 +76,12 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
 
     private void RebuildTree()
     {
+        if (_batchDepth > 0)
+        {
+            _rebuildPending = true;
+            return;
+        }
+        _rebuildPending = false;
         ResetRoot();
         if (_items.Count == 0)
             return;
@@ -126,7 +155,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
 
     private void RelocateValue(T value)
     {
-        RebuildTree();
+        lock (_root) RebuildTree();
     }
 
     /// <summary>

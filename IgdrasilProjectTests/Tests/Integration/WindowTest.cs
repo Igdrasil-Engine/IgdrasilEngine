@@ -298,7 +298,7 @@ public class WindowTest
             }
         );
         SceneManager.Add("Game", game);
-        InputSystem.Initialize();
+        // InputSystem.Initialize();
         IgdrasilStaticLoader.Unpack();
         Igdrasil.Window.OnLoad += () => SceneManager.Load("Game");
         Igdrasil.Start(false, false);

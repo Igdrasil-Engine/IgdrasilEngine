@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <cstdint>
 #include <memory>
-#include <Windows.h>
+#include "../../../Utils/EnumFlags.h"
 #include "../../LogicalDevices/LogicalDevice.h"
 #include "SwapChain.h"
 #include "../../Resources/Format.h"
@@ -75,10 +75,8 @@ namespace bifrost
         Format format;
     };
 
-#if defined(_WIN32) || defined(_WIN64)
     DEFINE_ENUM_FLAG_OPERATORS(SurfaceTransformFlag)
     DEFINE_ENUM_FLAG_OPERATORS(CompositeAlphaFlag)
-#endif
     
     class BackendWindowData
     {

@@ -59,6 +59,7 @@
       <ProjectReference Include="..\IgdrasilAudio\IgdrasilAudio.csproj" />
       <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
       <ProjectReference Include="..\IgdrasilCompute\IgdrasilCompute.csproj" />
+      <ProjectReference Include="..\IgdrasilCompute.Forge\IgdrasilCompute.Forge.csproj" />
       <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
       <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
       <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />

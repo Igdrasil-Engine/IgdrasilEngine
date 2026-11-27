@@ -15,6 +15,52 @@ public class Program : IDisposable, IPointable<nint>
     internal nint Pointer { get; private set; }
     
     private bool _disposed = false;
+    private nint _builtDevice;
+
+    private Program(nint pointer, nint device)
+    {
+        Pointer = pointer;
+        _builtDevice = device;
+    }
+
+    /// <summary>Creates and builds an executable from a binary for this exact device.</summary>
+    /// <param name="device">Target device in the program context.</param>
+    /// <param name="binary">Device-specific executable bytes.</param>
+    /// <param name="buildOptions">The options used to build the source program.</param>
+    /// <returns>An independently owned executable program.</returns>
+    public static unsafe Program FromBinary(ComputeDevice device, byte[] binary, ProgramBuildOptions? buildOptions = null)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        ArgumentNullException.ThrowIfNull(binary);
+        if (binary.Length == 0) throw new ArgumentException("Program binary is empty.", nameof(binary));
+        var context = ((IPointable<nint>)device.Context).Pointer;
+        var target = ((IPointable<nint>)device).Pointer;
+        var size = (nuint)binary.Length;
+        int status = 0, error = 0;
+        nint pointer;
+        fixed (byte* data = binary)
+        {
+            var address = data;
+            pointer = ComputeManager.Cl.CreateProgramWithBinary(context, 1, &target, &size, &address, &status, &error);
+        }
+        if (error != (int)ErrorCodes.Success || status != (int)ErrorCodes.Success || pointer == 0)
+        {
+            if (pointer != 0) ComputeManager.Cl.ReleaseProgram(pointer);
+            throw new ComputeException((ErrorCodes)(error != 0 ? error : status != 0 ? status : (int)ErrorCodes.InvalidBinary), "CreateProgramWithBinary");
+        }
+        var program = new Program(pointer, target);
+        try { program.BuildExecutable(target, (buildOptions ?? ProgramBuildOptions.Default).ToString()); }
+        catch { program.Dispose(); throw; }
+        return program;
+    }
+
+    internal Program Retain()
+    {
+        ThrowIfDisposed();
+        var error = ComputeManager.Cl.RetainProgram(Pointer);
+        if (error != (int)ErrorCodes.Success) throw new ComputeException((ErrorCodes)error, "RetainProgram");
+        return new Program(Pointer, _builtDevice);
+    }
 
     /// <summary>
     /// Создает OpenCL программу из исходного кода
@@ -82,11 +128,16 @@ public class Program : IDisposable, IPointable<nint>
     {
         var contextPtr = ((IPointable<nint>)device.Context).Pointer;
         var devicePtr = ((IPointable<nint>)device).Pointer;
+        _builtDevice = devicePtr;
         Pointer = ComputeManager.Cl.CreateProgramWithSource(contextPtr, (uint)code.Length, code, null, null);
         if (Pointer == IntPtr.Zero)
             throw new ComputeException(ErrorCodes.InvalidValue, "CreateProgramWithSource");
 
-        var optionsStr = buildOptions.ToString();
+        BuildExecutable(devicePtr, buildOptions.ToString());
+    }
+
+    private unsafe void BuildExecutable(nint devicePtr, string optionsStr)
+    {
         var optionsBytes = Encoding.UTF8.GetBytes(optionsStr);
         
         int errNum;
@@ -140,15 +191,28 @@ public class Program : IDisposable, IPointable<nint>
     public unsafe byte[] GetBinary()
     {
         ThrowIfDisposed();
-        
-        var errNum = ComputeManager.Cl.GetProgramInfo(Pointer, ProgramInfo.BinarySizes, (nuint)sizeof(nuint), out nuint binarySize, out _);
-        if (errNum != (int)ErrorCodes.Success)
-            throw new ComputeException((ErrorCodes)errNum, "GetProgramBinary");
-
-        var binary = new byte[binarySize];
-        fixed (byte* pBinary = binary)
+        uint count = 0;
+        var errNum = ComputeManager.Cl.GetProgramInfo(Pointer, ProgramInfo.NumDevices, (nuint)sizeof(uint), &count, null);
+        if (errNum != 0) throw new ComputeException((ErrorCodes)errNum, "GetProgramDevices");
+        var devices = new nint[count];
+        var sizes = new nuint[count];
+        fixed (nint* targetDevices = devices)
+        fixed (nuint* targetSizes = sizes)
         {
-            errNum = ComputeManager.Cl.GetProgramInfo(Pointer, ProgramInfo.Binaries, binarySize, pBinary, out _);
+            errNum = ComputeManager.Cl.GetProgramInfo(Pointer, ProgramInfo.Devices, (nuint)count * (nuint)sizeof(nint), targetDevices, null);
+            if (errNum != 0) throw new ComputeException((ErrorCodes)errNum, "GetProgramDevices");
+            errNum = ComputeManager.Cl.GetProgramInfo(Pointer, ProgramInfo.BinarySizes, (nuint)count * (nuint)sizeof(nuint), targetSizes, null);
+            if (errNum != 0) throw new ComputeException((ErrorCodes)errNum, "GetProgramBinarySizes");
+        }
+        var index = Array.IndexOf(devices, _builtDevice);
+        if (index < 0 || sizes[index] == 0) throw new InvalidOperationException("No executable binary for the built device.");
+        var binary = new byte[checked((int)sizes[index])];
+        var destinations = new nint[count];
+        fixed (byte* pBinary = binary)
+        fixed (nint* pointers = destinations)
+        {
+            pointers[index] = (nint)pBinary;
+            errNum = ComputeManager.Cl.GetProgramInfo(Pointer, ProgramInfo.Binaries, (nuint)count * (nuint)sizeof(nint), pointers, null);
         }
 
         if (errNum != (int)ErrorCodes.Success)

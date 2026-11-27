@@ -9,6 +9,14 @@ public sealed class ProjectBuildRequest
     public string? BuildManifestPath { get; init; }
 
     public string Configuration { get; init; } = "Release";
+    /// <summary>Optional targets overriding the manifest. Each target gets its own output directory.</summary>
+    public string[]? Targets { get; init; }
+    /// <summary>Runtime identifier for a single build. Null preserves the host build behavior.</summary>
+    public string? RuntimeIdentifier { get; init; }
+    /// <summary>Optional WSL distribution for Linux native compilation from Windows.</summary>
+    public string? WslDistribution { get; init; }
+    /// <summary>Includes a private .NET runtime. Null uses the manifest value, which defaults to false.</summary>
+    public bool? SelfContained { get; init; }
     public bool PackAssets { get; init; }
     public bool BundleAssemblies { get; init; } = true;
     public bool BuildBootloader { get; init; } = true;
@@ -30,7 +38,7 @@ public sealed class ProjectBuildRequest
     public string? NativeBootloaderProjectDirectory { get; init; }
     /// <summary>Builds and packages the Forge runtime; set false only for an explicit legacy project.</summary>
     public bool UseForgeRuntime { get; init; } = true;
-    /// <summary>Optional absolute path to the Bifrost native DLL. The default is the matching engine build output.</summary>
+    /// <summary>Optional project-relative Bifrost library path. Supports $(Configuration), $(RuntimeIdentifier) and $(NativeLibraryName). Windows DLL paths are ignored for Linux targets, which use automatic native output locations. GLFW is copied from the same directory. Missing libraries are built with Visual C++ on Windows or CMake on Linux/WSL.</summary>
     public string? BifrostNativeLibraryPath { get; init; }
     public string[] ExcludedAssemblyNames { get; init; } = ["IgdrasilCore"];
 }

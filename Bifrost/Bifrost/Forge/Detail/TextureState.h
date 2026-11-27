@@ -1,6 +1,7 @@
 #pragma once
 #include "DeviceState.h"
 namespace bifrost { class Image; class ImageView; class Sampler; }
+namespace bifrost::vulkan { class VulkanExternalImage; }
 namespace bifrost::forge::detail
 {
     struct TextureState
@@ -11,6 +12,8 @@ namespace bifrost::forge::detail
         Image* image = nullptr;
         ImageView* view = nullptr;
         Sampler* sampler = nullptr;
+        std::shared_ptr<vulkan::VulkanExternalImage> external;
+        bool externalPublished = false;
         ~TextureState();
     };
 }

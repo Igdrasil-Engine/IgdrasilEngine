@@ -1,10 +1,14 @@
 ﻿#pragma once
 
+#ifdef _WIN32
 #define VK_USE_PLATFORM_WIN32_KHR
+#endif
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
+#ifdef _WIN32
 #define GLFW_EXPOSE_NATIVE_WIN32
 #include <GLFW/glfw3native.h>
+#endif
 
 #include "Backend/BackendWindowData.h"
 #include "../../Core/RenderBackend.h"
@@ -75,7 +79,7 @@ namespace bifrost
         void* _closedCallbackUserData = nullptr;
         GLFWwindowclosefun _windowCloseCallback = nullptr;
 
-        BackendWindowData* _backendWindowData = nullptr;
+        bifrost::BackendWindowData* _backendWindowData = nullptr;
 
         void InvokeLifecycleCallback(WindowLifecycleCallback callback, void* userData) const;
 
@@ -147,9 +151,15 @@ namespace bifrost
         GET(Window, bifrost::BackendWindowData*, BackendWindowData, {
             return _backendWindowData;
         })
+#ifdef _WIN32
         GET(Window, HWND, NativeHandle, {
             return glfwGetWin32Window(_window);
         })
+#else
+        GET(Window, GLFWwindow*, NativeHandle, {
+            return _window;
+        })
+#endif
         GET(Window, Extent2D, FramebufferSize, {
             return GetFramebufferSize();
         })

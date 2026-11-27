@@ -4,6 +4,8 @@ using System.Runtime.ExceptionServices;
 using IgdrasilEngine.Engine.Bifrost.Forge;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.SceneManagement;
+using IgdrasilEngine.Engine.Input;
+using IgdrasilEngine.Engine.Input.Forge;
 
 namespace IgdrasilEngine.Engine.Runtime;
 
@@ -17,6 +19,7 @@ public sealed class GameApplication : IDisposable
     private readonly ConcurrentQueue<Action> _pending = new();
     private readonly object _gate = new();
     private bool _running, _closing, _disposed, _hasRun, _closeRequested;
+    private ForgeInputSource? _input;
 
     /// <summary>The single active runtime application, or null outside Run.</summary>
     public static GameApplication? Current => Volatile.Read(ref _current);
@@ -103,6 +106,9 @@ public sealed class GameApplication : IDisposable
                 waitForAssetRequests: Igdrasil.AssetManager.WaitRequests);
             ownsScenes = true;
             _host.Initialize(); hostReady = true;
+            _input = new ForgeInputSource(_host.Window);
+            InputSystem.Initialize(_input);
+            InputSystem.SetClientSize(checked((int)_options.Window.Width), checked((int)_options.Window.Height));
             Loaded?.Invoke();
             DrainPending();
             var clock = Stopwatch.StartNew();
@@ -113,6 +119,7 @@ public sealed class GameApplication : IDisposable
                 var delta = MathF.Min(_options.MaxDeltaSeconds, (float)(now - previous)); previous = now;
                 DrainPending();
                 if (Volatile.Read(ref _closeRequested)) break;
+                InputSystem.UpdateSystem();
                 Updating?.Invoke(delta);
                 SceneManager.Current?.Update(delta);
                 // Await ECS writes while also servicing owner-thread render tasks.

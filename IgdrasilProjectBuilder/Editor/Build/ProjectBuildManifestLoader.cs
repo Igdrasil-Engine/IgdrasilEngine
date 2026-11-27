@@ -65,6 +65,9 @@ public sealed class ProjectBuildManifestLoader
 
         return new ProjectBuildManifest
         {
+            Targets = GetTargets(root),
+            WslDistribution = GetString(root, "wslDistribution"),
+            SelfContained = GetBool(root, "selfContained"),
             Nodes = GetStringSequence(root, "nodes"),
             NodeGraph = GetNodeGraph(root, "nodeGraph"),
             GameName = GetString(root, "gameName"),
@@ -95,6 +98,16 @@ public sealed class ProjectBuildManifestLoader
         return TryGetNode(root, key, out var node) && node is YamlScalarNode scalar
             ? scalar.Value
             : null;
+    }
+
+    private static string[]? GetTargets(YamlMappingNode root)
+    {
+        if (!TryGetNode(root, "targets", out var node)) return null;
+        if (node is not YamlSequenceNode sequence)
+            throw new FormatException("Build manifest targets must be a sequence of runtime identifiers.");
+        return sequence.Children.Select(child => child is YamlScalarNode scalar && !string.IsNullOrWhiteSpace(scalar.Value)
+            ? scalar.Value
+            : throw new FormatException("Every build target must be a non-empty runtime identifier.")).ToArray();
     }
 
     private static bool? GetBool(YamlMappingNode root, string key)

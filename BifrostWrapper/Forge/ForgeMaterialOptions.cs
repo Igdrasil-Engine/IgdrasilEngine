@@ -11,4 +11,7 @@ public sealed record ForgeMaterialOptions
 
     /// <summary>Uses premultiplied-alpha source-over blending, intended for UI and glyph atlases.</summary>
     public bool PremultipliedAlphaBlend { get; init; }
+
+    /// <summary>Builds the binding-1 instance vertex layout required by <see cref="ForgeFrame.DrawInstanced"/>.</summary>
+    public bool Instanced { get; init; }
 }

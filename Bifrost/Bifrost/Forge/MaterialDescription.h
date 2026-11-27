@@ -8,5 +8,6 @@ namespace bifrost::forge
         ShaderProperties vertexShader, fragmentShader;
         bool depthTest = true, depthWrite = true;
         bool premultipliedAlphaBlend = false;
+        bool instanced = false;
     };
 }

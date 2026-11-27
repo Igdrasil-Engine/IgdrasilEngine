@@ -18,6 +18,16 @@ namespace bifrost::forge
         if (_state->window->getIsClosed()) { _state->Close(); return false; }
         return true;
     }
+    void RenderWindow::SetCursorCaptured(bool captured)
+    {
+        if (!_state || _state->closed)
+        {
+            if (!captured) return;
+            throw std::logic_error("Forge window is closed.");
+        }
+        _state->SetCursorCaptured(captured);
+    }
+    bool RenderWindow::IsCursorCaptured() const { return _state && !_state->closed && _state->cursorCaptured; }
     Frame RenderWindow::BeginFrame()
     {
         Frame result;
@@ -47,5 +57,10 @@ namespace bifrost::forge
     {
         if (!_state || _state->closed) throw std::logic_error("Forge window is closed.");
         _state->window->SetState(minimized ? bifrost::WindowState::Minimized : bifrost::WindowState::Normal);
+    }
+    uint32_t RenderWindow::DrainInput(detail::InputEvent* destination, uint32_t capacity)
+    {
+        if (!_state || _state->closed) return 0;
+        return _state->DrainInput(destination, capacity);
     }
 }

@@ -10,6 +10,7 @@
 
     <ItemGroup>
       <InternalsVisibleTo Include="IgdrasilProjectTests" />
+      <InternalsVisibleTo Include="IgdrasilCompute.Forge" />
     </ItemGroup>
 
     <ItemGroup>

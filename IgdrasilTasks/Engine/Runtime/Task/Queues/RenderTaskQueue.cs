@@ -15,7 +15,7 @@ internal class RenderTaskQueue : IDisposable
     /// <summary>
     /// Список пропущенных задач для повторной постановки в очередь
     /// </summary>
-    private readonly List<ITask> _skippedTasks = new();
+    private readonly List<TaskWrapper> _skippedTasks = new();
     /// <summary>
     /// Приоритетная очередь задач для многопоточного режима
     /// </summary>
@@ -125,19 +125,26 @@ internal class RenderTaskQueue : IDisposable
         {
             while (_queue.TryDequeue(out var wrapper))
             {
-                if (wrapper.Task.IsExpired()) continue;
-                
+                if (wrapper.Task.IsExpired() || wrapper.Task.CancellationToken?.IsCancelled == true)
+                {
+                    try { wrapper.Task.OnCancel(); }
+                    finally { wrapper.OnComplete?.Invoke(wrapper.Task); }
+                    continue;
+                }
                 if (wrapper.Task.CanExecute())
+                {
+                    TaskManager.SetTaskWaiting(wrapper.Task, false);
                     ExecuteTaskOnCurrentThread(wrapper);
-                else if (!wrapper.Task.IsExpired()) _skippedTasks.Add(wrapper.Task);
-                else wrapper.Task.OnCancel();
+                }
+                else
+                {
+                    TaskManager.SetTaskWaiting(wrapper.Task, true);
+                    _skippedTasks.Add(wrapper);
+                }
             }
             
             // Re-enqueue skipped tasks
-            foreach (var task in _skippedTasks)
-            {
-                _queue.Enqueue(new TaskWrapper(task, null));
-            }
+            foreach (var wrapper in _skippedTasks) _queue.Enqueue(wrapper);
             _skippedTasks.Clear();
         }
     }
@@ -193,9 +200,7 @@ internal class RenderTaskQueue : IDisposable
             var stopwatch = Stopwatch.StartNew();
             task.Execute();
             stopwatch.Stop();
-            
-            // Call completion callback
-            wrapper.OnComplete?.Invoke(task);
+
         }
         catch (TaskCancelledException)
         {
@@ -207,6 +212,7 @@ internal class RenderTaskQueue : IDisposable
             _logger?.Error($"Render task execution error: {ex.Message}");
             throw;
         }
+        finally { wrapper.OnComplete?.Invoke(wrapper.Task); }
     }
     
     /// <summary>
@@ -226,12 +232,13 @@ internal class RenderTaskQueue : IDisposable
             if (!task.CanExecute())
             {
                 // Re-enqueue if not expired
-                if (!task.IsExpired()) Enqueue(task, wrapper.OnComplete);
+                if (!task.IsExpired()) { TaskManager.SetTaskWaiting(task, true); Enqueue(task, wrapper.OnComplete); }
                 else wrapper.Task.OnCancel();
                 return;
             }
             
             // Execute
+            TaskManager.SetTaskWaiting(task, false);
             task.Execute();
             
             // Call completion callback

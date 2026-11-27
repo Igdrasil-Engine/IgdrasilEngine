@@ -1,5 +1,6 @@
 #include "Material.h"
 #include "Vertex.h"
+#include "InstanceData.h"
 #include "Detail/MaterialState.h"
 #include "../Core/Pipelines/GraphicsPipeline.h"
 #include "../Core/Shaders/Shader.h"
@@ -12,6 +13,8 @@ namespace bifrost::forge
     {
         if (!_state || !texture._state || _state->owner != texture._state->owner)
             throw std::invalid_argument("Material and texture must be valid handles from the same Forge context.");
+        if (texture._state->external && !texture._state->externalPublished)
+            throw std::logic_error("External texture is not published for graphics sampling.");
         _state->texture = texture._state;
     }
     void Material::SetBaseColor(const std::array<float, 4>& color)
@@ -54,6 +57,11 @@ namespace bifrost::forge::detail
         p.state.vertexBindings = {{0, sizeof(Vertex), VertexInputRate::Vertex}};
         p.state.vertexAttributes = {{0,0,Format::R32G32B32Sfloat,offsetof(Vertex,position)},
             {1,0,Format::R32G32Sfloat,offsetof(Vertex,uv)}, {2,0,Format::R32G32B32Sfloat,offsetof(Vertex,normal)}};
+        if (instanced)
+        {
+            p.state.vertexBindings.push_back({1, sizeof(InstanceData), VertexInputRate::Instance});
+            p.state.vertexAttributes.insert(p.state.vertexAttributes.end(), {{3,1,Format::R32G32B32A32Sfloat,0}, {4,1,Format::R32G32B32A32Sfloat,16}, {5,1,Format::R32G32B32A32Sfloat,32}, {6,1,Format::R32G32B32A32Sfloat,48}, {7,1,Format::R32G32B32A32Sfloat,64}, {8,1,Format::R32G32B32A32Sfloat,80}});
+        }
         auto& pipeline = owner->device->CreateGraphicsPipeline(p);
         try { pipelines.emplace(format, &pipeline); } catch (...) { owner->device->DestroyResource(pipeline); throw; }
         return pipeline;

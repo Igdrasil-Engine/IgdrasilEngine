@@ -22,7 +22,7 @@ namespace bifrost
         BackendControllerLifecycleCallback _changeBackendCompletedCallback = nullptr;
         void* _changeBackendCompletedUserData = nullptr;
 
-        PhysicalDeviceOrderFunction _physicalDeviceOrderFunction = nullptr;
+        bifrost::PhysicalDeviceOrderFunction _physicalDeviceOrderFunction = nullptr;
 
         void InvokeLifecycleCallback(BackendControllerLifecycleCallback callback, void* userData) const;
         void SetBackend(RenderBackend* backend);
@@ -34,7 +34,7 @@ namespace bifrost
         }, {
             SetBackend(value);
         })
-        GETSET(BackendController, const PhysicalDeviceOrderFunction&, PhysicalDeviceOrderFunction, {
+        GETSET(BackendController, const bifrost::PhysicalDeviceOrderFunction&, PhysicalDeviceOrderFunction, {
             return _physicalDeviceOrderFunction;
         }, {
             _physicalDeviceOrderFunction = value;

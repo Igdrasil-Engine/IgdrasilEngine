@@ -13,4 +13,11 @@ public sealed record ForgeWindowOptions
     public bool VerticalSync { get; init; } = true;
     /// <summary>Explicit presentation mode, or Automatic to follow VerticalSync. Unsupported explicit modes fail.</summary>
     public ForgePresentMode PresentMode { get; init; } = ForgePresentMode.Automatic;
+    public ForgeWindowMode Mode { get; init; } = ForgeWindowMode.Windowed;
+    public ForgeWindowBorder Border { get; init; } = ForgeWindowBorder.Normal;
+    public ForgeWindowState InitialState { get; init; } = ForgeWindowState.Normal;
+    public int X { get; init; } = 100;
+    public int Y { get; init; } = 100;
+    public int MonitorIndex { get; init; }
+    public int RefreshRate { get; init; } = 60;
 }

@@ -14,6 +14,20 @@ public class ComputeContext : IDisposable, IPointable<nint>
     private nint Pointer { get; set; }
 
     private bool _disposed = false;
+
+    /// <summary>Creates a context containing exactly the selected physical device, without fallback to another GPU.</summary>
+    /// <param name="device">A descriptor returned by device enumeration, typically matched to a Vulkan UUID.</param>
+    public unsafe ComputeContext(ComputeDeviceDescriptor device)
+    {
+        ArgumentNullException.ThrowIfNull(device);
+        nint* properties = stackalloc nint[] { (nint)ContextProperties.Platform, device.Platform, 0 };
+        var target = device.Device;
+        Pointer = ComputeManager.Cl.CreateContext(properties, 1, &target, null, null, out var error);
+        if (error == 0 && Pointer != 0) return;
+        if (Pointer != 0) ComputeManager.Cl.ReleaseContext(Pointer);
+        Pointer = 0;
+        throw new ComputeException((ErrorCodes)(error == 0 ? (int)ErrorCodes.InvalidContext : error), "CreateSelectedDeviceContext");
+    }
     
     /// <summary>
     /// Создает новый контекст OpenCL, выбирая предпочтительное устройство (GPU или CPU)
@@ -39,6 +53,7 @@ public class ComputeContext : IDisposable, IPointable<nint>
     public void Dispose()
     {
         if (_disposed) return;
+        ProgramCache.ReleaseContext(this);
 
         if (Pointer != IntPtr.Zero)
             ComputeManager.Cl.ReleaseContext(Pointer);

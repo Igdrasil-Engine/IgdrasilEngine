@@ -1,6 +1,7 @@
 ﻿#pragma once
 
-#include <Windows.h>
+#include <cstdint>
+#include "../../Utils/EnumFlags.h"
 
 namespace bifrost
 {
@@ -17,9 +18,7 @@ namespace bifrost
         DataGraph
     };
 
-#if defined(_WIN32) || defined(_WIN64)
     DEFINE_ENUM_FLAG_OPERATORS(QueueFamilyFlags)
-#endif
 
     struct QueueFamiliyProperties
     {

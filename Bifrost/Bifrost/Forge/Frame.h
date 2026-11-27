@@ -2,6 +2,7 @@
 #include "RenderView.h"
 #include "Mesh.h"
 #include "Material.h"
+#include "InstanceBuffer.h"
 #include <array>
 #include <vector>
 #include <cstdint>
@@ -30,6 +31,7 @@ namespace bifrost::forge
         void Draw(const Mesh& mesh, const Material& material, const Matrix4& transform = {});
         /// Queues a draw with UV scale.xy and offset.zw, useful for texture atlases.
         void Draw(const Mesh& mesh, const Material& material, const Matrix4& transform, const std::array<float, 4>& uvTransform);
+        void DrawInstanced(const Mesh& mesh, const Material& material, const InstanceBuffer& instances);
         void Present();
         void Cancel() noexcept;
     };

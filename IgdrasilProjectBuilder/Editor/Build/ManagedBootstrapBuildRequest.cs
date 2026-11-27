@@ -13,4 +13,8 @@ public sealed class ManagedBootstrapBuildRequest
     public int? WindowHeight { get; init; }
     public bool BundleEncrypted { get; init; } = true;
     public string Configuration { get; init; } = "Release";
+    /// <summary>Target runtime identifier, or null for the host.</summary>
+    public string? RuntimeIdentifier { get; init; }
+    /// <summary>Publishes an apphost with its private .NET runtime instead of requiring an installed runtime.</summary>
+    public bool SelfContained { get; init; }
 }
