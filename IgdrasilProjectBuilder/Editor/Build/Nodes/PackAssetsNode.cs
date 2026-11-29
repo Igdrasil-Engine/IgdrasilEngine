@@ -3,6 +3,8 @@ using IgdrasilEngine.Editor.Tools;
 using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.Serializers;
+using IgdrasilEngine.Engine.Bifrost.Shaders.Compilation;
+using IgdrasilEngine.Engine.Bifrost.Vulkan.Shaders.Compilation;
 
 namespace IgdrasilEngine.Editor.Build.Nodes;
 
@@ -14,7 +16,7 @@ public sealed class PackAssetsNode : BuildNode
     {
     }
 
-    public override Task ExecuteAsync(
+    public override async Task ExecuteAsync(
         BuildContext context,
         IProgress<string>? progress = null,
         CancellationToken cancellationToken = default)
@@ -31,7 +33,22 @@ public sealed class PackAssetsNode : BuildNode
         {
             context.SetArtifact("root-asset-bundle-path", string.Empty);
             progress?.Report("Asset packing skipped.");
-            return Task.CompletedTask;
+            return;
+        }
+
+        IShaderCompilerLibrary? shaderCompiler = null;
+        if (request.PrecompileShaders == true && Directory.Exists(assetDirectory))
+        {
+            var host = System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier;
+            var source = await SlangCompilerDeployment.ResolveSourceAsync(request, host, progress, cancellationToken);
+            var executable = Path.Combine(source, "bin", OperatingSystem.IsWindows() ? "slangc.exe" : "slangc");
+            if (!File.Exists(executable))
+                throw new FileNotFoundException($"The host Slang distribution must contain '{executable}'.", executable);
+            if (OperatingSystem.IsLinux())
+                File.SetUnixFileMode(executable, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                    | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+            shaderCompiler = VulkanShaderCompilerLibraryFactory.CreateDefault(executable);
+            progress?.Report($"Precompiling Vulkan shader assets with host Slang ({host}); target {request.RuntimeIdentifier ?? "host"}.");
         }
 
         if (Directory.Exists(assetDirectory))
@@ -41,7 +58,8 @@ public sealed class PackAssetsNode : BuildNode
                 AssetDirectory = assetDirectory,
                 OutputDirectory = request.DistributionDirectory,
                 RootBundleName = request.RootAssetBundleName,
-                PackingRules = request.AssetPackingRules
+                PackingRules = request.AssetPackingRules,
+                VulkanShaderCompiler = shaderCompiler
             });
             progress?.Report($"Packed assets from '{assetDirectory}' into '{outputPath}'.");
         }
@@ -58,6 +76,5 @@ public sealed class PackAssetsNode : BuildNode
         }
 
         context.SetArtifact("root-asset-bundle-path", outputPath);
-        return Task.CompletedTask;
     }
 }

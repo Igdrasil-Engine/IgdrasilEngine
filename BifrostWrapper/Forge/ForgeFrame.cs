@@ -9,6 +9,22 @@ public sealed class ForgeFrame : ForgeObject
 {
     internal ForgeFrame(ulong handle, ForgeContext context) : base(handle, context) { }
 
+    /// <summary>Begins an explicit pass; null targets the window. Passes cannot be nested.</summary>
+    /// <param name="target">Offscreen target, or null for the acquired window image.</param>
+    /// <param name="options">Load/store and clear settings, defaulting to Clear/Store.</param>
+    public void BeginPass(ForgeRenderTarget? target = null, ForgeRenderPassOptions? options = null)
+    {
+        CheckUsable();
+        if (target is not null) { target.CheckUsable(); CheckCompatible(target); }
+        var native = ForgeNativePassOptions.From(options ?? new ForgeRenderPassOptions());
+        var handle = target is null ? 0ul : unchecked((ulong)target.Handle.DangerousGetHandle().ToInt64());
+        var result = ForgeNative.BeginPass(Handle, handle, in native);
+        GC.KeepAlive(target); ForgeNative.Check(result);
+    }
+
+    /// <summary>Ends the current explicit pass. End every pass before presenting.</summary>
+    public void EndPass() { CheckUsable(); ForgeNative.Check(ForgeNative.EndPass(Handle)); }
+
     /// <summary>Sets camera and clear settings for the queued frame.</summary>
     public void SetView(ForgeView view)
     {
@@ -41,6 +57,25 @@ public sealed class ForgeFrame : ForgeObject
     /// <summary>Queues one indexed GPU-instanced draw. The material must have <see cref="ForgeMaterialOptions.Instanced"/> enabled.</summary>
     public void DrawInstanced(ForgeMesh mesh, ForgeMaterial material, ForgeInstanceBuffer instances)
     { CheckUsable(); ArgumentNullException.ThrowIfNull(mesh); ArgumentNullException.ThrowIfNull(material); ArgumentNullException.ThrowIfNull(instances); CheckCompatible(mesh); CheckCompatible(material); CheckCompatible(instances); ForgeNative.Check(ForgeNative.DrawInstanced(Handle, mesh.Handle, material.Handle, instances.Handle)); }
+
+    /// <summary>Draws persistent local instances under a shared camera-relative body transform.</summary>
+    public void DrawInstanced(ForgeMesh mesh, ForgeMaterial material, ForgeInstanceBuffer instances, FMatrix4x4 transform)
+    {
+        CheckUsable(); ArgumentNullException.ThrowIfNull(mesh); ArgumentNullException.ThrowIfNull(material); ArgumentNullException.ThrowIfNull(instances);
+        CheckCompatible(mesh); CheckCompatible(material); CheckCompatible(instances);
+        var native = ForgeMatrixPacking.ToNative(transform);
+        ForgeNative.Check(ForgeNative.DrawInstancedTransformed(Handle, mesh.Handle, material.Handle, instances.Handle, in native));
+    }
+
+    /// <summary>Draws a nonempty prefix of a persistent instance buffer for density LOD.</summary>
+    public void DrawInstanced(ForgeMesh mesh, ForgeMaterial material, ForgeInstanceBuffer instances, FMatrix4x4 transform, uint count)
+    {
+        CheckUsable(); ArgumentNullException.ThrowIfNull(mesh); ArgumentNullException.ThrowIfNull(material); ArgumentNullException.ThrowIfNull(instances);
+        if (count == 0) throw new ArgumentOutOfRangeException(nameof(count));
+        CheckCompatible(mesh); CheckCompatible(material); CheckCompatible(instances);
+        var native = ForgeMatrixPacking.ToNative(transform);
+        ForgeNative.Check(ForgeNative.DrawInstancedPrefix(Handle, mesh.Handle, material.Handle, instances.Handle, in native, count));
+    }
 
     /// <summary>Records, submits and presents the frame, then disposes its managed handle.</summary>
     public void Present()

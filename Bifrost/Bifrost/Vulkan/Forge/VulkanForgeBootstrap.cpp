@@ -60,6 +60,7 @@ namespace bifrost::vulkan
                 if (physical.HasExtension(extension)) properties.enabledExtensions.push_back(extension);
 #endif
             properties.enabledFeatures = {"dynamicRendering"};
+            if (physical.HasFeature("depthBounds")) properties.enabledFeatures.insert("depthBounds");
             properties.queueProperties = {{graphics, {1.0f}, bifrost::QueueCreateFlags::None}};
             if (graphics != present) properties.queueProperties.push_back({present, {1.0f}, bifrost::QueueCreateFlags::None});
             // Prefer explicit presentation fences where device and surface support them.

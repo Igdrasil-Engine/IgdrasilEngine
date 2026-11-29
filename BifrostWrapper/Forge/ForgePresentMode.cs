@@ -1,6 +1,6 @@
 namespace IgdrasilEngine.Engine.Bifrost.Forge;
 
-/// <summary>Window presentation policy. Explicit modes override VerticalSync and fail if unsupported.</summary>
+/// <summary>Window presentation policy. Supported explicit modes override VerticalSync; unavailable preferences use the adapter fallback order.</summary>
 public enum ForgePresentMode
 {
     /// <summary>Selects a mode using VerticalSync and the adapter's preference order.</summary>

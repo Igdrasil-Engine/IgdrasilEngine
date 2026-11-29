@@ -8,14 +8,11 @@ namespace bifrost::forge::detail
     {
         std::shared_ptr<DeviceState> owner;
         std::shared_ptr<TextureState> texture;
+        std::shared_ptr<TextureState> depthTexture;
         std::array<float, 4> color = {1,1,1,1};
-        Shader* vertex = nullptr;
-        Shader* fragment = nullptr;
-        bool depthTest = true, depthWrite = true;
-        bool premultipliedAlphaBlend = false;
+        std::shared_ptr<MaterialProgramState> program;
         bool instanced = false;
-        std::map<Format, GraphicsPipeline*> pipelines;
         ~MaterialState();
-        GraphicsPipeline& Pipeline(Format format);
+        GraphicsPipeline& Pipeline(Format format, Format depthFormat = Format::D32SfloatS8Uint);
     };
 }

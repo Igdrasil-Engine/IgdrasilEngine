@@ -15,6 +15,14 @@ public sealed class ForgeMaterial : ForgeObject
         ForgeNative.Check(ForgeNative.SetTexture(Handle, texture.Handle));
     }
 
+    /// <summary>Assigns depth sampling at set 0, binding 2. Queued draws retain their current binding.</summary>
+    /// <param name="texture">Depth view obtained from a render target in this context.</param>
+    public void SetDepthTexture(ForgeTexture texture)
+    {
+        CheckUsable(); ArgumentNullException.ThrowIfNull(texture); CheckCompatible(texture); texture.CheckUsable();
+        ForgeNative.Check(ForgeNative.SetDepthTexture(Handle, texture.Handle));
+    }
+
     /// <summary>Sets the RGBA tint for subsequent Draw calls.</summary>
     public void SetBaseColor(FVector4 color) { CheckUsable(); ForgeNative.Check(ForgeNative.SetBaseColor(Handle, in color)); }
 }

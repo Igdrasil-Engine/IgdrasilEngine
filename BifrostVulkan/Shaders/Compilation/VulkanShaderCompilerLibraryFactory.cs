@@ -10,17 +10,11 @@ namespace IgdrasilEngine.Engine.Bifrost.Vulkan.Shaders.Compilation;
 public static class VulkanShaderCompilerLibraryFactory
 {
     /// <summary>Creates Forge's runtime Rune/Slang material compiler targeting Vulkan SPIR-V.</summary>
-    /// <param name="slangCompilerPath">Explicit executable, or null to use VULKAN_SDK/Bin/slangc.exe then PATH.</param>
+    /// <param name="slangCompilerPath">Explicit executable, or null to search the packaged compiler, VULKAN_SDK and PATH.</param>
     /// <returns>A compiler service reusable across material creations.</returns>
     public static ForgeMaterialCompiler CreateForgeCompiler(string? slangCompilerPath = null)
     {
-        if (slangCompilerPath is null)
-        {
-            var sdk = Environment.GetEnvironmentVariable("VULKAN_SDK");
-            var candidate = string.IsNullOrWhiteSpace(sdk) ? null : Path.Combine(sdk, "Bin", "slangc.exe");
-            slangCompilerPath = candidate is not null && File.Exists(candidate) ? candidate : "slangc";
-        }
-        return new ForgeMaterialCompiler(CreateDefault(slangCompilerPath), new ShaderCompilationTarget("Vulkan", ShaderArtifactFormat.SpirV));
+        return new ForgeMaterialCompiler(CreateDefault(slangCompilerPath ?? "slangc"), new ShaderCompilationTarget("Vulkan", ShaderArtifactFormat.SpirV));
     }
 
     /// <summary>
@@ -40,6 +34,7 @@ public static class VulkanShaderCompilerLibraryFactory
         var slangCompiler = new VulkanSlangShaderCompiler(slangCompilerPath);
         return new ShaderCompilerLibrary(
         [
+            new SpirVShaderCompiler(),
             slangCompiler,
             new VulkanRuneShaderCompiler(slangCompiler: slangCompiler)
         ]);

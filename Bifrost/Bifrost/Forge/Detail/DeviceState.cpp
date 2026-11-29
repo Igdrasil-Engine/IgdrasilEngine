@@ -17,11 +17,31 @@ namespace bifrost::forge::detail
         if (!bindings)
         {
             DescriptorSetLayoutProperties p{};
-            p.bindings = {{0, DescriptorType::UniformBuffer, 1, ShaderStageFlags::Vertex},
-                {1, DescriptorType::CombinedImageSampler, 1, ShaderStageFlags::Fragment}};
+            p.bindings = {{0, DescriptorType::UniformBuffer, 1, ShaderStageFlags::Vertex | ShaderStageFlags::Fragment},
+                {1, DescriptorType::CombinedImageSampler, 1, ShaderStageFlags::Fragment},
+                {2, DescriptorType::CombinedImageSampler, 1, ShaderStageFlags::Fragment}};
             bindings = &device->CreateDescriptorSetLayout(p);
         }
         if (!layout) { PipelineLayoutProperties p{}; p.setLayouts = {bindings}; layout = &device->CreatePipelineLayout(p); }
+    }
+    Buffer& DeviceState::AcquireMeshBuffer(size_t bytes)
+    {
+        size_t capacity = 256; while (capacity < bytes) capacity *= 2;
+        for (auto it = meshBuffers.begin(); it != meshBuffers.end(); ++it)
+            if ((*it)->getProperties().size == capacity)
+            {
+                auto* buffer = *it; meshBuffers.erase(it); return *buffer;
+            }
+        BufferProperties p{}; p.size = capacity; p.usage = BufferUsage::Vertex | BufferUsage::Index | BufferUsage::TransferDestination;
+        p.requiredMemory = MemoryProperty::HostVisible; p.preferredMemory = MemoryProperty::DeviceLocal | MemoryProperty::HostCoherent;
+        return device->CreateBuffer(p);
+    }
+    void DeviceState::RecycleMeshBuffer(Buffer& buffer)
+    {
+        // MeshState is retained by every submitted frame until its slot fence has
+        // completed. Its last release therefore makes this allocation reusable.
+        if (meshBuffers.size() < 512) meshBuffers.push_back(&buffer);
+        else device->DestroyResource(buffer);
     }
     void DeviceState::Upload(const void* bytes, size_t size, const std::function<void(CommandBuffer&, Buffer&)>& record)
     {

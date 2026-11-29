@@ -1,5 +1,6 @@
 #pragma once
 #include "DrawRequest.h"
+#include "PassRequest.h"
 #include <memory>
 #include <vector>
 namespace bifrost { class DescriptorPool; class DescriptorSet; class Buffer; class Image; class ImageView; }
@@ -17,10 +18,13 @@ namespace bifrost::forge::detail
         // A weak identity avoids keeping unused textures alive or mistaking reused
         // allocation addresses for descriptors that still contain the same image.
         std::vector<std::weak_ptr<TextureState>> descriptorTextures;
+        std::vector<std::weak_ptr<TextureState>> descriptorDepthTextures;
         Image* depth = nullptr;
         ImageView* depthView = nullptr;
         bool depthInitialized = false;
+        bool depthContentValid = false, stencilContentValid = false;
         // Pins every snapshot referenced by the preceding GPU submission of this slot.
         std::vector<DrawRequest> retained;
+        std::vector<PassRequest> retainedPasses;
     };
 }

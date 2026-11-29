@@ -6,6 +6,7 @@
 #include "VertexBinding.h"
 #include "VertexAttribute.h"
 #include "ColorBlendAttachment.h"
+#include "StencilFaceState.h"
 #include "../Samplers/CompareOperation.h"
 #include <vector>
 #include <array>
@@ -25,6 +26,9 @@ namespace bifrost
         float depthBiasConstant = 0, depthBiasClamp = 0, depthBiasSlope = 0;
         bool depthTest = false, depthWrite = false;
         CompareOperation depthCompare = CompareOperation::Less;
+        bool stencilTest = false, depthBoundsTest = false;
+        StencilFaceState stencilFront, stencilBack;
+        float minDepthBounds = 0, maxDepthBounds = 1;
         uint32_t samples = 1;
         bool sampleShading = false;
         float minSampleShading = 1;

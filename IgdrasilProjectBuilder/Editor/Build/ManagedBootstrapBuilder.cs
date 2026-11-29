@@ -34,8 +34,8 @@ public sealed class ManagedBootstrapBuilder
             };
             if (request.SelfContained)
                 arguments.AddRange([$"-p:IgdrasilBootstrapAssemblyName={request.BootstrapAssemblyName}", "-p:PublishSingleFile=false", "-p:PublishTrimmed=false", "-p:PublishAot=false"]);
-            if (request.RuntimeIdentifier is not null)
-                arguments.AddRange(["-r", request.RuntimeIdentifier]);
+            var runtimeIdentifier = request.RuntimeIdentifier ?? System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier;
+            arguments.AddRange(["-r", runtimeIdentifier]);
 
             await ProcessRunner.RunAsync(
                 "dotnet",

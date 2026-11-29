@@ -309,7 +309,7 @@ public sealed class ProjectLauncherBuilder
         && File.Exists(request.BootstrapDepsJsonPath)
         && File.Exists(request.BootstrapRuntimeConfigPath));
 
-    private static async Task<string> BuildEmbeddedPayloadHeaderAsync(
+    internal static async Task<string> BuildEmbeddedPayloadHeaderAsync(
         LauncherBuildRequest request,
         CancellationToken cancellationToken)
     {
@@ -330,6 +330,10 @@ public sealed class ProjectLauncherBuilder
         var depsBytes = await File.ReadAllBytesAsync(request.BootstrapDepsJsonPath!, cancellationToken);
         var runtimeConfigBytes = await File.ReadAllBytesAsync(request.BootstrapRuntimeConfigPath!, cancellationToken);
         var supportFiles = await LoadBootstrapSupportFilesAsync(request, cancellationToken);
+        var externalFiles = request.BootstrapSupportFilePaths?
+            .Where(path => File.Exists(path) && IsAppLocalIcuLibrary(path))
+            .Select(path => $"L\"{EscapeWideLiteral(Path.GetFileName(path))}\"")
+            .Distinct().ToArray() ?? [];
 
         return $$"""
                  #pragma once
@@ -364,6 +368,7 @@ public sealed class ProjectLauncherBuilder
                      };
 
                      inline constexpr std::size_t kSupportFileCount = sizeof(kSupportFiles) / sizeof(kSupportFiles[0]);
+                     inline constexpr const wchar_t* kExternalSupportFileNames[] = { {{(externalFiles.Length == 0 ? "nullptr" : string.Join(", ", externalFiles))}} };
                  }
                  """;
     }
@@ -378,6 +383,7 @@ public sealed class ProjectLauncherBuilder
         var files = new List<EmbeddedSupportFile>(request.BootstrapSupportFilePaths.Count);
         foreach (var path in request.BootstrapSupportFilePaths
                      .Where(File.Exists)
+                     .Where(path => !IsAppLocalIcuLibrary(path))
                      .Distinct(StringComparer.OrdinalIgnoreCase)
                      .OrderBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase))
         {
@@ -391,6 +397,10 @@ public sealed class ProjectLauncherBuilder
 
     private static string FormatByteArray(byte[] bytes) =>
         string.Join(", ", bytes.Select(value => $"0x{value:X2}"));
+
+    private static bool IsAppLocalIcuLibrary(string path) =>
+        Path.GetFileName(path).StartsWith("icu", StringComparison.OrdinalIgnoreCase)
+        && path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
 
     private static string EscapeWideLiteral(string value) =>
         value.Replace("\\", "\\\\", StringComparison.Ordinal)

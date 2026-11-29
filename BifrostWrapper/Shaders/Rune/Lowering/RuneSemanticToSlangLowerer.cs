@@ -55,6 +55,12 @@ public sealed class RuneSemanticToSlangLowerer : IRuneToSlangLowerer
         sourceBuilder.AppendLine("// Semantic lowering stage: Rune -> Slang preamble injection.");
         sourceBuilder.AppendLine();
 
+        if (pass.RenderState?.UsesDepthTexture == true && stage.Type == IgdrasilEngine.Engine.Bifrost.Enums.ShaderType.FragmentShader)
+        {
+            sourceBuilder.AppendLine("[[vk::binding(2, 0)]] Sampler2D RuneDepth;");
+            sourceBuilder.AppendLine("float RuneSampleDepth(float2 uv) { return RuneDepth.SampleLevel(uv, 0).r; }");
+        }
+
         AppendPropertyBindings(sourceBuilder, definition, stage, warnings);
         AppendEngineBindings(sourceBuilder, definition, stage, warnings);
 

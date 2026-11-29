@@ -18,5 +18,8 @@ public enum ShaderSourceLanguage
     /// <summary>
     /// GLSL shader source.
     /// </summary>
-    Glsl
+    Glsl,
+
+    /// <summary>Precompiled Vulkan SPIR-V carried by the stage definition.</summary>
+    SpirV
 }

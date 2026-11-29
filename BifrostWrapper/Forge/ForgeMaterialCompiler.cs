@@ -48,7 +48,7 @@ public sealed class ForgeMaterialCompiler(IShaderCompilerLibrary library, Shader
             if (stage.Language == ShaderSourceLanguage.Rune)
             {
                 stage = new ShaderStageDefinition(stage.Type, stage.Language, stage.EntryPoint, null, stage.Code);
-                var rune = new RuneShaderDefinition([new ShaderPassDefinition(pass.Name, [stage])]);
+                var rune = new RuneShaderDefinition([new ShaderPassDefinition(pass.Name, [stage], pass.RenderState)]);
                 stage = new ShaderStageDefinition(stage.Type, stage.Language, stage.EntryPoint, null,
                     rune.ToEditable(definition.Name ?? "ForgeMaterial"));
             }
@@ -67,6 +67,7 @@ public sealed class ForgeMaterialCompiler(IShaderCompilerLibrary library, Shader
             }
         }
 
-        return ForgeMaterialDescription.FromArtifacts(CompileStage(ShaderType.VertexShader), CompileStage(ShaderType.FragmentShader));
+        var description = ForgeMaterialDescription.FromArtifacts(CompileStage(ShaderType.VertexShader), CompileStage(ShaderType.FragmentShader));
+        return pass.RenderState is null ? description : description with { Options = ForgeMaterialOptions.FromRenderState(pass.RenderState) };
     }
 }

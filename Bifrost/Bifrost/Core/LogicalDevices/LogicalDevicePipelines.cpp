@@ -115,6 +115,12 @@ namespace bifrost
             throw std::invalid_argument("Sample mask or blend attachment count does not match the pipeline.");
         for (auto format : s.colorFormats) if (format == Format::Undefined) throw std::invalid_argument("Undefined color attachment format.");
         if ((s.depthTest || s.depthWrite) && s.depthFormat == Format::Undefined) throw std::invalid_argument("Depth state requires a depth format.");
+        if (s.stencilTest && s.stencilFormat == Format::Undefined) throw std::invalid_argument("Stencil testing requires a stencil attachment.");
+        if (!std::isfinite(s.minDepthBounds) || !std::isfinite(s.maxDepthBounds) || s.minDepthBounds < 0 || s.maxDepthBounds > 1 || s.minDepthBounds > s.maxDepthBounds)
+            throw std::invalid_argument("Depth bounds must satisfy 0 <= min <= max <= 1.");
+        for (const auto& face : {s.stencilFront, s.stencilBack})
+            if (static_cast<unsigned>(face.compare) > 7 || static_cast<unsigned>(face.fail) > 7 || static_cast<unsigned>(face.pass) > 7 || static_cast<unsigned>(face.depthFail) > 7)
+                throw std::invalid_argument("Invalid stencil face state.");
         std::set<uint32_t> bindings, locations;
         for (const auto& binding : s.vertexBindings)
             if (!bindings.insert(binding.binding).second || static_cast<unsigned>(binding.rate) > 1)

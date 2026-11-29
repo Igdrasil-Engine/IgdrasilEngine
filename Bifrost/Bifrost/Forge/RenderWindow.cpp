@@ -43,6 +43,7 @@ namespace bifrost::forge
             // The slot fence has completed. Reuse descriptor sets instead of freeing
             // them: Vulkan descriptor destruction conservatively waits the whole device.
             slot.retained.clear();
+            slot.retainedPasses.clear();
         }
         catch (...) { _state->Cancel(next.frame.serial); throw; }
         result._window = _state; result._serial = next.frame.serial; return result;

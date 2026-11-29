@@ -74,8 +74,30 @@ BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDraw(uint64_t frame, uint64_t mesh, ui
 // uvTransform is scale.x, scale.y, offset.x, offset.y and is applied by shaders that declare it.
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDrawWithUv(uint64_t frame, uint64_t mesh, uint64_t material, const float* matrix, const float* uvTransform);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDrawInstanced(uint64_t frame, uint64_t mesh, uint64_t material, uint64_t instances);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDrawInstancedTransformed(uint64_t frame, uint64_t mesh, uint64_t material, uint64_t instances, const float* matrix);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDrawInstancedPrefix(uint64_t frame, uint64_t mesh, uint64_t material, uint64_t instances, const float* matrix, uint32_t count);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgePresent(uint64_t frame);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCancel(uint64_t frame);
+// Additive render-pass ABI. All enums are uint32 and all structures have natural 4-byte alignment.
+typedef struct BFForgeStencilFace { uint32_t fail, pass, depthFail, compare, readMask, writeMask, reference; } BFForgeStencilFace;
+typedef struct BFForgeDepthStencil {
+    uint32_t depthTest, depthWrite, depthCompare, stencilTest;
+    BFForgeStencilFace front, back;
+    uint32_t depthBoundsTest; float minDepthBounds, maxDepthBounds; uint32_t usesDepthTexture;
+} BFForgeDepthStencil;
+typedef struct BFForgePassOptions {
+    uint32_t colorLoad, depthLoad, stencilLoad, colorStore, depthStore, stencilStore;
+    float clearDepth; uint32_t clearStencil;
+} BFForgePassOptions;
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateRenderTarget(uint64_t context, uint32_t width, uint32_t height, uint32_t colorFormat, uint32_t depthFormat, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeRenderTargetTexture(uint64_t target, uint32_t depth, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeReadRenderTargetRgba8(uint64_t target, uint8_t* destination, uint64_t length);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeBeginPass(uint64_t frame, uint64_t target, const BFForgePassOptions* options);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeEndPass(uint64_t frame);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetDepthTexture(uint64_t material, uint64_t texture);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateMaterialDepthStencil(uint64_t context, const char* vertexFormat, const uint8_t* vertexCode,
+    uint64_t vertexLength, const char* fragmentFormat, const uint8_t* fragmentCode, uint64_t fragmentLength,
+    const BFForgeDepthStencil* state, int32_t premultipliedAlphaBlend, int32_t instanced, uint64_t* result);
 #ifdef __cplusplus
 }
 #endif

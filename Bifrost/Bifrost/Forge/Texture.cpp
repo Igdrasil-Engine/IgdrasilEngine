@@ -29,6 +29,7 @@ namespace bifrost::forge
 {
     void Texture::Update(const TextureData& data)
     {
+        if (_state && _state->renderAttachment) throw std::logic_error("Render target attachments cannot be updated as RGBA8 textures.");
         if (_state && _state->external) throw std::logic_error("Published external textures are immutable.");
         if (!_state || !_state->image || !_state->owner)
             throw std::logic_error("Texture handle is empty.");

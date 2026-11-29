@@ -8,6 +8,8 @@ namespace bifrost::forge::detail
         Buffer* vertices = nullptr;
         Buffer* indices = nullptr;
         uint32_t indexCount = 0;
+        uint64_t indexOffset = 0;
+        bool recyclable = false;
         ~MeshState();
     };
 }

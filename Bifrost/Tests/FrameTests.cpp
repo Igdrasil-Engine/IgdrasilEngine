@@ -1,3 +1,4 @@
+#include "../Bifrost/Core/Frames/PresentModeSelection.h"
 #include "Fixtures/TestLogicalDevice.h"
 #include "Fixtures/TestFrameSwapChain.h"
 #include "../Bifrost/Core/Frames/FrameLoop.h"
@@ -93,8 +94,20 @@ void CompletedImagesDoNotWaitForReusedFrameFences(bool waitIdle)
     frames.WaitIdle();
 }
 
+void PresentModePreferencesFallBackToAvailableModes()
+{
+    const std::vector<PresentMode> modes{PresentMode::Fifo, PresentMode::Mailbox};
+    Check(SelectPresentMode(modes, PresentMode::Immediate, false) == PresentMode::Mailbox, "Unavailable preference did not fall back to Mailbox.");
+    Check(SelectPresentMode(modes, PresentMode::Immediate, true) == PresentMode::Fifo, "VSync fallback did not prefer FIFO.");
+    Check(SelectPresentMode(modes, PresentMode::Mailbox, true) == PresentMode::Mailbox, "Supported preference was ignored.");
+    Check(SelectPresentMode({PresentMode::Immediate}, PresentMode::Fifo, false) == PresentMode::Immediate, "Immediate fallback failed.");
+    Check(SelectPresentMode({PresentMode::FifoRelaxed}, std::nullopt, false) == PresentMode::FifoRelaxed, "Relaxed fallback failed.");
+    RejectFrame<std::runtime_error>([] { SelectPresentMode({}, PresentMode::Immediate, false); }, "Empty supported list was accepted.");
+}
+
 void RunFrameTests()
 {
+    PresentModePreferencesFallBackToAvailableModes();
     CompletedImagesDoNotWaitForReusedFrameFences(false);
     CompletedImagesDoNotWaitForReusedFrameFences(true);
     FrameSlotsAndPresentationSemaphoresHaveDifferentIndices(); AcquisitionFailuresDoNotResetTheSubmitFence();

@@ -8,8 +8,12 @@ namespace bifrost::forge::detail
     {
         try
         {
-            if (indices) owner->device->DestroyResource(*indices);
-            if (vertices) owner->device->DestroyResource(*vertices);
+            if (indices && indices != vertices) owner->device->DestroyResource(*indices);
+            if (vertices)
+            {
+                if (recyclable) owner->RecycleMeshBuffer(*vertices);
+                else owner->device->DestroyResource(*vertices);
+            }
         }
         catch (const std::exception& e) { BF_LOG_ERROR(e.what()); }
     }

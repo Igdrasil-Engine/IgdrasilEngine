@@ -32,7 +32,8 @@ public sealed class ProjectAssetPackager
                 new AssetBuildPipelineOptions
                 {
                     CompileShaders = false,
-                    PackCode = false
+                    PackCode = false,
+                    VulkanShaderCompiler = request.VulkanShaderCompiler
                 },
                 packingRules: packingRules);
             pipeline.PackAssets(

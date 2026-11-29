@@ -8,6 +8,16 @@ public sealed class ProjectBuildManifest
     public string? WslDistribution { get; init; }
     /// <summary>Packages a private .NET runtime for each target when enabled.</summary>
     public bool? SelfContained { get; init; }
+    /// <summary>Packages PoCL for automatic CPU OpenCL fallback. Defaults to false.</summary>
+    public bool? BundlePocl { get; init; }
+    /// <summary>Optional complete local PoCL runtime, supporting $(RuntimeIdentifier).</summary>
+    public string? PoclDistributionDirectory { get; init; }
+    /// <summary>Packages Slang; defaults to enabled for Forge builds without shader precompilation.</summary>
+    public bool? BundleSlangCompiler { get; init; }
+    /// <summary>Precompiles shader assets to SPIR-V and omits Slang unless packaging is explicitly enabled.</summary>
+    public bool? PrecompileShaders { get; init; }
+    /// <summary>Optional local Slang distribution, supporting $(RuntimeIdentifier) for multi-target builds.</summary>
+    public string? SlangDistributionDirectory { get; init; }
     public string[]? Nodes { get; init; }
     public ProjectBuildNodeManifest[]? NodeGraph { get; init; }
     public string? GameName { get; init; }

@@ -3,6 +3,8 @@
 #include "Mesh.h"
 #include "Material.h"
 #include "InstanceBuffer.h"
+#include "RenderTarget.h"
+#include "Detail/PassRequest.h"
 #include <array>
 #include <vector>
 #include <cstdint>
@@ -18,6 +20,8 @@ namespace bifrost::forge
         uint64_t _serial = 0;
         RenderView _view;
         std::vector<detail::DrawRequest> _draws;
+        std::vector<detail::PassRequest> _passes;
+        bool _passActive = false;
         void CheckActive() const;
     public:
         Frame();
@@ -28,10 +32,12 @@ namespace bifrost::forge
         Frame& operator=(const Frame&) = delete;
         explicit operator bool() const noexcept;
         void SetView(const RenderView& view);
+        void BeginPass(const RenderTarget* target = nullptr, const RenderPassOptions& options = {});
+        void EndPass();
         void Draw(const Mesh& mesh, const Material& material, const Matrix4& transform = {});
         /// Queues a draw with UV scale.xy and offset.zw, useful for texture atlases.
         void Draw(const Mesh& mesh, const Material& material, const Matrix4& transform, const std::array<float, 4>& uvTransform);
-        void DrawInstanced(const Mesh& mesh, const Material& material, const InstanceBuffer& instances);
+        void DrawInstanced(const Mesh& mesh, const Material& material, const InstanceBuffer& instances, const Matrix4& transform = {}, uint32_t instanceCount = 0);
         void Present();
         void Cancel() noexcept;
     };

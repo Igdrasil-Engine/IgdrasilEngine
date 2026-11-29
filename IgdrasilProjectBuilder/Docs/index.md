@@ -60,7 +60,11 @@ copying just the launcher is insufficient. `build-run` and `run --distribution`
 also support portable builds without a native bootloader.
 
 Managed and native game dependencies are still packaged as usual. Portable Linux
-builds include app-local ICU, and portable Windows builds copy the app-local x64
+builds include app-local ICU. Windows bootstrap builds include app-local ICU in
+both deployment modes, so .NET does not depend on Wine's system ICU forwarder.
+Framework-dependent launchers copy these external ICU DLLs next to the extracted
+bootstrap instead of embedding their large data payload in C++ source.
+Portable Windows builds copy the app-local x64
 Visual C++ redistributable DLLs from Visual Studio Build Tools. Use Release native
 binaries for distribution; the redistributable DLLs do not replace Debug CRT DLLs.
 Graphics drivers, glibc and other Linux system/desktop libraries remain operating
@@ -100,7 +104,140 @@ The Linux launcher adds the distribution directory to the native library search
 path and forwards arguments to the embedded managed bootstrap. Install appropriate
 Vulkan drivers and the GLFW system dependencies on the target Linux machine.
 When copying a Linux build through a filesystem or archive that loses executable
-permissions, restore them with `chmod +x GameLauncher`.
+permissions, restore them on the launcher and the portable apphost:
+
+```sh
+chmod +x ./GameLauncher ./runtime/Game.Bootstrap ./runtime/createdump
+```
+
+Substitute the configured launcher and bootstrap names. Framework-dependent builds
+do not have `runtime/`. Prefer a `tar.gz` archive created on Linux when distributing
+Linux builds, so POSIX executable permissions survive extraction. A launcher that
+can start but cannot execute its apphost now reports the exact affected path and
+a quoted `chmod` command; it cannot repair its own missing executable bit.
+
+## Game-specific native dependencies
+
+Self-contained .NET is not an OpenCL implementation. Enable the separate PoCL
+option to provide a private CPU OpenCL platform alongside the game:
+
+```json
+{
+  "targets": ["win-x64", "linux-x64"],
+  "selfContained": true,
+  "precompileShaders": true,
+  "bundlePocl": true
+}
+```
+
+CLI overrides: `--bundle-pocl true|false` and
+`--pocl-distribution <complete-unpacked-runtime>`. `bundlePocl` defaults to false
+and is independent of .NET self-contained publishing and shader precompilation.
+An offline override can use `poclDistributionDirectory` with
+`$(RuntimeIdentifier)`, relative to the game project.
+
+The builder packages PoCL 7.2 under `tools/pocl`, including its kernel bitcode,
+headers, native dependencies, and a private Khronos OpenCL ICD loader. Windows
+uses the official PoCL binary release and app-local Visual C++ runtime. Linux
+uses the checked-in conda-forge dependency lock, including LLVM 19, Clang and LLD;
+the packages have fixed URLs and SHA-256 hashes. The pinned micromamba helper is
+used only on the build machine. The game does not require conda or micromamba.
+The cache lives under `artifacts/.tool-cache/pocl/7.2`.
+
+Preparing Windows packages requires Visual C++ Build Tools, CMake (including the
+Visual Studio bundled CMake), and 7-Zip. Linux preparation requires CMake and a C
+compiler on Linux or in the configured WSL distribution. Downloads and preparation
+happen during the first enabled build; complete caches are reusable offline.
+PoCL increases distribution size substantially because it includes a compiler.
+
+IgdrasilCompute discovers the packaged runtime from the launcher directory. The
+private loader adds PoCL to the system OpenCL implementations, preserving GPU
+driver discovery without installing an ICD or modifying the registry. The
+Windows loader also discovers the adjacent `pocl.dll` directly, including under
+Wine or when ICD environment variables are ignored for elevated processes.
+The Windows loader uses the private name `IgdrasilOpenCL.dll` so Wine does not
+replace it with its built-in OpenCL bridge. No Wine DLL override is required.
+The default `ComputeContext()` tries GPU contexts on all platforms before trying CPU contexts.
+Thus a working GPU retains priority, while an installation without a usable GPU
+OpenCL platform can compile and run kernels on the packaged CPU implementation.
+An explicitly selected physical device or GPU-only request retains its explicit
+selection behavior.
+
+Launch the game using its generated launcher: the Linux launcher sets the private
+native library search path before .NET starts. When an archive loses POSIX
+execution permissions, restore them on `tools/pocl/bin/*` as well as the launcher
+and .NET apphost. Keep the complete `tools/pocl` directory when moving the game.
+The package includes application libraries, while the base operating system and
+graphics drivers must remain compatible with the native build environment.
+
+## Slang compiler packaging
+
+Forge builds without shader precompilation automatically package Slang under `dist/<target>/tools/slang`.
+The complete release layout is retained, including `bin`, `lib`, standard modules,
+headers and release documentation/notices. Windows builds also package the Visual
+C++ runtime for the compiler. `VulkanSlangShaderCompiler()` locates this packaged
+copy automatically, including when the bootstrap lives under `runtime/`; a
+developer-installed compiler or a player PATH entry is unnecessary. Explicit
+compiler paths supplied by application code are still honored.
+
+The default package is the pinned official [Slang v2026.23 release](https://github.com/shader-slang/slang/releases/tag/v2026.23).
+The builder downloads Windows x64 or Linux x64/glibc 2.27, verifies the pinned
+SHA-256, and caches the extracted package under
+`artifacts/.tool-cache/slang/2026.23/<target>`. Linux .so aliases are materialized
+as regular files, so Windows extraction does not require symlink privileges.
+The compiler executable gets Linux execution permissions before deployment.
+An unmodified valid cache can be reused without internet access.
+
+For an offline or custom compiler release, provide an unpacked distribution root
+containing `bin/slangc.exe` or `bin/slangc` and all its libraries/modules:
+
+```json
+{
+  "bundleSlangCompiler": true,
+  "slangDistributionDirectory": "toolchains/slang/$(RuntimeIdentifier)"
+}
+```
+
+Paths are relative to the game project. CLI overrides are
+`--bundle-slang-compiler true|false` and `--slang-distribution <directory>`.
+`precompileShaders: true` omits Slang by default. An explicit
+`bundleSlangCompiler: true` retains it for dynamically created shaders.
+Non-Forge builds only package it when explicitly
+enabled. After archiving on Windows, restore `+x` on
+`tools/slang/bin/slangc` too if the archive lost POSIX permissions.
+
+## Precompiled Vulkan shader assets
+
+Enable compilation while packing assets in the game manifest:
+
+```json
+{
+  "targets": ["win-x64", "linux-x64"],
+  "selfContained": true,
+  "precompileShaders": true
+}
+```
+
+The CLI override is `--precompile-shaders true|false`. Asset packing must be
+enabled. The builder uses the host Slang distribution from the same verified
+cache (or `slangDistributionDirectory`), so cross-building Linux on Windows does
+not execute a Linux compiler. All passes and stages of Rune `.shader` assets
+are compiled to Vulkan SPIR-V. Inline stage bodies must use Rune/Slang syntax;
+legacy OpenGL GLSL shader bodies are not converted automatically. Relative stage
+file references are resolved from the shader definition. Includes and imports
+search the stage file's directory and the definition's directory.
+
+The asset bundle stores a `SpirVShaderDefinition` with the original pass names,
+properties and bindings, plus bytecode instead of stage source text. Load it as
+`SpirVShaderDefinition` or Bifrost's `IShaderDefinitionSource`, then pass it to
+`VulkanShaderCompilerLibraryFactory.CreateForgeCompiler().Compile(...)` as usual.
+The default Vulkan library consumes its compiled stages without starting Slang.
+Forge's existing fixed resource-layout limitations still apply.
+
+Only indexed shader assets are precompiled. Shaders generated by game code still
+need an external compiler; retain it with `bundleSlangCompiler: true` if needed.
+This option is independent of `selfContained` and of the legacy OpenGL
+`CompileShaders` asset-pipeline option.
 
 ## Prebuilt native libraries
 

@@ -141,6 +141,11 @@ static async Task<ProjectBuildResult> BuildProjectAsync(BuildOptions options, IP
         Configuration = options.Configuration,
         Targets = options.Targets.Any() ? options.Targets.ToArray() : null,
         SelfContained = options.SelfContained,
+        BundlePocl = options.BundlePocl,
+        PoclDistributionDirectory = options.PoclDistribution,
+        BundleSlangCompiler = options.BundleSlangCompiler,
+        PrecompileShaders = options.PrecompileShaders,
+        SlangDistributionDirectory = options.SlangDistributionDirectory,
         GameName = Path.GetFileNameWithoutExtension(targetProjectPath),
         WindowTitle = options.WindowTitle ?? string.Empty,
         WindowWidth = options.WindowWidth,
@@ -536,6 +541,16 @@ static string QuoteArgument(string value)
 
 internal abstract class BuildOptions
 {
+    [Option("bundle-pocl", HelpText = "true or false: package PoCL and its CPU OpenCL dependencies.")]
+    public bool? BundlePocl { get; set; }
+    [Option("pocl-distribution", HelpText = "Complete unpacked PoCL runtime; supports $(RuntimeIdentifier).")]
+    public string? PoclDistribution { get; set; }
+    [Option("precompile-shaders", HelpText = "true or false: precompile Vulkan shader assets to SPIR-V during packing.")]
+    public bool? PrecompileShaders { get; init; }
+    [Option("bundle-slang-compiler", HelpText = "true or false: package Slang (defaults to enabled for Forge without shader precompilation).")]
+    public bool? BundleSlangCompiler { get; init; }
+    [Option("slang-distribution", HelpText = "Unpacked local Slang release; supports $(RuntimeIdentifier). Otherwise the pinned official release is downloaded.")]
+    public string? SlangDistributionDirectory { get; init; }
     [Option("self-contained", HelpText = "true or false: package a private .NET runtime; overrides selfContained in the manifest.")]
     public bool? SelfContained { get; init; }
     [Option("targets", Separator = ',', HelpText = "Override manifest targets, e.g. win-x64,linux-x64.")]

@@ -36,6 +36,9 @@ public sealed class ShaderCompilationRequest
     /// </summary>
     public string? DebugName { get; }
 
+    /// <summary>Gets additional directories searched for source includes and imported modules.</summary>
+    public IReadOnlyList<string> IncludeDirectories { get; init; } = [];
+
     /// <summary>
     /// Gets the target backend name.
     /// </summary>
@@ -78,5 +81,5 @@ public sealed class ShaderCompilationRequest
     /// <param name="stage">The replacement stage.</param>
     /// <returns>The cloned request.</returns>
     public ShaderCompilationRequest WithStage(ShaderStageDefinition stage) =>
-        new(Target, stage, DebugName);
+        new(Target, stage, DebugName) { IncludeDirectories = IncludeDirectories };
 }

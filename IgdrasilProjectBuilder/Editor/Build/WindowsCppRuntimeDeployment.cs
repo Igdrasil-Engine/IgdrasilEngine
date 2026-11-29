@@ -2,10 +2,10 @@ namespace IgdrasilEngine.Editor.Build;
 
 internal static class WindowsCppRuntimeDeployment
 {
-    public static IReadOnlyList<string> Copy(ProjectBuildRequest request)
+    public static IReadOnlyList<string> Copy(ProjectBuildRequest request, IReadOnlyList<string>? destinationDirectories = null)
     {
         var msbuild = ProjectLauncherBuilder.FindMsBuildPath()
-            ?? throw new InvalidOperationException("Portable Windows builds require Visual C++ Build Tools to package their native runtime DLLs.");
+            ?? throw new InvalidOperationException("Windows native runtime packaging requires Visual C++ Build Tools to supply redistributable DLLs.");
         for (var root = new DirectoryInfo(Path.GetDirectoryName(msbuild)!); root is not null; root = root.Parent)
         {
             var redist = Path.Combine(root.FullName, "VC", "Redist", "MSVC");
@@ -20,7 +20,7 @@ internal static class WindowsCppRuntimeDeployment
             if (crtDirectory is null) continue;
 
             var files = new List<string>();
-            foreach (var directory in new[] { request.DistributionDirectory, Path.Combine(request.DistributionDirectory, "runtime") })
+            foreach (var directory in destinationDirectories ?? [request.DistributionDirectory, Path.Combine(request.DistributionDirectory, "runtime")])
             {
                 Directory.CreateDirectory(directory);
                 foreach (var source in Directory.GetFiles(crtDirectory, "*.dll"))

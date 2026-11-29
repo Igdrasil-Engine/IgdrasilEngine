@@ -61,6 +61,11 @@ internal sealed class ShaderAssetImporter : IAssetImporter
 
     public AssetImportResult Import(AssetImportContext context)
     {
+        if (context.VulkanShaderCompiler is not null)
+        {
+            var shader = VulkanShaderAssetPrecompiler.Compile(context.SourcePath, context.VulkanShaderCompiler);
+            return new AssetImportResult(shader, shader.Name ?? context.CurrentName);
+        }
         var asset = new ShaderProgram(context.SourcePath);
         var name = asset.Name ?? context.CurrentName;
         if (!context.CompileShaders)

@@ -1,4 +1,5 @@
-﻿#define NOMINMAX
+#include "../../Core/Frames/PresentModeSelection.h"
+#define NOMINMAX
 #include "VulkanSwapChain.h"
 #include "../LogicalDevices/VulkanLogicalDevice.h"
 #include "../Queues/VulkanQueue.h"
@@ -75,16 +76,7 @@ namespace bifrost::vulkan
         for (const auto& candidate : formats)
             if (candidate.format == Format::B8G8R8A8Srgb && candidate.colorSpace == ColorSpace::SrgbNonlinear) { format = candidate; break; }
         if (format.format == Format::Undefined) format.format = Format::B8G8R8A8Srgb;
-        auto mode = PresentMode::Fifo;
-        if (!_properties.verticalSync)
-            for (auto preferred : {PresentMode::Mailbox, PresentMode::Immediate, PresentMode::FifoRelaxed, PresentMode::Fifo})
-                if (std::find(modes.begin(), modes.end(), preferred) != modes.end()) { mode = preferred; break; }
-        if (_properties.presentMode)
-        {
-            mode = *_properties.presentMode;
-            if (std::find(modes.begin(), modes.end(), mode) == modes.end())
-                throw std::invalid_argument("The explicitly requested present mode is not supported by this surface.");
-        }
+        const auto mode = SelectPresentMode(modes, _properties.presentMode, _properties.verticalSync);
         const auto framebuffer = _windowData->getParent()->getFramebufferSize();
         uint32_t width = capabilities.currentExtent.width, height = capabilities.currentExtent.height;
         if (width == UINT32_MAX)

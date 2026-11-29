@@ -3,6 +3,7 @@
 #include "Detail/MeshState.h"
 #include "Detail/TextureState.h"
 #include "Detail/MaterialState.h"
+#include "Detail/MaterialProgramState.h"
 #include "Detail/InstanceBufferState.h"
 #include "InstanceBuffer.h"
 #include "../Core/Frames/FrameLoop.h"
@@ -12,6 +13,7 @@
 #include "../Core/Shaders/Shader.h"
 #include <climits>
 #include <cstring>
+#include <cmath>
 namespace bifrost::forge
 {
     RenderContext::RenderContext(std::unique_ptr<RenderBackend> backend,
@@ -65,15 +67,25 @@ namespace bifrost::forge
         auto state = std::make_shared<detail::MeshState>(); state->owner = _state; state->indexCount = static_cast<uint32_t>(data.indices.size());
         const auto vertexBytes = data.vertices.size() * sizeof(Vertex), indexBytes = data.indices.size() * sizeof(uint32_t);
         if (indexBytes > SIZE_MAX - vertexBytes) throw std::length_error("Mesh staging allocation is too large.");
-        BufferProperties p{}; p.size = vertexBytes; p.usage = BufferUsage::Vertex | BufferUsage::TransferDestination;
-        state->vertices = &_state->device->CreateBuffer(p);
-        p.size = indexBytes; p.usage = BufferUsage::Index | BufferUsage::TransferDestination; state->indices = &_state->device->CreateBuffer(p);
+        // One immutable allocation for vertices and indices. Small streamed meshes
+        // avoid staging commands/fence waits; prefer BAR/device-local host-visible memory.
+        BufferProperties p{}; p.size = vertexBytes + indexBytes;
+        p.usage = BufferUsage::Vertex | BufferUsage::Index | BufferUsage::TransferDestination;
+        const bool direct = p.size <= 64 * 1024;
+        if (direct) { p.requiredMemory = MemoryProperty::HostVisible; p.preferredMemory = MemoryProperty::DeviceLocal | MemoryProperty::HostCoherent; }
+        state->vertices = direct ? &_state->AcquireMeshBuffer(size_t(p.size)) : &_state->device->CreateBuffer(p);
+        state->indices = state->vertices; state->recyclable = direct;
+        state->indexOffset = vertexBytes;
         std::vector<uint8_t> bytes(vertexBytes + indexBytes);
         std::memcpy(bytes.data(), data.vertices.data(), vertexBytes); std::memcpy(bytes.data() + vertexBytes, data.indices.data(), indexBytes);
-        _state->Upload(bytes.data(), bytes.size(), [&](CommandBuffer& commands, Buffer& staging)
+        if (direct)
         {
-            commands.CopyBuffer(staging, *state->vertices, {{0,0,vertexBytes}});
-            commands.CopyBuffer(staging, *state->indices, {{vertexBytes,0,indexBytes}});
+            auto& memory = state->vertices->getMemory();
+            std::memcpy(memory.Map(), bytes.data(), bytes.size()); memory.Flush(0, bytes.size()); memory.Unmap();
+        }
+        else _state->Upload(bytes.data(), bytes.size(), [&](CommandBuffer& commands, Buffer& staging)
+        {
+            commands.CopyBuffer(staging, *state->vertices, {{0,0,bytes.size()}});
             PipelineBarrierInfo ready{}; ready.sourceStages = PipelineStage::Transfer; ready.destinationStages = PipelineStage::VertexInput;
             ready.memoryBarriers = {{AccessFlags::TransferWrite, AccessFlags::VertexAttributeRead | AccessFlags::IndexRead}};
             commands.PipelineBarrier(ready);
@@ -113,13 +125,34 @@ namespace bifrost::forge
     Material RenderContext::CreateMaterial(const MaterialDescription& description)
     {
         _state->RequireDevice();
+        const auto& s = description.depthStencil;
+        if (static_cast<unsigned>(s.depthCompare) > 7 || !std::isfinite(s.minDepthBounds) || !std::isfinite(s.maxDepthBounds) ||
+            s.minDepthBounds < 0 || s.maxDepthBounds > 1 || s.minDepthBounds > s.maxDepthBounds)
+            throw std::invalid_argument("Invalid Forge depth comparison or bounds.");
+        for (const auto& face : {s.front,s.back})
+            if (static_cast<unsigned>(face.compare) > 7 || static_cast<unsigned>(face.fail) > 7 || static_cast<unsigned>(face.pass) > 7 || static_cast<unsigned>(face.depthFail) > 7)
+                throw std::invalid_argument("Invalid Forge stencil face state.");
         auto state = std::make_shared<detail::MaterialState>(); state->owner = _state;
-        state->depthTest = description.depthTest;
-        state->depthWrite = description.depthWrite;
-        state->premultipliedAlphaBlend = description.premultipliedAlphaBlend;
         state->instanced = description.instanced;
-        state->vertex = &_state->device->CreateShader(description.vertexShader);
-        state->fragment = &_state->device->CreateShader(description.fragmentShader);
+        for (auto it = _state->programs.begin(); it != _state->programs.end();)
+            if (it->second.expired()) it = _state->programs.erase(it); else ++it;
+        detail::MaterialProgramKey key{description.vertexShader, description.fragmentShader,
+            description.depthTest, description.depthWrite, description.premultipliedAlphaBlend, description.instanced, description.depthStencil};
+        state->program = _state->programs[key].lock();
+        if (!state->program)
+        {
+            auto program = std::make_shared<detail::MaterialProgramState>(); program->owner = _state;
+            program->depthTest = description.depthTest; program->depthWrite = description.depthWrite;
+            program->depthStencil = description.depthStencil;
+            program->premultipliedAlphaBlend = description.premultipliedAlphaBlend; program->instanced = description.instanced;
+            program->vertex = &_state->device->CreateShader(description.vertexShader);
+            program->fragment = &_state->device->CreateShader(description.fragmentShader);
+            _state->programs[key] = program; state->program = std::move(program);
+        }
+        // Prepare once before queuing any draws, for each existing swapchain format.
+        for (const auto& weak : _windows)
+            if (auto window = weak.lock(); window && !window->closed && window->swapchain->getInfo().format != Format::Undefined)
+                state->program->Pipeline(window->swapchain->getInfo().format);
         Material result; result._state = std::move(state); return result;
     }
     InstanceBuffer RenderContext::CreateInstanceBuffer(const std::vector<InstanceData>& instances)

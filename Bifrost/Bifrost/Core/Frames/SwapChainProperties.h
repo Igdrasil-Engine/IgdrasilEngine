@@ -11,7 +11,7 @@ namespace bifrost
         Queue* presentQueue = nullptr;
         uint32_t preferredImageCount = 3;
         bool verticalSync = true;
-        // Overrides verticalSync when set. Unsupported modes fail instead of falling back.
+        // Preferred mode overrides verticalSync when supported; otherwise the VSync fallback order applies.
         std::optional<PresentMode> presentMode;
     };
 }

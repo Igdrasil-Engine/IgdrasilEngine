@@ -48,6 +48,24 @@ may compile independently; live native programs are never shared across processe
 provide diagnostics. `ProgramLease.Origin` reports how an acquisition was served.
 There is no silent fallback for genuine source compilation errors.
 
+# Double-precision device selection
+
+Physics kernels using `double`, `double3` or `double4` require an FP64-capable
+device. Request this capability when creating the context:
+
+```csharp
+using var context = new ComputeContext(DeviceType.Gpu, DeviceType.Cpu,
+    requireDoublePrecision: true);
+using var device = new ComputeDevice(context);
+```
+
+This checks `CL_DEVICE_DOUBLE_FP_CONFIG` and skips incompatible devices, trying
+all GPUs before the CPU fallback. A packaged PoCL runtime supplies the CPU
+platform when enabled in the builder. If no capable device can create a context,
+creation fails explicitly; arithmetic is never changed to single precision.
+`ComputeDeviceDescriptor.SupportsDoublePrecision` exposes the same capability.
+The existing two-argument constructor retains its original selection behavior.
+
 # Exact graphics device selection
 
 ```csharp

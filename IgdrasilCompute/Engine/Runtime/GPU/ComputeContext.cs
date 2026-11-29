@@ -36,10 +36,20 @@ public class ComputeContext : IDisposable, IPointable<nint>
     /// <param name="secondaryType">Вторичный тип устройства для выполнения вычислений, если предпочтительный недоступен (по умолчанию CPU)</param>
     /// <exception cref="ComputeException">Ошибка создания очереди команд</exception>
     public ComputeContext(DeviceType preferredType = DeviceType.Gpu, DeviceType secondaryType = DeviceType.Cpu)
+        : this(preferredType, secondaryType, requireDoublePrecision: false)
     {
-        Pointer = ComputeManager.CreateContext(preferredType, secondaryType);
+    }
+
+    /// <summary>Creates a context on a device satisfying the required floating-point precision.</summary>
+    /// <param name="preferredType">Preferred device type, tried across all platforms first.</param>
+    /// <param name="secondaryType">Fallback device type when no suitable preferred device can create a context.</param>
+    /// <param name="requireDoublePrecision">Requires nonzero double-precision capabilities; incompatible devices are skipped.</param>
+    /// <exception cref="ComputeException">No suitable device can create a context.</exception>
+    public ComputeContext(DeviceType preferredType, DeviceType secondaryType, bool requireDoublePrecision)
+    {
+        Pointer = ComputeManager.CreateContext(preferredType, secondaryType, requireDoublePrecision);
         if (Pointer == IntPtr.Zero)
-            throw new ComputeException(ErrorCodes.InvalidContext, "CreateContext");
+            throw new ComputeException(ErrorCodes.InvalidContext, requireDoublePrecision ? "CreateContext(FP64 required)" : "CreateContext");
     }
     /// <summary>
     /// Проверяет, был ли контекст OpenCL освобожден

@@ -30,7 +30,8 @@ namespace bifrost::forge::detail
         void Close() noexcept;
         void Cancel(uint64_t serial) noexcept;
         void ClearDepth();
-        void Record(const RenderView& view, const std::vector<DrawRequest>& draws);
+        void Record(const RenderView& view, const std::vector<DrawRequest>& draws, const std::vector<PassRequest>& passes);
+        void CommitPasses(const std::vector<PassRequest>& passes);
         void AttachInput();
         uint32_t DrainInput(InputEvent* destination, uint32_t capacity);
     };

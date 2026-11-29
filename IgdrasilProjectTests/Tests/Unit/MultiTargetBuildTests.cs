@@ -179,6 +179,16 @@ public class MultiTargetBuildTests
         Assert.That(request.RuntimeIdentifier, Is.Null);
     }
 
+    [TestCase("json", "{\"bundleSlangCompiler\":false,\"slangDistributionDirectory\":\"tools/$(RuntimeIdentifier)\",\"targets\":[\"win-x64\",\"linux-x64\"]}")]
+    [TestCase("yaml", "bundleSlangCompiler: false\nslangDistributionDirectory: tools/$(RuntimeIdentifier)\ntargets: [win-x64, linux-x64]")]
+    public void SlangManifestSettingsArePreservedForEveryTarget(string extension, string content)
+    {
+        File.WriteAllText(Path.Combine(_root, "igdrasil.build." + extension), content);
+        var requests = new ProjectBuildPipeline().CreateBuildRequests(Request());
+        Assert.That(requests, Has.All.Property(nameof(ProjectBuildRequest.BundleSlangCompiler)).EqualTo(false));
+        Assert.That(requests, Has.All.Property(nameof(ProjectBuildRequest.SlangDistributionDirectory)).EqualTo("tools/$(RuntimeIdentifier)"));
+    }
+
     [Test]
     public async Task DistributionKeepsPrivateRuntimeEvenWhenLibraryNamesMatchBundledAssemblies()
     {

@@ -17,6 +17,16 @@ public sealed class ProjectBuildRequest
     public string? WslDistribution { get; init; }
     /// <summary>Includes a private .NET runtime. Null uses the manifest value, which defaults to false.</summary>
     public bool? SelfContained { get; init; }
+    /// <summary>Includes a private PoCL CPU runtime and its dependencies. Defaults to false.</summary>
+    public bool? BundlePocl { get; init; }
+    /// <summary>Optional unpacked PoCL runtime root. Supports $(RuntimeIdentifier).</summary>
+    public string? PoclDistributionDirectory { get; init; }
+    /// <summary>Packages Slang and its complete distribution. Null enables it for Forge builds without shader precompilation.</summary>
+    public bool? BundleSlangCompiler { get; init; }
+    /// <summary>Compiles shader assets for Vulkan during packing. Null uses the manifest, defaulting to false.</summary>
+    public bool? PrecompileShaders { get; init; }
+    /// <summary>Optional project-relative unpacked Slang distribution, with bin/ and lib/. Supports $(RuntimeIdentifier).</summary>
+    public string? SlangDistributionDirectory { get; init; }
     public bool PackAssets { get; init; }
     public bool BundleAssemblies { get; init; } = true;
     public bool BuildBootloader { get; init; } = true;

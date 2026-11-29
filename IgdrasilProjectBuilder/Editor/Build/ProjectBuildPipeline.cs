@@ -141,6 +141,11 @@ public sealed class ProjectBuildPipeline
             DistributionDirectory = separateOutput ? Path.Combine(request.DistributionDirectory, runtimeIdentifier!) : request.DistributionDirectory,
             RuntimeIdentifier = runtimeIdentifier,
             SelfContained = selfContained,
+            BundlePocl = request.BundlePocl ?? manifest?.BundlePocl ?? false,
+            PoclDistributionDirectory = request.PoclDistributionDirectory ?? manifest?.PoclDistributionDirectory,
+            BundleSlangCompiler = request.BundleSlangCompiler ?? manifest?.BundleSlangCompiler,
+            PrecompileShaders = request.PrecompileShaders ?? manifest?.PrecompileShaders ?? false,
+            SlangDistributionDirectory = request.SlangDistributionDirectory ?? manifest?.SlangDistributionDirectory,
             WslDistribution = request.WslDistribution ?? manifest?.WslDistribution,
             Configuration = request.Configuration,
             PackAssets = manifest?.PackAssets ?? request.PackAssets,
@@ -189,6 +194,8 @@ public sealed class ProjectBuildPipeline
 
     private static void ValidateRequest(ProjectBuildRequest request)
     {
+        if (request.PrecompileShaders == true && !request.PackAssets)
+            throw new InvalidOperationException("precompileShaders requires asset packing to be enabled.");
         if (request.RuntimeIdentifier == "win-x64" && !OperatingSystem.IsWindows() && (request.BuildBootloader || request.UseForgeRuntime))
             throw new PlatformNotSupportedException("Native Windows builds require Windows and Visual C++ Build Tools.");
         if (request.BundleAssemblies && request.EncryptAssemblyBundle && string.IsNullOrWhiteSpace(request.BundleSecret))

@@ -14,6 +14,7 @@ namespace bifrost::forge
         explicit operator bool() const noexcept { return bool(_state); }
         /// Changes affect subsequently queued Draw calls; existing draws keep their snapshots.
         void SetTexture(const Texture& texture);
+        void SetDepthTexture(const Texture& texture);
         void SetBaseColor(const std::array<float, 4>& color);
     };
 }

@@ -8,6 +8,7 @@
 #include <cstring>
 #include <cstdio>
 #include <stdexcept>
+static_assert(sizeof(BFForgeStencilFace) == 28 && sizeof(BFForgeDepthStencil) == 88 && sizeof(BFForgePassOptions) == 32, "Forge ABI layout mismatch");
 namespace
 {
     using namespace bifrost;
@@ -201,7 +202,9 @@ extern "C"
     int32_t bfForgeCreateInstanceBuffer(uint64_t context, const void* instances, uint64_t count, uint64_t* result)
     {
         return Result(result,[&] { Require(instances && count && count <= UINT32_MAX && count <= SIZE_MAX / sizeof(forge::InstanceData),"Invalid instance data.");
-            const auto* source = static_cast<const forge::InstanceData*>(instances); std::vector<forge::InstanceData> data(source, source + size_t(count));
+            // Managed callers do not guarantee alignas(16) for the input address.
+            std::vector<forge::InstanceData> data(static_cast<size_t>(count));
+            std::memcpy(data.data(), instances, size_t(count) * sizeof(forge::InstanceData));
             return Put(std::make_shared<forge::InstanceBuffer>(Get<forge::RenderContext>(context)->CreateInstanceBuffer(data))); });
     }
     int32_t bfForgeCreateTexture(uint64_t context, uint32_t width, uint32_t height, int32_t srgb, const uint8_t* pixels, uint64_t length, uint64_t* result)
@@ -260,6 +263,58 @@ extern "C"
     }
     int32_t bfForgePublishExternalTexture(uint64_t texture)
     { return Guard([&] { Get<forge::Texture>(texture)->PublishExternalWrite(); }); }
+    int32_t bfForgeCreateRenderTarget(uint64_t context, uint32_t width, uint32_t height, uint32_t colorFormat, uint32_t depthFormat, uint64_t* result)
+    {
+        return Result(result,[&]
+        {
+            const Format colors[] = {Format::Undefined,Format::R8G8B8A8Unorm,Format::R8G8B8A8Srgb,Format::R16G16B16A16Sfloat,Format::R32G32B32A32Sfloat};
+            const Format depths[] = {Format::Undefined,Format::D32Sfloat,Format::D24UnormS8Uint,Format::D32SfloatS8Uint};
+            Require(colorFormat < 5 && depthFormat < 4,"Invalid render target format.");
+            forge::RenderTargetDescription p{}; p.width = width; p.height = height; p.colorFormat = colors[colorFormat]; p.depthFormat = depths[depthFormat];
+            return Put(std::make_shared<forge::RenderTarget>(Get<forge::RenderContext>(context)->CreateRenderTarget(p)));
+        });
+    }
+    int32_t bfForgeRenderTargetTexture(uint64_t target, uint32_t depth, uint64_t* result)
+    { return Result(result,[&] { Require(depth <= 1,"Invalid attachment aspect."); auto value = Get<forge::RenderTarget>(target); return Put(std::make_shared<forge::Texture>(depth ? value->DepthTexture() : value->ColorTexture())); }); }
+    int32_t bfForgeBeginPass(uint64_t frame, uint64_t target, const BFForgePassOptions* options)
+    {
+        return Guard([&]
+        {
+            Require(options,"Missing pass options."); forge::RenderPassOptions p{};
+            p.colorLoad = static_cast<AttachmentLoadOperation>(options->colorLoad); p.depthLoad = static_cast<AttachmentLoadOperation>(options->depthLoad); p.stencilLoad = static_cast<AttachmentLoadOperation>(options->stencilLoad);
+            p.colorStore = static_cast<AttachmentStoreOperation>(options->colorStore); p.depthStore = static_cast<AttachmentStoreOperation>(options->depthStore); p.stencilStore = static_cast<AttachmentStoreOperation>(options->stencilStore);
+            p.clearDepth = options->clearDepth; p.clearStencil = options->clearStencil;
+            auto destination = target ? Get<forge::RenderTarget>(target) : nullptr;
+            Get<forge::Frame>(frame)->BeginPass(destination.get(),p);
+        });
+    }
+    int32_t bfForgeReadRenderTargetRgba8(uint64_t target, uint8_t* destination, uint64_t length)
+    { return Guard([&] { Require(length <= SIZE_MAX,"Readback is too large."); Get<forge::RenderTarget>(target)->ReadColorRgba8(destination,size_t(length)); }); }
+    int32_t bfForgeEndPass(uint64_t frame) { return Guard([&] { Get<forge::Frame>(frame)->EndPass(); }); }
+    int32_t bfForgeSetDepthTexture(uint64_t material, uint64_t texture) { return Guard([&] { Get<forge::Material>(material)->SetDepthTexture(*Get<forge::Texture>(texture)); }); }
+    int32_t bfForgeCreateMaterialDepthStencil(uint64_t context, const char* vf, const uint8_t* vc, uint64_t vl,
+        const char* ff, const uint8_t* fc, uint64_t fl, const BFForgeDepthStencil* state, int32_t blend, int32_t instanced, uint64_t* result)
+    {
+        return Result(result,[&]
+        {
+            Require(vf && ff && vc && fc && vl && fl && vl <= SIZE_MAX && fl <= SIZE_MAX && state,"Invalid shader memory or depth/stencil state.");
+            forge::MaterialDescription p{}; p.vertexShader.codeFormat = vf; p.vertexShader.code.assign(vc,vc+size_t(vl));
+            p.fragmentShader.codeFormat = ff; p.fragmentShader.code.assign(fc,fc+size_t(fl));
+            p.depthTest = state->depthTest != 0; p.depthWrite = state->depthWrite != 0; p.premultipliedAlphaBlend = blend != 0; p.instanced = instanced != 0;
+            p.depthStencil.depthCompare = static_cast<CompareOperation>(state->depthCompare);
+            p.depthStencil.stencilTest = state->stencilTest != 0; p.depthStencil.depthBoundsTest = state->depthBoundsTest != 0;
+            p.depthStencil.minDepthBounds = state->minDepthBounds; p.depthStencil.maxDepthBounds = state->maxDepthBounds;
+            p.depthStencil.usesDepthTexture = state->usesDepthTexture != 0;
+            const auto face = [](const BFForgeStencilFace& source)
+            {
+                StencilFaceState value{}; value.fail = static_cast<StencilOperation>(source.fail); value.pass = static_cast<StencilOperation>(source.pass);
+                value.depthFail = static_cast<StencilOperation>(source.depthFail); value.compare = static_cast<CompareOperation>(source.compare);
+                value.readMask = source.readMask; value.writeMask = source.writeMask; value.reference = source.reference; return value;
+            };
+            p.depthStencil.front = face(state->front); p.depthStencil.back = face(state->back);
+            return Put(std::make_shared<forge::Material>(Get<forge::RenderContext>(context)->CreateMaterial(p)));
+        });
+    }
     int32_t bfForgeSetTexture(uint64_t material, uint64_t texture) { return Guard([&] { Get<forge::Material>(material)->SetTexture(*Get<forge::Texture>(texture)); }); }
     int32_t bfForgeSetBaseColor(uint64_t material, const float* rgba) { return Guard([&] { Get<forge::Material>(material)->SetBaseColor(Color(rgba)); }); }
     int32_t bfForgeSetView(uint64_t frame, const float* matrix, float fov, float nearPlane, float farPlane, const float* clear)
@@ -273,6 +328,10 @@ extern "C"
     { return Guard([&] { Get<forge::Frame>(frame)->Draw(*Get<forge::Mesh>(mesh),*Get<forge::Material>(material),Matrix(matrix),Color(uvTransform)); }); }
     int32_t bfForgeDrawInstanced(uint64_t frame, uint64_t mesh, uint64_t material, uint64_t instances)
     { return Guard([&] { Get<forge::Frame>(frame)->DrawInstanced(*Get<forge::Mesh>(mesh),*Get<forge::Material>(material),*Get<forge::InstanceBuffer>(instances)); }); }
+    int32_t bfForgeDrawInstancedTransformed(uint64_t frame, uint64_t mesh, uint64_t material, uint64_t instances, const float* matrix)
+    { return Guard([&] { Get<forge::Frame>(frame)->DrawInstanced(*Get<forge::Mesh>(mesh),*Get<forge::Material>(material),*Get<forge::InstanceBuffer>(instances),Matrix(matrix)); }); }
+    int32_t bfForgeDrawInstancedPrefix(uint64_t frame, uint64_t mesh, uint64_t material, uint64_t instances, const float* matrix, uint32_t count)
+    { return Guard([&] { Require(count > 0,"Instance prefix must be positive."); Get<forge::Frame>(frame)->DrawInstanced(*Get<forge::Mesh>(mesh),*Get<forge::Material>(material),*Get<forge::InstanceBuffer>(instances),Matrix(matrix),count); }); }
     int32_t bfForgePresent(uint64_t frame) { return Guard([&] { Get<forge::Frame>(frame)->Present(); }); }
     int32_t bfForgeCancel(uint64_t frame) { return Guard([&] { Get<forge::Frame>(frame)->Cancel(); }); }
 }

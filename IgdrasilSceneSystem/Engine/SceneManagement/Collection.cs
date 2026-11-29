@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
@@ -36,7 +36,7 @@ public class Collection : GameObject
     /// </summary>
     private readonly ConcurrentDictionary<(Entity, ECS.System), bool> _status = new();
     private readonly HashSet<ECS.System> _startedSystems = [];
-    private readonly HashSet<Entity> _startedEntities = [];
+    private readonly ConcurrentDictionary<Entity, byte> _startedEntities = new();
     private readonly List<ECS.System> _inheritedSystems = [];
     private bool _started;
     private bool _entitiesInitialized;
@@ -76,6 +76,7 @@ public class Collection : GameObject
         StartCurrentEntities();
         _entitiesInitialized = true;
         Entities.AddOnChangedListener(AddEntity);
+        Entities.AddOnRemovedListener(RemoveEntity);
 
         StartCurrentCollections();
         Collections.AddOnChangedListener(AddCollection);
@@ -136,6 +137,7 @@ public class Collection : GameObject
     {
         Systems.RemoveOnChangedListener(StartSystem);
         Entities.RemoveOnChangedListener(AddEntity);
+        Entities.RemoveOnRemovedListener(RemoveEntity);
         Collections.RemoveOnChangedListener(AddCollection);
         foreach (var system in Systems)
         {
@@ -260,7 +262,7 @@ public class Collection : GameObject
 
     private void AddEntity(Entity entity)
     {
-        if (!_started || !_startedEntities.Add(entity))
+        if (!_started || !Entities.Contains(entity) || !_startedEntities.TryAdd(entity, 0))
             return;
 
         foreach (var transform in entity.GetComponents<FTransform3D>())
@@ -271,11 +273,26 @@ public class Collection : GameObject
             CreateEntityStartTask(entity, system);
     }
 
+    private void RemoveEntity(Entity entity)
+    {
+        if (!_started || Entities.Contains(entity) || !_startedEntities.TryRemove(entity, out _)) return;
+        entity.OnComponentAdded -= AddTransformMount;
+        entity.OnComponentRemoved -= RemoveTransformMount;
+        foreach (var transform in entity.GetComponents<FTransform3D>())
+            SceneManager.Current?.TransformBuffer.Remove(transform);
+        foreach (var key in _status.Keys.Where(key => ReferenceEquals(key.Item1, entity)).ToArray())
+            _status.TryRemove(key, out _);
+        foreach (var system in GetEffectiveSystems())
+            TaskManager.AddTask(new SimpleTask(() => system.OnEnd(entity), () => true, () => false, true)
+            { Name = $"Entity.OnEnd ({entity.Name ?? "unnamed"}, {system.GetType().Name})", Category = TaskCategory.General, Priority = TaskPriority.High });
+    }
+
     private void CreateEntityStartTask(Entity entity, ECS.System system)
     {
         var entityStartTask = new SimpleTask(
             () =>
             {
+                if (!_started || !_startedEntities.ContainsKey(entity)) return;
                 var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
                 if (_status.TryGetValue(tuple, out var value) && value) return;
                 _status[tuple] = true;

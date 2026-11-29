@@ -51,8 +51,17 @@ public sealed class CopyDistributionNode : BuildNode
         }
 
         copiedFiles.AddRange(await ForgeRuntimeDeployment.CopyAsync(request, progress, cancellationToken));
-        if (request.SelfContained == true && !BuildTarget.IsLinux(request.RuntimeIdentifier) && (request.BuildBootloader || request.UseForgeRuntime))
-            copiedFiles.AddRange(WindowsCppRuntimeDeployment.Copy(request));
+        copiedFiles.AddRange(await SlangCompilerDeployment.CopyAsync(request, progress, cancellationToken));
+        copiedFiles.AddRange(await PoclRuntimeDeployment.CopyAsync(request, progress, cancellationToken));
+        var bundleSlang = request.BundleSlangCompiler ?? (request.UseForgeRuntime && request.PrecompileShaders != true);
+        if (!BuildTarget.IsLinux(request.RuntimeIdentifier)
+            && (bundleSlang || request.SelfContained == true && (request.BuildBootloader || request.UseForgeRuntime)))
+        {
+            var nativeDirectories = new List<string> { request.DistributionDirectory };
+            if (request.SelfContained == true) nativeDirectories.Add(Path.Combine(request.DistributionDirectory, "runtime"));
+            if (bundleSlang) nativeDirectories.Add(Path.Combine(request.DistributionDirectory, "tools", "slang", "bin"));
+            copiedFiles.AddRange(WindowsCppRuntimeDeployment.Copy(request, nativeDirectories));
+        }
         context.SetArtifact("copied-files", copiedFiles);
         progress?.Report($"Copied runtime files: {copiedFiles.Count}");
     }

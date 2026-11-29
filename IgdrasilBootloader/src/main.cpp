@@ -94,6 +94,10 @@ namespace
 
             WriteBinaryFile(bootstrapDirectory / file.name, file.bytes, file.size);
         }
+        // Keep large ICU data DLLs app-local without compiling their bytes into the launcher.
+        for (const auto* name : bootloader_payload::kExternalSupportFileNames)
+            if (name) std::filesystem::copy_file(baseDirectory / name, bootstrapDirectory / name,
+                std::filesystem::copy_options::overwrite_existing);
 
         return bootstrapDirectory / (bootstrapAssemblyName + L".dll");
 #endif

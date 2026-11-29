@@ -1,5 +1,6 @@
 using IgdrasilEngine.Engine.Bifrost.Forge.Interop;
 using IgdrasilEngine.Engine.Bifrost.Primitives.Shaders;
+using System.Runtime.InteropServices;
 
 namespace IgdrasilEngine.Engine.Bifrost.Forge;
 
@@ -11,8 +12,7 @@ public sealed class ForgeContext : ForgeObject
     /// <summary>Creates the Vulkan-backed Forge context on the current thread. Validation also enables synchronization validation.</summary>
     public static ForgeContext CreateVulkan(bool validation = false)
     {
-        if (!OperatingSystem.IsWindows() || !Environment.Is64BitProcess)
-            throw new PlatformNotSupportedException("The current Forge bridge requires Windows x64.");
+        EnsureSupportedPlatform();
         if (ForgeNative.AbiVersion() != 1) throw new NotSupportedException("Unsupported Bifrost Forge native ABI version.");
         ForgeNative.Check(ForgeNative.CreateContext(1, validation ? 1 : 0, out var handle));
         return new ForgeContext(handle);
@@ -26,8 +26,7 @@ public sealed class ForgeContext : ForgeObject
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(deviceName);
         if (deviceName.Contains('\0')) throw new ArgumentException("GPU name contains a null character.", nameof(deviceName));
-        if (!OperatingSystem.IsWindows() || !Environment.Is64BitProcess)
-            throw new PlatformNotSupportedException("The current Forge bridge requires Windows x64.");
+        EnsureSupportedPlatform();
         if (ForgeNative.AbiVersion() != 1) throw new NotSupportedException("Unsupported Bifrost Forge native ABI version.");
         ForgeNative.Check(ForgeNative.CreateContextWithDevice(1, validation ? 1 : 0, deviceName, out var handle));
         return new ForgeContext(handle);
@@ -35,6 +34,13 @@ public sealed class ForgeContext : ForgeObject
 
     /// <summary>Drains releases queued by finalizers for the current rendering thread.</summary>
     public static void DrainPendingReleases() => ForgeNative.Check(ForgeNative.DrainReleases());
+
+    private static void EnsureSupportedPlatform()
+    {
+        if ((!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux())
+            || RuntimeInformation.ProcessArchitecture != Architecture.X64)
+            throw new PlatformNotSupportedException("The current Forge bridge requires Windows x64 or Linux x64.");
+    }
 
     /// <summary>Queries the actual Vulkan device and export support after a window has initialized the context.</summary>
     /// <returns>Raw Khronos identities and Vulkan-only export capabilities, not a promise that OpenCL can import them.</returns>
@@ -67,7 +73,7 @@ public sealed class ForgeContext : ForgeObject
         return new ForgeWindow(handle, this);
     }
 
-    /// <summary>Copies and uploads indexed triangle geometry into device-local memory.</summary>
+    /// <summary>Copies indexed triangle geometry into immutable GPU buffers; small meshes prefer host-visible device-local memory.</summary>
     public unsafe ForgeMesh CreateMesh(ReadOnlySpan<ForgeVertex> vertices, ReadOnlySpan<uint> indices)
     {
         CheckUsable();
@@ -88,6 +94,16 @@ public sealed class ForgeContext : ForgeObject
             ForgeNative.Check(ForgeNative.CreateTexture(Handle, width, height, srgb ? 1 : 0, pixels, (ulong)rgba.Length, out var handle));
             return new ForgeTexture(handle, this);
         }
+    }
+
+    /// <summary>Creates offscreen color and/or depth/stencil attachments that can be sampled by later passes.</summary>
+    /// <param name="options">Immutable dimensions and formats.</param>
+    /// <returns>A disposable target. Retrieved texture handles retain their images independently.</returns>
+    public ForgeRenderTarget CreateRenderTarget(ForgeRenderTargetOptions options)
+    {
+        CheckUsable(); ArgumentNullException.ThrowIfNull(options); options.Validate();
+        ForgeNative.Check(ForgeNative.CreateRenderTarget(Handle, options.Width, options.Height, (uint)options.ColorFormat, (uint)options.DepthFormat, out var target));
+        return new ForgeRenderTarget(target, this, options);
     }
 
     /// <summary>Creates an optimal-tiling, exportable linear RGBA8 texture for one external compute write.</summary>
@@ -114,9 +130,10 @@ public sealed class ForgeContext : ForgeObject
         fixed (byte* fragment = description.Fragment.Code)
         {
             var options = description.Options ?? new ForgeMaterialOptions();
-            ForgeNative.Check(ForgeNative.CreateMaterialConfigured(Handle, description.Vertex.Format, vertex, (ulong)description.Vertex.Code.Length,
-                description.Fragment.Format, fragment, (ulong)description.Fragment.Code.Length, options.DepthTest ? 1 : 0,
-                options.DepthWrite ? 1 : 0, options.PremultipliedAlphaBlend ? 1 : 0, options.Instanced ? 1 : 0, out var handle));
+            var depthStencil = ForgeNativeDepthStencil.From(options);
+            ForgeNative.Check(ForgeNative.CreateMaterialDepthStencil(Handle, description.Vertex.Format, vertex, (ulong)description.Vertex.Code.Length,
+                description.Fragment.Format, fragment, (ulong)description.Fragment.Code.Length, in depthStencil,
+                options.PremultipliedAlphaBlend ? 1 : 0, options.Instanced ? 1 : 0, out var handle));
             return new ForgeMaterial(handle, this);
         }
     }

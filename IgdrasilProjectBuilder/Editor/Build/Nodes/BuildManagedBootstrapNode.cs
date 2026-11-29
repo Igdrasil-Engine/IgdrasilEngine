@@ -48,7 +48,11 @@ public sealed class BuildManagedBootstrapNode : BuildNode
         if (request.SelfContained == true && BuildTarget.IsLinux(request.RuntimeIdentifier))
         {
             var apphost = await LinuxNativeToolchain.PathAsync(Path.Combine(bootstrapDirectory, bootstrapAssemblyName), request.WslDistribution, cancellationToken);
-            await LinuxNativeToolchain.RunAsync("chmod", ["+x", apphost], request.ProjectRoot, request.WslDistribution, progress, cancellationToken);
+            var executables = new List<string> { apphost };
+            var createdump = Path.Combine(bootstrapDirectory, "createdump");
+            if (File.Exists(createdump))
+                executables.Add(await LinuxNativeToolchain.PathAsync(createdump, request.WslDistribution, cancellationToken));
+            await LinuxNativeToolchain.RunAsync("chmod", ["+x", .. executables], request.ProjectRoot, request.WslDistribution, progress, cancellationToken);
         }
 
         context.SetArtifact("bootstrap-dll-path", bootstrapPath);

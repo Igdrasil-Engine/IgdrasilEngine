@@ -183,7 +183,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     /// <param name="value">Объект для удаления</param>
     public void Remove(T value)
     {
-        MutateAndRebuild(() => _items.Remove(value));
+        MutateAndRebuild(() => { if (_items.Remove(value)) value.Location = null; });
     }
 
     /// <summary>
@@ -192,7 +192,7 @@ public class FBVH3D<T> : IReadOnlyFBVH3D<T> where T : FBVH3DTransform<T>
     /// </summary>
     public void Clear()
     {
-        MutateAndRebuild(_items.Clear);
+        MutateAndRebuild(() => { foreach (var item in _items) item.Location = null; _items.Clear(); });
     }
 
     /// <summary>

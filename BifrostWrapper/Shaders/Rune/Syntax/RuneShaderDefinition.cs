@@ -181,7 +181,7 @@ public partial class RuneShaderDefinition : IEquatable<RuneShaderDefinition>, IS
                 builder.Append(' ').Append('"').Append(pass.Name).Append('"');
             builder.AppendLine();
             builder.AppendLine("    {");
-
+            if (pass.RenderState is not null) WriteRenderState(builder, pass.RenderState);
             foreach (var stage in pass.Stages)
             {
                 builder.Append("        ").Append(ToStageName(stage.Type)).Append(" = ");
@@ -232,6 +232,7 @@ public partial class RuneShaderDefinition : IEquatable<RuneShaderDefinition>, IS
             var rightPass = other._passes[i];
             if (!string.Equals(leftPass.Name, rightPass.Name, StringComparison.Ordinal))
                 return false;
+            if (leftPass.RenderState != rightPass.RenderState) return false;
 
             if (leftPass.Stages.Count != rightPass.Stages.Count)
                 return false;
@@ -267,6 +268,7 @@ public partial class RuneShaderDefinition : IEquatable<RuneShaderDefinition>, IS
         foreach (var pass in _passes)
         {
             hash.Add(pass.Name);
+            hash.Add(pass.RenderState);
             foreach (var stage in pass.Stages)
             {
                 hash.Add((int)stage.Type);
@@ -322,11 +324,15 @@ public partial class RuneShaderDefinition : IEquatable<RuneShaderDefinition>, IS
 
         ExpectLine(ReadNextContentLine(lines, ref index), "{");
         var stages = new List<ShaderStageDefinition>();
+        ShaderRenderState? renderState = null;
         while (TryReadNextContentLine(lines, ref index, out var line) && line != "}")
         {
             var stageMatch = StageRegex().Match(line);
             if (!stageMatch.Success)
-                throw new FormatException($"Invalid Rune stage declaration `{line}`.");
+            {
+                renderState = ParseRenderState(lines, ref index, line, renderState ?? new ShaderRenderState());
+                continue;
+            }
 
             var stageType = ParseStageType(stageMatch.Groups["stage"].Value);
             var value = stageMatch.Groups["value"].Value.Trim();
@@ -347,7 +353,7 @@ public partial class RuneShaderDefinition : IEquatable<RuneShaderDefinition>, IS
                 fullPath, File.Exists(fullPath) ? File.ReadAllText(fullPath) : null));
         }
 
-        return new ShaderPassDefinition(passMatch.Groups["name"].Success ? passMatch.Groups["name"].Value : null, stages);
+        return new ShaderPassDefinition(passMatch.Groups["name"].Success ? passMatch.Groups["name"].Value : null, stages, renderState);
     }
 
     private static string ReadMultilineStage(string[] lines, ref int index)

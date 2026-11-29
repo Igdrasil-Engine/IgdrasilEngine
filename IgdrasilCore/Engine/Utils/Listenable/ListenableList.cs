@@ -9,6 +9,7 @@ public class ListenableList<T>(IList<T> list) : IList<T>, IList, IReadOnlyList<T
     }
 
     private event Action<T>? OnChanged;
+    private event Action<T>? OnRemoved;
 
     private event Action? OnChangedNoValue;
 
@@ -17,7 +18,9 @@ public class ListenableList<T>(IList<T> list) : IList<T>, IList, IReadOnlyList<T
         get => list[index];
         set
         {
+            var previous = list[index];
             list[index] = value;
+            if (!EqualityComparer<T>.Default.Equals(previous, value)) OnRemoved?.Invoke(previous);
             NotifyChanged(value);
         }
     }
@@ -54,8 +57,10 @@ public class ListenableList<T>(IList<T> list) : IList<T>, IList, IReadOnlyList<T
         if (Count == 0)
             return;
 
-        foreach (var t in list) NotifyChanged(t);
+        var removed = list.ToArray();
+        foreach (var t in removed) NotifyChanged(t);
         list.Clear();
+        foreach (var t in removed) OnRemoved?.Invoke(t);
     }
 
     public bool Contains(T item) => list.Contains(item);
@@ -90,7 +95,10 @@ public class ListenableList<T>(IList<T> list) : IList<T>, IList, IReadOnlyList<T
     {
         var removed = list.Remove(item);
         if (removed)
+        {
+            OnRemoved?.Invoke(item);
             NotifyChanged(item);
+        }
 
         return removed;
     }
@@ -105,8 +113,10 @@ public class ListenableList<T>(IList<T> list) : IList<T>, IList, IReadOnlyList<T
 
     public void RemoveAt(int index)
     {
-        NotifyChanged(list[index]);
+        var removed = list[index];
+        NotifyChanged(removed);
         list.RemoveAt(index);
+        OnRemoved?.Invoke(removed);
     }
 
     // This method removes all items which matches the predicate.
@@ -117,8 +127,10 @@ public class ListenableList<T>(IList<T> list) : IList<T>, IList, IReadOnlyList<T
         for (var i = 0; i < list.Count; i++)
         {
             if (!match(list[i])) continue;
-            NotifyChanged(list[i]);
+            var removed = list[i];
+            NotifyChanged(removed);
             list.RemoveAt(i);
+            OnRemoved?.Invoke(removed);
             i--;
             count++;
         }
@@ -136,6 +148,13 @@ public class ListenableList<T>(IList<T> list) : IList<T>, IList, IReadOnlyList<T
 
     public void AddOnChangedListener(Action<T> listener) => OnChanged += listener;
     public void RemoveOnChangedListener(Action<T> listener) => OnChanged -= listener;
+
+    /// <summary>Subscribes to removals after the backing list has changed, including replacement and clear.</summary>
+    /// <param name="listener">Removed-value callback.</param>
+    public void AddOnRemovedListener(Action<T> listener) => OnRemoved += listener;
+    /// <summary>Unsubscribes a removed-value callback.</summary>
+    /// <param name="listener">Previously registered callback.</param>
+    public void RemoveOnRemovedListener(Action<T> listener) => OnRemoved -= listener;
 
     private void NotifyChanged(T value)
     {

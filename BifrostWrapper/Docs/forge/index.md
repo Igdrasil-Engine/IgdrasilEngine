@@ -9,6 +9,9 @@ tags: [bifrost, forge, csharp, interop]
 `IgdrasilEngine.Engine.Bifrost.Forge`. Он вызывает встроенный C++ Forge через
 версионированный C ABI из `Bifrost.dll`.
 
+[Render targets, чтение depth, несколько проходов и stencil](./render-targets/)
+описаны в отдельном руководстве с примерами C# и Rune.
+
 ## Сборка и запуск примера
 
 Текущая конфигурация — Windows x64 и .NET 8. Для сборки DLL нужны MSVC v142,

@@ -13,5 +13,7 @@ namespace bifrost::forge::detail
         std::array<float, 4> color;
         std::array<float, 4> uvTransform = {1,1,0,0};
         std::shared_ptr<InstanceBufferState> instances;
+        uint32_t instanceCount = 0;
+        std::shared_ptr<TextureState> depthTexture;
     };
 }

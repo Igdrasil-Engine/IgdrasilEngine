@@ -9,6 +9,22 @@ internal static unsafe class ForgeNative
     private const string Library = "Bifrost";
     private const CallingConvention Convention = CallingConvention.Cdecl;
 
+    [DllImport(Library, EntryPoint = "bfForgeCreateRenderTarget", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int CreateRenderTarget(ForgeSafeHandle context, uint width, uint height, uint colorFormat, uint depthFormat, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeRenderTargetTexture", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int RenderTargetTexture(ForgeSafeHandle target, uint depth, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeReadRenderTargetRgba8", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int ReadRenderTargetRgba8(ForgeSafeHandle target, byte* destination, ulong length);
+    [DllImport(Library, EntryPoint = "bfForgeBeginPass", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int BeginPass(ForgeSafeHandle frame, ulong target, in ForgeNativePassOptions options);
+    [DllImport(Library, EntryPoint = "bfForgeEndPass", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int EndPass(ForgeSafeHandle frame);
+    [DllImport(Library, EntryPoint = "bfForgeSetDepthTexture", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int SetDepthTexture(ForgeSafeHandle material, ForgeSafeHandle texture);
+    [DllImport(Library, EntryPoint = "bfForgeCreateMaterialDepthStencil", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int CreateMaterialDepthStencil(ForgeSafeHandle context, [MarshalAs(UnmanagedType.LPUTF8Str)] string vertexFormat, byte* vertex, ulong vertexLength,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string fragmentFormat, byte* fragment, ulong fragmentLength, in ForgeNativeDepthStencil state, int blend, int instanced, out ulong result);
+
     internal static void Check(int status)
     {
         if (status != 0)
@@ -88,6 +104,10 @@ internal static unsafe class ForgeNative
     internal static extern int DrawWithUv(ForgeSafeHandle frame, ForgeSafeHandle mesh, ForgeSafeHandle material, in FMatrix4x4 model, in FVector4 uvTransform);
     [DllImport(Library, EntryPoint = "bfForgeDrawInstanced", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int DrawInstanced(ForgeSafeHandle frame, ForgeSafeHandle mesh, ForgeSafeHandle material, ForgeSafeHandle instances);
+    [DllImport(Library, EntryPoint = "bfForgeDrawInstancedTransformed", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int DrawInstancedTransformed(ForgeSafeHandle frame, ForgeSafeHandle mesh, ForgeSafeHandle material, ForgeSafeHandle instances, in FMatrix4x4 matrix);
+    [DllImport(Library, EntryPoint = "bfForgeDrawInstancedPrefix", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int DrawInstancedPrefix(ForgeSafeHandle frame, ForgeSafeHandle mesh, ForgeSafeHandle material, ForgeSafeHandle instances, in FMatrix4x4 matrix, uint count);
     [DllImport(Library, EntryPoint = "bfForgePresent", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int Present(ForgeSafeHandle frame);
     [DllImport(Library, EntryPoint = "bfForgeCancel", CallingConvention = Convention, ExactSpelling = true)]

@@ -73,7 +73,7 @@ The initial shader convention is explicit:
 | Binding | Payload |
 | --- | --- |
 | Vertex locations 0, 1, 2 | position, UV, normal |
-| Set 0, binding 0, vertex stage | std140 model/view/projection mat4, then vec4 tint; 208 bytes |
+| Set 0, binding 0, vertex and fragment stages | std140 model/view/projection mat4, then vec4 tint; 208 bytes |
 | Set 0, binding 1, fragment stage | combined image/sampler for base color |
 
 Projection uses zero-to-one depth, negative camera Z and downward framebuffer Y.

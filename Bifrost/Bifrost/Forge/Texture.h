@@ -7,7 +7,7 @@ namespace bifrost::forge
     class RenderContext; class Material;
     class Texture
     {
-        friend class RenderContext; friend class Material;
+        friend class RenderContext; friend class Material; friend class RenderTarget;
         std::shared_ptr<detail::TextureState> _state;
     public:
         Texture() = default;

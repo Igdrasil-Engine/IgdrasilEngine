@@ -181,7 +181,8 @@ public sealed class AssetBuildPipeline
             CompileShaders = _options.CompileShaders,
             PackCode = _options.PackCode,
             CurrentName = currentName,
-            GraphicsApi = _graphicsApi
+            GraphicsApi = _graphicsApi,
+            VulkanShaderCompiler = _options.VulkanShaderCompiler
         };
 
         var importer = _importers.FirstOrDefault(candidate => candidate.CanImport(context))

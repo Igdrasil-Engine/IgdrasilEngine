@@ -109,13 +109,39 @@ public sealed class VulkanSlangShaderCompiler : IShaderCompiler
     {
         var startInfo = new ProcessStartInfo
         {
-            FileName = _compilerPath,
+            FileName = ResolveCompilerPath(_compilerPath),
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             CreateNoWindow = true
         };
+        if (OperatingSystem.IsLinux() && Path.IsPathRooted(startInfo.FileName))
+        {
+            var compilerDirectory = Path.GetDirectoryName(startInfo.FileName)!;
+            var libraryDirectory = Path.GetFullPath(Path.Combine(compilerDirectory, "..", "lib"));
+            startInfo.Environment["LD_LIBRARY_PATH"] = string.Join(Path.PathSeparator,
+                new[] { libraryDirectory, compilerDirectory, Environment.GetEnvironmentVariable("LD_LIBRARY_PATH") }
+                    .Where(path => !string.IsNullOrWhiteSpace(path)));
+        }
+        if (Path.IsPathRooted(startInfo.FileName))
+        {
+            var compilerDirectory = Path.GetDirectoryName(startInfo.FileName)!;
+            foreach (var root in new[] { compilerDirectory, Path.GetFullPath(Path.Combine(compilerDirectory, "..", "lib")) })
+            {
+                if (!Directory.Exists(root)) continue;
+                foreach (var moduleDirectory in Directory.GetDirectories(root, "slang-standard-module-*"))
+                {
+                    startInfo.ArgumentList.Add("-I");
+                    startInfo.ArgumentList.Add(moduleDirectory);
+                }
+            }
+        }
 
+        foreach (var directory in request.IncludeDirectories)
+        {
+            startInfo.ArgumentList.Add("-I");
+            startInfo.ArgumentList.Add(directory);
+        }
         startInfo.ArgumentList.Add("-target");
         startInfo.ArgumentList.Add("spirv");
         startInfo.ArgumentList.Add("-entry");
@@ -140,6 +166,36 @@ public sealed class VulkanSlangShaderCompiler : IShaderCompiler
         startInfo.ArgumentList.Add(sourcePath);
 
         return new Process { StartInfo = startInfo };
+    }
+
+    private static string ResolveCompilerPath(string configuredPath)
+    {
+        if (configuredPath is not ("slangc" or "slangc.exe")) return configuredPath;
+        var executable = OperatingSystem.IsWindows() ? "slangc.exe" : "slangc";
+        var appDirectory = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+        var directories = new[]
+        {
+            Environment.GetEnvironmentVariable("IGDRASIL_LAUNCH_BASE_DIRECTORY"),
+            appDirectory,
+            Path.GetFileName(appDirectory).Equals("runtime", StringComparison.OrdinalIgnoreCase)
+                ? Path.GetDirectoryName(appDirectory) : null,
+            Directory.GetCurrentDirectory()
+        };
+        foreach (var directory in directories)
+        {
+            if (string.IsNullOrWhiteSpace(directory)) continue;
+            var packaged = Path.GetFullPath(Path.Combine(directory, "tools", "slang", "bin", executable));
+            if (File.Exists(packaged)) return packaged;
+            var adjacent = Path.GetFullPath(Path.Combine(directory, executable));
+            if (File.Exists(adjacent)) return adjacent;
+        }
+        var sdk = Environment.GetEnvironmentVariable("VULKAN_SDK");
+        if (!string.IsNullOrWhiteSpace(sdk))
+        {
+            var sdkCompiler = Path.Combine(sdk, OperatingSystem.IsWindows() ? "Bin" : "bin", executable);
+            if (File.Exists(sdkCompiler)) return Path.GetFullPath(sdkCompiler);
+        }
+        return configuredPath;
     }
 
     private static string PrepareSourceFile(ShaderCompilationRequest request, string tempRoot)

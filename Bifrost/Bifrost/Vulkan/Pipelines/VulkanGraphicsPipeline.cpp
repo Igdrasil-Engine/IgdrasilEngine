@@ -15,6 +15,7 @@ namespace bifrost::vulkan
         const auto& physical = dynamic_cast<const VulkanPhysicalDevice&>(*device.getParent()).getInternal();
         const auto limits = physical.getProperties().limits; const auto& s = p.state;
         if ((s.depthClamp && !device.IsFeatureEnabled("depthClamp")) ||
+            (s.depthBoundsTest && !device.IsFeatureEnabled("depthBounds")) ||
             (s.polygonMode != PolygonMode::Fill && !device.IsFeatureEnabled("fillModeNonSolid")) ||
             (s.lineWidth != 1 && !device.IsFeatureEnabled("wideLines")) ||
             (s.depthBiasClamp != 0 && !device.IsFeatureEnabled("depthBiasClamp")) ||
@@ -66,6 +67,17 @@ namespace bifrost::vulkan
         multi.alphaToCoverageEnable = s.alphaToCoverage; multi.alphaToOneEnable = s.alphaToOne;
         vk::PipelineDepthStencilStateCreateInfo depth{};
         depth.depthTestEnable = s.depthTest; depth.depthWriteEnable = s.depthWrite; depth.depthCompareOp = DescriptorNative(s.depthCompare);
+        depth.stencilTestEnable = s.stencilTest; depth.depthBoundsTestEnable = s.depthBoundsTest;
+        depth.minDepthBounds = s.minDepthBounds; depth.maxDepthBounds = s.maxDepthBounds;
+        const auto stencilFace = [](const StencilFaceState& face)
+        {
+            vk::StencilOpState result{};
+            result.failOp = static_cast<vk::StencilOp>(face.fail); result.passOp = static_cast<vk::StencilOp>(face.pass);
+            result.depthFailOp = static_cast<vk::StencilOp>(face.depthFail); result.compareOp = DescriptorNative(face.compare);
+            result.compareMask = face.readMask; result.writeMask = face.writeMask; result.reference = face.reference;
+            return result;
+        };
+        depth.front = stencilFace(s.stencilFront); depth.back = stencilFace(s.stencilBack);
         std::vector<vk::Format> formats; std::vector<vk::PipelineColorBlendAttachmentState> blends;
         for (size_t i = 0; i < s.colorFormats.size(); ++i)
         {

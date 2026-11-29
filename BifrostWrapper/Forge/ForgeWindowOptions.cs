@@ -11,7 +11,7 @@ public sealed record ForgeWindowOptions
     public uint PreferredImageCount { get; init; } = 3;
     public bool Resizable { get; init; } = true;
     public bool VerticalSync { get; init; } = true;
-    /// <summary>Explicit presentation mode, or Automatic to follow VerticalSync. Unsupported explicit modes fail.</summary>
+    /// <summary>Preferred presentation mode, or Automatic to follow VerticalSync. Unavailable preferences fall back to supported modes.</summary>
     public ForgePresentMode PresentMode { get; init; } = ForgePresentMode.Automatic;
     public ForgeWindowMode Mode { get; init; } = ForgeWindowMode.Windowed;
     public ForgeWindowBorder Border { get; init; } = ForgeWindowBorder.Normal;

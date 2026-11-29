@@ -20,6 +20,8 @@ public sealed class ComputeDeviceDescriptor
     public string DriverVersion { get; }
     /// <summary>Advertised extensions; this is not proof of external format/handle compatibility.</summary>
     public IReadOnlySet<string> Extensions { get; }
+    /// <summary>Whether CL_DEVICE_DOUBLE_FP_CONFIG reports support for double-precision arithmetic.</summary>
+    public bool SupportsDoublePrecision { get; }
     /// <summary>Raw device UUID in Khronos byte order, or empty if unavailable. Do not convert through Guid byte order.</summary>
     public ReadOnlyMemory<byte> DeviceUuid => _uuid;
     /// <summary>Whether the driver advertises the base Windows memory/semaphore interop extension set.</summary>
@@ -28,7 +30,7 @@ public sealed class ComputeDeviceDescriptor
         Extensions.Contains("cl_khr_semaphore") && Extensions.Contains("cl_khr_external_semaphore") &&
         Extensions.Contains("cl_khr_external_semaphore_win32");
 
-    private ComputeDeviceDescriptor(nint device, nint platform)
+    internal ComputeDeviceDescriptor(nint device, nint platform)
     {
         Device = device;
         Platform = platform;
@@ -36,6 +38,7 @@ public sealed class ComputeDeviceDescriptor
         Vendor = Text(device, DeviceInfo.Vendor);
         DriverVersion = Text(device, DeviceInfo.DriverVersion);
         Extensions = Text(device, DeviceInfo.Extensions).Split(' ', StringSplitOptions.RemoveEmptyEntries).ToFrozenSet(StringComparer.Ordinal);
+        SupportsDoublePrecision = QueryDoublePrecision(device);
         _uuid = Extensions.Contains("cl_khr_device_uuid") ? Query(device, (DeviceInfo)0x106A) : [];
         if (_uuid.Length != 0 && _uuid.Length != 16) throw new InvalidOperationException("Invalid CL device UUID size.");
     }
@@ -78,6 +81,14 @@ public sealed class ComputeDeviceDescriptor
             foreach (var device in devices) result.Add(new ComputeDeviceDescriptor(device, platform));
         }
         return result.AsReadOnly();
+    }
+
+    private static unsafe bool QueryDoublePrecision(nint device)
+    {
+        ulong capabilities = 0;
+        var error = ComputeManager.Cl.GetDeviceInfo(device, DeviceInfo.DoubleFPConfig,
+            (nuint)sizeof(ulong), &capabilities, null);
+        return error == (int)ErrorCodes.Success && capabilities != 0;
     }
 
     private static string Text(nint device, DeviceInfo property) => Encoding.UTF8.GetString(Query(device, property)).TrimEnd('\0');

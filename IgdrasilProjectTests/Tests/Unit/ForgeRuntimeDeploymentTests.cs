@@ -144,7 +144,8 @@ public class ForgeRuntimeDeploymentTests
             StagingDirectory = staging,
             DistributionDirectory = Path.Combine(_root, "dist"),
             BifrostNativeLibraryPath = "native/Bifrost.dll",
-            BuildBootloader = false
+            BuildBootloader = false,
+            BundleSlangCompiler = false
         };
         var context = new BuildContext(request);
         context.SetArtifact("entry-assembly-name", "Game");

@@ -1,5 +1,6 @@
 #pragma once
 #include "DeviceState.h"
+#include "../../Core/Images/ImageAspect.h"
 namespace bifrost { class Image; class ImageView; class Sampler; }
 namespace bifrost::vulkan { class VulkanExternalImage; }
 namespace bifrost::forge::detail
@@ -14,6 +15,8 @@ namespace bifrost::forge::detail
         Sampler* sampler = nullptr;
         std::shared_ptr<vulkan::VulkanExternalImage> external;
         bool externalPublished = false;
+        bool renderAttachment = false, initialized = false, contentValid = false;
+        ImageAspect aspect = ImageAspect::Color;
         ~TextureState();
     };
 }
