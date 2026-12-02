@@ -38,6 +38,17 @@ public class SlangCompilerDeploymentTests
     }
 
     [Test]
+    public async Task ForgeIncludesRuntimeCompilerByDefaultEvenWithPrecompiledAssets()
+    {
+        var compiler=Path.Combine(_root,"source","bin","slangc.exe");
+        Directory.CreateDirectory(Path.GetDirectoryName(compiler)!);
+        File.WriteAllText(compiler,"compiler fixture");
+        var request=new ProjectBuildRequest { ProjectRoot=_root, TargetProjectPath=Path.Combine(_root,"Game.csproj"), StagingDirectory=Path.Combine(_root,"staging"), DistributionDirectory=Path.Combine(_root,"dist"), RuntimeIdentifier="win-x64", SlangDistributionDirectory="source", PrecompileShaders=true, UseForgeRuntime=true };
+        var files=await SlangCompilerDeployment.CopyAsync(request);
+        Assert.That(files,Has.Count.EqualTo(1));
+        Assert.That(File.Exists(Path.Combine(_root,"dist","tools","slang","bin","slangc.exe")),Is.True);
+    }
+    [Test]
     public async Task DisabledCompilerDoesNotDownloadOrCreateDirectories()
     {
         var files = await SlangCompilerDeployment.CopyAsync(Request("missing", enabled: false));

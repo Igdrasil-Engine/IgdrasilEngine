@@ -21,10 +21,21 @@ internal static class BifrostNativeBuilder
                     await BuildLinuxAsync(request, libraryPath, progress, cancellationToken);
                 return;
             }
-            if (File.Exists(libraryPath) && File.Exists(Path.Combine(directory, "glfw3.dll"))) return;
+            var project = FindProject(request.ProjectRoot, libraryPath);
+            var ownedBuild = project != null && Path.GetFullPath(libraryPath).StartsWith(
+                Path.GetDirectoryName(Path.GetFullPath(project))! + Path.DirectorySeparatorChar,
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+            var fingerprint = ownedBuild ? BifrostBuildStamp.Compute(project!, request.Configuration) : null;
+            if (File.Exists(libraryPath) && File.Exists(Path.Combine(directory, "glfw3.dll")))
+            {
+                // Explicit third-party/prebuilt libraries are still reusable without
+                // a compiler. Engine-owned binaries must match source contents.
+                if (!ownedBuild || BifrostBuildStamp.IsCurrent(libraryPath, fingerprint!)) return;
+                progress?.Report("Bifrost native build is unverified or stale; rebuilding all Windows objects.");
+            }
             if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Automatic Bifrost builds require Windows and Visual C++.");
-            var project = FindProject(request.ProjectRoot, libraryPath)
-                ?? throw new FileNotFoundException($"Bifrost source project was not found. Provide '{libraryPath}' with glfw3.dll, or build from an engine checkout containing Bifrost/Bifrost.vcxproj.", libraryPath);
+            if (project == null)
+                throw new FileNotFoundException($"Bifrost source project was not found. Provide '{libraryPath}' with glfw3.dll, or build from an engine checkout containing Bifrost/Bifrost.vcxproj.", libraryPath);
             var msbuild = ProjectLauncherBuilder.FindMsBuildPath()
                 ?? throw new InvalidOperationException("MSBuild for C++ was not found. Install Visual Studio C++ Build Tools.");
             var environment = ProjectLauncherBuilder.FindVcEnvironmentScriptPath(msbuild)
@@ -33,7 +44,7 @@ internal static class BifrostNativeBuilder
             var targets = FindVcTargets(msbuild, project);
             var arguments = new List<string>
             {
-                ProjectLauncherBuilder.QuoteForCmd(msbuild), ProjectLauncherBuilder.QuoteForCmd(project), "/m", "/nologo",
+                ProjectLauncherBuilder.QuoteForCmd(msbuild), ProjectLauncherBuilder.QuoteForCmd(project), "/t:Rebuild", "/m", "/nologo",
                 "/p:Platform=x64", "/p:Configuration=" + ProjectLauncherBuilder.FormatMsBuildPropertyValue(request.Configuration),
                 "/p:SolutionDir=" + ProjectLauncherBuilder.FormatMsBuildPropertyValue(ProjectLauncherBuilder.EnsureTrailingSlash(projectDirectory)),
                 "/p:OutDir=" + ProjectLauncherBuilder.FormatMsBuildPropertyValue(ProjectLauncherBuilder.EnsureTrailingSlash(directory)),
@@ -53,6 +64,7 @@ internal static class BifrostNativeBuilder
                 await ProcessRunner.RunAsync("cmd.exe", ["/d", "/c", script], projectDirectory, progress, cancellationToken).ConfigureAwait(false);
                 if (!File.Exists(libraryPath) || !File.Exists(Path.Combine(directory, "glfw3.dll")))
                     throw new FileNotFoundException($"Bifrost build finished without the required native libraries in '{directory}'.", libraryPath);
+                if (ownedBuild) BifrostBuildStamp.Record(libraryPath, fingerprint!);
             }
             finally { if (File.Exists(script)) File.Delete(script); }
         }

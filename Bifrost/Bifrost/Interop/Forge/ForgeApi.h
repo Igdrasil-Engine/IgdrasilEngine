@@ -20,7 +20,7 @@ BF_FORGE_API uint32_t BF_FORGE_CALL bfForgeAbiVersion(void);
 BF_FORGE_API const char* BF_FORGE_CALL bfForgeLastError(void);
 // Requires an opened window. UUID outputs are 16 raw Khronos bytes each. Flags:
 // 1 = exportable optimal-tiling RGBA8 UNORM sampled/storage image, 2 = exportable binary semaphore.
-// Win32 opaque NT handles only. These are Vulkan capabilities, not an OpenCL compatibility guarantee.
+// OS opaque handles (Win32 NT handles / Linux FDs). Vulkan capability is not an OpenCL compatibility guarantee.
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeGetDeviceInteropInfo(uint64_t context, uint8_t* deviceUuid, uint8_t* driverUuid, uint32_t* flags);
 BF_FORGE_API void BF_FORGE_CALL bfForgeRelease(uint64_t handle);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDrainReleases(void);
@@ -56,7 +56,7 @@ BF_FORGE_API int32_t BF_FORGE_CALL bfForgeUpdateTexture(uint64_t texture, uint32
 // External textures are linear RGBA8, single publication, same creating-thread affinity.
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateExternalTexture(uint64_t context, uint32_t width, uint32_t height, uint64_t* result);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeRetainTexture(uint64_t texture, uint64_t* result);
-// Exported NT handles remain caller-owned; close them only after releasing imported CL objects.
+// Exported OS handles remain caller-owned. Linux CL import must consume duplicates, not these originals.
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeExportExternalTexture(uint64_t texture, intptr_t* memory, intptr_t* toCompute,
     intptr_t* toGraphics, uint32_t* width, uint32_t* height);
 // Caller must have submitted CL memory release and compute semaphore signal before publishing.

@@ -30,11 +30,28 @@ public sealed class ComputeDeviceDescriptor
         Extensions.Contains("cl_khr_semaphore") && Extensions.Contains("cl_khr_external_semaphore") &&
         Extensions.Contains("cl_khr_external_semaphore_win32");
 
+    /// <summary>Whether the device advertises Linux opaque-FD memory and semaphore imports.</summary>
+    public bool AdvertisesOpaqueFdInterop => OperatingSystem.IsLinux() && _uuid.Length == 16 &&
+        Extensions.Contains("cl_khr_external_memory") && Extensions.Contains("cl_khr_external_memory_opaque_fd") &&
+        Extensions.Contains("cl_khr_semaphore") && Extensions.Contains("cl_khr_external_semaphore") &&
+        Extensions.Contains("cl_khr_external_semaphore_opaque_fd");
+    /// <summary>External-object support for this process's operating system.</summary>
+    public bool AdvertisesExternalInterop => AdvertisesWin32Interop || AdvertisesOpaqueFdInterop;
+    /// <summary>Whether this is an OpenCL GPU, rather than a CPU implementation such as PoCL.</summary>
+    public bool IsGpu { get; }
+    /// <summary>Whether device memory is shared with the host; used to prefer discrete GPUs.</summary>
+    public bool HostUnifiedMemory { get; }
+    /// <summary>Driver-reported platform name for startup diagnostics.</summary>
+    public string PlatformName { get; }
+
     internal ComputeDeviceDescriptor(nint device, nint platform)
     {
         Device = device;
         Platform = platform;
         Name = Text(device, DeviceInfo.Name);
+        IsGpu = ((DeviceType)BitConverter.ToUInt64(Query(device, DeviceInfo.Type)) & DeviceType.Gpu) != 0;
+        HostUnifiedMemory = BitConverter.ToUInt32(Query(device, DeviceInfo.HostUnifiedMemory)) != 0;
+        PlatformName = PlatformText(platform);
         Vendor = Text(device, DeviceInfo.Vendor);
         DriverVersion = Text(device, DeviceInfo.DriverVersion);
         Extensions = Text(device, DeviceInfo.Extensions).Split(' ', StringSplitOptions.RemoveEmptyEntries).ToFrozenSet(StringComparer.Ordinal);
@@ -81,6 +98,15 @@ public sealed class ComputeDeviceDescriptor
             foreach (var device in devices) result.Add(new ComputeDeviceDescriptor(device, platform));
         }
         return result.AsReadOnly();
+    }
+
+    private static unsafe string PlatformText(nint platform)
+    {
+        Check(ComputeManager.Cl.GetPlatformInfo(platform, PlatformInfo.Name, 0, null, out var size), "QueryOpenClPlatformName");
+        var bytes = new byte[checked((int)size)];
+        fixed (byte* data = bytes)
+            Check(ComputeManager.Cl.GetPlatformInfo(platform, PlatformInfo.Name, size, data, null), "QueryOpenClPlatformName");
+        return Encoding.UTF8.GetString(bytes).TrimEnd('\0');
     }
 
     private static unsafe bool QueryDoublePrecision(nint device)

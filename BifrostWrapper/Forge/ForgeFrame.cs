@@ -25,7 +25,7 @@ public sealed class ForgeFrame : ForgeObject
     /// <summary>Ends the current explicit pass. End every pass before presenting.</summary>
     public void EndPass() { CheckUsable(); ForgeNative.Check(ForgeNative.EndPass(Handle)); }
 
-    /// <summary>Sets camera and clear settings for the queued frame.</summary>
+    /// <summary>Sets camera and clear settings for the active pass and subsequent passes, or the implicit window pass.</summary>
     public void SetView(ForgeView view)
     {
         CheckUsable(); ArgumentNullException.ThrowIfNull(view);

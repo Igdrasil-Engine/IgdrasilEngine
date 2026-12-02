@@ -10,21 +10,31 @@
 #include <windows.h>
 // Keep the RAII dispatch layout identical across translation units: do not change VK_USE_PLATFORM macros here.
 #include <vulkan/vulkan_win32.h>
+#else
+#include <unistd.h>
 #endif
 namespace bifrost::vulkan
 {
     VulkanExternalImage::VulkanExternalImage(VulkanLogicalDevice& device, VulkanQueue& queue, uint32_t width, uint32_t height)
         : _device(device), _queue(queue)
     {
-#ifndef _WIN32
-        throw std::runtime_error("External image sharing currently requires Windows.");
+#ifdef _WIN32
+        constexpr auto memoryType = vk::ExternalMemoryHandleTypeFlagBits::eOpaqueWin32;
+        constexpr auto semaphoreType = vk::ExternalSemaphoreHandleTypeFlagBits::eOpaqueWin32;
+        const char* memoryExtension = "VK_KHR_external_memory_win32";
+        const char* semaphoreExtension = "VK_KHR_external_semaphore_win32";
 #else
+        constexpr auto memoryType = vk::ExternalMemoryHandleTypeFlagBits::eOpaqueFd;
+        constexpr auto semaphoreType = vk::ExternalSemaphoreHandleTypeFlagBits::eOpaqueFd;
+        const char* memoryExtension = "VK_KHR_external_memory_fd";
+        const char* semaphoreExtension = "VK_KHR_external_semaphore_fd";
+#endif
         if (!width || !height) throw std::invalid_argument("External image dimensions must be positive.");
-        if (!device.IsExtensionEnabled("VK_KHR_external_memory_win32") || !device.IsExtensionEnabled("VK_KHR_external_semaphore_win32"))
-            throw std::runtime_error("Vulkan Win32 external memory/semaphore extensions are not enabled.");
+        if (!device.IsExtensionEnabled(memoryExtension) || !device.IsExtensionEnabled(semaphoreExtension))
+            throw std::runtime_error("Vulkan OS external memory/semaphore extensions are not enabled.");
         const auto& physical = dynamic_cast<const VulkanPhysicalDevice&>(*device.getParent()).getInternal();
         vk::PhysicalDeviceExternalImageFormatInfo externalFormat{};
-        externalFormat.handleType = vk::ExternalMemoryHandleTypeFlagBits::eOpaqueWin32;
+        externalFormat.handleType = memoryType;
         vk::PhysicalDeviceImageFormatInfo2 format{};
         format.pNext = &externalFormat; format.format = vk::Format::eR8G8B8A8Unorm;
         format.type = vk::ImageType::e2D; format.tiling = vk::ImageTiling::eOptimal;
@@ -33,17 +43,17 @@ namespace bifrost::vulkan
         const auto& external = supported.get<vk::ExternalImageFormatProperties>().externalMemoryProperties;
         const auto& limits = supported.get<vk::ImageFormatProperties2>().imageFormatProperties;
         if (!(external.externalMemoryFeatures & vk::ExternalMemoryFeatureFlagBits::eExportable) ||
-            !(external.compatibleHandleTypes & vk::ExternalMemoryHandleTypeFlagBits::eOpaqueWin32) ||
+            !(external.compatibleHandleTypes & memoryType) ||
             width > limits.maxExtent.width || height > limits.maxExtent.height)
             throw std::runtime_error("Requested external RGBA8 image configuration is not exportable.");
         vk::PhysicalDeviceExternalSemaphoreInfo semaphoreQuery{};
-        semaphoreQuery.handleType = vk::ExternalSemaphoreHandleTypeFlagBits::eOpaqueWin32;
+        semaphoreQuery.handleType = semaphoreType;
         const auto semaphoreSupport = physical.getExternalSemaphoreProperties(semaphoreQuery);
         if (!(semaphoreSupport.externalSemaphoreFeatures & vk::ExternalSemaphoreFeatureFlagBits::eExportable))
-            throw std::runtime_error("Opaque Win32 binary semaphore export is unavailable.");
+            throw std::runtime_error("Opaque binary semaphore export is unavailable.");
 
         vk::ExternalMemoryImageCreateInfo exportedImage{};
-        exportedImage.handleTypes = vk::ExternalMemoryHandleTypeFlagBits::eOpaqueWin32;
+        exportedImage.handleTypes = memoryType;
         vk::ImageCreateInfo image{};
         image.pNext = &exportedImage; image.imageType = vk::ImageType::e2D; image.format = format.format;
         image.extent = vk::Extent3D(width, height, 1); image.mipLevels = image.arrayLayers = 1;
@@ -58,7 +68,7 @@ namespace bifrost::vulkan
             { selected = index; break; }
         if (selected == UINT32_MAX) throw std::runtime_error("No device-local external image memory type.");
         vk::ExportMemoryAllocateInfo exportedMemory{};
-        exportedMemory.handleTypes = vk::ExternalMemoryHandleTypeFlagBits::eOpaqueWin32;
+        exportedMemory.handleTypes = memoryType;
         vk::MemoryDedicatedAllocateInfo dedicated{};
         dedicated.image = *_image; dedicated.pNext = &exportedMemory;
         vk::MemoryAllocateInfo allocation{};
@@ -70,7 +80,7 @@ namespace bifrost::vulkan
         _borrowed = std::make_unique<VulkanImage>(device, borrowed, *_image);
 
         vk::ExportSemaphoreCreateInfo exportedSemaphore{};
-        exportedSemaphore.handleTypes = vk::ExternalSemaphoreHandleTypeFlagBits::eOpaqueWin32;
+        exportedSemaphore.handleTypes = semaphoreType;
         vk::SemaphoreCreateInfo semaphore{}; semaphore.pNext = &exportedSemaphore;
         _toCompute = vk::raii::Semaphore(device.getInternal(), semaphore);
         _toGraphics = vk::raii::Semaphore(device.getInternal(), semaphore);
@@ -101,7 +111,6 @@ namespace bifrost::vulkan
         submit.signalSemaphoreCount = 1; submit.pSignalSemaphores = &signal;
         queue.getInternal().submit(submit, *_releaseFence);
         _released = true;
-#endif
     }
     VulkanExternalImage::~VulkanExternalImage()
     {
@@ -118,7 +127,28 @@ namespace bifrost::vulkan
     {
         if (_exported || _published) throw std::logic_error("An external texture can be exported only once, before publication.");
 #ifndef _WIN32
-        throw std::runtime_error("Win32 external handles are unavailable.");
+        const auto device = static_cast<VkDevice>(*_device.getInternal());
+        const auto getMemory = reinterpret_cast<PFN_vkGetMemoryFdKHR>(vkGetDeviceProcAddr(device, "vkGetMemoryFdKHR"));
+        const auto getSemaphore = reinterpret_cast<PFN_vkGetSemaphoreFdKHR>(vkGetDeviceProcAddr(device, "vkGetSemaphoreFdKHR"));
+        if (!getMemory || !getSemaphore) throw std::runtime_error("External FD export entry points are unavailable.");
+        int m = -1, a = -1, b = -1;
+        try
+        {
+            VkMemoryGetFdInfoKHR info{VK_STRUCTURE_TYPE_MEMORY_GET_FD_INFO_KHR};
+            info.memory = static_cast<VkDeviceMemory>(*_memory); info.handleType = VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT;
+            if (getMemory(device, &info, &m) != VK_SUCCESS) throw std::runtime_error("Cannot export image allocation FD.");
+            VkSemaphoreGetFdInfoKHR sem{VK_STRUCTURE_TYPE_SEMAPHORE_GET_FD_INFO_KHR};
+            sem.handleType = VK_EXTERNAL_SEMAPHORE_HANDLE_TYPE_OPAQUE_FD_BIT;
+            sem.semaphore = static_cast<VkSemaphore>(*_toCompute);
+            if (getSemaphore(device, &sem, &a) != VK_SUCCESS) throw std::runtime_error("Cannot export graphics-complete semaphore FD.");
+            sem.semaphore = static_cast<VkSemaphore>(*_toGraphics);
+            if (getSemaphore(device, &sem, &b) != VK_SUCCESS) throw std::runtime_error("Cannot export compute-complete semaphore FD.");
+        }
+        catch (...) { if (m >= 0) close(m); if (a >= 0) close(a); if (b >= 0) close(b); throw; }
+        memory = reinterpret_cast<void*>(static_cast<intptr_t>(m));
+        toCompute = reinterpret_cast<void*>(static_cast<intptr_t>(a));
+        toGraphics = reinterpret_cast<void*>(static_cast<intptr_t>(b));
+        _exported = true;
 #else
         const auto device = static_cast<VkDevice>(*_device.getInternal());
         const auto getMemory = reinterpret_cast<PFN_vkGetMemoryWin32HandleKHR>(vkGetDeviceProcAddr(device, "vkGetMemoryWin32HandleKHR"));

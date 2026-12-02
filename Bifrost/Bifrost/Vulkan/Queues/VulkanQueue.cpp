@@ -1,4 +1,4 @@
-﻿#include "VulkanQueue.h"
+#include "VulkanQueue.h"
 
 bifrost::vulkan::VulkanQueue::VulkanQueue(const LogicalDevice* logicalDevice, vk::raii::Queue queue, uint32_t familyIndex, uint32_t queueIndex) :
 Queue(logicalDevice, familyIndex, queueIndex),
@@ -58,7 +58,11 @@ namespace bifrost::vulkan
         std::vector<uint64_t> waitValues, signalValues;
         bool timeline = false;
         for (const auto* buffer : info.commandBuffers)
-            buffers.push_back(*dynamic_cast<const VulkanCommandBuffer&>(*buffer).getInternal());
+        {
+            const auto native = *dynamic_cast<const VulkanCommandBuffer&>(*buffer).getInternal();
+            if (!native) throw std::logic_error("Cannot submit an empty Vulkan command buffer; rebuild the native backend and check its resource lifetime.");
+            buffers.push_back(native);
+        }
         for (const auto& wait : info.waitSemaphores)
         {
             const auto& semaphore = dynamic_cast<const VulkanSemaphore&>(*wait.semaphore);

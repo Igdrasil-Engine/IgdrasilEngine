@@ -13,9 +13,9 @@ internal unsafe sealed class ExternalObjectFunctions
 
     internal ExternalObjectFunctions(ComputeDeviceDescriptor device)
     {
-        if (!device.AdvertisesWin32Interop) throw new PlatformNotSupportedException("OpenCL Win32 external image/semaphore extensions are unavailable.");
-        RequireHandle(device.Device, 0x204F, 0x2061); // memory import / opaque Win32
-        RequireHandle(device.Device, 0x204D, 0x2056); // semaphore import / opaque Win32
+        if (!device.AdvertisesExternalInterop) throw new PlatformNotSupportedException("OpenCL external image/semaphore extensions for this OS are unavailable.");
+        RequireHandle(device.Device, 0x204F, OperatingSystem.IsLinux() ? 0x2060u : 0x2061u);
+        RequireHandle(device.Device, 0x204D, OperatingSystem.IsLinux() ? 0x2055u : 0x2056u);
         nint Address(string name)
         {
             var value = (nint)ComputeManager.Cl.GetExtensionFunctionAddressForPlatform(device.Platform, name);
@@ -36,7 +36,7 @@ internal unsafe sealed class ExternalObjectFunctions
         var types = new uint[checked((int)(size / sizeof(uint)))];
         fixed (uint* data = types)
             Check(ComputeManager.Cl.GetDeviceInfo(device, (DeviceInfo)property, size, data, null), "QueryExternalHandleTypes");
-        if (!types.Contains(expected)) throw new PlatformNotSupportedException($"OpenCL cannot import opaque Win32 handles for property 0x{property:X}.");
+        if (!types.Contains(expected)) throw new PlatformNotSupportedException($"OpenCL cannot import the OS opaque handles for property 0x{property:X}.");
     }
 
     internal static void Check(int error, string operation)

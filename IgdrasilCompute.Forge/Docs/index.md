@@ -11,15 +11,15 @@ related-api:
 # Direct shared-image publication
 
 This optional adapter keeps IgdrasilCompute independent of rendering. It imports
-a dedicated Vulkan RGBA8 UNORM image and two binary semaphores using opaque Win32
-NT handles. Pixels are written into the same image later sampled by Forge; this is
+a dedicated Vulkan RGBA8 UNORM image and two binary semaphores using OS opaque handles: Win32
+NT handles on Windows, or opaque FDs on Linux. Pixels are written into the same image later sampled by Forge; this is
 not a shared buffer followed by a GPU image copy, nor a CPU upload.
 
-Rebuild and deploy Bifrost.dll together with the updated managed wrapper. These
+Rebuild and deploy Bifrost.dll (Windows) or libBifrost.so (Linux) together with the updated managed wrapper. These
 additive ABI v1 entry points are not present in older native binaries. The engine
 solution includes this optional project; applications must reference it explicitly.
 
-Windows x64 and matching physical OpenCL/Vulkan devices are required. Device UUID,
+Windows/Linux x64 and matching physical OpenCL/Vulkan devices are required. Device UUID,
 extensions, import handle types and Vulkan image export capabilities are checked.
 Unsupported hardware fails explicitly; there is no silent readback fallback.
 
@@ -80,3 +80,11 @@ The first implementation intentionally excludes in-place rewrites, timeline
 semaphores, Linux FD imports, recovery from GPU device loss and automatic planetary
 LOD scheduling. It provides the tested shared resource/synchronization mechanism;
 renderer-specific texture selection and composition remain caller responsibilities.
+
+On Linux the driver must provide VK_KHR_external_memory_fd and VK_KHR_external_semaphore_fd,
+plus cl_khr_external_memory_opaque_fd and cl_khr_external_semaphore_opaque_fd.
+Successful OpenCL import owns an FD duplicate; the original Forge exports remain owned
+by the caller. Failed imports close unconsumed duplicates. The GPU driver/ICD must be
+installed on the host; a bundled CPU PoCL runtime does not provide GPU interop.
+
+Linux FD support was AI-assisted and requires review alongside the lifetime tests.

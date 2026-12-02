@@ -58,6 +58,9 @@ namespace bifrost::vulkan
             // Optional interop features are negotiated again for each resource format/handle.
             for (const auto* extension : {"VK_KHR_external_memory_win32", "VK_KHR_external_semaphore_win32"})
                 if (physical.HasExtension(extension)) properties.enabledExtensions.push_back(extension);
+#else
+            for (const auto* extension : {"VK_KHR_external_memory_fd", "VK_KHR_external_semaphore_fd"})
+                if (physical.HasExtension(extension)) properties.enabledExtensions.push_back(extension);
 #endif
             properties.enabledFeatures = {"dynamicRendering"};
             if (physical.HasFeature("depthBounds")) properties.enabledFeatures.insert("depthBounds");

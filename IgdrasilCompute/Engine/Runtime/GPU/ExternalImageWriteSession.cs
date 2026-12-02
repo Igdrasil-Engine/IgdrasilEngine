@@ -1,9 +1,11 @@
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+using System.ComponentModel;
 using Silk.NET.OpenCL;
 
 namespace IgdrasilEngine.Engine.Runtime.GPU;
 
-/// <summary>One-shot external RGBA8 image writer on a single in-order CL queue. Imported NT handles remain pinned until disposal.</summary>
+/// <summary>One-shot external RGBA8 image writer on a single in-order CL queue. Caller-owned OS handles remain pinned until disposal.</summary>
 public unsafe sealed class ExternalImageWriteSession : IDisposable, IPointable<nint>
 {
     private readonly ExternalObjectFunctions _api;
@@ -39,7 +41,7 @@ public unsafe sealed class ExternalImageWriteSession : IDisposable, IPointable<n
         }
     }
 
-    /// <summary>Imports a dedicated opaque Win32 Vulkan RGBA8 UNORM image and two binary semaphores.</summary>
+    /// <summary>Imports a dedicated OS opaque Vulkan RGBA8 UNORM image and two binary semaphores.</summary>
     /// <param name="device">Exact physical device matching the exporting graphics device.</param>
     /// <param name="memory">Owned by caller; pinning prevents closure while imported.</param>
     /// <param name="toCompute">Graphics release semaphore.</param>
@@ -52,7 +54,8 @@ public unsafe sealed class ExternalImageWriteSession : IDisposable, IPointable<n
         ArgumentNullException.ThrowIfNull(memory);
         ArgumentNullException.ThrowIfNull(toCompute);
         ArgumentNullException.ThrowIfNull(toGraphics);
-        if (!OperatingSystem.IsWindows() || !Environment.Is64BitProcess) throw new PlatformNotSupportedException("Opaque Win32 image import currently requires Windows x64.");
+        if ((!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux()) || !Environment.Is64BitProcess)
+            throw new PlatformNotSupportedException("External image import requires Windows or Linux x64.");
         if (width == 0 || height == 0) throw new ArgumentOutOfRangeException(nameof(width));
         _api = new ExternalObjectFunctions(ComputeDeviceDescriptor.Describe(device));
         _context = ((IPointable<nint>)device.Context).Pointer;
@@ -62,27 +65,34 @@ public unsafe sealed class ExternalImageWriteSession : IDisposable, IPointable<n
         {
             for (var i = 0; i < _handles.Length; ++i)
             {
-                if (_handles[i].IsClosed || _handles[i].IsInvalid) throw new ArgumentException("An external NT handle is invalid.");
+                if (_handles[i].IsClosed || _handles[i].IsInvalid) throw new ArgumentException("An external OS handle is invalid.");
                 _handles[i].DangerousAddRef(ref _retained[i]);
             }
             var target = ((IPointable<nint>)device).Pointer;
-            nint* properties = stackalloc nint[] { 0x2061, memory.DangerousGetHandle(), 0x2051, target, 0, 0 };
+            using var importedMemory = OperatingSystem.IsLinux() ? DuplicateForImport(memory) : null;
+            nint* properties = stackalloc nint[] { OperatingSystem.IsLinux() ? 0x2060 : 0x2061,
+                (importedMemory ?? memory).DangerousGetHandle(), 0x2051, target, 0, 0 };
             var format = new ImageFormat { ImageChannelOrder = (ChannelOrder)0x10B5, ImageChannelDataType = (ChannelType)0x10D2 };
             var description = new ImageDesc { ImageType = (MemObjectType)0x10F1, ImageWidth = width, ImageHeight = height };
             int error;
             _image = ComputeManager.Cl.CreateImageWithProperties(_context, (MemProperties*)properties, MemFlags.ReadWrite, &format, &description, null, &error);
             ExternalObjectFunctions.Check(error, "ImportExternalImage");
             if (_image == 0) throw new InvalidOperationException("OpenCL returned an empty external image.");
-            _toCompute = ImportSemaphore(toCompute.DangerousGetHandle());
-            _toGraphics = ImportSemaphore(toGraphics.DangerousGetHandle());
+            // Successful opaque-FD import transfers ownership to CL. Keep the
+            // original caller-owned FD alive and transfer only our duplicate.
+            importedMemory?.SetHandleAsInvalid();
+            _toCompute = ImportSemaphore(toCompute);
+            _toGraphics = ImportSemaphore(toGraphics);
             _ownsNative = true;
         }
         catch { ReleaseObjects(); throw; }
     }
 
-    private nint ImportSemaphore(nint handle)
+    private nint ImportSemaphore(SafeHandle handle)
     {
-        nint* properties = stackalloc nint[] { 0x203D, 1, 0x2056, handle, 0 };
+        using var imported = OperatingSystem.IsLinux() ? DuplicateForImport(handle) : null;
+        nint* properties = stackalloc nint[] { 0x203D, 1, OperatingSystem.IsLinux() ? 0x2055 : 0x2056,
+            (imported ?? handle).DangerousGetHandle(), 0 };
         int error;
         var result = _api.CreateSemaphore(_context, properties, &error);
         if (error != 0)
@@ -90,7 +100,9 @@ public unsafe sealed class ExternalImageWriteSession : IDisposable, IPointable<n
             if (result != 0) _api.ReleaseSemaphore(result);
             ExternalObjectFunctions.Check(error, "ImportExternalSemaphore");
         }
-        return result != 0 ? result : throw new InvalidOperationException("OpenCL returned an empty external semaphore.");
+        if (result == 0) throw new InvalidOperationException("OpenCL returned an empty external semaphore.");
+        imported?.SetHandleAsInvalid();
+        return result;
     }
 
     /// <summary>Enqueues graphics-complete wait and external memory acquisition. All writes must use this same in-order queue.</summary>
@@ -214,6 +226,18 @@ public unsafe sealed class ExternalImageWriteSession : IDisposable, IPointable<n
             }
         }
     }
+
+    internal static SafeFileHandle DuplicateForImport(SafeHandle handle)
+    {
+        // F_DUPFD_CLOEXEC: preserve caller ownership and prevent inheritance by
+        // shader compiler child processes. Minimum 3 avoids standard stream FDs.
+        var fd = Fcntl(checked((int)handle.DangerousGetHandle()), 1030, 3);
+        if (fd < 0) throw new Win32Exception(Marshal.GetLastWin32Error(), "Cannot duplicate an external Vulkan FD.");
+        return new SafeFileHandle(fd, ownsHandle: true);
+    }
+
+    [DllImport("libc", EntryPoint = "fcntl", SetLastError = true)]
+    private static extern int Fcntl(int fd, int command, int minimum);
 
     private void ReleaseObjects()
     {

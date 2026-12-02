@@ -16,7 +16,7 @@ public sealed class ForgeTexture : ForgeObject
         return new ForgeTexture(retained, Context!);
     }
 
-    /// <summary>Exports three owned Win32 NT handles exactly once, before external publication.</summary>
+    /// <summary>Exports three owned OS handles (Win32 NT handles or Linux FDs) exactly once, before external publication.</summary>
     /// <returns>Handles that must outlive imported compute objects.</returns>
     public ForgeExternalTextureHandles ExportExternalHandles()
     {

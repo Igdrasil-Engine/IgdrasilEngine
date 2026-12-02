@@ -99,7 +99,7 @@ public class ForgeRenderPassTests
     [TestCase("DepthBounds 1 0")]
     public void InvalidRuneStateIsRejected(string declaration)
     {
-        Assert.That((TestDelegate)(() => RuneShaderDefinition.Parse("Shader \"Bad\"\n{\nPass \"P\"\n{\n" + declaration + "\n}\n}")), Throws.Exception);
+        Assert.That((Action)(() => RuneShaderDefinition.Parse("Shader \"Bad\"\n{\nPass \"P\"\n{\n" + declaration + "\n}\n}")), Throws.Exception);
     }
 
     [Test]

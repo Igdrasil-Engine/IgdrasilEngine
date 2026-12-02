@@ -547,7 +547,7 @@ internal abstract class BuildOptions
     public string? PoclDistribution { get; set; }
     [Option("precompile-shaders", HelpText = "true or false: precompile Vulkan shader assets to SPIR-V during packing.")]
     public bool? PrecompileShaders { get; init; }
-    [Option("bundle-slang-compiler", HelpText = "true or false: package Slang (defaults to enabled for Forge without shader precompilation).")]
+    [Option("bundle-slang-compiler", HelpText = "true or false: package Slang (defaults to enabled for Forge, including precompiled asset builds).")]
     public bool? BundleSlangCompiler { get; init; }
     [Option("slang-distribution", HelpText = "Unpacked local Slang release; supports $(RuntimeIdentifier). Otherwise the pinned official release is downloaded.")]
     public string? SlangDistributionDirectory { get; init; }

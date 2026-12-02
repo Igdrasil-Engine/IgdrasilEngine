@@ -8,7 +8,7 @@ public sealed record ForgeMaterialOptions : ShaderRenderState
     /// <summary>Uses premultiplied-alpha source-over blending, intended for UI and glyph atlases.</summary>
     public bool PremultipliedAlphaBlend { get; init; }
 
-    /// <summary>Builds the binding-1 instance vertex layout required by <see cref="ForgeFrame.DrawInstanced"/>.</summary>
+    /// <summary>Builds the binding-1 vertex layout required for instanced draws.</summary>
     public bool Instanced { get; init; }
 
     /// <summary>Copies the render state declared by a Rune pass into material options.</summary>

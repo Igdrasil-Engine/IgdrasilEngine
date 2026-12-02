@@ -2,7 +2,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace IgdrasilEngine.Engine.Bifrost.Forge;
 
-/// <summary>Owned opaque Win32 NT handles; keep alive until imported compute objects have been released.</summary>
+/// <summary>Owned OS opaque handles (Win32 NT handles or Linux FDs); keep alive until imported compute objects have been released.</summary>
 public sealed class ForgeExternalTextureHandles : IDisposable
 {
     /// <summary>Dedicated Vulkan image allocation handle.</summary>

@@ -79,18 +79,28 @@ extern "C"
             std::memcpy(deviceUuid, identity.deviceUUID.data(), 16);
             std::memcpy(driverUuid, identity.driverUUID.data(), 16);
 #ifdef _WIN32
-            if (physical.HasExtension("VK_KHR_external_semaphore_win32"))
+            constexpr auto memoryHandle = vk::ExternalMemoryHandleTypeFlagBits::eOpaqueWin32;
+            constexpr auto semaphoreHandle = vk::ExternalSemaphoreHandleTypeFlagBits::eOpaqueWin32;
+            const char* memoryExtension = "VK_KHR_external_memory_win32";
+            const char* semaphoreExtension = "VK_KHR_external_semaphore_win32";
+#else
+            constexpr auto memoryHandle = vk::ExternalMemoryHandleTypeFlagBits::eOpaqueFd;
+            constexpr auto semaphoreHandle = vk::ExternalSemaphoreHandleTypeFlagBits::eOpaqueFd;
+            const char* memoryExtension = "VK_KHR_external_memory_fd";
+            const char* semaphoreExtension = "VK_KHR_external_semaphore_fd";
+#endif
+            if (physical.HasExtension(semaphoreExtension))
             {
                 vk::PhysicalDeviceExternalSemaphoreInfo info{};
-                info.handleType = vk::ExternalSemaphoreHandleTypeFlagBits::eOpaqueWin32;
+                info.handleType = semaphoreHandle;
                 const auto result = physical.getInternal().getExternalSemaphoreProperties(info);
                 if ((result.externalSemaphoreFeatures & vk::ExternalSemaphoreFeatureFlagBits::eExportable) &&
-                    (result.compatibleHandleTypes & vk::ExternalSemaphoreHandleTypeFlagBits::eOpaqueWin32)) *flags |= 2;
+                    (result.compatibleHandleTypes & semaphoreHandle)) *flags |= 2;
             }
-            if (physical.HasExtension("VK_KHR_external_memory_win32"))
+            if (physical.HasExtension(memoryExtension))
             {
                 vk::PhysicalDeviceExternalImageFormatInfo external{};
-                external.handleType = vk::ExternalMemoryHandleTypeFlagBits::eOpaqueWin32;
+                external.handleType = memoryHandle;
                 vk::PhysicalDeviceImageFormatInfo2 info{};
                 info.pNext = &external;
                 info.format = vk::Format::eR8G8B8A8Unorm;
@@ -102,12 +112,11 @@ extern "C"
                     const auto result = physical.getInternal().getImageFormatProperties2<vk::ImageFormatProperties2, vk::ExternalImageFormatProperties>(info);
                     const auto& memory = result.get<vk::ExternalImageFormatProperties>().externalMemoryProperties;
                     if ((memory.externalMemoryFeatures & vk::ExternalMemoryFeatureFlagBits::eExportable) &&
-                        (memory.compatibleHandleTypes & vk::ExternalMemoryHandleTypeFlagBits::eOpaqueWin32)) *flags |= 1;
+                        (memory.compatibleHandleTypes & memoryHandle)) *flags |= 1;
                 }
                 catch (const vk::SystemError& error)
                 { if (error.code().value() != int(vk::Result::eErrorFormatNotSupported)) throw; }
             }
-#endif
         });
     }
     void bfForgeRelease(uint64_t id)

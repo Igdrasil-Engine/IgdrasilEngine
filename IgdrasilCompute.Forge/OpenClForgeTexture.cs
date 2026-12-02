@@ -36,7 +36,7 @@ public sealed class OpenClForgeTexture : IDisposable
         var identity = graphics.GetDeviceInteropInfo();
         var selected = ComputeDeviceDescriptor.Describe(device);
         if (!selected.MatchesUuid(identity.DeviceUuid.Span)) throw new ArgumentException("Forge and OpenCL use different physical devices.", nameof(device));
-        if (!identity.SupportsRgba8ImageExport || !identity.SupportsSemaphoreExport || !selected.AdvertisesWin32Interop)
+        if (!identity.SupportsRgba8ImageExport || !identity.SupportsSemaphoreExport || !selected.AdvertisesExternalInterop)
             throw new PlatformNotSupportedException("Direct shared RGBA8 image/semaphore interop is unavailable.");
         _texture = graphics.CreateExternalTexture(width, height);
         _nativeOwner = _texture.Handle;
@@ -89,7 +89,7 @@ public sealed class OpenClForgeTexture : IDisposable
         if (Environment.CurrentManagedThreadId != _renderThread) throw new InvalidOperationException("Publish and dispose external textures on their creating rendering thread.");
     }
 
-    /// <summary>Waits for compute users, releases imported objects, closes exported NT handles and drops the native owner. Teardown may block.</summary>
+    /// <summary>Waits for compute users, releases imported objects, closes exported OS handles and drops the native owner. Teardown may block.</summary>
     public void Dispose()
     {
         if (_disposed) return;

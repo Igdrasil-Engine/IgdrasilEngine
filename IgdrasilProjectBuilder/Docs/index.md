@@ -172,7 +172,7 @@ graphics drivers must remain compatible with the native build environment.
 
 ## Slang compiler packaging
 
-Forge builds without shader precompilation automatically package Slang under `dist/<target>/tools/slang`.
+Forge builds automatically package Slang under `dist/<target>/tools/slang`.
 The complete release layout is retained, including `bin`, `lib`, standard modules,
 headers and release documentation/notices. Windows builds also package the Visual
 C++ runtime for the compiler. `VulkanSlangShaderCompiler()` locates this packaged
@@ -200,8 +200,9 @@ containing `bin/slangc.exe` or `bin/slangc` and all its libraries/modules:
 
 Paths are relative to the game project. CLI overrides are
 `--bundle-slang-compiler true|false` and `--slang-distribution <directory>`.
-`precompileShaders: true` omits Slang by default. An explicit
-`bundleSlangCompiler: true` retains it for dynamically created shaders.
+Asset precompilation does not cover dynamically created materials, so Slang is also
+included when `precompileShaders: true`. Set `bundleSlangCompiler: false` only when
+the application never compiles shaders at runtime.
 Non-Forge builds only package it when explicitly
 enabled. After archiving on Windows, restore `+x` on
 `tools/slang/bin/slangc` too if the archive lost POSIX permissions.
@@ -260,3 +261,15 @@ libraries with CMake (through WSL on Windows), without requiring a config change
 API callers can use `ProjectBuildPipeline.CreateBuildRequests` to inspect resolved
 targets without touching output. `BuildAsync` returns `TargetResults` for a configured
 target list; each child result includes its runtime identifier and artifact paths.
+
+## Windows native build verification
+
+Engine-owned Windows Bifrost builds are verified by a content stamp next to the DLL.
+The stamp covers native sources, project/configuration, Vulkan/GLFW headers and
+the DLL contents. A missing or changed stamp triggers a full native rebuild, even
+when source timestamps were preserved by copying an older/newer checkout. Verified
+unchanged builds are reused. Explicit prebuilt libraries outside the source tree
+still work without a native compiler. The first source build after this update
+can take longer because it rebuilds every object. No AppData cache is used.
+
+This build-provenance fix was AI-assisted and is covered by BifrostBuildStampTests.

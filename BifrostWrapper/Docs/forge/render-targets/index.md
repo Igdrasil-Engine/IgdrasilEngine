@@ -177,3 +177,24 @@ Rune задаёт состояние материала; цели и поряд�
 Для нескольких именованных Pass создайте отдельные материалы с нужным passName.
 Состояние и DepthTexture сохраняются при прекомпиляции SPIR-V и упаковке ассетов;
 Slang для загрузки таких материалов игроку не нужен.
+
+## Автоматическая проверка
+
+Тест `ForgeRenderTargetIntegrationTests` проверяет результат пикселей после
+цепочки depth/stencil-проходов, загрузку SPIR-V без Slang, отмену кадра,
+Load/Store, запрет feedback и удержание ресурсов до завершения GPU.
+Он собирает ошибки Vulkan Validation, включая synchronization validation.
+
+Поместите актуальные Bifrost и GLFW в каталог запуска тестов или в путь поиска
+нативных библиотек ОС. Установите Vulkan validation layers и задайте
+`IGDRASIL_TEST_SLANGC` полным путём к slangc для текущей ОС:
+
+```powershell
+$env:IGDRASIL_TEST_SLANGC = (Resolve-Path ./tools/slang/bin/slangc.exe).Path
+dotnet test IgdrasilProjectTests/IgdrasilProjectTests.csproj -c Release --filter FullyQualifiedName~ForgeRenderTargetIntegrationTests
+```
+
+Путь к компилятору зависит от установки. На Linux тесту нужен доступный X11/Wayland
+дисплей; для headless CI подходят Xvfb и Vulkan software driver Lavapipe.
+Без переменной тест пропускается, обычные тесты Rune/API выполняются без GPU.
+Пересобирайте native DLL и C#-обёртку вместе: новый API требует новых экспортов Bifrost.

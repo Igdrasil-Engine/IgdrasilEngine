@@ -1,5 +1,7 @@
 using System.Globalization;
 using IgdrasilEngine.Engine.Bifrost.Forge;
+using IgdrasilEngine.Engine.Bifrost.Enums;
+using IgdrasilEngine.Engine.Bifrost.Primitives.Shaders;
 using IgdrasilEngine.Engine.Bifrost.Shaders.Rune.Syntax;
 using IgdrasilEngine.Engine.Bifrost.Vulkan.Shaders.Compilation;
 using IgdrasilEngine.Engine.Mathematics.Vectors;
@@ -33,7 +35,13 @@ internal static class ForgeRenderTargetScenario
         using var first = context.CreateMaterial(Shader("Stencil\n{\nRef 1\nPass Replace\n}", 0.25f, "float4(1,0,0,1)"),compiler);
         using var occluded = context.CreateMaterial(Shader("Stencil\n{\nDepthFail IncrementClamp\n}", 0.75f, "float4(0,0,1,1)"),compiler);
         using var stencil = context.CreateMaterial(Shader("DepthTest Off\nDepthWrite Off\nStencil\n{\nRef 2\nCompare Equal\n}", 0.75f, "float4(0,1,0,1)"),compiler);
-        using var post = context.CreateMaterial(Shader("DepthTest Off\nDepthWrite Off\nDepthTexture On", 0, "float4(RuneSampleDepth(uv), ColorInput.SampleLevel(uv,0).g, 0, 1)", true),compiler);
+        var postSource = Shader("DepthTest Off\nDepthWrite Off\nDepthTexture On", 0, "float4(RuneSampleDepth(uv), ColorInput.SampleLevel(uv,0).g, 0, 1)", true);
+        var compiledPost = compiler.Compile(postSource);
+        var spirvPost = new SpirVShaderDefinition("PrecompiledDepth", [], [],
+            [new ShaderPassDefinition("Main", [ShaderStageDefinition.FromSpirV(ShaderType.VertexShader, compiledPost.Vertex.Code),
+                ShaderStageDefinition.FromSpirV(ShaderType.FragmentShader, compiledPost.Fragment.Code)], postSource.Passes[0].RenderState)]);
+        // Loading the compiled pass must never invoke slangc, including its depth requirement/state.
+        using var post = context.CreateMaterial(spirvPost, VulkanShaderCompilerLibraryFactory.CreateForgeCompiler("missing-slangc"));
         foreach (var material in new[] { first,occluded,stencil }) material.SetTexture(white);
         post.SetTexture(color); post.SetDepthTexture(depth);
         var load = new ForgeRenderPassOptions { ColorLoad = ForgeAttachmentLoadOperation.Load, DepthLoad = ForgeAttachmentLoadOperation.Load, StencilLoad = ForgeAttachmentLoadOperation.Load };
@@ -62,11 +70,41 @@ internal static class ForgeRenderTargetScenario
         {
             frame.BeginPass(undefined,load); frame.EndPass(); ExpectFailure(frame.Present, "Cannot Load");
         }
-        // Recover after rejected frames; empty and depth-only passes must retain their attachments until submission completes.
+        // Abandoning a recorded clear must not turn an uninitialized target into valid history.
+        using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No cancellation frame."))
+        {
+            frame.BeginPass(undefined); frame.EndPass();
+        }
+        using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No frame after cancellation."))
+        {
+            frame.BeginPass(undefined,load); frame.EndPass(); ExpectFailure(frame.Present, "Cannot Load");
+        }
+        using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No discard frame."))
+        {
+            frame.BeginPass(scene, new ForgeRenderPassOptions { DepthStore = ForgeAttachmentStoreOperation.DontCare });
+            frame.Draw(mesh,first); frame.EndPass(); frame.Present();
+        }
+        using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No frame for discarded depth validation."))
+        {
+            frame.BeginPass(composite); frame.Draw(mesh,post); frame.EndPass();
+            ExpectFailure(frame.Present, "contents are undefined");
+        }
+        using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No legacy frame."))
+        {
+            frame.Draw(mesh,first); frame.Present();
+        }
+        using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No window continuation frame."))
+        {
+            frame.BeginPass(); frame.Draw(mesh,first); frame.EndPass();
+            frame.BeginPass(options: load); frame.Draw(mesh,stencil); frame.EndPass(); frame.Present();
+        }
+        // Recover after rejected frames; depth-only passes must retain attachments until submission completes.
         using var depthOnly = context.CreateRenderTarget(new(16,16) { ColorFormat = ForgeRenderTargetColorFormat.None, DepthFormat = ForgeRenderTargetDepthFormat.Depth32Float });
         using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No recovery frame."))
         {
-            frame.BeginPass(depthOnly); frame.EndPass(); depthOnly.Dispose(); frame.Present();
+            using var depthWriter = context.CreateMaterial(Shader("", 0.25f, "float4(1,1,1,1)"), compiler);
+            depthWriter.SetTexture(white);
+            frame.BeginPass(depthOnly); frame.Draw(mesh,depthWriter); frame.EndPass(); depthOnly.Dispose(); frame.Present();
         }
     }
 

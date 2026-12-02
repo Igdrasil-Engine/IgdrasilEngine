@@ -53,7 +53,7 @@ public sealed class CopyDistributionNode : BuildNode
         copiedFiles.AddRange(await ForgeRuntimeDeployment.CopyAsync(request, progress, cancellationToken));
         copiedFiles.AddRange(await SlangCompilerDeployment.CopyAsync(request, progress, cancellationToken));
         copiedFiles.AddRange(await PoclRuntimeDeployment.CopyAsync(request, progress, cancellationToken));
-        var bundleSlang = request.BundleSlangCompiler ?? (request.UseForgeRuntime && request.PrecompileShaders != true);
+        var bundleSlang = request.BundleSlangCompiler ?? request.UseForgeRuntime;
         if (!BuildTarget.IsLinux(request.RuntimeIdentifier)
             && (bundleSlang || request.SelfContained == true && (request.BuildBootloader || request.UseForgeRuntime)))
         {

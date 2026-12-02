@@ -23,19 +23,19 @@ public class ForgeOpenClSharedTextureTests
         }
         """;
 
-    [Test, Apartment(ApartmentState.STA), NonParallelizable]
-    public void ComputeWrittenImageCanBePublishedAndSampledByForgeWithoutCpuPixelUpload()
+    [TestCase(false), TestCase(true), Apartment(ApartmentState.STA), NonParallelizable]
+    public void ComputeWrittenImageCanBePublishedAndSampledByForgeWithoutCpuPixelUpload(bool validation)
     {
-        if (!OperatingSystem.IsWindows()) Assert.Ignore("Windows Forge bridge required.");
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux()) Assert.Ignore("Windows or Linux Forge bridge required.");
         if (!NativeLibrary.TryLoad("Bifrost", out var library)) Assert.Ignore("Native Bifrost is unavailable.");
         NativeLibrary.Free(library);
-        var selected = ComputeDeviceDescriptor.Enumerate().FirstOrDefault(d => d.AdvertisesWin32Interop);
+        var selected = ComputeDeviceDescriptor.Enumerate().FirstOrDefault(d => d.AdvertisesExternalInterop);
         if (selected == null) Assert.Ignore("No matching interop-capable OpenCL device.");
         var errors = new ConcurrentQueue<string>();
         ForgeLogging.SetCallback(message => { if (message.Level >= ForgeLogLevel.Error) errors.Enqueue(message.Message); });
         try
         {
-            using var graphics = ForgeContext.CreateVulkan(selected.Name, validation: true);
+            using var graphics = ForgeContext.CreateVulkan(selected.Name, validation: validation);
             using var window = graphics.OpenWindow(new ForgeWindowOptions { Width = 256, Height = 256, Title = "OpenCL shared image probe" });
             var capabilities = graphics.GetDeviceInteropInfo();
             if (!capabilities.SupportsRgba8ImageExport || !capabilities.SupportsSemaphoreExport) Assert.Ignore("Vulkan external image or semaphore export is unavailable.");
@@ -101,10 +101,10 @@ public class ForgeOpenClSharedTextureTests
     [Test, Apartment(ApartmentState.STA), NonParallelizable]
     public void AbandonedAdaptersFinishComputeBeforeTheirNativeOwnersAreReleased()
     {
-        if (!OperatingSystem.IsWindows()) Assert.Ignore("Windows Forge bridge required.");
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux()) Assert.Ignore("Windows or Linux Forge bridge required.");
         if (!NativeLibrary.TryLoad("Bifrost", out var library)) Assert.Ignore("Native Bifrost is unavailable.");
         NativeLibrary.Free(library);
-        var selected = ComputeDeviceDescriptor.Enumerate().FirstOrDefault(d => d.AdvertisesWin32Interop);
+        var selected = ComputeDeviceDescriptor.Enumerate().FirstOrDefault(d => d.AdvertisesExternalInterop);
         if (selected == null) Assert.Ignore("OpenCL interop is unavailable.");
         var errors = new ConcurrentQueue<string>();
         ForgeLogging.SetCallback(message => { if (message.Level >= ForgeLogLevel.Error) errors.Enqueue(message.Message); });
@@ -148,10 +148,10 @@ public class ForgeOpenClSharedTextureTests
     [Test, Apartment(ApartmentState.STA), NonParallelizable]
     public void RepeatedPublishedAndCancelledWritesDoNotAccumulateExportedNtHandles()
     {
-        if (!OperatingSystem.IsWindows()) Assert.Ignore("Windows Forge bridge required.");
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux()) Assert.Ignore("Windows or Linux Forge bridge required.");
         if (!NativeLibrary.TryLoad("Bifrost", out var library)) Assert.Ignore("Native Bifrost is unavailable.");
         NativeLibrary.Free(library);
-        var selected = ComputeDeviceDescriptor.Enumerate().FirstOrDefault(d => d.AdvertisesWin32Interop);
+        var selected = ComputeDeviceDescriptor.Enumerate().FirstOrDefault(d => d.AdvertisesExternalInterop);
         if (selected == null) Assert.Ignore("OpenCL interop is unavailable.");
         using var graphics = ForgeContext.CreateVulkan(selected.Name, validation: true);
         using var window = graphics.OpenWindow(new ForgeWindowOptions { Width = 64, Height = 64, Title = "Interop lifetime probe" });
@@ -174,11 +174,11 @@ public class ForgeOpenClSharedTextureTests
         }
         Cycle(true); Cycle(false);
         using var process = Process.GetCurrentProcess();
-        var before = process.HandleCount;
+        var before = OperatingSystem.IsLinux() ? Directory.GetFiles("/proc/self/fd").Length : process.HandleCount;
         for (var i = 0; i < 16; ++i) Cycle(i % 2 == 0);
         process.Refresh();
-        var after = process.HandleCount;
+        var after = OperatingSystem.IsLinux() ? Directory.GetFiles("/proc/self/fd").Length : process.HandleCount;
         TestContext.Out.WriteLine($"OS handle count before={before}, after={after}");
-        Assert.That(after, Is.LessThanOrEqualTo(before + 8), "Each write exports three owned NT handles; none may accumulate per image.");
+        Assert.That(after, Is.LessThanOrEqualTo(before + 8), "Each write exports three owned OS handles; none may accumulate per image.");
     }
 }
