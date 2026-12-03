@@ -23,5 +23,5 @@ git.txt
 artifacts/
 *.DotSettings.user
 
-x64/
-Win32/
+/x64/
+/Win32/
