@@ -32,7 +32,11 @@ namespace bifrost::forge::detail
         void ClearDepth();
         void Record(const RenderView& view, const std::vector<DrawRequest>& draws, const std::vector<PassRequest>& passes);
         void CommitPasses(const std::vector<PassRequest>& passes);
+        void PrepareComputeDescriptors(SlotResources& slot, size_t count);
+        void RecordCompute(const PassRequest& pass, SlotResources& slot, size_t index, std::map<TextureState*,bool>& initialized);
+        Buffer& WriteUniform(std::vector<Buffer*>& buffers, size_t index, const void* data, size_t size);
         void AttachInput();
+        Buffer& PrepareParameters(std::vector<Buffer*>& buffers, size_t index, const std::shared_ptr<const std::vector<uint8_t>>& data);
         uint32_t DrainInput(InputEvent* destination, uint32_t capacity);
     };
 }

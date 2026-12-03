@@ -104,7 +104,7 @@ namespace bifrost::vulkan
         acquire.srcQueueFamilyIndex = VK_QUEUE_FAMILY_EXTERNAL; acquire.dstQueueFamilyIndex = queue.getFamilyIndex();
         acquire.dstAccessMask = vk::AccessFlagBits::eShaderRead;
         _commands[1].begin(vk::CommandBufferBeginInfo{});
-        _commands[1].pipelineBarrier(vk::PipelineStageFlagBits::eTopOfPipe, vk::PipelineStageFlagBits::eFragmentShader, {}, {}, {}, acquire);
+        _commands[1].pipelineBarrier(vk::PipelineStageFlagBits::eTopOfPipe, vk::PipelineStageFlagBits::eAllCommands, {}, {}, {}, acquire);
         _commands[1].end();
         const auto command = *_commands[0]; const auto signal = *_toCompute;
         vk::SubmitInfo submit{}; submit.commandBufferCount = 1; submit.pCommandBuffers = &command;

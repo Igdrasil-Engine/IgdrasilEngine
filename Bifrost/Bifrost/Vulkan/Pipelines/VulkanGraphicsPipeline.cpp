@@ -83,7 +83,7 @@ namespace bifrost::vulkan
         {
             const auto format = Converters::FormatConverter.Convert(s.colorFormats[i]); const auto features = physical.getFormatProperties(format).optimalTilingFeatures;
             const auto b = s.blends.empty() ? ColorBlendAttachment{} : s.blends[i];
-            if (!(features & vk::FormatFeatureFlagBits::eColorAttachment) || (b.enable && !(features & vk::FormatFeatureFlagBits::eColorAttachmentBlend)))
+            if (format != vk::Format::eUndefined && (!(features & vk::FormatFeatureFlagBits::eColorAttachment) || (b.enable && !(features & vk::FormatFeatureFlagBits::eColorAttachmentBlend))))
                 throw std::invalid_argument("Color format does not support requested attachment/blend usage.");
             formats.push_back(format); vk::PipelineColorBlendAttachmentState item{};
             item.blendEnable = b.enable; item.srcColorBlendFactor = PipelineNative(b.sourceColor); item.dstColorBlendFactor = PipelineNative(b.destinationColor);

@@ -10,8 +10,9 @@ namespace bifrost::forge::detail
         Shader* fragment = nullptr;
         bool depthTest = true, depthWrite = true, premultipliedAlphaBlend = false, instanced = false;
         DepthStencilSettings depthStencil;
-        std::map<std::pair<Format,Format>, GraphicsPipeline*> pipelines;
+        std::map<std::tuple<std::vector<Format>,Format,uint32_t>, GraphicsPipeline*> pipelines;
         ~MaterialProgramState();
         GraphicsPipeline& Pipeline(Format format, Format depthFormat = Format::D32SfloatS8Uint);
+        GraphicsPipeline& Pipeline(const std::vector<Format>& formats, Format depthFormat, uint32_t samples);
     };
 }

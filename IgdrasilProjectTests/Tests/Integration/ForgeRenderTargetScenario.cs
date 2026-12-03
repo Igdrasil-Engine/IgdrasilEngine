@@ -10,18 +10,25 @@ namespace IgdrasilProjectTests.Tests.Integration;
 
 internal static class ForgeRenderTargetScenario
 {
-    internal static void Run(string compilerPath, bool validation)
+    internal static void Run(string compilerPath, bool validation, uint samples = 4)
     {
         var errors = new System.Collections.Concurrent.ConcurrentQueue<string>();
-        ForgeLogging.SetCallback(message => { if (message.Level >= ForgeLogLevel.Error) errors.Enqueue(message.Message); });
-        try { RunCore(compilerPath, validation); }
+        ForgeLogging.SetCallback(message =>
+        {
+            if (message.Message.StartsWith("Forge GPU:",StringComparison.Ordinal)) Console.WriteLine(message.Message);
+            if (message.Level < ForgeLogLevel.Error) return;
+            errors.Enqueue(message.Message);
+            Console.Error.WriteLine(message.Message);
+        });
+        try { RunCore(compilerPath, validation, samples); }
         finally { ForgeLogging.SetCallback(null); }
         if (!errors.IsEmpty) throw new InvalidOperationException("Vulkan validation/resource errors:\n" + string.Join("\n", errors.Distinct().Take(8)));
     }
 
-    private static void RunCore(string compilerPath, bool validation)
+    private static void RunCore(string compilerPath, bool validation, uint samples)
     {
-        using var context = ForgeContext.CreateVulkan(validation);
+        var deviceName = Environment.GetEnvironmentVariable("IGDRASIL_TEST_VULKAN_DEVICE");
+        using var context = string.IsNullOrWhiteSpace(deviceName) ? ForgeContext.CreateVulkan(validation) : ForgeContext.CreateVulkan(deviceName,validation);
         using var window = context.OpenWindow(new ForgeWindowOptions { Width = 64, Height = 64, Title = "Forge pass verification" });
         using var scene = context.CreateRenderTarget(new(32,32));
         using var composite = context.CreateRenderTarget(new(32,32) { DepthFormat = ForgeRenderTargetDepthFormat.None });
@@ -44,6 +51,12 @@ internal static class ForgeRenderTargetScenario
         using var post = context.CreateMaterial(spirvPost, VulkanShaderCompilerLibraryFactory.CreateForgeCompiler("missing-slangc"));
         foreach (var material in new[] { first,occluded,stencil }) material.SetTexture(white);
         post.SetTexture(color); post.SetDepthTexture(depth);
+        using var mrt = context.CreateRenderTarget(new(32,32) { ColorFormats = [ForgeRenderTargetColorFormat.Rgba8, ForgeRenderTargetColorFormat.Rgba8], Samples = samples });
+        using var mrtSecond = mrt.GetColorTexture(1);
+        using var mrtDepth = mrt.GetDepthTexture();
+        using var mrtWriter = context.CreateMaterial(Shader($"ColorAttachments 2\nSamples {samples}", 0.25f, "float4(1,0,0,1)", multipleOutputs: true),compiler);
+        using var mrtOccluded = context.CreateMaterial(Shader($"ColorAttachments 2\nSamples {samples}", 0.75f, "float4(0,0,1,1)", multipleOutputs: true),compiler);
+        mrtWriter.SetTexture(white); mrtOccluded.SetTexture(white);
         var load = new ForgeRenderPassOptions { ColorLoad = ForgeAttachmentLoadOperation.Load, DepthLoad = ForgeAttachmentLoadOperation.Load, StencilLoad = ForgeAttachmentLoadOperation.Load };
         for (var iteration = 0; iteration < 4; iteration++)
         {
@@ -59,6 +72,43 @@ internal static class ForgeRenderTargetScenario
             if (Math.Abs(pixels[center]-64) > 1 || pixels[center+1] != 255 || pixels[center+2] != 0 || pixels[center+3] != 255)
                 throw new InvalidOperationException($"Depth/stencil composite pixel was {pixels[center]},{pixels[center+1]},{pixels[center+2]},{pixels[center+3]}; expected 64,255,0,255.");
         }
+        for (var iteration = 0; iteration < 4; iteration++)
+        {
+            post.SetTexture(mrtSecond); post.SetDepthTexture(mrtDepth);
+            using var frame = window.BeginFrame() ?? throw new InvalidOperationException("No MRT frame.");
+            frame.BeginPass(mrt); frame.Draw(mesh,mrtWriter); frame.EndPass();
+            frame.BeginPass(mrt,load); frame.Draw(mesh,mrtOccluded); frame.EndPass();
+            frame.BeginPass(composite); frame.Draw(mesh,post); frame.EndPass(); frame.Present();
+            var firstOutput = mrt.ReadColorRgba8(0); var secondOutput = mrt.ReadColorRgba8(1);
+            var composed = composite.ReadColorRgba8(); const int center = 4 * (16 * 32 + 16);
+            if (firstOutput[center] != 255 || firstOutput[center+1] != 0 || firstOutput[center+2] != 0 ||
+                secondOutput[center] != 0 || secondOutput[center+1] != 255 || secondOutput[center+2] != 0 ||
+                Math.Abs(composed[center]-64) > 1 || composed[center+1] != 255)
+                throw new InvalidOperationException("MRT/MSAA resolve, depth preservation or indexed sampling returned incorrect pixels.");
+        }
+        using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No layout mismatch frame."))
+        {
+            frame.BeginPass(scene); frame.Draw(mesh,mrtWriter); frame.EndPass();
+            ExpectFailure(frame.Present, "requirements do not match");
+        }
+        using (var edgeMesh = context.CreateMesh([
+            new ForgeVertex(new(-0.83f,-0.77f,0),new(0,0),new(0,0,1)),
+            new ForgeVertex(new(0.91f,-0.61f,0),new(1,0),new(0,0,1)),
+            new ForgeVertex(new(-0.39f,0.87f,0),new(0,1),new(0,0,1))], [0u,1u,2u]))
+        using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No MSAA edge frame."))
+        {
+            frame.SetView(new ForgeView { ClearColor = new FVector4(0,0,0,1) });
+            frame.BeginPass(mrt); frame.Draw(edgeMesh,mrtWriter); frame.EndPass(); frame.Present();
+            var pixels = mrt.ReadColorRgba8();
+            if (samples > 1 && !Enumerable.Range(0,pixels.Length / 4).Any(pixel => pixels[pixel * 4] is > 0 and < 255))
+                throw new InvalidOperationException("MSAA resolve produced no partially covered edge pixels.");
+        }
+        // Check feedback rejection for attachment one as well as attachment zero.
+        using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No MRT feedback frame."))
+        {
+            frame.BeginPass(mrt); frame.Draw(mesh,post); frame.EndPass(); ExpectFailure(frame.Present,"own attachments");
+        }
+        post.SetTexture(color); post.SetDepthTexture(depth);
         // A sampled attachment must never alias the active target, even after earlier successful frames.
         using (var frame = window.BeginFrame() ?? throw new InvalidOperationException("No frame for feedback validation."))
         {
@@ -115,7 +165,7 @@ internal static class ForgeRenderTargetScenario
         throw new InvalidOperationException("Expected render pass rejection: " + text);
     }
 
-    private static RuneShaderDefinition Shader(string state, float z, string expression, bool colorInput = false) => RuneShaderDefinition.Parse($$""""
+    private static RuneShaderDefinition Shader(string state, float z, string expression, bool colorInput = false, bool multipleOutputs = false) => RuneShaderDefinition.Parse($$""""
         Shader "PassVerification"
         {
             Pass "Main"
@@ -127,7 +177,9 @@ internal static class ForgeRenderTargetScenario
                 """
                 Fragment = """
                 {{(colorInput ? "[[vk::binding(1,0)]] Sampler2D ColorInput;" : "")}}
-                float4 main(float2 uv : TEXCOORD0) : SV_Target { return {{expression}}; }
+                {{(multipleOutputs
+                    ? "struct Targets { float4 first : SV_Target0; float4 second : SV_Target1; }; Targets main(float2 uv : TEXCOORD0) { Targets result; result.first = " + expression + "; result.second = float4(0,1,0,1); return result; }"
+                    : "float4 main(float2 uv : TEXCOORD0) : SV_Target { return " + expression + "; }")}}
                 """
             }
         }

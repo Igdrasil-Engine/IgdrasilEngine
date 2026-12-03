@@ -4,6 +4,8 @@ using IgdrasilEngine.Engine.Bifrost.Primitives.Shaders;
 using IgdrasilEngine.Engine.Bifrost.Shaders.Compilation;
 using IgdrasilEngine.Engine.Bifrost.Shaders.Models;
 using IgdrasilEngine.Engine.Bifrost.Shaders.Rune.Syntax;
+using IgdrasilEngine.Engine.Bifrost.Enums;
+using IgdrasilEngine.Engine.Bifrost.Forge;
 
 namespace IgdrasilEngine.Engine.Bifrost.Shaders.Rune.Lowering;
 
@@ -55,19 +57,78 @@ public sealed class RuneSemanticToSlangLowerer : IRuneToSlangLowerer
         sourceBuilder.AppendLine("// Semantic lowering stage: Rune -> Slang preamble injection.");
         sourceBuilder.AppendLine();
 
-        if (pass.RenderState?.UsesDepthTexture == true && stage.Type == IgdrasilEngine.Engine.Bifrost.Enums.ShaderType.FragmentShader)
+        var compute = stage.Type == ShaderType.ComputeShader && pass.Execution?.Draw == ShaderPassDrawMode.Compute;
+        if ((pass.RenderState?.UsesDepthTexture == true || pass.Execution?.InputDepth is not null) && (stage.Type == ShaderType.FragmentShader || compute))
         {
             sourceBuilder.AppendLine("[[vk::binding(2, 0)]] Sampler2D RuneDepth;");
             sourceBuilder.AppendLine("float RuneSampleDepth(float2 uv) { return RuneDepth.SampleLevel(uv, 0).r; }");
         }
+        if ((pass.Execution is not null && stage.Type == ShaderType.FragmentShader) || compute)
+        {
+            sourceBuilder.AppendLine("[[vk::binding(1, 0)]] Sampler2D RuneColor;");
+            sourceBuilder.AppendLine("float4 RuneSampleColor(float2 uv) { return RuneColor.SampleLevel(uv, 0); }");
+        }
 
-        AppendPropertyBindings(sourceBuilder, definition, stage, warnings);
-        AppendEngineBindings(sourceBuilder, definition, stage, warnings);
+        if (request.UseForgeParameters && !compute)
+        {
+            sourceBuilder.AppendLine("[[vk::binding(12, 0)]] cbuffer RuneDrawIdentity { float4 _RuneIdentityPadding[14]; uint4 _RuneDrawIds; };");
+            sourceBuilder.AppendLine("uint RuneObjectId() { return _RuneDrawIds.x; }");
+            sourceBuilder.AppendLine("uint RuneObjectId(uint instanceObjectId) { return instanceObjectId != 0 ? instanceObjectId : _RuneDrawIds.x; }");
+            sourceBuilder.AppendLine("uint RuneMaterialId() { return _RuneDrawIds.y; }");
+        }
+        if (pass.Execution?.InputIds is not null)
+        {
+            sourceBuilder.AppendLine("[[vk::binding(13, 0)]] Sampler2D<uint4> RuneIds;");
+            sourceBuilder.AppendLine("uint2 RuneLoadIds(uint2 pixel) { return RuneIds.Load(int3(pixel, 0)).xy; }");
+        }
+        if (request.UseForgeParameters)
+        {
+            sourceBuilder.AppendLine("[[vk::binding(14, 0)]] cbuffer RuneCameraParameters { float4 _RuneCameraPadding[15]; float4 _RuneCameraColumns[8]; };");
+            sourceBuilder.AppendLine("static float4x4 RuneProjection = transpose(float4x4(_RuneCameraColumns[0], _RuneCameraColumns[1], _RuneCameraColumns[2], _RuneCameraColumns[3]));");
+            sourceBuilder.AppendLine("static float4x4 RuneInverseProjection = transpose(float4x4(_RuneCameraColumns[4], _RuneCameraColumns[5], _RuneCameraColumns[6], _RuneCameraColumns[7]));");
+            sourceBuilder.Append(new ForgeParameterLayout(definition.Properties).ToSlang(definition.Bindings));
+        }
+        else
+        {
+            AppendPropertyBindings(sourceBuilder, definition, stage, warnings);
+            AppendEngineBindings(sourceBuilder, definition, stage, warnings);
+        }
 
         if (sourceBuilder.Length > 0 && sourceBuilder[^1] != '\n')
             sourceBuilder.AppendLine();
 
-        sourceBuilder.AppendLine(stage.Code ?? string.Empty);
+        var code = stage.Code ?? string.Empty;
+        if (compute)
+        {
+            var execution = pass.Execution!;
+            var target = definition.RenderTargets.Single(item => item.Name == execution.Target);
+            var format = target.ColorFormats[checked((int)execution.OutputColorIndex)] switch
+            {
+                ForgeRenderTargetColorFormat.Rgba8 => "rgba8",
+                ForgeRenderTargetColorFormat.Rgba16Float => "rgba16f",
+                ForgeRenderTargetColorFormat.Rgba32Float => "rgba32f",
+                ForgeRenderTargetColorFormat.R32Uint => "r32ui", ForgeRenderTargetColorFormat.Rg32Uint => "rg32ui", ForgeRenderTargetColorFormat.Rgba32Uint => "rgba32ui",
+                _ => throw new ShaderCompilationException("Compute output requires a linear storage format.")
+            };
+            var elementType = target.ColorFormats[(int)execution.OutputColorIndex] switch { ForgeRenderTargetColorFormat.R32Uint => "uint", ForgeRenderTargetColorFormat.Rg32Uint => "uint2", ForgeRenderTargetColorFormat.Rgba32Uint => "uint4", _ => "float4" };
+            sourceBuilder.AppendLine($"[[vk::binding(0, 0)]] [vk::image_format(\"{format}\")] RWTexture2D<{elementType}> RuneOutput;");
+            sourceBuilder.AppendLine("uint2 RuneOutputSize() { uint w,h; RuneOutput.GetDimensions(w,h); return uint2(w,h); }");
+            sourceBuilder.AppendLine($"void RuneStore(uint2 p, {elementType} value) {{ if (all(p < RuneOutputSize())) RuneOutput[p] = value; }}");
+            var threads = Regex.Match(code,@"\[\s*numthreads\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)\s*\]");
+            if (threads.Success)
+            {
+                if (uint.Parse(threads.Groups[1].Value) != execution.ThreadsX || uint.Parse(threads.Groups[2].Value) != execution.ThreadsY || uint.Parse(threads.Groups[3].Value) != execution.ThreadsZ)
+                    throw new ShaderCompilationException("numthreads must match the Rune Threads declaration.");
+            }
+            else
+            {
+                if (Regex.IsMatch(code,@"\bnumthreads\s*\(")) throw new ShaderCompilationException("Rune numthreads requires literal sizes matching Threads.");
+                var main = new Regex(@"\bvoid\s+main\s*\(");
+                if (!main.IsMatch(code)) throw new ShaderCompilationException("Rune Compute requires void main(...).");
+                code = main.Replace(code,$"[numthreads({execution.ThreadsX}, {execution.ThreadsY}, {execution.ThreadsZ})] void main(",1);
+            }
+        }
+        sourceBuilder.AppendLine(code);
 
         var loweredStage = new ShaderStageDefinition(
             stage.Type,

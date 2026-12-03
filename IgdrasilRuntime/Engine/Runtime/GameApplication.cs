@@ -5,7 +5,7 @@ using IgdrasilEngine.Engine.Bifrost.Forge;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Input;
-using IgdrasilEngine.Engine.Input.Forge;
+using IgdrasilEngine.Engine.Input.Sources;
 
 namespace IgdrasilEngine.Engine.Runtime;
 
@@ -19,7 +19,7 @@ public sealed class GameApplication : IDisposable
     private readonly ConcurrentQueue<Action> _pending = new();
     private readonly object _gate = new();
     private bool _running, _closing, _disposed, _hasRun, _closeRequested;
-    private ForgeInputSource? _input;
+    private IInputSource? _input;
 
     /// <summary>The single active runtime application, or null outside Run.</summary>
     public static GameApplication? Current => Volatile.Read(ref _current);
@@ -106,7 +106,7 @@ public sealed class GameApplication : IDisposable
                 waitForAssetRequests: Igdrasil.AssetManager.WaitRequests);
             ownsScenes = true;
             _host.Initialize(); hostReady = true;
-            _input = new ForgeInputSource(_host.Window);
+            _input = _host.InputSource;
             InputSystem.Initialize(_input);
             InputSystem.SetClientSize(checked((int)_options.Window.Width), checked((int)_options.Window.Height));
             Loaded?.Invoke();
@@ -140,6 +140,9 @@ public sealed class GameApplication : IDisposable
             Attempt(DrainPending);
             if (hostReady) Attempt(() => Closing?.Invoke());
             if (ownsScenes) Attempt(SceneManager.Shutdown);
+            var input = _input;
+            if (input is not null) Attempt(() => InputSystem.DetachSource(input));
+            _input = null;
             Attempt(_host.Dispose);
             if (ownsTasks) Attempt(TaskManager.Shutdown);
             lock (_gate) { _disposed = true; _running = false; _pending.Clear(); }

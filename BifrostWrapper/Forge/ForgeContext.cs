@@ -7,6 +7,23 @@ namespace IgdrasilEngine.Engine.Bifrost.Forge;
 /// <summary>Managed owner of a native Forge context. Open a window before creating resources.</summary>
 public sealed class ForgeContext : ForgeObject
 {
+    private uint _lastMaterialId;
+    private readonly Dictionary<uint,WeakReference<ForgeMaterial>> _materialsById = [];
+    /// <summary>Object identities stable for this context's lifetime. Access on the rendering thread.</summary>
+    public ForgeObjectIdRegistry ObjectIds { get; } = new();
+    internal uint AllocateMaterialId(ForgeMaterial material)
+    {
+        CheckUsable();
+        if (_lastMaterialId == uint.MaxValue) throw new InvalidOperationException("Material ID space exhausted.");
+        var id = ++_lastMaterialId; _materialsById.Add(id,new(material)); return id;
+    }
+    /// <summary>Resolves a live material instance from a GPU/readback ID without extending its lifetime.</summary>
+    public bool TryGetMaterial(uint id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ForgeMaterial? material)
+    {
+        CheckUsable(); material = null;
+        if (!_materialsById.TryGetValue(id,out var weak) || !weak.TryGetTarget(out var found) || found.IsDisposed) return false;
+        material = found; return true;
+    }
     private ForgeContext(ulong handle) : base(handle, null) { }
 
     /// <summary>Creates the Vulkan-backed Forge context on the current thread. Validation also enables synchronization validation.</summary>
@@ -99,11 +116,45 @@ public sealed class ForgeContext : ForgeObject
     /// <summary>Creates offscreen color and/or depth/stencil attachments that can be sampled by later passes.</summary>
     /// <param name="options">Immutable dimensions and formats.</param>
     /// <returns>A disposable target. Retrieved texture handles retain their images independently.</returns>
-    public ForgeRenderTarget CreateRenderTarget(ForgeRenderTargetOptions options)
+    public unsafe ForgeRenderTarget CreateRenderTarget(ForgeRenderTargetOptions options)
     {
         CheckUsable(); ArgumentNullException.ThrowIfNull(options); options.Validate();
-        ForgeNative.Check(ForgeNative.CreateRenderTarget(Handle, options.Width, options.Height, (uint)options.ColorFormat, (uint)options.DepthFormat, out var target));
-        return new ForgeRenderTarget(target, this, options);
+        var colors = options.GetColorFormats();
+        var formats = colors.Select(format => (uint)format).ToArray();
+        ulong target;
+        fixed (uint* data = formats)
+            ForgeNative.Check(options.Storage
+                ? ForgeNative.CreateStorageTarget(Handle, options.Width, options.Height, data, (uint)formats.Length, (uint)options.DepthFormat, options.Samples, out target)
+                : ForgeNative.CreateRenderTargetMulti(Handle, options.Width, options.Height, data, (uint)formats.Length, (uint)options.DepthFormat, options.Samples, out target));
+        return new ForgeRenderTarget(target, this, options with { ColorFormats = Array.AsReadOnly(colors) });
+    }
+
+    /// <summary>Compiles every pass and creates an automatically scheduled render pipeline. Targets are allocated on its first Execute.</summary>
+    /// <param name="definition">Rune or precompiled shader, including declared targets and pass bindings.</param>
+    /// <param name="compiler">Compiler registry; precompiled definitions do not require Slang.</param>
+    /// <returns>A rendering-thread-affine pipeline owning its materials and render targets.</returns>
+    public ForgeRenderPipeline CreateRenderPipeline(IShaderDefinitionSource definition, ForgeMaterialCompiler compiler)
+    {
+        CheckUsable(); ArgumentNullException.ThrowIfNull(definition); ArgumentNullException.ThrowIfNull(compiler);
+        return new ForgeRenderPipeline(this,definition,compiler);
+    }
+
+    /// <summary>Creates a compute pipeline using storage binding 0, sampled color/depth bindings 1/2 and optional ID binding 13.</summary>
+    /// <param name="description">Compiled compute shader and its output image format.</param>
+    /// <returns>A disposable compute program.</returns>
+    public unsafe ForgeComputeProgram CreateComputeProgram(ForgeComputeDescription description)
+    {
+        CheckUsable(); ArgumentNullException.ThrowIfNull(description); ArgumentNullException.ThrowIfNull(description.Shader);
+        ValidateShader(description.Shader);
+        var layout = new ForgeParameterLayout(description.Properties);
+        using var defaults = new ForgeParameters(description.Properties);
+        if (description.OutputFormat is not (ForgeRenderTargetColorFormat.Rgba8 or ForgeRenderTargetColorFormat.Rgba16Float or ForgeRenderTargetColorFormat.Rgba32Float or ForgeRenderTargetColorFormat.R32Uint or ForgeRenderTargetColorFormat.Rg32Uint or ForgeRenderTargetColorFormat.Rgba32Uint))
+            throw new ArgumentOutOfRangeException(nameof(description));
+        fixed (byte* code = description.Shader.Code)
+        {
+            ForgeNative.Check(ForgeNative.CreateComputeProgram(Handle,description.Shader.Format,code,(ulong)description.Shader.Code.Length,(uint)description.OutputFormat,out var handle));
+            return new ForgeComputeProgram(handle,this,description.OutputFormat,layout,description.RequiresIdTexture);
+        }
     }
 
     /// <summary>Creates an optimal-tiling, exportable linear RGBA8 texture for one external compute write.</summary>
@@ -126,15 +177,17 @@ public sealed class ForgeContext : ForgeObject
         ArgumentNullException.ThrowIfNull(description.Vertex);
         ArgumentNullException.ThrowIfNull(description.Fragment);
         ValidateShader(description.Vertex); ValidateShader(description.Fragment);
+        var layout = new ForgeParameterLayout(description.Properties);
+        using var defaults = new ForgeParameters(description.Properties);
         fixed (byte* vertex = description.Vertex.Code)
         fixed (byte* fragment = description.Fragment.Code)
         {
             var options = description.Options ?? new ForgeMaterialOptions();
             var depthStencil = ForgeNativeDepthStencil.From(options);
-            ForgeNative.Check(ForgeNative.CreateMaterialDepthStencil(Handle, description.Vertex.Format, vertex, (ulong)description.Vertex.Code.Length,
+            ForgeNative.Check(ForgeNative.CreateMaterialForTargets(Handle, description.Vertex.Format, vertex, (ulong)description.Vertex.Code.Length,
                 description.Fragment.Format, fragment, (ulong)description.Fragment.Code.Length, in depthStencil,
-                options.PremultipliedAlphaBlend ? 1 : 0, options.Instanced ? 1 : 0, out var handle));
-            return new ForgeMaterial(handle, this);
+                options.PremultipliedAlphaBlend ? 1 : 0, options.Instanced ? 1 : 0, options.ColorAttachmentCount, options.Samples, out var handle));
+            return new ForgeMaterial(handle, this,layout,description.RequiresIdTexture);
         }
     }
 
@@ -143,9 +196,15 @@ public sealed class ForgeContext : ForgeObject
     {
         CheckUsable();
         var native = new ForgeNativeInstance[instances.Length];
-        for (var i = 0; i < instances.Length; i++) native[i] = instances[i].ToNative();
+        var ids = new uint[instances.Length];
+        for (var i = 0; i < instances.Length; i++)
+        {
+            native[i] = instances[i].ToNative(); ids[i] = instances[i].ObjectId;
+            if (ids[i] != 0 && !ObjectIds.TryResolve(ids[i],out _)) throw new ArgumentException("Unknown instance Object ID in this context.");
+        }
         fixed (ForgeNativeInstance* data = native)
-        { ForgeNative.Check(ForgeNative.CreateInstanceBuffer(Handle, data, (ulong)native.Length, out var handle)); return new ForgeInstanceBuffer(handle, this); }
+        fixed (uint* objectIds = ids)
+        { ForgeNative.Check(ForgeNative.CreateInstanceBufferWithIds(Handle, data, objectIds, (ulong)native.Length, out var handle)); return new ForgeInstanceBuffer(handle, this); }
     }
 
     /// <summary>Compiles a shader description and creates its material on the context's rendering thread.</summary>

@@ -38,7 +38,7 @@ public abstract class ForgeObject : IDisposable
     }
 
     /// <summary>Releases the handle. Child handles may be disposed after their context has been disposed.</summary>
-    public void Dispose()
+    public virtual void Dispose()
     {
         if (IsDisposed) return;
         CheckThread();

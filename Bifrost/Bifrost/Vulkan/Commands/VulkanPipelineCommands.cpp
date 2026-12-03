@@ -24,6 +24,7 @@ namespace bifrost::vulkan
         vk::PipelineBindPoint Point(PipelineBindPoint p) { return p == PipelineBindPoint::Graphics ? vk::PipelineBindPoint::eGraphics : vk::PipelineBindPoint::eCompute; }
         vk::RenderingAttachmentInfo Attachment(const RenderingAttachment& a)
         {
+            if (!a.view) return {};
             vk::RenderingAttachmentInfo result{}; result.imageView = *dynamic_cast<VulkanImageView&>(*a.view).getInternal();
             switch(a.layout) {
             case ImageLayout::General: result.imageLayout = vk::ImageLayout::eGeneral; break;
@@ -32,6 +33,12 @@ namespace bifrost::vulkan
             }
             result.loadOp = a.load == AttachmentLoadOperation::Load ? vk::AttachmentLoadOp::eLoad : a.load == AttachmentLoadOperation::Clear ? vk::AttachmentLoadOp::eClear : vk::AttachmentLoadOp::eDontCare;
             result.storeOp = a.store == AttachmentStoreOperation::Store ? vk::AttachmentStoreOp::eStore : vk::AttachmentStoreOp::eDontCare;
+            if (a.resolveMode)
+            {
+                result.resolveMode = static_cast<vk::ResolveModeFlagBits>(a.resolveMode);
+                result.resolveImageView = *dynamic_cast<VulkanImageView&>(*a.resolveView).getInternal();
+                result.resolveImageLayout = result.imageLayout;
+            }
             if (a.clearColor.type == ClearColorType::Float) std::memcpy(result.clearValue.color.float32.data(), a.clearColor.float32.data(), 16);
             else if (a.clearColor.type == ClearColorType::Int) std::memcpy(result.clearValue.color.int32.data(), a.clearColor.int32.data(), 16);
             else std::memcpy(result.clearValue.color.uint32.data(), a.clearColor.uint32.data(), 16);
@@ -86,6 +93,17 @@ namespace bifrost::vulkan
         vk::RenderingAttachmentInfo depth{}, stencil{};
         if (info.depth) { depth = Attachment(*info.depth); depth.clearValue.depthStencil.depth = info.depth->clearDepth; depth.clearValue.depthStencil.stencil = info.depth->clearStencil; }
         if (info.stencil) { stencil = Attachment(*info.stencil); stencil.clearValue.depthStencil.depth = info.stencil->clearDepth; stencil.clearValue.depthStencil.stencil = info.stencil->clearStencil; }
+        if (depth.resolveMode != vk::ResolveModeFlagBits::eNone || stencil.resolveMode != vk::ResolveModeFlagBits::eNone)
+        {
+            const auto properties = dynamic_cast<const VulkanPhysicalDevice&>(*Device(*this).getParent()).getInternal()
+                .getProperties2<vk::PhysicalDeviceProperties2,vk::PhysicalDeviceDepthStencilResolveProperties>();
+            const auto& resolve = properties.get<vk::PhysicalDeviceDepthStencilResolveProperties>();
+            if ((depth.resolveMode != vk::ResolveModeFlagBits::eNone && !(resolve.supportedDepthResolveModes & depth.resolveMode)) ||
+                (stencil.resolveMode != vk::ResolveModeFlagBits::eNone && !(resolve.supportedStencilResolveModes & stencil.resolveMode)) ||
+                (info.depth && info.stencil && !resolve.independentResolveNone && ((depth.resolveMode == vk::ResolveModeFlagBits::eNone) != (stencil.resolveMode == vk::ResolveModeFlagBits::eNone))) ||
+                (info.depth && info.stencil && !resolve.independentResolve && depth.resolveMode != vk::ResolveModeFlagBits::eNone && stencil.resolveMode != vk::ResolveModeFlagBits::eNone && depth.resolveMode != stencil.resolveMode))
+                throw std::invalid_argument("Unsupported depth/stencil resolve mode combination.");
+        }
         vk::RenderingInfo native{}; native.renderArea.offset.x = info.area.x; native.renderArea.offset.y = info.area.y;
         native.renderArea.extent.width = info.area.width; native.renderArea.extent.height = info.area.height; native.layerCount = info.layers;
         native.colorAttachmentCount = static_cast<uint32_t>(colors.size()); native.pColorAttachments = colors.data();

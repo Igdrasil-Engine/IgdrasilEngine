@@ -26,10 +26,16 @@ public record ShaderRenderState
     [SerializableField] public float MaxDepthBounds { get; init; } = 1;
     /// <summary>Requires a depth texture at set 0, binding 2.</summary>
     [SerializableField] public bool UsesDepthTexture { get; init; }
+    /// <summary>Required color output count, or zero to use the target's layout. Maximum eight, subject to GPU limits.</summary>
+    [SerializableField] public uint ColorAttachmentCount { get; init; }
+    /// <summary>Required sample count (1,2,4,8,16,32,64), or zero to specialize for the target automatically.</summary>
+    [SerializableField] public uint Samples { get; init; }
 
     /// <summary>Rejects invalid enum values and depth bounds before creating native state.</summary>
     public void Validate()
     {
+        if (ColorAttachmentCount > 8) throw new ArgumentOutOfRangeException(nameof(ColorAttachmentCount));
+        if (Samples > 64 || (Samples != 0 && (Samples & (Samples - 1)) != 0)) throw new ArgumentOutOfRangeException(nameof(Samples));
         if (!Enum.IsDefined(DepthCompare)) throw new ArgumentOutOfRangeException(nameof(DepthCompare));
         if (!float.IsFinite(MinDepthBounds) || !float.IsFinite(MaxDepthBounds) || MinDepthBounds < 0 || MaxDepthBounds > 1 || MinDepthBounds > MaxDepthBounds)
             throw new ArgumentOutOfRangeException(nameof(MinDepthBounds), "Depth bounds must satisfy 0 <= min <= max <= 1.");

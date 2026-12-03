@@ -91,12 +91,13 @@ public class ForgeMaterialCompilerTests
     }
 
     [Test]
-    public void RejectsCustomPropertiesInsteadOfIgnoringTheirLayout()
+    public void PreservesCustomPropertiesAndLowersThemToForgeBindings()
     {
         var backend = new RecordingCompiler();
         var shader = new RuneShaderDefinition("Custom", [new ShaderPropertyDefinition(ShaderPropertyType.Float, "Value", "1")], [], [Pass("Main")]);
-        Assert.Throws<NotSupportedException>(new TestDelegate(() => CreateCompiler(backend).Compile(shader)));
-        Assert.That(backend.Requests, Is.Empty);
+        var result = CreateCompiler(backend).Compile(shader);
+        Assert.That(result.Properties, Is.EqualTo(shader.Properties));
+        Assert.That(new RuneSemanticToSlangLowerer().Lower(backend.Requests[0]).Stage.Code,Does.Contain("vk::binding(3, 0)"));
     }
 
     private static ForgeMaterialCompiler CreateCompiler(RecordingCompiler backend) =>

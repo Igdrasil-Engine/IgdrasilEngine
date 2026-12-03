@@ -8,6 +8,7 @@
 #include "../Images/Image.h"
 #include "../Images/ImageView.h"
 #include "../Resources/EnumFlags.h"
+#include "../Resources/FormatInfo.h"
 #include <algorithm>
 #include <cmath>
 namespace bifrost
@@ -124,6 +125,11 @@ namespace bifrost
         uint32_t samples = 0;
         auto attachment = [&](const RenderingAttachment& a, ImageAspect aspect, ImageUsageFlags usage)
         {
+            if (!a.view)
+            {
+                if (a.resolveView || a.resolveMode) throw std::invalid_argument("An unused attachment cannot have a resolve target.");
+                return Format::Undefined;
+            }
             Live(*this, a.view); const auto* image = a.view->getImage(); Live(*this, image);
             const auto& p = image->getProperties(); const auto& range = a.view->getProperties().subresource;
             const auto extent = image->GetMipExtent(range.baseMipLevel);
@@ -138,6 +144,19 @@ namespace bifrost
             if (a.layout != ImageLayout::General && a.layout != expected) throw std::invalid_argument("Invalid rendering attachment layout.");
             if (aspect == ImageAspect::Depth && (!std::isfinite(a.clearDepth) || a.clearDepth < 0 || a.clearDepth > 1))
                 throw std::invalid_argument("Depth clear value is outside [0,1].");
+            if (a.resolveMode)
+            {
+                Live(*this, a.resolveView); const auto* resolved = a.resolveView->getImage(); Live(*this, resolved);
+                const auto& rp = resolved->getProperties(); const auto& rr = a.resolveView->getProperties().subresource;
+                const auto re = resolved->GetMipExtent(rr.baseMipLevel);
+                if (p.samples == 1 || rp.samples != 1 || a.resolveView->getProperties().format != a.view->getProperties().format ||
+                    !HasFlags(rp.usage, usage) || !HasFlags(rr.aspects, aspect) || rr.levelCount != 1 || rr.layerCount < info.layers ||
+                    uint64_t(info.area.x) + info.area.width > re.width || uint64_t(info.area.y) + info.area.height > re.height ||
+                    (a.resolveMode != 1 && a.resolveMode != 2) ||
+                    (aspect == ImageAspect::Color && a.resolveMode != (IsIntegerColorFormat(a.view->getProperties().format) ? 1u : 2u)))
+                    throw std::invalid_argument("Invalid rendering resolve format, samples, usage, range or mode.");
+            }
+            else if (a.resolveView) throw std::invalid_argument("Resolve view requires a resolve mode.");
             return a.view->getProperties().format;
         };
         for (const auto& a : info.colors) colors.push_back(attachment(a, ImageAspect::Color, ImageUsageFlags::ColorAttachment));

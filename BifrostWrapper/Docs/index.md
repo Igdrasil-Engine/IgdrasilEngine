@@ -14,6 +14,9 @@ tags: [bifrost, rendering]
 
 - [Shader System](./shaders/)
 - [Bifrost Forge из C#](./forge/)
+- [Синтаксис Rune и свойства проходов](./rune/)
+- [Параметры и текстуры материалов](./forge/material-properties/)
+- [Object ID, Material ID и integer attachments](./forge/surface-ids/)
 
 ## Состав библиотеки
 

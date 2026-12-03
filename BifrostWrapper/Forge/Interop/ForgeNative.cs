@@ -8,6 +8,34 @@ internal static unsafe class ForgeNative
 {
     private const string Library = "Bifrost";
     private const CallingConvention Convention = CallingConvention.Cdecl;
+    [DllImport(Library, EntryPoint = "bfForgeCreateInstanceBufferWithIds", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int CreateInstanceBufferWithIds(ForgeSafeHandle context, ForgeNativeInstance* instances, uint* ids, ulong count, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeSetIdTexture", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int SetIdTexture(ForgeSafeHandle material, ForgeSafeHandle texture);
+    [DllImport(Library, EntryPoint = "bfForgeDispatchWithIds", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int DispatchWithIds(ForgeSafeHandle frame, ForgeSafeHandle program, ForgeSafeHandle target, uint x, uint y, uint z, uint colorIndex, ulong color, ulong depth, ulong ids);
+    [DllImport(Library, EntryPoint = "bfForgeSetDrawIdentity", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int SetDrawIdentity(ForgeSafeHandle frame, uint objectId, uint materialId);
+    [DllImport(Library, EntryPoint = "bfForgeTextureColorFormat", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int TextureColorFormat(ForgeSafeHandle texture, out uint format);
+    [DllImport(Library, EntryPoint = "bfForgeReadRenderTargetColorUint32", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int ReadRenderTargetColorUint32(ForgeSafeHandle target, uint index, byte* destination, ulong length);
+    [DllImport(Library, EntryPoint = "bfForgeCreateStorageTarget", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int CreateStorageTarget(ForgeSafeHandle context, uint width, uint height, uint* colors, uint colorCount, uint depthFormat, uint samples, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeCreateComputeProgram", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int CreateComputeProgram(ForgeSafeHandle context, [MarshalAs(UnmanagedType.LPUTF8Str)] string format, byte* code, ulong length, uint outputFormat, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeDispatch", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int Dispatch(ForgeSafeHandle frame, ForgeSafeHandle program, ForgeSafeHandle target, uint x, uint y, uint z, uint colorIndex, ulong inputColor, ulong inputDepth);
+
+    [DllImport(Library, EntryPoint = "bfForgeCreateRenderTargetMulti", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int CreateRenderTargetMulti(ForgeSafeHandle context, uint width, uint height, uint* colors, uint colorCount, uint depthFormat, uint samples, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeRenderTargetColorTexture", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int RenderTargetColorTexture(ForgeSafeHandle target, uint index, out ulong result);
+    [DllImport(Library, EntryPoint = "bfForgeReadRenderTargetColorRgba8", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int ReadRenderTargetColorRgba8(ForgeSafeHandle target, uint index, byte* destination, ulong length);
+    [DllImport(Library, EntryPoint = "bfForgeCreateMaterialForTargets", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int CreateMaterialForTargets(ForgeSafeHandle context, [MarshalAs(UnmanagedType.LPUTF8Str)] string vertexFormat, byte* vertex, ulong vertexLength,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string fragmentFormat, byte* fragment, ulong fragmentLength, in ForgeNativeDepthStencil state, int blend, int instanced, uint colorCount, uint samples, out ulong result);
 
     [DllImport(Library, EntryPoint = "bfForgeCreateRenderTarget", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int CreateRenderTarget(ForgeSafeHandle context, uint width, uint height, uint colorFormat, uint depthFormat, out ulong result);
@@ -94,6 +122,15 @@ internal static unsafe class ForgeNative
     internal static extern int CreateInstanceBuffer(ForgeSafeHandle context, ForgeNativeInstance* instances, ulong count, out ulong result);
     [DllImport(Library, EntryPoint = "bfForgeSetTexture", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int SetTexture(ForgeSafeHandle material, ForgeSafeHandle texture);
+    [DllImport(Library, EntryPoint = "bfForgeSetMaterialParameters", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int SetMaterialParameters(ForgeSafeHandle owner, byte* data, uint length);
+    [DllImport(Library, EntryPoint = "bfForgeSetComputeParameters", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int SetComputeParameters(ForgeSafeHandle owner, byte* data, uint length);
+    [DllImport(Library, EntryPoint = "bfForgeSetMaterialTextureParameter", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int SetMaterialTextureParameter(ForgeSafeHandle owner, uint index, ulong texture);
+    [DllImport(Library, EntryPoint = "bfForgeSetComputeTextureParameter", CallingConvention = Convention, ExactSpelling = true)]
+    internal static extern int SetComputeTextureParameter(ForgeSafeHandle owner, uint index, ulong texture);
+
     [DllImport(Library, EntryPoint = "bfForgeSetBaseColor", CallingConvention = Convention, ExactSpelling = true)]
     internal static extern int SetBaseColor(ForgeSafeHandle material, in FVector4 color);
     [DllImport(Library, EntryPoint = "bfForgeSetView", CallingConvention = Convention, ExactSpelling = true)]

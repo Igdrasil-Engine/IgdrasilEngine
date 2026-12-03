@@ -97,6 +97,12 @@ namespace bifrost::forge
         _state->RequireDevice();
         return *_state->device->getParent();
     }
+    std::shared_ptr<detail::TextureState> RenderContext::GetWhiteTexture()
+    {
+        if (auto existing = _state->whiteTexture.lock()) return existing;
+        TextureData white{}; white.width = white.height = 1; white.srgb = false; white.rgba = {255,255,255,255};
+        auto result = CreateTexture(white)._state; _state->whiteTexture = result; return result;
+    }
     Texture RenderContext::CreateTexture(const TextureData& data)
     {
         _state->RequireDevice();
@@ -115,7 +121,7 @@ namespace bifrost::forge
             BufferImageCopyRegion copy{}; copy.imageExtent = p.extent; commands.CopyBufferToImage(staging, *state->image, image.newLayout, {copy});
             image.oldLayout = image.newLayout; image.newLayout = ImageLayout::ShaderReadOnlyOptimal;
             image.sourceAccess = AccessFlags::TransferWrite; image.destinationAccess = AccessFlags::ShaderRead;
-            PipelineBarrierInfo ready{}; ready.sourceStages = PipelineStage::Transfer; ready.destinationStages = PipelineStage::FragmentShader;
+            PipelineBarrierInfo ready{}; ready.sourceStages = PipelineStage::Transfer; ready.destinationStages = PipelineStage::AllCommands;
             ready.imageBarriers = {image}; commands.PipelineBarrier(ready);
         });
         ImageViewProperties view{}; view.image = state->image; state->view = &_state->device->CreateImageView(view);
@@ -126,13 +132,15 @@ namespace bifrost::forge
     {
         _state->RequireDevice();
         const auto& s = description.depthStencil;
+        if (s.colorAttachmentCount > 8 || s.samples > 64 || (s.samples && (s.samples & (s.samples - 1))))
+            throw std::invalid_argument("Invalid material color count or sample count.");
         if (static_cast<unsigned>(s.depthCompare) > 7 || !std::isfinite(s.minDepthBounds) || !std::isfinite(s.maxDepthBounds) ||
             s.minDepthBounds < 0 || s.maxDepthBounds > 1 || s.minDepthBounds > s.maxDepthBounds)
             throw std::invalid_argument("Invalid Forge depth comparison or bounds.");
         for (const auto& face : {s.front,s.back})
             if (static_cast<unsigned>(face.compare) > 7 || static_cast<unsigned>(face.fail) > 7 || static_cast<unsigned>(face.pass) > 7 || static_cast<unsigned>(face.depthFail) > 7)
                 throw std::invalid_argument("Invalid Forge stencil face state.");
-        auto state = std::make_shared<detail::MaterialState>(); state->owner = _state;
+        auto state = std::make_shared<detail::MaterialState>(); state->owner = _state; state->fallback = GetWhiteTexture();
         state->instanced = description.instanced;
         for (auto it = _state->programs.begin(); it != _state->programs.end();)
             if (it->second.expired()) it = _state->programs.erase(it); else ++it;
@@ -149,10 +157,8 @@ namespace bifrost::forge
             program->fragment = &_state->device->CreateShader(description.fragmentShader);
             _state->programs[key] = program; state->program = std::move(program);
         }
-        // Prepare once before queuing any draws, for each existing swapchain format.
-        for (const auto& weak : _windows)
-            if (auto window = weak.lock(); window && !window->closed && window->swapchain->getInfo().format != Format::Undefined)
-                state->program->Pipeline(window->swapchain->getInfo().format);
+        // The first actual target selects pipeline formats. A one-color shader may
+        // output uints to an offscreen attachment and cannot be warmed for the window's float format.
         Material result; result._state = std::move(state); return result;
     }
     InstanceBuffer RenderContext::CreateInstanceBuffer(const std::vector<InstanceData>& instances)

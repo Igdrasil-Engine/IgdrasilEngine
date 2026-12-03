@@ -39,6 +39,9 @@ public sealed class ShaderCompilationRequest
     /// <summary>Gets additional directories searched for source includes and imported modules.</summary>
     public IReadOnlyList<string> IncludeDirectories { get; init; } = [];
 
+    /// <summary>Lowers Rune Properties using Forge's shared graphics/compute parameter layout.</summary>
+    public bool UseForgeParameters { get; init; }
+
     /// <summary>
     /// Gets the target backend name.
     /// </summary>
@@ -81,5 +84,5 @@ public sealed class ShaderCompilationRequest
     /// <param name="stage">The replacement stage.</param>
     /// <returns>The cloned request.</returns>
     public ShaderCompilationRequest WithStage(ShaderStageDefinition stage) =>
-        new(Target, stage, DebugName) { IncludeDirectories = IncludeDirectories };
+        new(Target, stage, DebugName) { IncludeDirectories = IncludeDirectories, UseForgeParameters = UseForgeParameters };
 }

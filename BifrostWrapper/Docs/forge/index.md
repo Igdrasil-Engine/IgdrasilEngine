@@ -12,6 +12,19 @@ tags: [bifrost, forge, csharp, interop]
 [Render targets, чтение depth, несколько проходов и stencil](./render-targets/)
 описаны в отдельном руководстве с примерами C# и Rune.
 
+[Автоматическое выполнение всех Pass](./automatic-passes/) позволяет описать цели,
+входы и порядок в Rune и запускать цепочку через один Execute.
+
+[Compute-проходы](./compute-passes/) могут записывать storage-текстуры и передавать
+результат следующим графическим или compute-проходам этой же цепочки.
+
+[Параметры и текстуры материалов](./material-properties/) объявляются через Rune
+Properties и меняются по имени из C#. [Справочник Rune](../rune/) описывает
+синтаксис, RenderTarget и все настройки Pass.
+
+[Object ID и Material ID](./surface-ids/) описывает стабильные индексы объектов,
+integer attachments, точный MSAA resolve и чтение ID из Rune.
+
 ## Сборка и запуск примера
 
 Текущая конфигурация — Windows x64 и .NET 8. Для сборки DLL нужны MSVC v142,
@@ -262,9 +275,10 @@ MSBuild-компиляции GLSL. Исходник также показыва�
 `float3` (location 0), uv `float2` (1), normal `float3` (2); set 0/binding 0 —
 vertex uniform с column-major `model`, `view`, `projection`, `tint`; binding 1 —
 fragment combined sampler (`Sampler2D` в Slang). Исходники должны соблюдать этот
-контракт. Произвольные Rune `Properties`/`Bindings` пока отклоняются: механизм
-настраиваемых material layouts ещё не реализован. Цвет и текстура задаются через
-`SetBaseColor` и `SetTexture`. Отражение и автоматическая проверка shader layout
+контракт. Rune `Properties` добавляют числовой uniform buffer binding 3 и до восьми
+именованных текстур bindings 4–11; см. [параметры материалов](./material-properties/).
+Существующие цвет и текстура задаются через `SetBaseColor` и `SetTexture`.
+Отражение и автоматическая проверка произвольного shader layout
 не выполняются. Пример нормалей рассчитан на вращение без неравномерного масштаба.
 
 Для подготовки стадий отдельно от GPU доступен `compiler.Compile(shader)`;

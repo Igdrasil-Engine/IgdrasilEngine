@@ -43,6 +43,8 @@ public partial class RuneShaderDefinition
             "DepthWrite" => state with { DepthWrite = StateBool(tokens[1]) },
             "DepthCompare" => state with { DepthCompare = StateEnum<CompareOperation>(tokens[1]) },
             "DepthTexture" => state with { UsesDepthTexture = StateBool(tokens[1]) },
+            "ColorAttachments" => state with { ColorAttachmentCount = uint.Parse(tokens[1],CultureInfo.InvariantCulture) },
+            "Samples" => state with { Samples = uint.Parse(tokens[1],CultureInfo.InvariantCulture) },
             "DepthBoundsTest" => state with { DepthBoundsTest = StateBool(tokens[1]) },
             "StencilTest" => state with { StencilTest = StateBool(tokens[1]) },
             _ => throw new FormatException($"Unknown Rune render state `{tokens[0]}`.")
@@ -82,6 +84,8 @@ public partial class RuneShaderDefinition
         builder.AppendLine($"        DepthWrite {Flag(state.DepthWrite)}");
         builder.AppendLine($"        DepthCompare {state.DepthCompare}");
         builder.AppendLine($"        DepthTexture {Flag(state.UsesDepthTexture)}");
+        if (state.ColorAttachmentCount != 0) builder.AppendLine($"        ColorAttachments {state.ColorAttachmentCount}");
+        if (state.Samples != 0) builder.AppendLine($"        Samples {state.Samples}");
         builder.AppendLine(FormattableString.Invariant($"        DepthBounds {state.MinDepthBounds:R} {state.MaxDepthBounds:R}"));
         builder.AppendLine($"        DepthBoundsTest {Flag(state.DepthBoundsTest)}");
         builder.AppendLine("        Stencil"); builder.AppendLine("        {");

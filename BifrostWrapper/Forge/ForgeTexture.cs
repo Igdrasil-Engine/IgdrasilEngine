@@ -7,6 +7,10 @@ public sealed class ForgeTexture : ForgeObject
 {
     internal ForgeTexture(ulong handle, ForgeContext context) : base(handle, context) { }
 
+    /// <summary>Color format of this sampled view; None denotes a depth view.</summary>
+    public ForgeRenderTargetColorFormat ColorFormat
+    { get { CheckUsable(); ForgeNative.Check(ForgeNative.TextureColorFormat(Handle,out var format)); return (ForgeRenderTargetColorFormat)format; } }
+
     /// <summary>Retains the native image independently of this managed handle, for an imported compute owner.</summary>
     /// <returns>An independently disposable handle for the same texture.</returns>
     public ForgeTexture Retain()

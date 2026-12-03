@@ -18,4 +18,8 @@ public sealed class MeshRenderer : Component
     [SerializableField] public string? MaterialAsset;
     /// <summary>Whether this component contributes draws.</summary>
     [SerializableField] public bool IsVisible = true;
+    /// <summary>Whether this mesh has a separate Object ID or shares the entity's ID.</summary>
+    [SerializableField] public ForgeObjectIdMode ObjectIdMode = ForgeObjectIdMode.EntityMesh;
+    /// <summary>Stable mesh identity within its entity; -1 is assigned once by SceneRenderer. Do not renumber live meshes.</summary>
+    [SerializableField] public int MeshIndex = -1;
 }

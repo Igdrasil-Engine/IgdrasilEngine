@@ -54,6 +54,13 @@ public class InputSystem : GameObject
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
     }
+    /// <summary>Detaches the specified source if it is still active, preserving a replacement installed by another owner.</summary>
+    /// <param name="source">The source whose owner is shutting down.</param>
+    public static void DetachSource(IInputSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        Interlocked.CompareExchange(ref _source,null,source);
+    }
     /// <summary>Attaches a legacy Silk input context without depending on a renderer window.</summary>
     public static void Initialize(IInputContext context)
     {

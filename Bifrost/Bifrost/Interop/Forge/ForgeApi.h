@@ -68,6 +68,16 @@ BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateMaterialConfigured(uint64_t cont
     uint64_t vertexLength, const char* fragmentFormat, const uint8_t* fragmentCode, uint64_t fragmentLength,
     int32_t depthTest, int32_t depthWrite, int32_t premultipliedAlphaBlend, int32_t instanced, uint64_t* result);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetTexture(uint64_t material, uint64_t texture);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetDrawIdentity(uint64_t frame, uint32_t objectId, uint32_t materialId);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateInstanceBufferWithIds(uint64_t context, const void* instances, const uint32_t* ids, uint64_t count, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetIdTexture(uint64_t material, uint64_t texture);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDispatchWithIds(uint64_t frame, uint64_t program, uint64_t target, uint32_t x, uint32_t y, uint32_t z, uint32_t index, uint64_t color, uint64_t depth, uint64_t ids);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeTextureColorFormat(uint64_t texture, uint32_t* format);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeReadRenderTargetColorUint32(uint64_t target, uint32_t index, uint8_t* destination, uint64_t length);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetMaterialParameters(uint64_t owner, const uint8_t* data, uint32_t length);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetComputeParameters(uint64_t owner, const uint8_t* data, uint32_t length);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetMaterialTextureParameter(uint64_t owner, uint32_t index, uint64_t texture);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetComputeTextureParameter(uint64_t owner, uint32_t index, uint64_t texture);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetBaseColor(uint64_t material, const float* rgba);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetView(uint64_t frame, const float* matrix, float fov, float nearPlane, float farPlane, const float* clearColor);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDraw(uint64_t frame, uint64_t mesh, uint64_t material, const float* matrix);
@@ -95,6 +105,15 @@ BF_FORGE_API int32_t BF_FORGE_CALL bfForgeReadRenderTargetRgba8(uint64_t target,
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeBeginPass(uint64_t frame, uint64_t target, const BFForgePassOptions* options);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeEndPass(uint64_t frame);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeSetDepthTexture(uint64_t material, uint64_t texture);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateStorageTarget(uint64_t context, uint32_t width, uint32_t height, const uint32_t* colors, uint32_t colorCount, uint32_t depthFormat, uint32_t samples, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateComputeProgram(uint64_t context, const char* format, const uint8_t* code, uint64_t length, uint32_t outputFormat, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeDispatch(uint64_t frame, uint64_t program, uint64_t target, uint32_t x, uint32_t y, uint32_t z, uint32_t colorIndex, uint64_t inputColor, uint64_t inputDepth);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateRenderTargetMulti(uint64_t context, uint32_t width, uint32_t height, const uint32_t* colors, uint32_t colorCount, uint32_t depthFormat, uint32_t samples, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeRenderTargetColorTexture(uint64_t target, uint32_t index, uint64_t* result);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeReadRenderTargetColorRgba8(uint64_t target, uint32_t index, uint8_t* destination, uint64_t length);
+BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateMaterialForTargets(uint64_t context, const char* vf, const uint8_t* vc, uint64_t vl,
+    const char* ff, const uint8_t* fc, uint64_t fl, const BFForgeDepthStencil* state, int32_t blend, int32_t instanced,
+    uint32_t colorCount, uint32_t samples, uint64_t* result);
 BF_FORGE_API int32_t BF_FORGE_CALL bfForgeCreateMaterialDepthStencil(uint64_t context, const char* vertexFormat, const uint8_t* vertexCode,
     uint64_t vertexLength, const char* fragmentFormat, const uint8_t* fragmentCode, uint64_t fragmentLength,
     const BFForgeDepthStencil* state, int32_t premultipliedAlphaBlend, int32_t instanced, uint64_t* result);

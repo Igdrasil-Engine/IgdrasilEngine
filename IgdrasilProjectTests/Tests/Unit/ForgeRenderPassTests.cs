@@ -25,6 +25,8 @@ public class ForgeRenderPassTests
                 DepthWrite Off
                 DepthCompare GreaterOrEqual
                 DepthTexture On
+                ColorAttachments 2
+                Samples 4
                 DepthBounds 0.1 0.9
                 Stencil
                 {
@@ -73,6 +75,8 @@ public class ForgeRenderPassTests
         Assert.That(material.Options!.UsesDepthTexture, Is.True);
         Assert.That(material.Options.StencilFront, Is.EqualTo(state.StencilFront));
         Assert.That(material.Options.DepthWrite, Is.False);
+        Assert.That(material.Options.ColorAttachmentCount, Is.EqualTo(2));
+        Assert.That(material.Options.Samples, Is.EqualTo(4));
     }
 
     [Test]
@@ -97,6 +101,8 @@ public class ForgeRenderPassTests
     [TestCase("DepthCompare Banana")]
     [TestCase("StencilTest 2")]
     [TestCase("DepthBounds 1 0")]
+    [TestCase("Samples 3")]
+    [TestCase("ColorAttachments 9")]
     public void InvalidRuneStateIsRejected(string declaration)
     {
         Assert.That((Action)(() => RuneShaderDefinition.Parse("Shader \"Bad\"\n{\nPass \"P\"\n{\n" + declaration + "\n}\n}")), Throws.Exception);
@@ -122,5 +128,7 @@ public class ForgeRenderPassTests
         Assert.Throws<ArgumentException>((Action)(() => new ForgeRenderTargetOptions(1,1) { ColorFormat = ForgeRenderTargetColorFormat.None, DepthFormat = ForgeRenderTargetDepthFormat.None }.Validate()));
         Assert.Throws<ArgumentOutOfRangeException>((Action)(() => new ForgeRenderPassOptions { ClearDepth = float.NaN }.Validate()));
         Assert.Throws<ArgumentOutOfRangeException>((Action)(() => new ForgeMaterialOptions { DepthCompare = (CompareOperation)99 }.Validate()));
+        Assert.Throws<ArgumentOutOfRangeException>((Action)(() => new ForgeRenderTargetOptions(1,1) { Samples = 3 }.Validate()));
+        Assert.Throws<ArgumentException>((Action)(() => new ForgeRenderTargetOptions(1,1) { ColorFormats = [ForgeRenderTargetColorFormat.None] }.Validate()));
     }
 }

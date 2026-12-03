@@ -1,4 +1,5 @@
 #include "Texture.h"
+#include "../Core/Images/Image.h"
 #include "Detail/TextureState.h"
 #include "Detail/DeviceState.h"
 #include "TextureData.h"
@@ -27,6 +28,7 @@ namespace bifrost::forge::detail
 
 namespace bifrost::forge
 {
+    Format Texture::ColorFormat() const { if (!_state) throw std::logic_error("Empty texture."); return _state->aspect == ImageAspect::Color ? _state->image->getProperties().format : Format::Undefined; }
     void Texture::Update(const TextureData& data)
     {
         if (_state && _state->renderAttachment) throw std::logic_error("Render target attachments cannot be updated as RGBA8 textures.");
@@ -48,7 +50,7 @@ namespace bifrost::forge
             image.sourceAccess = AccessFlags::ShaderRead;
             image.destinationAccess = AccessFlags::TransferWrite;
             PipelineBarrierInfo begin{};
-            begin.sourceStages = PipelineStage::FragmentShader;
+            begin.sourceStages = PipelineStage::AllCommands;
             begin.destinationStages = PipelineStage::Transfer;
             begin.imageBarriers = {image};
             commands.PipelineBarrier(begin);
@@ -63,7 +65,7 @@ namespace bifrost::forge
             image.destinationAccess = AccessFlags::ShaderRead;
             PipelineBarrierInfo ready{};
             ready.sourceStages = PipelineStage::Transfer;
-            ready.destinationStages = PipelineStage::FragmentShader;
+            ready.destinationStages = PipelineStage::AllCommands;
             ready.imageBarriers = {image};
             commands.PipelineBarrier(ready);
         });

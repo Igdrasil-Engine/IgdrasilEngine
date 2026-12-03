@@ -3,12 +3,30 @@ using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Rendering.Components;
 using IgdrasilEngine.Engine.SceneManagement;
 using IgdrasilEngine.Engine.Transformables;
+using System.Runtime.CompilerServices;
 
 namespace IgdrasilEngine.Engine.Rendering;
 
 /// <summary>Translates active ECS entities into Forge draws after game updates have finished.</summary>
 public sealed class SceneRenderer
 {
+    private static readonly ConditionalWeakTable<Entity,SceneMeshIdentityCounter> MeshIndices = new();
+    private void AssignMeshIndices(Entity entity, MeshRenderer[] renderers)
+    {
+        var used = new HashSet<int>();
+        var counter = MeshIndices.GetValue(entity, _ => new SceneMeshIdentityCounter());
+        var next = counter.Next;
+        foreach (var renderer in renderers)
+        {
+            if (renderer.MeshIndex < -1) throw new InvalidOperationException("MeshIndex must be -1 or nonnegative.");
+            if (renderer.MeshIndex < 0) continue;
+            if (!used.Add(renderer.MeshIndex)) throw new InvalidOperationException($"Duplicate MeshIndex {renderer.MeshIndex} on entity {entity.GUID}.");
+            next = Math.Max(next,checked(renderer.MeshIndex+1));
+        }
+        foreach (var renderer in renderers)
+            if (renderer.MeshIndex == -1) { renderer.MeshIndex = next; used.Add(next); next = checked(next+1); }
+        counter.Next = next;
+    }
     /// <summary>Captures cameras, visible render components and world transforms without accessing the GPU.</summary>
     /// <param name="scene">Scene to inspect; null produces a clear-only snapshot.</param>
     /// <returns>The selected view and visible mesh candidates.</returns>
@@ -49,7 +67,9 @@ public sealed class SceneRenderer
                 foreach (var camera in entity.GetComponents<SceneCamera>())
                     if (camera.IsActive && (selected is null || camera.Priority > selected.Priority))
                     { selected = camera; cameraTransform = transform; }
-                foreach (var renderer in entity.GetComponents<MeshRenderer>())
+                var renderers = entity.GetComponents<MeshRenderer>().ToArray();
+                AssignMeshIndices(entity,renderers);
+                foreach (var renderer in renderers)
                     if (renderer.IsVisible) items.Add(new(entity, renderer, transform.ToMatrix()));
             }
             foreach (var child in collection.Collections.Values) Visit(child);
@@ -67,14 +87,20 @@ public sealed class SceneRenderer
         frame.SetView(snapshot.View ?? new ForgeView());
         if (snapshot.View is null) return 0;
         var draws = 0;
-        foreach (var item in snapshot.Items)
+        var previousId = frame.ObjectId;
+        try
         {
-            var mesh = item.Renderer.Mesh ?? Igdrasil.Assets?.GetMesh(item.Renderer.MeshAsset);
-            var material = item.Renderer.Material ?? Igdrasil.Assets?.GetMaterial(item.Renderer.MaterialAsset);
-            if (mesh is null || material is null) continue;
-            frame.Draw(mesh, material, item.Transform);
-            draws++;
+            foreach (var item in snapshot.Items)
+            {
+                var mesh = item.Renderer.Mesh ?? Igdrasil.Assets?.GetMesh(item.Renderer.MeshAsset);
+                var material = item.Renderer.Material ?? Igdrasil.Assets?.GetMaterial(item.Renderer.MaterialAsset);
+                if (mesh is null || material is null) continue;
+                frame.SetObjectIdentity(item.Entity.GUID,item.Renderer.MeshIndex,item.Renderer.ObjectIdMode);
+                frame.Draw(mesh, material, item.Transform);
+                draws++;
+            }
         }
+        finally { frame.SetObjectId(previousId); }
         return draws;
     }
 }

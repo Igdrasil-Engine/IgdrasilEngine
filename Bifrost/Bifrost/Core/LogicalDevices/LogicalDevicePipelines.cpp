@@ -113,7 +113,6 @@ namespace bifrost
         if ((!s.sampleMask.empty() && s.sampleMask.size() != (s.samples + 31) / 32) ||
             (!s.blends.empty() && s.blends.size() != s.colorFormats.size()))
             throw std::invalid_argument("Sample mask or blend attachment count does not match the pipeline.");
-        for (auto format : s.colorFormats) if (format == Format::Undefined) throw std::invalid_argument("Undefined color attachment format.");
         if ((s.depthTest || s.depthWrite) && s.depthFormat == Format::Undefined) throw std::invalid_argument("Depth state requires a depth format.");
         if (s.stencilTest && s.stencilFormat == Format::Undefined) throw std::invalid_argument("Stencil testing requires a stencil attachment.");
         if (!std::isfinite(s.minDepthBounds) || !std::isfinite(s.maxDepthBounds) || s.minDepthBounds < 0 || s.maxDepthBounds > 1 || s.minDepthBounds > s.maxDepthBounds)

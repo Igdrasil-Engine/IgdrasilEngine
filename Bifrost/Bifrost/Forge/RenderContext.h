@@ -8,6 +8,7 @@
 #include "InstanceBuffer.h"
 #include "RenderTarget.h"
 #include "RenderTargetDescription.h"
+#include "ComputeProgram.h"
 #include <functional>
 namespace bifrost { class RenderBackend; class LogicalDevice; class PhysicalDevice; class BackendWindowData; }
 namespace bifrost::forge
@@ -17,6 +18,7 @@ namespace bifrost::forge
     class RenderContext
     {
         std::shared_ptr<detail::DeviceState> _state;
+        std::shared_ptr<detail::TextureState> GetWhiteTexture();
         std::vector<std::weak_ptr<detail::WindowState>> _windows;
     public:
         RenderContext(std::unique_ptr<RenderBackend> initializedBackend,
@@ -33,6 +35,7 @@ namespace bifrost::forge
         /// Creates a compute-written RGBA8 UNORM texture, unavailable to materials until published.
         Texture CreateExternalTexture(uint32_t width, uint32_t height);
         Material CreateMaterial(const MaterialDescription& description);
+        ComputeProgram CreateComputeProgram(const ShaderProperties& shader, Format outputFormat = Format::R8G8B8A8Unorm);
         InstanceBuffer CreateInstanceBuffer(const std::vector<InstanceData>& instances);
     };
 }

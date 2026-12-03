@@ -22,7 +22,7 @@ public sealed record ForgeMaterialOptions : ShaderRenderState
             DepthTest = state.DepthTest, DepthWrite = state.DepthWrite, DepthCompare = state.DepthCompare,
             StencilTest = state.StencilTest, StencilFront = state.StencilFront, StencilBack = state.StencilBack,
             DepthBoundsTest = state.DepthBoundsTest, MinDepthBounds = state.MinDepthBounds, MaxDepthBounds = state.MaxDepthBounds,
-            UsesDepthTexture = state.UsesDepthTexture
+            UsesDepthTexture = state.UsesDepthTexture, ColorAttachmentCount = state.ColorAttachmentCount, Samples = state.Samples
         };
     }
 }

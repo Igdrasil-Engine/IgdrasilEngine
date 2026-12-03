@@ -68,14 +68,20 @@ namespace bifrost::forge::detail
                 {
                     if (slot.pool) owner->device->DestroyResource(*slot.pool);
                     slot.pool = nullptr;
+                    if (slot.computePool) owner->device->DestroyResource(*slot.computePool);
+                    slot.computePool = nullptr; slot.computeSets.clear();
                     slot.sets.clear();
                     slot.descriptorTextures.clear();
-                    slot.descriptorDepthTextures.clear();
+                    slot.descriptorDepthTextures.clear(); slot.descriptorIdTextures.clear();
                     slot.retained.clear();
                     slot.retainedPasses.clear();
                     for (auto* uniform : slot.uniforms) owner->device->DestroyResource(*uniform);
                     slot.uniforms.clear();
                     slot.mappedUniforms.clear();
+                    for (auto* buffer : slot.parameters) if (buffer) owner->device->DestroyResource(*buffer);
+                    for (auto* buffer : slot.computeParameters) if (buffer) owner->device->DestroyResource(*buffer);
+                    for (auto* buffer : slot.computeCameras) if (buffer) owner->device->DestroyResource(*buffer);
+                    slot.computeCameras.clear(); slot.parameters.clear(); slot.computeParameters.clear();
                 }
                 ClearDepth();
             }

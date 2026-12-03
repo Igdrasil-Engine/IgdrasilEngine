@@ -15,7 +15,7 @@ public static class SlangCompilerDeployment
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!(request.BundleSlangCompiler ?? request.UseForgeRuntime)) return [];
+        if (!(request.BundleSlangCompiler ?? (request.UseForgeRuntime && request.PrecompileShaders != true))) return [];
         var runtimeIdentifier = request.RuntimeIdentifier ?? RuntimeInformation.RuntimeIdentifier;
         BuildTarget.Validate(runtimeIdentifier);
         var source = await ResolveSourceAsync(request, runtimeIdentifier, progress, cancellationToken);

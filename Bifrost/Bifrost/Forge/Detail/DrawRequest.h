@@ -1,4 +1,6 @@
 #pragma once
+#include <array>
+#include <vector>
 #include "../Matrix4.h"
 #include <memory>
 namespace bifrost::forge::detail
@@ -14,6 +16,9 @@ namespace bifrost::forge::detail
         std::array<float, 4> uvTransform = {1,1,0,0};
         std::shared_ptr<InstanceBufferState> instances;
         uint32_t instanceCount = 0;
-        std::shared_ptr<TextureState> depthTexture;
+        std::shared_ptr<TextureState> depthTexture, idTexture;
+        std::shared_ptr<const std::vector<uint8_t>> parameters;
+        std::array<std::shared_ptr<TextureState>,8> textureParameters{};
+        std::array<uint32_t,4> identity{};
     };
 }

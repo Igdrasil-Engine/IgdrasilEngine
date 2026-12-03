@@ -29,4 +29,12 @@ game.Run();
 
 Старый монозапуск теперь называется `IgdrasilLegacy.InitializeWindow`/`IgdrasilLegacy.Start`. Если этот путь нужен, сцены надо подключать явно через `SceneManager.InitializeLegacy()`. Новый `Igdrasil` не запускает legacy `Renderer` и `CameraProcessor`, поэтому оба графических цикла не могут рисовать одну сцену одновременно.
 
-Текущая миграция покрывает ECS, 3D-меши, камеры, окно, swapchain и Forge. Legacy input, sprite/text и render-pass компоненты пока остаются на старом пути; их адаптеры будут отдельными миграциями.
+Хост Forge предоставляет backend-neutral источник событий через `ForgeInputSource`.
+`GameApplication` обновляет ввод один раз за кадр перед `Updating` и ECS. При
+завершении, включая исключения в `Loaded`, вводе или обновлении, приложение
+отключает свой источник от `InputSystem` до освобождения окна. Источник, который
+был явно заменён другим владельцем, остаётся подключённым.
+
+Текущая миграция покрывает ECS, 3D-меши, камеры, окно, swapchain, Forge и backend-neutral
+события ввода. Legacy устройства ввода, sprite/text и render-pass компоненты пока
+остаются на старом пути.

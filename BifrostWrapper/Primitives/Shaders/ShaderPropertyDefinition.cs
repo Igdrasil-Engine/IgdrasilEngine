@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.Mathematics.Vectors;
+using IgdrasilEngine.Engine.Mathematics.Matrices;
 
 namespace IgdrasilEngine.Engine.Bifrost.Primitives.Shaders;
 
@@ -37,7 +39,10 @@ public class ShaderPropertyDefinition : IEquatable<ShaderPropertyDefinition>
         ShaderPropertyType.Vector2 => ParseVector2(DefaultValue),
         ShaderPropertyType.Vector3 => ParseVector3(DefaultValue),
         ShaderPropertyType.Vector4 => ParseVector4(DefaultValue),
-        ShaderPropertyType.Texture2D => TrimQuotes(DefaultValue),
+        ShaderPropertyType.Matrix2x2 => ParseMatrix(DefaultValue,2),
+        ShaderPropertyType.Matrix3x3 => ParseMatrix(DefaultValue,3),
+        ShaderPropertyType.Matrix4x4 => ParseMatrix(DefaultValue,4),
+        ShaderPropertyType.Texture2D or ShaderPropertyType.UIntTexture2D => TrimQuotes(DefaultValue),
         ShaderPropertyType.String => TrimQuotes(DefaultValue),
         _ => DefaultValue
     };
@@ -56,6 +61,10 @@ public class ShaderPropertyDefinition : IEquatable<ShaderPropertyDefinition>
             "vector4" or "float4" or "color" => ShaderPropertyType.Vector4,
             "texture2d" or "sampler2d" or "texture" => ShaderPropertyType.Texture2D,
             "string" => ShaderPropertyType.String,
+            "uinttexture2d" or "texture2duint" => ShaderPropertyType.UIntTexture2D,
+            "float2x2" or "matrix2x2" => ShaderPropertyType.Matrix2x2,
+            "float3x3" or "matrix3x3" => ShaderPropertyType.Matrix3x3,
+            "float4x4" or "matrix4x4" or "matrix" => ShaderPropertyType.Matrix4x4,
             _ => throw new FormatException($"Unknown shader property type '{value}'.")
         };
     }
@@ -74,6 +83,9 @@ public class ShaderPropertyDefinition : IEquatable<ShaderPropertyDefinition>
             FVector2 vector => FormatVector(vector.X, vector.Y),
             FVector3 vector => FormatVector(vector.X, vector.Y, vector.Z),
             FVector4 vector => FormatVector(vector.X, vector.Y, vector.Z, vector.W),
+            FMatrix2x2 matrix => FormatMatrix(matrix),
+            FMatrix3x3 matrix => FormatMatrix(matrix),
+            FMatrix4x4 matrix => FormatMatrix(matrix),
             _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "\"\""
         };
     }
@@ -133,4 +145,20 @@ public class ShaderPropertyDefinition : IEquatable<ShaderPropertyDefinition>
 
     private static string FormatVector(params float[] values) =>
         $"({string.Join(", ", values.Select(value => value.ToString(CultureInfo.InvariantCulture)))})";
+
+    private static string FormatMatrix<T>(T value) where T : unmanaged =>
+        FormatVector(MemoryMarshal.Cast<T,float>(MemoryMarshal.CreateReadOnlySpan(ref value,1)).ToArray());
+
+    private static object ParseMatrix(string value, int size)
+    {
+        if (value.Trim().Equals("Identity",StringComparison.OrdinalIgnoreCase))
+            return size switch { 2 => (object)FMatrix2x2.Identity, 3 => FMatrix3x3.Identity, _ => FMatrix4x4.Identity };
+        var data = ParseVectorComponents(value,size * size);
+        return size switch
+        {
+            2 => (object)new FMatrix2x2(data[0],data[1],data[2],data[3]),
+            3 => new FMatrix3x3(data[0],data[1],data[2],data[3],data[4],data[5],data[6],data[7],data[8]),
+            _ => new FMatrix4x4(data[0],data[1],data[2],data[3],data[4],data[5],data[6],data[7],data[8],data[9],data[10],data[11],data[12],data[13],data[14],data[15])
+        };
+    }
 }

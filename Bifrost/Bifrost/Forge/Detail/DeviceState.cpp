@@ -11,18 +11,50 @@ namespace bifrost::forge::detail
     DeviceState::~DeviceState() { try { if (backend) backend->Shutdown(); } catch (const std::exception& e) { BF_LOG_ERROR(e.what()); } }
     void DeviceState::RequireDevice() const
     { if (!device || !graphics) throw std::logic_error("Create a Forge window before creating render resources."); }
+    void DeviceState::EnsureParameterDefaults()
+    {
+        if (defaultParameters) return;
+        BufferProperties p{}; p.size = 16; p.usage = BufferUsage::Uniform;
+        p.requiredMemory = MemoryProperty::HostVisible; p.preferredMemory = MemoryProperty::HostCoherent;
+        auto& buffer = device->CreateBuffer(p);
+        try { auto& memory = buffer.getMemory(); std::memset(memory.Map(),0,16); memory.Flush(0,16); memory.Unmap(); }
+        catch (...) { device->DestroyResource(buffer); throw; }
+        defaultParameters = &buffer;
+    }
     void DeviceState::EnsureLayouts()
     {
-        RequireDevice();
+        RequireDevice(); EnsureParameterDefaults();
         if (!bindings)
         {
             DescriptorSetLayoutProperties p{};
             p.bindings = {{0, DescriptorType::UniformBuffer, 1, ShaderStageFlags::Vertex | ShaderStageFlags::Fragment},
                 {1, DescriptorType::CombinedImageSampler, 1, ShaderStageFlags::Fragment},
                 {2, DescriptorType::CombinedImageSampler, 1, ShaderStageFlags::Fragment}};
+            p.bindings.push_back({3,DescriptorType::UniformBuffer,1,ShaderStageFlags::Vertex | ShaderStageFlags::Fragment});
+            for (uint32_t i = 4; i < 12; ++i) p.bindings.push_back({i,DescriptorType::CombinedImageSampler,1,ShaderStageFlags::Vertex | ShaderStageFlags::Fragment});
+            p.bindings.push_back({12,DescriptorType::UniformBuffer,1,ShaderStageFlags::Vertex | ShaderStageFlags::Fragment});
+            p.bindings.push_back({13,DescriptorType::CombinedImageSampler,1,ShaderStageFlags::Vertex | ShaderStageFlags::Fragment});
+            p.bindings.push_back({14,DescriptorType::UniformBuffer,1,ShaderStageFlags::Vertex | ShaderStageFlags::Fragment});
             bindings = &device->CreateDescriptorSetLayout(p);
         }
         if (!layout) { PipelineLayoutProperties p{}; p.setLayouts = {bindings}; layout = &device->CreatePipelineLayout(p); }
+    }
+    void DeviceState::EnsureComputeLayouts()
+    {
+        RequireDevice(); EnsureParameterDefaults();
+        if (!computeBindings)
+        {
+            DescriptorSetLayoutProperties p{};
+            p.bindings = {{0,DescriptorType::StorageImage,1,ShaderStageFlags::Compute},
+                {1,DescriptorType::CombinedImageSampler,1,ShaderStageFlags::Compute},
+                {2,DescriptorType::CombinedImageSampler,1,ShaderStageFlags::Compute}};
+            p.bindings.push_back({3,DescriptorType::UniformBuffer,1,ShaderStageFlags::Compute});
+            for (uint32_t i = 4; i < 12; ++i) p.bindings.push_back({i,DescriptorType::CombinedImageSampler,1,ShaderStageFlags::Compute});
+            p.bindings.push_back({13,DescriptorType::CombinedImageSampler,1,ShaderStageFlags::Compute});
+            p.bindings.push_back({14,DescriptorType::UniformBuffer,1,ShaderStageFlags::Compute});
+            computeBindings = &device->CreateDescriptorSetLayout(p);
+        }
+        if (!computeLayout) { PipelineLayoutProperties p{}; p.setLayouts = {computeBindings}; computeLayout = &device->CreatePipelineLayout(p); }
     }
     Buffer& DeviceState::AcquireMeshBuffer(size_t bytes)
     {

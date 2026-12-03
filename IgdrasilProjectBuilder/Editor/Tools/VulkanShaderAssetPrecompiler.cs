@@ -33,7 +33,7 @@ public static class VulkanShaderAssetPrecompiler
                     if (stage.Language == ShaderSourceLanguage.Rune)
                     {
                         var wrapped = new RuneShaderDefinition(definition.Name, definition.Properties,
-                            definition.Bindings, [new ShaderPassDefinition(pass.Name, [source], pass.RenderState)]);
+                            definition.Bindings, [new ShaderPassDefinition(pass.Name, [source], pass.RenderState,pass.Execution)],definition.RenderTargets);
                         source = new ShaderStageDefinition(stage.Type, stage.Language, stage.EntryPoint, null, wrapped.ToEditable(definition.Name ?? Path.GetFileNameWithoutExtension(path)));
                     }
                     var directories = new List<string> { Path.GetDirectoryName(Path.GetFullPath(path))! };
@@ -41,7 +41,7 @@ public static class VulkanShaderAssetPrecompiler
                         directories.Insert(0, Path.GetDirectoryName(Path.GetFullPath(stage.SourcePath))!);
                     var result = compiler.Compile(new ShaderCompilationRequest(target, source, label)
                     {
-                        IncludeDirectories = directories.Distinct().ToArray()
+                        IncludeDirectories = directories.Distinct().ToArray(), UseForgeParameters = true
                     });
                     var artifact = result.Artifacts.Single(item => item.Stage == stage.Type && item.Format == ShaderArtifactFormat.SpirV);
                     stages.Add(ShaderStageDefinition.FromSpirV(stage.Type, artifact.Data, artifact.EntryPoint));
@@ -51,8 +51,8 @@ public static class VulkanShaderAssetPrecompiler
                     throw new ShaderCompilationException($"Vulkan asset precompilation failed for '{label}': {error.Message}", error);
                 }
             }
-            passes.Add(new ShaderPassDefinition(pass.Name, stages, pass.RenderState));
+            passes.Add(new ShaderPassDefinition(pass.Name, stages, pass.RenderState,pass.Execution));
         }
-        return new SpirVShaderDefinition(definition.Name, definition.Properties, definition.Bindings, passes);
+        return new SpirVShaderDefinition(definition.Name, definition.Properties, definition.Bindings, passes,definition.RenderTargets);
     }
 }
