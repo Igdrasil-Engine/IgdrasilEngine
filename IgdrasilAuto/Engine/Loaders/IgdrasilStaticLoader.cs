@@ -1,7 +1,7 @@
 ﻿using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.Runtime.ResourceManagement;
-using static IgdrasilEngine.Engine.Igdrasil;
+using static IgdrasilEngine.Engine.Legacy.IgdrasilLegacy;
 using WindowOptions = IgdrasilEngine.Engine.Graphics.WindowOptions;
 
 namespace IgdrasilEngine.Engine.Loaders;

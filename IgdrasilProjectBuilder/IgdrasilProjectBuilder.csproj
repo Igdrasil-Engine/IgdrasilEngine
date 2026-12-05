@@ -11,6 +11,9 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <EmbeddedResource Include="Editor\Build\Toolchains\pocl-linux-64.lock" LogicalName="Igdrasil.PoclLinuxLock" />
+      <InternalsVisibleTo Include="IgdrasilProjectTests" />
+      <ProjectReference Include="..\BifrostVulkan\BifrostVulkan.csproj" />
       <ProjectReference Include="..\IgdrasilAudio\IgdrasilAudio.csproj" />
       <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
       <ProjectReference Include="..\IgdrasilCompute\IgdrasilCompute.csproj" />
@@ -18,6 +21,7 @@
       <ProjectReference Include="..\IgdrasilNetworking\IgdrasilNetworking.csproj" />
       <ProjectReference Include="..\IgdrasilPhysics\IgdrasilPhysics.csproj" />
       <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilRuntime\IgdrasilRuntime.csproj" />
       <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
       <ProjectReference Include="..\IgdrasilUtilities\IgdrasilUtilities.csproj" />
     </ItemGroup>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\..\artifacts\LegacyCube.CSharp\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\SharedBenchmark\*.cs" Link="Benchmark\%(Filename)%(Extension)" />
+    <ProjectReference Include="..\..\..\IgdrasilRender\IgdrasilRender.csproj" />
+    <ProjectReference Include="..\..\..\IgdrasilOpenGL\IgdrasilOpenGL.csproj" />
+    <!-- Only shared CPU geometry and its vertex struct, no Forge runtime dependency. -->
+    <Compile Include="..\ForgeCube.CSharp\CubeData.cs" Link="CubeData.cs" />
+    <Compile Include="..\..\..\BifrostWrapper\Forge\ForgeVertex.cs" Link="ForgeVertex.cs" />
+    <None Update="cube.vert;cube.frag" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

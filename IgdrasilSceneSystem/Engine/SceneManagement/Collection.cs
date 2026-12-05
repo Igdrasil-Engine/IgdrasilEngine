@@ -1,10 +1,7 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using IgdrasilEngine.Editor.Attributes;
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
-using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Render.Components;
-using IgdrasilEngine.Engine.Render.Systems;
 using IgdrasilEngine.Engine.Runtime.Task;
 using IgdrasilEngine.Engine.Runtime.Task.Tasks;
 using IgdrasilEngine.Engine.Transformables;
@@ -39,10 +36,11 @@ public class Collection : GameObject
     /// </summary>
     private readonly ConcurrentDictionary<(Entity, ECS.System), bool> _status = new();
     private readonly HashSet<ECS.System> _startedSystems = [];
-    private readonly HashSet<Entity> _startedEntities = [];
+    private readonly ConcurrentDictionary<Entity, byte> _startedEntities = new();
     private readonly List<ECS.System> _inheritedSystems = [];
     private bool _started;
     private bool _entitiesInitialized;
+    private Func<ECS.System, bool>? _systemFilter;
     /// <summary>
     /// Создает коллекцию
     /// </summary>
@@ -56,14 +54,19 @@ public class Collection : GameObject
     /// <summary>
     /// Запускает коллекцию и все ее системы и сущности
     /// </summary>
-    public void Start() => Start([]);
+    public void Start() => Start([], null);
 
-    private void Start(IReadOnlyCollection<ECS.System> inheritedSystems)
+    /// <summary>Starts the collection with a host policy selecting which systems may execute.</summary>
+    /// <param name="systemFilter">Lifecycle/update policy, inherited by child collections; null permits all systems.</param>
+    public void Start(Func<ECS.System, bool>? systemFilter) => Start([], systemFilter);
+
+    private void Start(IReadOnlyCollection<ECS.System> inheritedSystems, Func<ECS.System, bool>? systemFilter)
     {
         if (_started)
             return;
 
         _started = true;
+        _systemFilter = systemFilter;
         SetInheritedSystems(inheritedSystems);
 
         StartCurrentSystems();
@@ -73,6 +76,7 @@ public class Collection : GameObject
         StartCurrentEntities();
         _entitiesInitialized = true;
         Entities.AddOnChangedListener(AddEntity);
+        Entities.AddOnRemovedListener(RemoveEntity);
 
         StartCurrentCollections();
         Collections.AddOnChangedListener(AddCollection);
@@ -85,6 +89,7 @@ public class Collection : GameObject
     {
         foreach (var system in Systems)
         {
+            if (!system.IsActive || !CanExecute(system)) continue;
             var systemUpdateTask = new SimpleTask(
                 () => system.OnUpdateScene(delta),
                 () => true,
@@ -100,6 +105,7 @@ public class Collection : GameObject
             ExecuteForAllEntities(
                 entity =>
                 {
+                    if (!entity.IsActive) return;
                     var entityUpdateTask = new SimpleTask(
                         () =>
                         {
@@ -125,65 +131,17 @@ public class Collection : GameObject
             collection.Update(delta);
     }
     /// <summary>
-    /// Загружает очередь рендеринга для всех систем и сущностей коллекции
-    /// </summary>
-    /// <param name="orderingFunction">Функция, определяющая порядок рендеринга на основе Transform</param>
-    /// <param name="defaultRenderOrder">Очередь для рендеринга объектов с непрозрачным слоем</param>
-    /// <param name="transparencyRenderOrder">Приоритетная очередь для рендеринга объектов с прозрачным слоем</param>
-    public void LoadRenderQueue(
-        Func<FTransform3D, float> orderingFunction,  
-        Queue<(Entity, Renderer, RenderData)> defaultRenderOrder,
-        PriorityQueue<(Entity, Renderer, RenderData), float> transparencyRenderOrder
-    )
-    {
-        foreach (var system in Systems)
-            if (system is Renderer renderer)
-                ExecuteForAllEntities(
-                    entity =>
-                    {
-                        var renderQueueTask = new SimpleTask(
-                            () =>
-                            {
-                                var transform = entity.GetComponent<FTransform3D>();
-                                if (transform == null) return;
-                                foreach (var renderData in entity.GetComponents<RenderData>())
-                                {
-                                    var entityRenderData = (entity, renderer, renderData);
-                                    switch (renderData.Layer)
-                                    {
-                                        case RenderLayer.Transparent:
-                                            transparencyRenderOrder.Enqueue(entityRenderData, orderingFunction(transform));
-                                            break;
-                                        case RenderLayer.Default:
-                                        default:
-                                            defaultRenderOrder.Enqueue(entityRenderData);
-                                            break;
-                                    }
-                                }
-                            },
-                            () => true,
-                            () => false,
-                            false)
-                        {
-                            Name = $"Collection.LoadRenderQueue ({GetType().Name})",
-                            Category = TaskCategory.Render,
-                            Priority = TaskPriority.High
-                        };
-                        TaskManager.AddTask(renderQueueTask);
-                    }, true);
-        foreach (var (_, collection) in Collections)
-            collection.LoadRenderQueue(orderingFunction, defaultRenderOrder, transparencyRenderOrder);
-    }
-    /// <summary>
     /// Завершает коллекцию и все ее системы и сущности
     /// </summary>
     public void End()
     {
         Systems.RemoveOnChangedListener(StartSystem);
         Entities.RemoveOnChangedListener(AddEntity);
+        Entities.RemoveOnRemovedListener(RemoveEntity);
         Collections.RemoveOnChangedListener(AddCollection);
         foreach (var system in Systems)
         {
+            if (!_startedSystems.Contains(system)) continue;
             ExecuteForAllEntities(
                 entity =>
                 {
@@ -227,6 +185,7 @@ public class Collection : GameObject
         _startedSystems.Clear();
         _startedEntities.Clear();
         _inheritedSystems.Clear();
+        _systemFilter = null;
     }
 
     private void StartCurrentSystems()
@@ -237,7 +196,7 @@ public class Collection : GameObject
 
     private void StartSystem(ECS.System system)
     {
-        if (!_started || !_startedSystems.Add(system))
+        if (!_started || !CanExecute(system) || !_startedSystems.Add(system))
             return;
 
         var systemStartTask = new SimpleTask(
@@ -265,6 +224,7 @@ public class Collection : GameObject
 
     private void RegisterInheritedSystem(ECS.System system)
     {
+        if (!CanExecute(system)) return;
         if (_inheritedSystems.Contains(system))
             return;
 
@@ -297,12 +257,12 @@ public class Collection : GameObject
         var childInheritedSystems = pair.Value.ExecuteParentSystems
             ? GetEffectiveSystems().ToArray()
             : [];
-        pair.Value.Start(childInheritedSystems);
+        pair.Value.Start(childInheritedSystems, _systemFilter);
     }
 
     private void AddEntity(Entity entity)
     {
-        if (!_started || !_startedEntities.Add(entity))
+        if (!_started || !Entities.Contains(entity) || !_startedEntities.TryAdd(entity, 0))
             return;
 
         foreach (var transform in entity.GetComponents<FTransform3D>())
@@ -313,11 +273,26 @@ public class Collection : GameObject
             CreateEntityStartTask(entity, system);
     }
 
+    private void RemoveEntity(Entity entity)
+    {
+        if (!_started || Entities.Contains(entity) || !_startedEntities.TryRemove(entity, out _)) return;
+        entity.OnComponentAdded -= AddTransformMount;
+        entity.OnComponentRemoved -= RemoveTransformMount;
+        foreach (var transform in entity.GetComponents<FTransform3D>())
+            SceneManager.Current?.TransformBuffer.Remove(transform);
+        foreach (var key in _status.Keys.Where(key => ReferenceEquals(key.Item1, entity)).ToArray())
+            _status.TryRemove(key, out _);
+        foreach (var system in GetEffectiveSystems())
+            TaskManager.AddTask(new SimpleTask(() => system.OnEnd(entity), () => true, () => false, true)
+            { Name = $"Entity.OnEnd ({entity.Name ?? "unnamed"}, {system.GetType().Name})", Category = TaskCategory.General, Priority = TaskPriority.High });
+    }
+
     private void CreateEntityStartTask(Entity entity, ECS.System system)
     {
         var entityStartTask = new SimpleTask(
             () =>
             {
+                if (!_started || !_startedEntities.ContainsKey(entity)) return;
                 var tuple = new ValueTuple<Entity, ECS.System>(entity, system);
                 if (_status.TryGetValue(tuple, out var value) && value) return;
                 _status[tuple] = true;
@@ -346,12 +321,14 @@ public class Collection : GameObject
     private IEnumerable<ECS.System> GetEffectiveSystems()
     {
         foreach (var system in _inheritedSystems)
-            yield return system;
+            if (CanExecute(system)) yield return system;
 
         foreach (var system in Systems)
-            if (!_inheritedSystems.Contains(system))
+            if (CanExecute(system) && !_inheritedSystems.Contains(system))
                 yield return system;
     }
+
+    private bool CanExecute(ECS.System system) => _systemFilter?.Invoke(system) ?? true;
 
     /// <summary>
     /// Выполняет действие для всех сущностей в этой коллекции и вложенных коллекциях

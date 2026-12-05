@@ -1,0 +1,31 @@
+{
+  "name": "4 Dock + 4 Nikki + 1000 cubes",
+  "autoFit": true,
+  "fitMargin": 1.1,
+  "groupGap": 0.75,
+  "groups": [
+    {
+      "name": "Dock",
+      "mesh": "D:/Render/Dock/Dock_Hi.obj",
+      "count": 4,
+      "columns": 4,
+      "spacing": 3.25,
+      "scale": 1
+    },
+    {
+      "name": "Nikki",
+      "mesh": "../../../../artifacts/BifrostForgeBenchmark/nikki-high.obj",
+      "count": 4,
+      "columns": 4,
+      "spacing": 3.25,
+      "scale": 1
+    },
+    {
+      "name": "Cubes",
+      "count": 1000,
+      "columns": 40,
+      "spacing": 0.25,
+      "scale": 0.065
+    }
+  ]
+}

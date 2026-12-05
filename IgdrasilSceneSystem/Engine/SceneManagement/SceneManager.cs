@@ -1,12 +1,7 @@
 ﻿
 using IgdrasilEngine.Engine.Exceptions;
-using IgdrasilEngine.Engine.Graphics.Core;
-using IgdrasilEngine.Engine.IO;
 using IgdrasilEngine.Engine.IO.AssetBundle;
-using IgdrasilEngine.Engine.Render.Components;
-using IgdrasilEngine.Engine.Render.Pipeline;
 using IgdrasilEngine.Engine.Runtime.Task;
-using IgdrasilEngine.Engine.Transformables;
 using IgdrasilLogging.Engine.Logging;
 
 namespace IgdrasilEngine.Engine.SceneManagement;
@@ -43,6 +38,9 @@ public static class SceneManager
     /// Таймаут ожидания загрузки сцены
     /// </summary>
     private static TimeSpan _sceneLoadingTimeout = TimeSpan.FromSeconds(10);
+    private static Func<ECS.System, bool>? _systemFilter;
+    private static Action<string, Action<Scene>>? _requestScene;
+    private static Func<TimeSpan, bool>? _waitForAssetRequests;
     /// <summary>
     /// Инициализация менеджера сцен
     /// </summary>
@@ -51,41 +49,31 @@ public static class SceneManager
     /// <exception cref="NullReferenceException"> </exception>
     public static void Initialize(
         Dictionary<string, string>? scenesPaths = null, 
-        TimeSpan? sceneLoadingTimeout = null
+        TimeSpan? sceneLoadingTimeout = null,
+        Func<ECS.System, bool>? systemFilter = null,
+        Func<string, ILogger>? loggerFactory = null,
+        Action<string, Action<Scene>>? requestScene = null,
+        Func<TimeSpan, bool>? waitForAssetRequests = null
     ) {
-        if (Igdrasil.Window == null)
-            throw new NullReferenceException("Engine not initialized!");
-        Igdrasil.Window.OnRender += Render;
-        Igdrasil.OnUpdate += delta => Current?.Update(delta);
-        Igdrasil.OnClose += Clear;
-        _logger = Igdrasil.GetLogger("Scene Manager");
+        if (Current is not null) throw new InvalidOperationException("Unload the current scene before reconfiguring scene execution.");
+        _logger = loggerFactory?.Invoke("Scene Manager");
+        _systemFilter = systemFilter;
+        _requestScene = requestScene;
+        _waitForAssetRequests = waitForAssetRequests;
         if (scenesPaths != null) ScenePaths = scenesPaths;
         if (sceneLoadingTimeout.HasValue) _sceneLoadingTimeout = sceneLoadingTimeout.Value;
     }
-    /// <summary>
-    /// Рендеринг текущей сцены
-    /// </summary>
-    /// <param name="context">Контекст рендеринга</param>
-    /// <param name="delta">Время с последнего кадра</param>
-    private static void Render(IRenderContext context, float delta)
+
+    /// <summary>Unloads scenes and resets host-provided services.</summary>
+    public static void Shutdown()
     {
-        var scene = Current;
-        if (scene is null) return;
-        foreach (var camera in scene.Cameras)
+        try { Clear(); }
+        finally
         {
-            var transform = camera.GetComponent<FTransform3D>();
-            if (transform == null) return;
-            foreach (var state in camera.GetComponents<Camera>())
-            {
-                context.ClearColor(state.BackgroundColor);
-                var viewport = state.Viewport;
-                if (viewport == null) return;
-                state.Texture?.Bind();
-                viewport.Transform = transform.ToMatrix();
-                viewport.StartRender();
-                scene.Render(viewport, delta);
-                RenderPipeline.Render(viewport, delta);
-            }
+            _systemFilter = null;
+            _requestScene = null;
+            _waitForAssetRequests = null;
+            _logger = null;
         }
     }
 
@@ -191,7 +179,7 @@ public static class SceneManager
         if (!Scenes.TryGetValue(name, out var scene))
         {
             if (!ScenePaths.TryGetValue(name, out var path)) return null;
-            Igdrasil.AssetManager.RequestAsset<Scene>(path, requestedScene =>
+            RequestScene(path, requestedScene =>
             {
                 Add(name, requestedScene);
                 status.CompleteSceneLoading(() => Load(requestedScene, name));
@@ -213,8 +201,8 @@ public static class SceneManager
         if (!Scenes.TryGetValue(name, out var scene))
         {
             if (!ScenePaths.TryGetValue(name, out var path)) return false;
-            Igdrasil.AssetManager.RequestAsset<Scene>(path, requestedScene => Add(name, requestedScene));
-            if (!Igdrasil.AssetManager.WaitRequests(_sceneLoadingTimeout))
+            RequestScene(path, requestedScene => Add(name, requestedScene));
+            if (!WaitForAssetRequests(_sceneLoadingTimeout))
                 throw new SceneLoadingException($"Scene {name} could not be loaded!");
             scene = Scenes[name];
         }
@@ -234,8 +222,8 @@ public static class SceneManager
         if (!Scenes.TryGetValue(name, out var scene))
         {
             if (!ScenePaths.TryGetValue(name, out var path)) return false;
-            Igdrasil.AssetManager.RequestAsset<Scene>(path, requestedScene => Add(name, requestedScene));
-            if (!Igdrasil.AssetManager.WaitRequests(_sceneLoadingTimeout))
+            RequestScene(path, requestedScene => Add(name, requestedScene));
+            if (!WaitForAssetRequests(_sceneLoadingTimeout))
                 throw new SceneLoadingException($"Scene {name} could not be loaded!");
             scene = Scenes[name];
         }
@@ -255,7 +243,7 @@ public static class SceneManager
         if (!Scenes.TryGetValue(name, out var scene))
         {
             if (!ScenePaths.TryGetValue(name, out var path)) return null;
-            Igdrasil.AssetManager.RequestAsset<Scene>(path, requestedScene =>
+            RequestScene(path, requestedScene =>
             {
                 Add(name, requestedScene);
                 status.CompleteSceneLoading(() => LoadCopy(requestedScene, name));
@@ -277,7 +265,7 @@ public static class SceneManager
         Current = scene;
         CurrentName = name;
         OnSceneLoaded?.Invoke(Current);
-        Current.Start();
+        Current.Start(_systemFilter);
         TaskManager.WaitAll();
         TaskManager.RenderUpdate();
         _logger?.Info("Scene {0} loaded!", name);
@@ -297,7 +285,7 @@ public static class SceneManager
         CopyBuffer.Clear();
         
         OnSceneLoaded?.Invoke(Current);
-        Current.Start();
+        Current.Start(_systemFilter);
         _logger?.Info("Copy of scene {0} loaded!", name);
     }
     /// <summary>
@@ -321,6 +309,20 @@ public static class SceneManager
     {
         Unload();
         Scenes.Clear();
+    }
+
+    private static void RequestScene(string path, Action<Scene> callback)
+    {
+        if (_requestScene is null)
+            throw new InvalidOperationException("Scene loading requires an asset request service configured through SceneManager.Initialize.");
+        _requestScene(path, callback);
+    }
+
+    private static bool WaitForAssetRequests(TimeSpan timeout)
+    {
+        if (_waitForAssetRequests is null)
+            throw new InvalidOperationException("Scene loading requires an asset wait service configured through SceneManager.Initialize.");
+        return _waitForAssetRequests(timeout);
     }
     /// <summary>
     /// Событие загрузки сцены

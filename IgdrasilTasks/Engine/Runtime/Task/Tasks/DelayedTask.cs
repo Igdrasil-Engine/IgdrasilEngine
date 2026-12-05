@@ -1,4 +1,4 @@
-﻿namespace IgdrasilEngine.Engine.Runtime.Task.Tasks;
+namespace IgdrasilEngine.Engine.Runtime.Task.Tasks;
 
 /// <summary>
 /// Задача, выполняемая с задержкой и имеющая срок годности
@@ -43,6 +43,13 @@ public class DelayedTask : ITask
     /// Флаг, указывающий, нужно ли ждать завершения задачи
     /// </summary>
     public bool NeedWait { get; set; }
+    /// <summary>Worker category receiving this task after its deadline.</summary>
+    public TaskCategory Category { get; set; } = TaskCategory.General;
+    /// <summary>Priority among ready tasks.</summary>
+    public TaskPriority Priority { get; set; } = TaskPriority.Normal;
+    /// <summary>Cancellation checked before execution.</summary>
+    public CancellationToken? CancellationToken { get; set; }
+
 
     /// <summary>
     /// Выполняет задачу
@@ -52,7 +59,7 @@ public class DelayedTask : ITask
     /// Проверяет, можно ли выполнить задачу
     /// </summary>
     /// <returns>True, если задачу можно выполнить, иначе False</returns>
-    public bool CanExecute() => DateTime.Now > _time;
+    public bool CanExecute() => DateTime.Now >= _time;
     /// <summary>
     /// Проверяет, истек ли срок годности задачи
     /// </summary>

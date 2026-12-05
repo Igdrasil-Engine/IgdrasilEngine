@@ -9,6 +9,11 @@ using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilEngine.Engine.Graphics.Advanced.Engines;
 
+/// <summary>
+/// Path tracer that uses a preauthored static OpenCL kernel with fixed sampling behavior.
+/// Unlike <see cref="PathTracingEngine"/>, this variant does not inject material or phase shaders at runtime,
+/// so it is simpler and more predictable, but less flexible for custom shading experiments.
+/// </summary>
 public class StaticPathTracingEngine : IRenderEngine
 {
     private readonly Kernel _renderKernel;

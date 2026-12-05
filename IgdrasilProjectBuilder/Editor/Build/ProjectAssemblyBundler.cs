@@ -1,3 +1,5 @@
+using System.Reflection.PortableExecutable;
+
 namespace IgdrasilEngine.Editor.Build;
 
 public sealed class ProjectAssemblyBundler
@@ -12,6 +14,7 @@ public sealed class ProjectAssemblyBundler
 
         var assemblyPaths = Directory.GetFiles(request.InputDirectory, "*.dll", SearchOption.TopDirectoryOnly)
             .Where(path => !excluded.Contains(NormalizeAssemblyName(path)))
+            .Where(IsManagedAssembly)
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
@@ -32,5 +35,12 @@ public sealed class ProjectAssemblyBundler
     {
         var fileName = Path.GetFileName(pathOrName);
         return Path.GetFileNameWithoutExtension(fileName);
+    }
+
+    private static bool IsManagedAssembly(string path)
+    {
+        using var stream = File.OpenRead(path);
+        using var image = new PEReader(stream);
+        return image.HasMetadata;
     }
 }

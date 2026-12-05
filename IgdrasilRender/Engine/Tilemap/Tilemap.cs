@@ -2,7 +2,6 @@
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.Graphics;
-using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 using IgdrasilEngine.Engine.IO.AssetBundle;
 using IgdrasilEngine.Engine.IO.AssetBundle.References;
@@ -56,8 +55,8 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
         get => _chunkSize;
         set {
             _chunkSize = value;
-            _tilemap.GridSize = ChunkSize;
-            _data.GridSize = ChunkSize;
+            // _tilemap.GridSize = ChunkSize;
+            // _data.GridSize = ChunkSize;
             OnChunkResize?.Invoke();
         }
     }
@@ -86,11 +85,11 @@ public class Tilemap<T> : RenderData, IAssetSerializable where T : Tile
     /// <summary>
     /// Тайлмап.
     /// </summary>
-    [SerializableField] private readonly ChunkedDictionary3DI<int> _tilemap = [];
+    [SerializableField] private readonly Dictionary<IVector3, int> _tilemap = [];
     /// <summary>
     /// Данные тайлов.
     /// </summary>
-    private readonly ChunkedDictionary3DI<Dictionary<string, object>> _data = [];
+    private readonly Dictionary<IVector3, Dictionary<string, object>> _data = [];
     /// <summary>
     /// Отрисовщик тайлмапа.
     /// </summary>

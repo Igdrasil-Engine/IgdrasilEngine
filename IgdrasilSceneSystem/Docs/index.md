@@ -19,8 +19,9 @@ order: 0
 using IgdrasilEngine.Engine.ECS;
 using IgdrasilEngine.Engine.SceneManagement;
 
-// 1) Инициализация менеджера сцен (один раз при старте игры)
-SceneManager.Initialize();
+// GameApplication настраивает SceneManager сам.
+// Для retained legacy GameWindow используйте именно InitializeLegacy().
+SceneManager.InitializeLegacy();
 
 // 2) Создание сцены
 var mainMenu = new Scene();

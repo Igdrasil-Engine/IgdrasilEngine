@@ -18,15 +18,20 @@ public sealed class BuildProjectNode : BuildNode
         ValidateRequest(request);
         Directory.CreateDirectory(request.StagingDirectory);
 
+        var arguments = new List<string>
+        {
+            request.RuntimeIdentifier is null ? "build" : "publish",
+            request.TargetProjectPath,
+            "-c", request.Configuration,
+            "-o", request.StagingDirectory,
+            "-p:CopyLocalLockFileAssemblies=true"
+        };
+        if (request.RuntimeIdentifier is not null)
+            arguments.AddRange(["-r", request.RuntimeIdentifier, "--self-contained", "false", "-p:UseAppHost=false"]);
+
         await ProcessRunner.RunAsync(
             "dotnet",
-            [
-                "build",
-                request.TargetProjectPath,
-                "-c", request.Configuration,
-                "-o", request.StagingDirectory,
-                "-p:CopyLocalLockFileAssemblies=true"
-            ],
+            arguments,
             request.ProjectRoot,
             progress,
             cancellationToken);

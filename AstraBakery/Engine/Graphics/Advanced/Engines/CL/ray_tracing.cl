@@ -3,7 +3,9 @@
     float3 direction;
     uint prev_phase_id;
     uint phase_id;
+    uint flags;
     uint property_shift;
+    float4 payload;
 };
 
 struct HitRecord {
@@ -444,6 +446,11 @@ struct Ray sampleRay(
     struct Ray newRay;
     newRay.origin = hitPoint + ray.direction * 0.01f;
     newRay.direction = ray.direction;
+    newRay.prev_phase_id = ray.prev_phase_id;
+    newRay.phase_id = ray.phase_id;
+    newRay.flags = ray.flags;
+    newRay.property_shift = ray.property_shift;
+    newRay.payload = ray.payload;
     return newRay; // Placeholder for actual ray generation logic
 }
 
@@ -461,13 +468,72 @@ float4 sampleColor(
 
 const int maxBounces = 8/* MAX_BOUNCE*/; // Maximum number of bounces for path tracing
 
-const float D_AMP = 4 / (3 * M_PI); // Distribution amplitude constant
+float saturate(float x) {
+    return clamp(x, 0.0f, 1.0f);
+}
 
-float distribution(float3 rayDir, float3 lightDir) {
-    float3 n = normalize(rayDir);
-    float3 l = normalize(lightDir);
-    float d = (dot(n, l) + 1.0f) * 0.5f; // Lambertian distribution
-    return d * d * D_AMP; // Square of the distribution for more intensity
+bool isLightVisible(
+    float3 origin,
+    float3 lightPoint,
+    uint lightIndex,
+    uint currentGeometryIndex,
+    struct Geometry* geometries,
+    uint geometryCount
+) {
+    float3 toLight = lightPoint - origin;
+    float distanceToLight = length(toLight);
+    if (distanceToLight <= 0.001f)
+        return true;
+
+    struct Ray shadowRay;
+    shadowRay.origin = origin + normalize(toLight) * 0.02f;
+    shadowRay.direction = normalize(toLight);
+    shadowRay.prev_phase_id = 0;
+    shadowRay.phase_id = 0;
+    shadowRay.flags = 0;
+    shadowRay.property_shift = 0;
+    shadowRay.payload = (float4)(0.0f, 0.0f, 0.0f, 0.0f);
+
+    float3 hitPoint[1];
+    for (uint i = 0; i < geometryCount; i++) {
+        if (i == lightIndex || i == currentGeometryIndex)
+            continue;
+
+        if (intersect(shadowRay, geometries[i], hitPoint)) {
+            float occluderDistance = length(hitPoint[0] - shadowRay.origin);
+            if (occluderDistance < distanceToLight - 0.04f)
+                return false;
+        }
+    }
+    return true;
+}
+
+float lightGuidanceScore(
+    struct Ray candidateRay,
+    float3 hitPoint,
+    struct Geometry geometry,
+    uint lightIndex,
+    uint currentGeometryIndex,
+    struct Geometry* geometries,
+    uint geometryCount
+) {
+    float3 lightPoint = (float3)(
+        geometries[lightIndex].transform[3],
+        geometries[lightIndex].transform[7],
+        geometries[lightIndex].transform[11]
+    );
+    float3 toLight = lightPoint - candidateRay.origin;
+    float distanceSquared = max(dot(toLight, toLight), 0.0001f);
+    float3 lightDirection = normalize(toLight);
+
+    float3 normal = computeNormal(hitPoint, geometry);
+    if (dot(normal, candidateRay.direction) < 0.0f)
+        normal *= -1.0f;
+
+    float surfaceTerm = saturate(dot(normal, lightDirection));
+    float directionTerm = 0.15f + 0.85f * saturate(dot(candidateRay.direction, lightDirection));
+    float attenuation = 1.0f / (1.0f + distanceSquared * 0.05f);
+    return surfaceTerm * directionTerm * attenuation;
 }
 
 uint traceRay(
@@ -497,36 +563,45 @@ uint traceRay(
             return i; // No intersection, return number of bounces
         }
         struct Geometry geometry = geometries[geometryIndex];
-        float prob, r;
-        struct Ray prev;
-        struct Ray newRay;
-        newRay.direction = (float3)(0.0f, 0.0f, 0.0f);
-        int probes = 0;
-        do {
-            prev = newRay;
-            newRay = sampleRay(minHitPoint[0], geometry, ray, seed, properties);
-            prob = 0;
-            for (uint j = 0; j < lightCount; j++) {
-                float3 lightPos = (float3)(
-                    geometries[lights[j]].transform[3],
-                    geometries[lights[j]].transform[7],
-                    geometries[lights[j]].transform[11]
-                );
-                prob += distribution(newRay.direction, lightPos - newRay.origin);
+        bool disableGuidance = (ray.flags & 1) != 0;
+        uint candidateCount = !disableGuidance && lightCount > 0 ? 2 : 1;
+        uint selectedLight = lightCount > 0 ? lights[seed % lightCount] : 0;
+        struct Ray newRay = sampleRay(minHitPoint[0], geometry, ray, seed, properties);
+        float bestScore = !disableGuidance && lightCount > 0
+                ? lightGuidanceScore(newRay, minHitPoint[0], geometry, selectedLight, geometryIndex, geometries, geometryCount)
+                : 1.0f;
+
+        if (!disableGuidance) {
+            for (uint probe = 1; probe < candidateCount; probe++) {
+                uint candidateSeed = rehash(seed, probe);
+                struct Ray candidateRay = sampleRay(minHitPoint[0], geometry, ray, candidateSeed, properties);
+                float candidateScore = lightCount > 0
+                    ? lightGuidanceScore(candidateRay, minHitPoint[0], geometry, selectedLight, geometryIndex, geometries, geometryCount)
+                    : 1.0f;
+
+                if (candidateScore > bestScore) {
+                    bestScore = candidateScore;
+                    newRay = candidateRay;
+                }
             }
-            prob /= lightCount; // Average distribution over all lights
-            seed = rehash(seed, probes);
-            r = (float)(seed & 0xFFFF) / 0xFFFF;
-            seed = rehash(seed, 0x7FEB82D0C);
-            if (probes++ > 10) break; // Break if too many probes
-            if (distance(prev.direction, newRay.direction) < 1e-5) break; // Break if direction is too similar
-        } while (r > prob); // Resample ray if random number is greater than probability
+
+            float3 lightPoint = (float3)(
+                geometries[selectedLight].transform[3],
+                geometries[selectedLight].transform[7],
+                geometries[selectedLight].transform[11]
+            );
+            if (!isLightVisible(newRay.origin, lightPoint, selectedLight, geometryIndex, geometries, geometryCount)) {
+                newRay = sampleRay(minHitPoint[0], geometry, ray, rehash(seed, candidateCount + 1), properties);
+                candidateCount = 1;
+            }
+        }
+
         ray = newRay; // Update ray for next iteration
         struct HitRecord hitRecord;
         hitRecord.point = minHitPoint[0];
         hitRecord.ray = ray;
         hitRecord.geometry_id = geometryIndex;
-        hitRecord.force = 2.0f / probes;
+        hitRecord.force = 1.0f / sqrt((float)candidateCount);
         hitRecords[i] = hitRecord; // Store hit record
     }
     return maxBounces; // Return max bounces if all intersections are valid
@@ -571,6 +646,11 @@ __kernel void render(
         transform[11]
     ); // Camera position
     ray.direction = rayDirection; // Ray direction
+    ray.prev_phase_id = 0;
+    ray.phase_id = 0;
+    ray.flags = 0;
+    ray.property_shift = 0;
+    ray.payload = (float4)(0.0f, 0.0f, 0.0f, 0.0f);
     __local struct HitRecord hitRecords[maxBounces]; // Array to store hit records
     uint bounces = traceRay(ray, geometries, geometryCount, lights, lightCount, properties, seed, hitRecords); // Trace path
 

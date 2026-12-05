@@ -8,7 +8,7 @@ public sealed class CopyDistributionNode : BuildNode
     {
     }
 
-    public override Task ExecuteAsync(
+    public override async Task ExecuteAsync(
         BuildContext context,
         IProgress<string>? progress = null,
         CancellationToken cancellationToken = default)
@@ -50,9 +50,20 @@ public sealed class CopyDistributionNode : BuildNode
             copiedFiles.Add(destinationPath);
         }
 
+        copiedFiles.AddRange(await ForgeRuntimeDeployment.CopyAsync(request, progress, cancellationToken));
+        copiedFiles.AddRange(await SlangCompilerDeployment.CopyAsync(request, progress, cancellationToken));
+        copiedFiles.AddRange(await PoclRuntimeDeployment.CopyAsync(request, progress, cancellationToken));
+        var bundleSlang = request.BundleSlangCompiler ?? request.UseForgeRuntime;
+        if (!BuildTarget.IsLinux(request.RuntimeIdentifier)
+            && (bundleSlang || request.SelfContained == true && (request.BuildBootloader || request.UseForgeRuntime)))
+        {
+            var nativeDirectories = new List<string> { request.DistributionDirectory };
+            if (request.SelfContained == true) nativeDirectories.Add(Path.Combine(request.DistributionDirectory, "runtime"));
+            if (bundleSlang) nativeDirectories.Add(Path.Combine(request.DistributionDirectory, "tools", "slang", "bin"));
+            copiedFiles.AddRange(WindowsCppRuntimeDeployment.Copy(request, nativeDirectories));
+        }
         context.SetArtifact("copied-files", copiedFiles);
         progress?.Report($"Copied runtime files: {copiedFiles.Count}");
-        return Task.CompletedTask;
     }
 
     private static void PruneDistributionDirectory(
@@ -65,6 +76,8 @@ public sealed class CopyDistributionNode : BuildNode
         foreach (var file in Directory.GetFiles(request.DistributionDirectory, "*", SearchOption.AllDirectories))
         {
             var relativePath = Path.GetRelativePath(request.DistributionDirectory, file);
+            if (request.SelfContained == true && relativePath.StartsWith("runtime" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                continue;
             var fileName = Path.GetFileName(file);
             if (ShouldSkipDistributionPath(relativePath)
                 || (request.BuildBootloader && BelongsToBundledAssembly(relativePath, fileName, bundledNames))

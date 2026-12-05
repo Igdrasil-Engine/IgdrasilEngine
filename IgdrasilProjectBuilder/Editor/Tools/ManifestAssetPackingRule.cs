@@ -71,7 +71,8 @@ public sealed class ManifestAssetPackingRule : IPackingRule
 
     private static bool MatchesScalar(YamlMappingNode properties, string key, string expected)
     {
-        return properties[key] is YamlScalarNode scalar
+        return properties.Children.TryGetValue(new YamlScalarNode(key), out var value)
+               && value is YamlScalarNode scalar
                && string.Equals(scalar.Value, expected, StringComparison.OrdinalIgnoreCase);
     }
 

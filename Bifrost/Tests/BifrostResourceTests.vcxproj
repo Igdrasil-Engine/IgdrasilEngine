@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{36033CA0-187D-4629-AD7B-B2A650724246}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup>
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <VulkanSdkDir>D:\VulkanSDK\1.4.357.0</VulkanSdkDir>
+    <OutDir>$(MSBuildThisFileDirectory)..\..\artifacts\BifrostResourceTests\bin\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)..\..\artifacts\BifrostResourceTests\obj\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <PreprocessorDefinitions>BIFROST_VULKAN_TESTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link><SubSystem>Console</SubSystem></Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(EnableVulkanTests)'=='true'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(VulkanSdkDir)\Include;$(GlfwSdkDir)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>BIFROST_VULKAN_TESTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(VulkanSdkDir)\Lib;$(GlfwSdkDir)\lib-vc2019;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>vulkan-1.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="CommandTests.cpp" />
+    <ClCompile Include="MemoryTests.cpp" />
+    <ClCompile Include="DescriptorTests.cpp" />
+    <ClCompile Include="PipelineTests.cpp" />
+    <ClCompile Include="FrameTests.cpp" />
+    <ClCompile Include="ResourceLifetimeTests.cpp" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EnableVulkanTests)'=='true'">
+    <ClCompile Include="VulkanCommandTests.cpp" />
+    <ClCompile Include="VulkanResourceTests.cpp" />
+    <ClCompile Include="VulkanDescriptorTests.cpp" />
+    <ClCompile Include="VulkanPipelineTests.cpp" />
+    <ClCompile Include="VulkanFrameTests.cpp" />
+    <ClCompile Include="Regression/RegressionTest.cpp" />
+    <ClCompile Include="..\Bifrost\Vulkan\**\*.cpp" />
+    <ClCompile Include="..\Bifrost\Forge\**\*.cpp" />
+    <ClCompile Include="..\Examples\Common\Bootstrap.cpp" />
+    <ClCompile Include="..\Bifrost\Core\Window\Window.cpp" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EnableVulkanTests)'=='true'">
+    <ClCompile Include="Shaders\pipeline.comp">
+      <Command>"$(VulkanSdkDir)\Bin\glslangValidator.exe" -V --target-env vulkan1.1 -o "$(OutDir)pipeline.comp.spv" "%(FullPath)"</Command>
+      <Outputs>$(OutDir)pipeline.comp.spv</Outputs>
+    </ClCompile>
+    <ClCompile Include="Shaders\pipeline.vert">
+      <Command>"$(VulkanSdkDir)\Bin\glslangValidator.exe" -V --target-env vulkan1.1 -o "$(OutDir)pipeline.vert.spv" "%(FullPath)"</Command>
+      <Outputs>$(OutDir)pipeline.vert.spv</Outputs>
+    </ClCompile>
+    <ClCompile Include="Shaders\pipeline.frag">
+      <Command>"$(VulkanSdkDir)\Bin\glslangValidator.exe" -V --target-env vulkan1.1 -o "$(OutDir)pipeline.frag.spv" "%(FullPath)"</Command>
+      <Outputs>$(OutDir)pipeline.frag.spv</Outputs>
+    </ClCompile>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

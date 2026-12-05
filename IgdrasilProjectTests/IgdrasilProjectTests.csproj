@@ -25,6 +25,8 @@
 
     <ItemGroup>
         <Using Include="NUnit.Framework"/>
+        <Compile Include="..\Bifrost\Examples\SharedBenchmark\*.cs" Link="Benchmark\%(Filename)%(Extension)" />
+        <Compile Include="..\Bifrost\Examples\ForgeCube.CSharp\CubeData.cs" Link="Benchmark\CubeData.cs" />
     </ItemGroup>
 
     <ItemGroup>
@@ -51,10 +53,13 @@
 
     <ItemGroup>
       <ProjectReference Include="..\AstraBakery\AstraBakery.csproj" />
+      <ProjectReference Include="..\BifrostWrapper\BifrostWrapper.csproj" />
+      <ProjectReference Include="..\BifrostVulkan\BifrostVulkan.csproj" />
       <ProjectReference Include="..\IgdrasilAI\IgdrasilAI.csproj" />
       <ProjectReference Include="..\IgdrasilAudio\IgdrasilAudio.csproj" />
       <ProjectReference Include="..\IgdrasilAuto\IgdrasilAuto.csproj" />
       <ProjectReference Include="..\IgdrasilCompute\IgdrasilCompute.csproj" />
+      <ProjectReference Include="..\IgdrasilCompute.Forge\IgdrasilCompute.Forge.csproj" />
       <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
       <ProjectReference Include="..\IgdrasilDisco\IgdrasilDisco.csproj" />
       <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
@@ -71,6 +76,7 @@
       <ProjectReference Include="..\IgdrasilProjectBuilder\IgdrasilProjectBuilder.csproj" />
       <ProjectReference Include="..\IgdrasilPythonScript\IgdrasilPythonScript.csproj" />
       <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+      <ProjectReference Include="..\IgdrasilRuntime\IgdrasilRuntime.csproj" />
       <ProjectReference Include="..\IgdrasilSceneSystem\IgdrasilSceneSystem.csproj" />
       <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj" />
       <ProjectReference Include="..\IgdrasilUI\IgdrasilUI.csproj" />

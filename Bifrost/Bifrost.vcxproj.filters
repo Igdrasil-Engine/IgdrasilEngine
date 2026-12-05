@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="dllmain.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Bifrost\Core\Window\Backend\SwapChain.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Bifrost\Core\Resources\DeviceResource.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Commands\CommandPoolProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Commands\CommandBufferLevel.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Commands\CommandBufferState.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Commands\CommandBufferBeginInfo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Commands\CommandBuffer.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Commands\CommandPool.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Core\Commands\CommandBuffer.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Core\Commands\CommandPool.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Core\Synchronization\Fence.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Synchronization\SemaphoreType.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Synchronization\SemaphoreProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Synchronization\Semaphore.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Synchronization\PipelineStage.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Queues\SemaphoreWait.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Queues\SemaphoreSignal.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Queues\QueueSubmitInfo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Vulkan\Resources\WaitForResourceIdle.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Vulkan\Commands\VulkanCommandPool.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Commands\VulkanCommandPool.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Commands\VulkanCommandBuffer.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Commands\VulkanCommandBuffer.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Synchronization\VulkanFence.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Synchronization\VulkanFence.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Synchronization\VulkanSemaphore.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Synchronization\VulkanSemaphore.cpp"><Filter>Source Files</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Bifrost\Core\Resources\Format.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ImageUsageFlags.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Memory\MemoryProperty.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Buffers\BufferUsage.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ImageAspect.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Synchronization\AccessFlags.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Resources\EnumFlags.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Memory\MemoryRequirements.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Memory\DeviceMemory.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Core\Memory\DeviceMemory.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Core\Memory\MemoryResource.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Buffers\BufferProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Buffers\Buffer.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ImageType.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ImageTiling.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ImageLayout.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\Extent3D.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\Offset3D.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ImageProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\Image.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Core\Images\Image.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Core\Images\ImageSubresourceLayers.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ImageSubresourceRange.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Commands\BufferCopyRegion.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Commands\BufferImageCopyRegion.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Commands\ImageCopyRegion.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Synchronization\MemoryBarrier.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Synchronization\BufferMemoryBarrier.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Synchronization\ImageMemoryBarrier.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Synchronization\PipelineBarrierInfo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\CopyTexelSize.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Core\Images\CopyTexelSize.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Core\Commands\ResourceCommands.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Converters\ResourceConverters.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Vulkan\Memory\VulkanDeviceMemory.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Memory\VulkanDeviceMemory.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Buffers\VulkanBuffer.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Buffers\VulkanBuffer.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Images\VulkanImage.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Images\VulkanImage.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Vulkan\Commands\VulkanResourceCommands.cpp"><Filter>Source Files</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Bifrost\Core\Resources\DeviceResource.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Core\Images\ImageViewType.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ComponentSwizzle.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ComponentMapping.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ImageViewProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Images\ImageView.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Core\Images\ImageView.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Core\Buffers\BufferViewProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Buffers\BufferView.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Core\Buffers\BufferView.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Core\Samplers\Filter.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Samplers\SamplerAddressMode.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Samplers\CompareOperation.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Samplers\BorderColor.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Samplers\SamplerProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Samplers\Sampler.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Shaders\ShaderStageFlags.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorType.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorBinding.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorSetLayoutProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorSetLayout.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Core\Descriptors\DescriptorSetLayout.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorPoolSize.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorPoolProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorBufferInfo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorImageInfo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorWrite.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorSet.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorPool.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Core\Descriptors\DescriptorPool.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Core\Descriptors\DescriptorSet.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Core\LogicalDevices\LogicalDeviceDescriptors.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Converters\DescriptorConverters.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Vulkan\Images\VulkanImageView.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Images\VulkanImageView.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Buffers\VulkanBufferView.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Buffers\VulkanBufferView.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Samplers\VulkanSampler.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Samplers\VulkanSampler.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorSetLayout.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorSetLayout.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorPool.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorPool.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorSet.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorSet.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Vulkan\LogicalDevices\VulkanLogicalDeviceDescriptors.cpp"><Filter>Source Files</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Bifrost\Core\Shaders\ShaderProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Shaders\SpecializationConstant.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\PushConstantRange.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\PipelineLayoutProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\PipelineLayoutSignature.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\PipelineLayout.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\PipelineBindPoint.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\Pipeline.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\ComputePipelineProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\ComputePipeline.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\PrimitiveTopology.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\PolygonMode.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\CullMode.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\FrontFace.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\VertexInputRate.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\VertexBinding.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\VertexAttribute.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\BlendFactor.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\BlendOperation.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\ColorBlendAttachment.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\GraphicsPipelineState.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\GraphicsPipelineProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Pipelines\GraphicsPipeline.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Rendering\AttachmentLoadOperation.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Rendering\AttachmentStoreOperation.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Rendering\ClearColorType.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Rendering\ClearColorValue.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Rendering\RenderingAttachment.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Rendering\RenderArea.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Rendering\RenderingInfo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Rendering\Viewport.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Commands\IndexType.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Descriptors\DynamicBufferRange.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Compute\ExternalComputePipelineProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Compute\ExternalComputePipeline.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\OpenCL\OpenCLComputePipeline.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\OpenCL\OpenCLComputePipeline.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Core\Pipelines\PipelineLayout.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Core\Pipelines\PipelineLayoutSignature.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Core\LogicalDevices\LogicalDevicePipelines.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Core\Commands\PipelineCommands.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Core\Shaders\ShaderPreparationRequest.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Shaders\ShaderPreparer.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Vulkan\Shaders\VulkanShader.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Shaders\VulkanShader.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Shaders\VulkanShaderStage.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Shaders\VulkanShaderStage.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Pipelines\VulkanPipelineLayout.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Pipelines\VulkanPipelineLayout.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Pipelines\VulkanComputePipeline.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Pipelines\VulkanComputePipeline.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Pipelines\VulkanGraphicsPipeline.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Vulkan\Converters\PipelineConverters.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Pipelines\VulkanGraphicsPipeline.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Vulkan\LogicalDevices\VulkanLogicalDevicePipelines.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Bifrost\Vulkan\Commands\VulkanPipelineCommands.cpp"><Filter>Source Files</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Bifrost\Core\Frames\SwapChainStatus.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\SwapChainProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\PresentMode.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\SwapChainInfo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\SwapChainAcquireResult.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\FrameStatus.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\FrameContext.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\FrameBeginResult.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\FrameLoopProperties.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\FrameSlot.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Bifrost\Core\Frames\FrameLoop.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Core\Frames\FrameLoop.cpp"><Filter>Source Files</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Bifrost\Forge\**\*.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Forge\**\*.h"><Filter>Header Files</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Bifrost\Interop\Forge\**\*.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Interop\Forge\**\*.h"><Filter>Header Files</Filter></ClInclude>
+    <ClCompile Include="Bifrost\Vulkan\Forge\**\*.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClInclude Include="Bifrost\Vulkan\Forge\**\*.h"><Filter>Header Files</Filter></ClInclude>
+  </ItemGroup>
+</Project>

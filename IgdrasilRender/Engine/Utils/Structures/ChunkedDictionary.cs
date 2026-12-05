@@ -180,9 +180,9 @@ public abstract class ChunkedDictionary<TKey, TGlobalKey, TLocalKey, TValue> : I
         lock (this)
         {
             var (global, local) = Split(key);
-            if (!_chunks.ContainsKey(global))
-                _chunks.Add(global, new Dictionary<TLocalKey, TValue>());
-            _chunks[global].Add(local, value);
+            if (!_chunks.TryGetValue(global, out var chunk))
+                _chunks[global] = chunk = new Dictionary<TLocalKey, TValue>();
+            chunk.Add(local, value);
         }
     }
 

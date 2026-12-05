@@ -16,6 +16,7 @@
 
         <ItemGroup>
             <ProjectReference Include="..\IgdrasilCore\IgdrasilCore.csproj" />
+            <ProjectReference Include="..\IgdrasilMath\IgdrasilMath.csproj" />
             <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj">
                 <Private>false</Private>
             </ProjectReference>

@@ -32,8 +32,8 @@ public sealed class ObfuscateManagedBootstrapNode : BuildNode
             .Replace("{outputDir}", Path.GetFullPath(request.DistributionDirectory), StringComparison.OrdinalIgnoreCase);
 
         await ProcessRunner.RunAsync(
-            "cmd.exe",
-            ["/d", "/c", command],
+            OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/sh",
+            OperatingSystem.IsWindows() ? ["/d", "/c", command] : ["-c", command],
             request.ProjectRoot,
             progress,
             cancellationToken);

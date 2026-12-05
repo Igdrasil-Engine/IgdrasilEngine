@@ -15,11 +15,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
       <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
       <ProjectReference Include="..\IgdrasilScripting\IgdrasilScripting.csproj">
         <Private>false</Private>
       </ProjectReference>
+      <ProjectReference Include="..\IgdrasilTasks\IgdrasilTasks.csproj" />
     </ItemGroup>
 
     <ItemGroup>

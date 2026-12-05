@@ -1,6 +1,7 @@
-﻿using IgdrasilEngine.Engine.Mathematics.Boxes;
+using IgdrasilEngine.Engine.Mathematics.Boxes;
 using IgdrasilEngine.Engine.Mathematics.Vectors;
 using IgdrasilEngine.Engine.Utils.BVH;
+using IgdrasilEngine.Engine.Transformables;
 using Random = IgdrasilEngine.Engine.Utils.Random;
 
 namespace IgdrasilProjectTests.Tests.Unit;
@@ -64,6 +65,83 @@ public class BvhTests
                 );
             }
         }
+    }
+
+    [Test]
+    public void BatchTransformUpdatesPublishFinalBoundsAfterOutermostCallback()
+    {
+        var tree = new FBVH3D<FTransform3D>();
+        var moving = new FTransform3D();
+        var stationary = new FTransform3D { Position = new FVector3(100, 0, 0) };
+        tree.Add(moving);
+        tree.Add(stationary);
+        var before = moving.Location;
+        tree.BatchUpdate(() =>
+        {
+            moving.Position = new FVector3(10, 0, 0);
+            tree.BatchUpdate(() => moving.Scale = new FVector3(4, 4, 4));
+            Assert.That(moving.Location, Is.SameAs(before), "Nested batches must not rebuild early.");
+            moving.Position = new FVector3(20, 0, 0);
+        });
+        Assert.That(moving.Location, Is.Not.SameAs(before));
+        var atEdge = new List<FTransform3D>();
+        moving.Location!.CollisionsFwd(new FBox3(new FVector3(21.5f, 0, 0), new FVector3(22.5f, 1, 1)), atEdge);
+        Assert.That(atEdge, Does.Contain(moving), "Final stored bounds must include the moved and scaled body.");
+        Assert.That(stationary.FindNearest(1), Does.Not.Contain(moving));
+    }
+
+    [Test]
+    public void FailedBatchRebuildsAndRestoresImmediateUpdates()
+    {
+        var tree = new FBVH3D<FTransform3D>();
+        var item = new FTransform3D();
+        tree.Add(item);
+        Assert.Throws<InvalidOperationException>((TestDelegate)(() => tree.BatchUpdate(() =>
+        {
+            item.Position = new FVector3(30, 0, 0);
+            throw new InvalidOperationException("Test callback failure");
+        })));
+        var afterThrow = new List<FTransform3D>();
+        item.Location!.CollisionsFwd(item.AABB, afterThrow);
+        Assert.That(afterThrow, Does.Contain(item));
+        var afterFailure = item.Location;
+        item.Position = new FVector3(40, 0, 0);
+        Assert.That(item.Location, Is.Not.SameAs(afterFailure));
+        var afterMove = new List<FTransform3D>();
+        item.Location!.CollisionsFwd(item.AABB, afterMove);
+        Assert.That(afterMove, Does.Contain(item));
+    }
+
+    [Test]
+    public void BatchCanClearAddAndRemoveBodies()
+    {
+        var tree = new FBVH3D<FTransform3D>();
+        var removed = new FTransform3D();
+        var retained = new FTransform3D { Position = new FVector3(10, 0, 0) };
+        tree.Add(removed);
+        tree.BatchUpdate(() =>
+        {
+            tree.Clear();
+            tree.Add(removed);
+            tree.Add(retained);
+            tree.Remove(removed);
+        });
+        Assert.That(tree.FindNearest(FVector3.Zero, 100), Is.EqualTo(new[] { retained }));
+        var inTree = new List<FTransform3D>();
+        retained.Location!.CollisionsFwd(retained.AABB, inTree);
+        Assert.That(inTree, Does.Contain(retained));
+    }
+
+    [Test]
+    public void EmptyBatchDoesNotRebuildAndNullCallbackIsRejected()
+    {
+        var tree = new FBVH3D<FTransform3D>();
+        var item = new FTransform3D();
+        tree.Add(item);
+        var before = item.Location;
+        tree.BatchUpdate(() => { });
+        Assert.That(item.Location, Is.SameAs(before));
+        Assert.Throws<ArgumentNullException>((TestDelegate)(() => tree.BatchUpdate(null!)));
     }
 
     private static FVector3[] CreateShuffledFloatPoints(Random random)

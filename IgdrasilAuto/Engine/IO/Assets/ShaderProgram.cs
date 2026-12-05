@@ -2,7 +2,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using IgdrasilEngine.Engine.Attributes;
-using IgdrasilEngine.Engine.Graphics.Structures;
 using IgdrasilEngine.Engine.Graphics.Structures.Shaders;
 using Silk.NET.OpenGL;
 

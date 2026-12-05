@@ -79,11 +79,11 @@ internal class GLVertexBuffer<T> : IVertexBuffer<T> where T : unmanaged
     {
         _gl = gl;
         _buffer = gl.GenBuffer();
-        Bind();
         _target = target;
+        _vertexSize = Marshal.SizeOf<T>();
+        Bind();
         _index = 0;
         Index = 0;
-        _vertexSize = Marshal.SizeOf<T>();
     }
     
     /// <summary>

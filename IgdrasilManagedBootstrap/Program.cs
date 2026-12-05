@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.Loader;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using IgdrasilEngine.Engine;
 using IgdrasilEngine.Engine.Utils;
@@ -15,7 +16,7 @@ var assemblyMap = loadedAssemblies
     .Where(assembly => !string.IsNullOrWhiteSpace(assembly.GetName().Name))
     .ToDictionary(assembly => assembly.GetName().Name!, StringComparer.OrdinalIgnoreCase);
 
-RegisterAssemblyResolver(assemblyMap);
+RegisterAssemblyResolver(assemblyMap, baseDirectory);
 
 var entryAssembly = ResolveEntryAssembly(configuration, loadedAssemblies);
 ApplyWindowOverrides(configuration);
@@ -56,7 +57,11 @@ static string ResolveLaunchBaseDirectory()
     if (!string.IsNullOrWhiteSpace(configuredBaseDirectory))
         return configuredBaseDirectory;
 
-    return AppContext.BaseDirectory;
+    var embeddedType = Assembly.GetExecutingAssembly().GetType("IgdrasilManagedBootstrap.EmbeddedBootstrapConfiguration");
+    var relativePath = embeddedType?.GetProperty("LaunchBaseRelativePath", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as string;
+    return string.IsNullOrWhiteSpace(relativePath)
+        ? AppContext.BaseDirectory
+        : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, relativePath));
 }
 
 static BootstrapConfiguration LoadEmbeddedConfiguration()
@@ -132,7 +137,7 @@ static Stream OpenBundlePayload(Stream source, string secret, bool encrypted)
     return CompressionHelper.Decompress(decrypted, CompressionMethod.Brotli);
 }
 
-static void RegisterAssemblyResolver(IReadOnlyDictionary<string, Assembly> assemblies)
+static void RegisterAssemblyResolver(IReadOnlyDictionary<string, Assembly> assemblies, string baseDirectory)
 {
     AssemblyLoadContext.Default.Resolving += (_, assemblyName) =>
     {
@@ -140,6 +145,23 @@ static void RegisterAssemblyResolver(IReadOnlyDictionary<string, Assembly> assem
             ? assembly
             : null;
     };
+
+    // Assembly.Load(byte[]) creates separate contexts. Native imports from these assemblies
+    // must also be able to find the game's libraries when the apphost lives in runtime/.
+    foreach (var context in assemblies.Values.Select(AssemblyLoadContext.GetLoadContext)
+                 .Append(AssemblyLoadContext.Default).Distinct())
+    {
+        if (context is not null)
+            context.ResolvingUnmanagedDll += (_, name) =>
+            {
+                var candidates = OperatingSystem.IsWindows()
+                    ? new[] { name, name + ".dll" }
+                    : new[] { name, name + ".so", "lib" + name + ".so" };
+                foreach (var candidate in candidates)
+                    if (NativeLibrary.TryLoad(Path.Combine(baseDirectory, candidate), out var handle)) return handle;
+                return IntPtr.Zero;
+            };
+    }
 }
 
 static Assembly ResolveEntryAssembly(BootstrapConfiguration configuration, IReadOnlyList<Assembly> loadedAssemblies)

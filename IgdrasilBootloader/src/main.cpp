@@ -9,16 +9,28 @@
 
 #if __has_include("generated_bootstrap_payload.h")
 #include "generated_bootstrap_payload.h"
+#if defined(IGDRASIL_SELF_CONTAINED) && IGDRASIL_SELF_CONTAINED
+#define IGDRASIL_HAS_EMBEDDED_BOOTSTRAP 0
+#else
 #define IGDRASIL_HAS_EMBEDDED_BOOTSTRAP 1
+#endif
 #else
 #define IGDRASIL_HAS_EMBEDDED_BOOTSTRAP 0
+#endif
+#ifndef IGDRASIL_SELF_CONTAINED
+#define IGDRASIL_SELF_CONTAINED 0
 #endif
 
 namespace
 {
     std::wstring BuildCommandLine(const std::filesystem::path& entryDllPath, int argc, wchar_t* argv[])
     {
-        std::wstring commandLine = L"dotnet \"" + entryDllPath.wstring() + L"\"";
+        std::wstring commandLine =
+#if IGDRASIL_SELF_CONTAINED
+            L"\"" + entryDllPath.wstring() + L"\"";
+#else
+            L"dotnet \"" + entryDllPath.wstring() + L"\"";
+#endif
         for (int i = 1; i < argc; ++i)
         {
             commandLine += L" \"";
@@ -82,6 +94,10 @@ namespace
 
             WriteBinaryFile(bootstrapDirectory / file.name, file.bytes, file.size);
         }
+        // Keep large ICU data DLLs app-local without compiling their bytes into the launcher.
+        for (const auto* name : bootloader_payload::kExternalSupportFileNames)
+            if (name) std::filesystem::copy_file(baseDirectory / name, bootstrapDirectory / name,
+                std::filesystem::copy_options::overwrite_existing);
 
         return bootstrapDirectory / (bootstrapAssemblyName + L".dll");
 #endif
@@ -89,7 +105,7 @@ namespace
 
     void SetLaunchBaseDirectory(const std::filesystem::path& baseDirectory)
     {
-#if IGDRASIL_HAS_EMBEDDED_BOOTSTRAP
+#if IGDRASIL_HAS_EMBEDDED_BOOTSTRAP || IGDRASIL_SELF_CONTAINED
         if (!SetEnvironmentVariableW(
                 bootloader_payload::kLaunchBaseDirectoryEnv,
                 baseDirectory.c_str()))
@@ -103,7 +119,7 @@ namespace
 
     void RemoveLaunchBaseDirectory()
     {
-#if IGDRASIL_HAS_EMBEDDED_BOOTSTRAP
+#if IGDRASIL_HAS_EMBEDDED_BOOTSTRAP || IGDRASIL_SELF_CONTAINED
         SetEnvironmentVariableW(bootloader_payload::kLaunchBaseDirectoryEnv, nullptr);
 #endif
     }
@@ -114,7 +130,10 @@ int wmain(int argc, wchar_t* argv[])
     try
     {
         const auto baseDirectory = std::filesystem::path(argv[0]).parent_path();
-#if IGDRASIL_HAS_EMBEDDED_BOOTSTRAP
+#if IGDRASIL_SELF_CONTAINED
+        const auto entryDllPath = baseDirectory / bootloader_payload::kBootstrapExecutablePath;
+        SetLaunchBaseDirectory(baseDirectory);
+#elif IGDRASIL_HAS_EMBEDDED_BOOTSTRAP
         auto entryDllPath = PrepareEmbeddedBootstrap(baseDirectory);
         SetLaunchBaseDirectory(baseDirectory);
 #else
@@ -134,7 +153,11 @@ int wmain(int argc, wchar_t* argv[])
 
         PROCESS_INFORMATION processInfo{};
         const auto created = CreateProcessW(
+#if IGDRASIL_SELF_CONTAINED
+            entryDllPath.c_str(),
+#else
             nullptr,
+#endif
             commandLine.data(),
             nullptr,
             nullptr,

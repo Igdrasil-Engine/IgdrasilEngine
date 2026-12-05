@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>IgdrasilEngine.Engine.Bifrost</RootNamespace>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <InternalsVisibleTo Include="IgdrasilProjectTests" />
+      <InternalsVisibleTo Include="IgdrasilCompute.Forge" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="SpaceWizards.SharpFont" Version="1.0.2" />
+      <PackageReference Include="StbImageSharp" Version="2.30.15" />
+      <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\IgdrasilLogging\IgdrasilLogging.csproj" />
+      <ProjectReference Include="..\IgdrasilMath\IgdrasilMath.csproj" />
+    </ItemGroup>
+
+</Project>

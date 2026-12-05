@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>15.0</VCProjectVersion>
+    <ProjectGuid>{88D390CD-EB61-487C-8322-A689D3AC7116}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>Bifrost</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros">
+    <VulkanSdkDir>D:\VulkanSDK\1.4.357.0</VulkanSdkDir>
+    <GlfwSdkDirWin32>D:\Projects\CppProjects\_Libs\glfw-3.5.1.bin.WIN32</GlfwSdkDirWin32>
+    <GlfwSdkDirX64>D:\Projects\CppProjects\_Libs\glfw-3.5.1.bin.WIN64</GlfwSdkDirX64>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>Bifrost</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>Bifrost</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>Bifrost</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(Platform)\$(Configuration)\</IntDir>
+    <TargetName>Bifrost</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <PreprocessorDefinitions>WIN32;_DEBUG;CPPDYNAMICLIBRARYTEMPLATE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(VulkanSdkDir)\Include;$(GlfwSdkDirWin32)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>vulkan-1.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(VulkanSdkDir)\Lib;$(GlfwSdkDirWin32)\lib-vc2019;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <ProgramDatabaseFile>$(OutDir)$(TargetName).pdb</ProgramDatabaseFile>
+      <ImportLibrary>$(OutDir)$(TargetName).lib</ImportLibrary>
+    </Link>
+    <PostBuildEvent>
+      <Command>copy /Y "$(GlfwSdkDirWin32)\lib-vc2019\glfw3.dll" "$(OutDir)glfw3.dll"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <PreprocessorDefinitions>_DEBUG;CPPDYNAMICLIBRARYTEMPLATE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(VulkanSdkDir)\Include;$(GlfwSdkDirX64)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>vulkan-1.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(VulkanSdkDir)\Lib;$(GlfwSdkDirX64)\lib-vc2019;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <ProgramDatabaseFile>$(OutDir)$(TargetName).pdb</ProgramDatabaseFile>
+      <ImportLibrary>$(OutDir)$(TargetName).lib</ImportLibrary>
+    </Link>
+    <PostBuildEvent>
+      <Command>copy /Y "$(GlfwSdkDirX64)\lib-vc2019\glfw3.dll" "$(OutDir)glfw3.dll"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <PreprocessorDefinitions>WIN32;NDEBUG;CPPDYNAMICLIBRARYTEMPLATE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(VulkanSdkDir)\Include;$(GlfwSdkDirWin32)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>vulkan-1.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(VulkanSdkDir)\Lib;$(GlfwSdkDirWin32)\lib-vc2019;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <ProgramDatabaseFile>$(OutDir)$(TargetName).pdb</ProgramDatabaseFile>
+      <ImportLibrary>$(OutDir)$(TargetName).lib</ImportLibrary>
+    </Link>
+    <PostBuildEvent>
+      <Command>copy /Y "$(GlfwSdkDirWin32)\lib-vc2019\glfw3.dll" "$(OutDir)glfw3.dll"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <PreprocessorDefinitions>NDEBUG;CPPDYNAMICLIBRARYTEMPLATE_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(VulkanSdkDir)\Include;$(GlfwSdkDirX64)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>vulkan-1.lib;glfw3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(VulkanSdkDir)\Lib;$(GlfwSdkDirX64)\lib-vc2019;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <ProgramDatabaseFile>$(OutDir)$(TargetName).pdb</ProgramDatabaseFile>
+      <ImportLibrary>$(OutDir)$(TargetName).lib</ImportLibrary>
+    </Link>
+    <PostBuildEvent>
+      <Command>copy /Y "$(GlfwSdkDirX64)\lib-vc2019\glfw3.dll" "$(OutDir)glfw3.dll"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Bifrost\Core\LogicalDevices\LogicalDevice.cpp" />
+    <ClCompile Include="Bifrost\Core\PhysicalDevices\PhysicalDevice.cpp" />
+    <ClCompile Include="Bifrost\Core\Queues\Queue.cpp" />
+    <ClCompile Include="Bifrost\Core\RenderBackend.cpp" />
+    <ClCompile Include="Bifrost\Core\Shaders\Shader.cpp" />
+    <ClCompile Include="Bifrost\Core\Shaders\ShaderStage.cpp" />
+    <ClInclude Include="Bifrost\Core\Frames\PresentMode.h" />
+    <ClCompile Include="Bifrost\Core\Window\Backend\BackendController.cpp" Condition="'$(Configuration)'=='Debug'">
+      <RuntimeLibrary>MultiThreadedDebugDll</RuntimeLibrary>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <Optimization>Disabled</Optimization>
+      <SupportJustMyCode>true</SupportJustMyCode>
+      <AssemblerOutput>NoListing</AssemblerOutput>
+      <AssemblerListingLocation>x64\Debug\</AssemblerListingLocation>
+      <UndefineAllPreprocessorDefinitions>false</UndefineAllPreprocessorDefinitions>
+      <BrowseInformation>false</BrowseInformation>
+      <BrowseInformationFile>x64\Debug\</BrowseInformationFile>
+      <CompileAs>Default</CompileAs>
+      <ConformanceMode>true</ConformanceMode>
+      <DiagnosticsFormat>Column</DiagnosticsFormat>
+      <DisableLanguageExtensions>false</DisableLanguageExtensions>
+      <ErrorReporting>Prompt</ErrorReporting>
+      <ExpandAttributedSource>false</ExpandAttributedSource>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <EnableASAN>false</EnableASAN>
+      <EnableFiberSafeOptimizations>false</EnableFiberSafeOptimizations>
+      <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
+      <FloatingPointModel>Precise</FloatingPointModel>
+      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
+      <GenerateModuleDependencies>false</GenerateModuleDependencies>
+      <GenerateSourceDependencies>false</GenerateSourceDependencies>
+      <GenerateXMLDocumentationFiles>false</GenerateXMLDocumentationFiles>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <IntrinsicFunctions>false</IntrinsicFunctions>
+      <IgnoreStandardIncludePath>false</IgnoreStandardIncludePath>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard_C>Default</LanguageStandard_C>
+      <MinimalRebuild>false</MinimalRebuild>
+      <ModuleDependenciesFile>x64\Debug\</ModuleDependenciesFile>
+      <ModuleOutputFile>x64\Debug\</ModuleOutputFile>
+      <OmitDefaultLibName>false</OmitDefaultLibName>
+      <FavorSizeOrSpeed>Neither</FavorSizeOrSpeed>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <ObjectFileName>x64\Debug\</ObjectFileName>
+      <CallingConvention>Cdecl</CallingConvention>
+      <ProgramDataBaseFileName>x64\Debug\vc142.pdb</ProgramDataBaseFileName>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>x64\Debug\Bifrost.pch</PrecompiledHeaderOutputFile>
+      <PreprocessToFile>false</PreprocessToFile>
+      <PreprocessKeepComments>false</PreprocessKeepComments>
+      <PreprocessSuppressLineNumbers>false</PreprocessSuppressLineNumbers>
+      <RemoveUnreferencedCodeData>true</RemoveUnreferencedCodeData>
+      <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
+      <ShowIncludes>false</ShowIncludes>
+      <SourceDependenciesFile>x64\Debug\</SourceDependenciesFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <SmallerTypeCheck>false</SmallerTypeCheck>
+      <SpectreMitigation>false</SpectreMitigation>
+      <StructMemberAlignment>Default</StructMemberAlignment>
+      <TrackerLogDirectory>x64\Debug\Bifrost.tlog\</TrackerLogDirectory>
+      <TranslateIncludes>false</TranslateIncludes>
+      <MinimalRebuildFromTracking>true</MinimalRebuildFromTracking>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <UseFullPaths>true</UseFullPaths>
+      <WarningLevel>Level3</WarningLevel>
+      <XMLDocumentationFileName>x64\Debug\</XMLDocumentationFileName>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <IntelJCCErratum>false</IntelJCCErratum>
+      <TreatAngleIncludeAsExternal>false</TreatAngleIncludeAsExternal>
+      <ExternalWarningLevel>InheritWarningLevel</ExternalWarningLevel>
+      <TreatExternalTemplatesAsInternal>true</TreatExternalTemplatesAsInternal>
+      <DisableAnalyzeExternal>false</DisableAnalyzeExternal>
+      <PreprocessorDefinitions>_DEBUG;CPPDYNAMICLIBRARYTEMPLATE_EXPORTS;_WINDOWS;_USRDLL;_WINDLL;_UNICODE;UNICODE;</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>D:\VulkanSDK\1.4.357.0\Include;D:\Projects\CppProjects\_Libs\glfw-3.5.1.bin.WIN64\include;</AdditionalIncludeDirectories>
+      <LinkCompiled>true</LinkCompiled>
+    </ClCompile>
+    <ClCompile Include="Bifrost\Core\Window\Backend\BackendController.cpp" Condition="'$(Configuration)'!='Debug'" />
+    <ClCompile Include="Bifrost\Core\Window\Backend\BackendWindowData.cpp" Condition="'$(Configuration)'=='Debug'">
+      <RuntimeLibrary>MultiThreadedDebugDll</RuntimeLibrary>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <Optimization>Disabled</Optimization>
+      <SupportJustMyCode>true</SupportJustMyCode>
+      <AssemblerOutput>NoListing</AssemblerOutput>
+      <AssemblerListingLocation>x64\Debug\</AssemblerListingLocation>
+      <UndefineAllPreprocessorDefinitions>false</UndefineAllPreprocessorDefinitions>
+      <BrowseInformation>false</BrowseInformation>
+      <BrowseInformationFile>x64\Debug\</BrowseInformationFile>
+      <CompileAs>Default</CompileAs>
+      <ConformanceMode>true</ConformanceMode>
+      <DiagnosticsFormat>Column</DiagnosticsFormat>
+      <DisableLanguageExtensions>false</DisableLanguageExtensions>
+      <ErrorReporting>Prompt</ErrorReporting>
+      <ExpandAttributedSource>false</ExpandAttributedSource>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <EnableASAN>false</EnableASAN>
+      <EnableFiberSafeOptimizations>false</EnableFiberSafeOptimizations>
+      <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
+      <FloatingPointModel>Precise</FloatingPointModel>
+      <ForceConformanceInForLoopScope>true</ForceConformanceInForLoopScope>
+      <GenerateModuleDependencies>false</GenerateModuleDependencies>
+      <GenerateSourceDependencies>false</GenerateSourceDependencies>
+      <GenerateXMLDocumentationFiles>false</GenerateXMLDocumentationFiles>
+      <InlineFunctionExpansion>Default</InlineFunctionExpansion>
+      <IntrinsicFunctions>false</IntrinsicFunctions>
+      <IgnoreStandardIncludePath>false</IgnoreStandardIncludePath>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard_C>Default</LanguageStandard_C>
+      <MinimalRebuild>false</MinimalRebuild>
+      <ModuleDependenciesFile>x64\Debug\</ModuleDependenciesFile>
+      <ModuleOutputFile>x64\Debug\</ModuleOutputFile>
+      <OmitDefaultLibName>false</OmitDefaultLibName>
+      <FavorSizeOrSpeed>Neither</FavorSizeOrSpeed>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <ObjectFileName>x64\Debug\</ObjectFileName>
+      <CallingConvention>Cdecl</CallingConvention>
+      <ProgramDataBaseFileName>x64\Debug\vc142.pdb</ProgramDataBaseFileName>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeaderOutputFile>x64\Debug\Bifrost.pch</PrecompiledHeaderOutputFile>
+      <PreprocessToFile>false</PreprocessToFile>
+      <PreprocessKeepComments>false</PreprocessKeepComments>
+      <PreprocessSuppressLineNumbers>false</PreprocessSuppressLineNumbers>
+      <RemoveUnreferencedCodeData>true</RemoveUnreferencedCodeData>
+      <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
+      <ShowIncludes>false</ShowIncludes>
+      <SourceDependenciesFile>x64\Debug\</SourceDependenciesFile>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <SmallerTypeCheck>false</SmallerTypeCheck>
+      <SpectreMitigation>false</SpectreMitigation>
+      <StructMemberAlignment>Default</StructMemberAlignment>
+      <TrackerLogDirectory>x64\Debug\Bifrost.tlog\</TrackerLogDirectory>
+      <TranslateIncludes>false</TranslateIncludes>
+      <MinimalRebuildFromTracking>true</MinimalRebuildFromTracking>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <UseFullPaths>true</UseFullPaths>
+      <WarningLevel>Level3</WarningLevel>
+      <XMLDocumentationFileName>x64\Debug\</XMLDocumentationFileName>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <IntelJCCErratum>false</IntelJCCErratum>
+      <TreatAngleIncludeAsExternal>false</TreatAngleIncludeAsExternal>
+      <ExternalWarningLevel>InheritWarningLevel</ExternalWarningLevel>
+      <TreatExternalTemplatesAsInternal>true</TreatExternalTemplatesAsInternal>
+      <DisableAnalyzeExternal>false</DisableAnalyzeExternal>
+      <PreprocessorDefinitions>_DEBUG;CPPDYNAMICLIBRARYTEMPLATE_EXPORTS;_WINDOWS;_USRDLL;_WINDLL;_UNICODE;UNICODE;</PreprocessorDefinitions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>D:\VulkanSDK\1.4.357.0\Include;D:\Projects\CppProjects\_Libs\glfw-3.5.1.bin.WIN64\include;</AdditionalIncludeDirectories>
+      <LinkCompiled>true</LinkCompiled>
+    </ClCompile>
+    <ClCompile Include="Bifrost\Core\Window\Backend\BackendWindowData.cpp" Condition="'$(Configuration)'!='Debug'" />
+    <ClCompile Include="Bifrost\Core\Window\Window.cpp" />
+    <ClCompile Include="Bifrost\Core\Window\WindowManager.cpp" />
+    <ClCompile Include="Bifrost\Utils\BifrostLogging.cpp" />
+    <ClCompile Include="Bifrost\Utils\properties.h" />
+    <ClCompile Include="Bifrost\Vulkan\Converters\ColorSpaceConverter.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Converters\CompositeAlphaConverter.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Converters\FormatConverter.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Converters\ImageUsageConverter.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Converters\PresentModeConverter.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Converters\QueueFamilyFlagsConverter.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Converters\SurfaceTransformConverter.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\LogicalDevices\VulkanLogicalDevice.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\PhysicalDevices\VulkanPhysicalDevice.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Queues\VulkanQueue.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\VulkanRenderBackend.cpp" />
+    <ClCompile Include="Bifrost\Core\Window\Backend\SwapChain.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Window\VulkanSwapChain.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Window\VulkanWindowData.cpp" />
+    <ClCompile Include="Bifrost\Core\Commands\CommandBuffer.cpp" />
+    <ClCompile Include="Bifrost\Core\Commands\CommandPool.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Commands\VulkanCommandPool.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Commands\VulkanCommandBuffer.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Synchronization\VulkanFence.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Synchronization\VulkanSemaphore.cpp" />
+    <ClCompile Include="Bifrost\Core\Memory\DeviceMemory.cpp" />
+    <ClCompile Include="Bifrost\Core\Images\Image.cpp" />
+    <ClCompile Include="Bifrost\Core\Images\CopyTexelSize.cpp" />
+    <ClCompile Include="Bifrost\Core\Commands\ResourceCommands.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Memory\VulkanDeviceMemory.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Buffers\VulkanBuffer.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Images\VulkanImage.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Commands\VulkanResourceCommands.cpp" />
+    <ClCompile Include="Bifrost\Core\Resources\DeviceResource.cpp" />
+    <ClCompile Include="Bifrost\Core\Images\ImageView.cpp" />
+    <ClCompile Include="Bifrost\Core\Buffers\BufferView.cpp" />
+    <ClCompile Include="Bifrost\Core\Descriptors\DescriptorSetLayout.cpp" />
+    <ClCompile Include="Bifrost\Core\Descriptors\DescriptorPool.cpp" />
+    <ClCompile Include="Bifrost\Core\Descriptors\DescriptorSet.cpp" />
+    <ClCompile Include="Bifrost\Core\LogicalDevices\LogicalDeviceDescriptors.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Images\VulkanImageView.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Buffers\VulkanBufferView.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Samplers\VulkanSampler.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorSetLayout.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorPool.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorSet.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\LogicalDevices\VulkanLogicalDeviceDescriptors.cpp" />
+    <ClCompile Include="Bifrost\OpenCL\OpenCLComputePipeline.cpp" />
+    <ClCompile Include="Bifrost\Core\Pipelines\PipelineLayout.cpp" />
+    <ClCompile Include="Bifrost\Core\Pipelines\PipelineLayoutSignature.cpp" />
+    <ClCompile Include="Bifrost\Core\LogicalDevices\LogicalDevicePipelines.cpp" />
+    <ClCompile Include="Bifrost\Core\Commands\PipelineCommands.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Shaders\VulkanShader.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Shaders\VulkanShaderStage.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Pipelines\VulkanPipelineLayout.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Pipelines\VulkanComputePipeline.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Pipelines\VulkanGraphicsPipeline.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\LogicalDevices\VulkanLogicalDevicePipelines.cpp" />
+    <ClCompile Include="Bifrost\Vulkan\Commands\VulkanPipelineCommands.cpp" />
+    <ClCompile Include="Bifrost\Core\Frames\FrameLoop.cpp" />
+    <ClCompile Include="dllmain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Bifrost\Core\PhysicalDevices\PhysicalDeviceFeatureQuery.h" />
+    <ClInclude Include="Bifrost\Core\LogicalDevices\LogicalDevice.h" />
+    <ClInclude Include="Bifrost\Core\PhysicalDevices\PhysicalDevice.h" />
+    <ClInclude Include="Bifrost\Core\PhysicalDevices\PhysicalDeviceProperties.h" />
+    <ClInclude Include="Bifrost\Core\Queues\Queue.h" />
+    <ClInclude Include="Bifrost\Core\RenderBackend.h" />
+    <ClInclude Include="Bifrost\Core\Shaders\Shader.h" />
+    <ClInclude Include="Bifrost\Core\Shaders\ShaderStage.h" />
+    <ClInclude Include="Bifrost\Core\Window\Backend\BackendController.h" />
+    <ClInclude Include="Bifrost\Core\Window\Backend\BackendWindowData.h" />
+    <ClInclude Include="Bifrost\Core\Window\Window.h" />
+    <ClInclude Include="Bifrost\Core\Window\WindowManager.h" />
+    <ClInclude Include="Bifrost\Utils\BifrostLogging.h" />
+    <ClInclude Include="Bifrost\Utils\Converters\Converter.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\ColorSpaceConverter.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\CompositeAlphaConverter.h" />
+    <ClInclude Include="Bifrost\Core\Resources\DeviceResource.h" />
+    <ClInclude Include="Bifrost\Core\Commands\CommandPoolProperties.h" />
+    <ClInclude Include="Bifrost\Core\Commands\CommandBufferLevel.h" />
+    <ClInclude Include="Bifrost\Core\Commands\CommandBufferState.h" />
+    <ClInclude Include="Bifrost\Core\Commands\CommandBufferBeginInfo.h" />
+    <ClInclude Include="Bifrost\Core\Commands\CommandBuffer.h" />
+    <ClInclude Include="Bifrost\Core\Commands\CommandPool.h" />
+    <ClInclude Include="Bifrost\Core\Synchronization\Fence.h" />
+    <ClInclude Include="Bifrost\Core\Synchronization\SemaphoreType.h" />
+    <ClInclude Include="Bifrost\Core\Synchronization\SemaphoreProperties.h" />
+    <ClInclude Include="Bifrost\Core\Synchronization\Semaphore.h" />
+    <ClInclude Include="Bifrost\Core\Synchronization\PipelineStage.h" />
+    <ClInclude Include="Bifrost\Core\Queues\SemaphoreWait.h" />
+    <ClInclude Include="Bifrost\Core\Queues\SemaphoreSignal.h" />
+    <ClInclude Include="Bifrost\Core\Queues\QueueSubmitInfo.h" />
+    <ClInclude Include="Bifrost\Vulkan\Resources\WaitForResourceIdle.h" />
+    <ClInclude Include="Bifrost\Vulkan\Commands\VulkanCommandPool.h" />
+    <ClInclude Include="Bifrost\Vulkan\Commands\VulkanCommandBuffer.h" />
+    <ClInclude Include="Bifrost\Vulkan\Synchronization\VulkanFence.h" />
+    <ClInclude Include="Bifrost\Vulkan\Synchronization\VulkanSemaphore.h" />
+    <ClInclude Include="Bifrost\Core\Resources\Format.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageUsageFlags.h" />
+    <ClInclude Include="Bifrost\Core\Memory\MemoryProperty.h" />
+    <ClInclude Include="Bifrost\Core\Buffers\BufferUsage.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageAspect.h" />
+    <ClInclude Include="Bifrost\Core\Synchronization\AccessFlags.h" />
+    <ClInclude Include="Bifrost\Core\Resources\EnumFlags.h" />
+    <ClInclude Include="Bifrost\Core\Memory\MemoryRequirements.h" />
+    <ClInclude Include="Bifrost\Core\Memory\DeviceMemory.h" />
+    <ClInclude Include="Bifrost\Core\Memory\MemoryResource.h" />
+    <ClInclude Include="Bifrost\Core\Buffers\BufferProperties.h" />
+    <ClInclude Include="Bifrost\Core\Buffers\Buffer.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageType.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageTiling.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageLayout.h" />
+    <ClInclude Include="Bifrost\Core\Images\Extent3D.h" />
+    <ClInclude Include="Bifrost\Core\Images\Offset3D.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageProperties.h" />
+    <ClInclude Include="Bifrost\Core\Images\Image.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageSubresourceLayers.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageSubresourceRange.h" />
+    <ClInclude Include="Bifrost\Core\Commands\BufferCopyRegion.h" />
+    <ClInclude Include="Bifrost\Core\Commands\BufferImageCopyRegion.h" />
+    <ClInclude Include="Bifrost\Core\Commands\ImageCopyRegion.h" />
+    <ClInclude Include="Bifrost\Core\Synchronization\MemoryBarrier.h" />
+    <ClInclude Include="Bifrost\Core\Synchronization\BufferMemoryBarrier.h" />
+    <ClInclude Include="Bifrost\Core\Synchronization\ImageMemoryBarrier.h" />
+    <ClInclude Include="Bifrost\Core\Synchronization\PipelineBarrierInfo.h" />
+    <ClInclude Include="Bifrost\Core\Images\CopyTexelSize.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\ResourceConverters.h" />
+    <ClInclude Include="Bifrost\Vulkan\Memory\VulkanDeviceMemory.h" />
+    <ClInclude Include="Bifrost\Vulkan\Buffers\VulkanBuffer.h" />
+    <ClInclude Include="Bifrost\Vulkan\Images\VulkanImage.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageViewType.h" />
+    <ClInclude Include="Bifrost\Core\Images\ComponentSwizzle.h" />
+    <ClInclude Include="Bifrost\Core\Images\ComponentMapping.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageViewProperties.h" />
+    <ClInclude Include="Bifrost\Core\Images\ImageView.h" />
+    <ClInclude Include="Bifrost\Core\Buffers\BufferViewProperties.h" />
+    <ClInclude Include="Bifrost\Core\Buffers\BufferView.h" />
+    <ClInclude Include="Bifrost\Core\Samplers\Filter.h" />
+    <ClInclude Include="Bifrost\Core\Samplers\SamplerAddressMode.h" />
+    <ClInclude Include="Bifrost\Core\Samplers\CompareOperation.h" />
+    <ClInclude Include="Bifrost\Core\Samplers\BorderColor.h" />
+    <ClInclude Include="Bifrost\Core\Samplers\SamplerProperties.h" />
+    <ClInclude Include="Bifrost\Core\Samplers\Sampler.h" />
+    <ClInclude Include="Bifrost\Core\Shaders\ShaderStageFlags.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorType.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorBinding.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorSetLayoutProperties.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorSetLayout.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorPoolSize.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorPoolProperties.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorBufferInfo.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorImageInfo.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorWrite.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorSet.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DescriptorPool.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\DescriptorConverters.h" />
+    <ClInclude Include="Bifrost\Vulkan\Images\VulkanImageView.h" />
+    <ClInclude Include="Bifrost\Vulkan\Buffers\VulkanBufferView.h" />
+    <ClInclude Include="Bifrost\Vulkan\Samplers\VulkanSampler.h" />
+    <ClInclude Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorSetLayout.h" />
+    <ClInclude Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorPool.h" />
+    <ClInclude Include="Bifrost\Vulkan\Descriptors\VulkanDescriptorSet.h" />
+    <ClInclude Include="Bifrost\Core\Shaders\ShaderProperties.h" />
+    <ClInclude Include="Bifrost\Core\Shaders\SpecializationConstant.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\PushConstantRange.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\PipelineLayoutProperties.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\PipelineLayoutSignature.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\PipelineLayout.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\PipelineBindPoint.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\Pipeline.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\ComputePipelineProperties.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\ComputePipeline.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\PrimitiveTopology.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\PolygonMode.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\CullMode.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\FrontFace.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\VertexInputRate.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\VertexBinding.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\VertexAttribute.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\BlendFactor.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\BlendOperation.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\ColorBlendAttachment.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\GraphicsPipelineState.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\GraphicsPipelineProperties.h" />
+    <ClInclude Include="Bifrost\Core\Pipelines\GraphicsPipeline.h" />
+    <ClInclude Include="Bifrost\Core\Rendering\AttachmentLoadOperation.h" />
+    <ClInclude Include="Bifrost\Core\Rendering\AttachmentStoreOperation.h" />
+    <ClInclude Include="Bifrost\Core\Rendering\ClearColorType.h" />
+    <ClInclude Include="Bifrost\Core\Rendering\ClearColorValue.h" />
+    <ClInclude Include="Bifrost\Core\Rendering\RenderingAttachment.h" />
+    <ClInclude Include="Bifrost\Core\Rendering\RenderArea.h" />
+    <ClInclude Include="Bifrost\Core\Rendering\RenderingInfo.h" />
+    <ClInclude Include="Bifrost\Core\Rendering\Viewport.h" />
+    <ClInclude Include="Bifrost\Core\Commands\IndexType.h" />
+    <ClInclude Include="Bifrost\Core\Descriptors\DynamicBufferRange.h" />
+    <ClInclude Include="Bifrost\Core\Compute\ExternalComputePipelineProperties.h" />
+    <ClInclude Include="Bifrost\Core\Compute\ExternalComputePipeline.h" />
+    <ClInclude Include="Bifrost\OpenCL\OpenCLComputePipeline.h" />
+    <ClInclude Include="Bifrost\Core\Shaders\ShaderPreparationRequest.h" />
+    <ClInclude Include="Bifrost\Core\Shaders\ShaderPreparer.h" />
+    <ClInclude Include="Bifrost\Vulkan\Shaders\VulkanShader.h" />
+    <ClInclude Include="Bifrost\Vulkan\Shaders\VulkanShaderStage.h" />
+    <ClInclude Include="Bifrost\Vulkan\Pipelines\VulkanPipelineLayout.h" />
+    <ClInclude Include="Bifrost\Vulkan\Pipelines\VulkanComputePipeline.h" />
+    <ClInclude Include="Bifrost\Vulkan\Pipelines\VulkanGraphicsPipeline.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\PipelineConverters.h" />
+    <ClInclude Include="Bifrost\Core\Frames\SwapChainStatus.h" />
+    <ClInclude Include="Bifrost\Core\Frames\SwapChainProperties.h" />
+    <ClInclude Include="Bifrost\Core\Frames\SwapChainInfo.h" />
+    <ClInclude Include="Bifrost\Core\Frames\SwapChainAcquireResult.h" />
+    <ClInclude Include="Bifrost\Core\Frames\FrameStatus.h" />
+    <ClInclude Include="Bifrost\Core\Frames\FrameContext.h" />
+    <ClInclude Include="Bifrost\Core\Frames\FrameBeginResult.h" />
+    <ClInclude Include="Bifrost\Core\Frames\FrameLoopProperties.h" />
+    <ClInclude Include="Bifrost\Core\Frames\FrameSlot.h" />
+    <ClInclude Include="Bifrost\Core\Frames\FrameLoop.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\Converters.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\FormatConverter.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\ImageUsageConverter.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\PresentModeConverter.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\QueueFamilyFlagsConverter.h" />
+    <ClInclude Include="Bifrost\Vulkan\Converters\SurfaceTransformConverter.h" />
+    <ClInclude Include="Bifrost\Vulkan\LogicalDevices\VulkanLogicalDevice.h" />
+    <ClInclude Include="Bifrost\Vulkan\PhysicalDevices\VulkanPhysicalDevice.h" />
+    <ClInclude Include="Bifrost\Vulkan\Queues\VulkanQueue.h" />
+    <ClInclude Include="Bifrost\Vulkan\VulkanRenderBackend.h" />
+    <ClInclude Include="Bifrost\Vulkan\Window\VulkanSwapChain.h" />
+    <ClInclude Include="Bifrost\Vulkan\Window\VulkanWindowData.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Bifrost\Core\PhysicalDevices\QueueFamilyProperties.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Bifrost\Forge\**\*.cpp" />
+    <ClInclude Include="Bifrost\Forge\**\*.h" />
+    <ClCompile Include="Bifrost\Interop\Forge\**\*.cpp" />
+    <ClInclude Include="Bifrost\Interop\Forge\**\*.h" />
+    <ClCompile Include="Bifrost\Vulkan\Forge\**\*.cpp" />
+    <ClInclude Include="Bifrost\Vulkan\Forge\**\*.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

@@ -25,6 +25,7 @@ public sealed class BuildLauncherNode : BuildNode
         var bootloaderProjectDirectory = request.NativeBootloaderProjectDirectory
                                          ?? Path.Combine(request.ProjectRoot, "IgdrasilBootloader");
         var bootloaderProjectFilePath = Path.Combine(bootloaderProjectDirectory, "IgdrasilBootloader.vcxproj");
+        var bootstrapDirectory = Path.GetDirectoryName(context.GetArtifact<string>("bootstrap-dll-path"))!;
         if (!File.Exists(bootloaderProjectFilePath))
             throw new FileNotFoundException("IgdrasilBootloader.vcxproj was not found for native bootloader generation.", bootloaderProjectFilePath);
 
@@ -38,11 +39,14 @@ public sealed class BuildLauncherNode : BuildNode
                 EntryAssemblyName = context.GetArtifact<string>("bootstrap-assembly-name"),
                 BundleFileName = request.AssemblyBundleName,
                 BootstrapDllPath = context.GetArtifact<string>("bootstrap-dll-path"),
-                BootstrapDepsJsonPath = Path.Combine(request.DistributionDirectory, $"{request.BootstrapAssemblyName}.deps.json"),
-                BootstrapRuntimeConfigPath = Path.Combine(request.DistributionDirectory, $"{request.BootstrapAssemblyName}.runtimeconfig.json"),
+                BootstrapDepsJsonPath = Path.Combine(bootstrapDirectory, $"{request.BootstrapAssemblyName}.deps.json"),
+                BootstrapRuntimeConfigPath = Path.Combine(bootstrapDirectory, $"{request.BootstrapAssemblyName}.runtimeconfig.json"),
                 BootstrapSupportFilePaths = context.GetArtifact<string[]>("bootstrap-support-files"),
                 UseHostFxrBootloader = request.UseHostFxrBootloader,
-                Configuration = request.Configuration
+                Configuration = request.Configuration,
+                RuntimeIdentifier = request.RuntimeIdentifier,
+                WslDistribution = request.WslDistribution,
+                SelfContained = request.SelfContained == true
             },
             progress,
             cancellationToken);

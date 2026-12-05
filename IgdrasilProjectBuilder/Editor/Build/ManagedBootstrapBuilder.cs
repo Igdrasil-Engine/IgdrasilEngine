@@ -9,6 +9,8 @@ public sealed class ManagedBootstrapBuilder
         IProgress<string>? progress = null,
         CancellationToken cancellationToken = default)
     {
+        if (request.SelfContained && string.IsNullOrWhiteSpace(request.RuntimeIdentifier))
+            throw new ArgumentException("A runtime identifier is required for a self-contained bootstrap.");
         Directory.CreateDirectory(request.OutputDirectory);
         var bootstrapProjectDirectory = Path.GetDirectoryName(request.BootstrapProjectPath)
                                         ?? Directory.GetCurrentDirectory();
@@ -22,19 +24,27 @@ public sealed class ManagedBootstrapBuilder
                 Encoding.UTF8,
                 cancellationToken);
 
+            var arguments = new List<string>
+            {
+                "publish", request.BootstrapProjectPath,
+                "-c", request.Configuration, "-o", request.OutputDirectory,
+                "--self-contained", request.SelfContained ? "true" : "false",
+                "-p:UseAppHost=" + request.SelfContained.ToString().ToLowerInvariant(),
+                "-p:IgdrasilSelfContained=" + request.SelfContained.ToString().ToLowerInvariant()
+            };
+            if (request.SelfContained)
+                arguments.AddRange([$"-p:IgdrasilBootstrapAssemblyName={request.BootstrapAssemblyName}", "-p:PublishSingleFile=false", "-p:PublishTrimmed=false", "-p:PublishAot=false"]);
+            var runtimeIdentifier = request.RuntimeIdentifier ?? System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier;
+            arguments.AddRange(["-r", runtimeIdentifier]);
+
             await ProcessRunner.RunAsync(
                 "dotnet",
-                [
-                    "publish",
-                    request.BootstrapProjectPath,
-                    "-c", request.Configuration,
-                    "-o", request.OutputDirectory
-                ],
+                arguments,
                 bootstrapProjectDirectory,
                 progress,
                 cancellationToken);
 
-            RenamePublishedArtifacts(request);
+            if (!request.SelfContained) RenamePublishedArtifacts(request);
         }
         finally
         {
@@ -87,10 +97,12 @@ public sealed class ManagedBootstrapBuilder
 
     private static string BuildEmbeddedBootstrapConfiguration(ManagedBootstrapBuildRequest request) =>
         $$"""
+          #nullable enable
           namespace IgdrasilManagedBootstrap;
 
           internal static class EmbeddedBootstrapConfiguration
           {
+              public static string? LaunchBaseRelativePath => {{(request.SelfContained ? "\"..\"" : "null")}};
               public static BootstrapConfiguration Create() => new()
               {
                   BundleFile = "{{EscapeCSharp(request.BundleFileName)}}",

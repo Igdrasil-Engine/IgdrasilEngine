@@ -1,4 +1,8 @@
 {
+  "targets": ["win-x64", "linux-x64"],
+  "selfContained": false,
+  "bundlePocl": false,
+  "precompileShaders": false,
   "gameName": "SpaceExplorationProject",
   "windowTitle": "Space Exploration Project",
   "windowWidth": 1280,
@@ -32,6 +36,7 @@
   "useHostFxrBootloader": false,
   "encryptAssemblyBundle": true,
   "obfuscateManagedBootstrap": false,
+  "useForgeRuntime": true,
   "excludedAssemblyNames": [
     "IgdrasilCore"
   ],

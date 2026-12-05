@@ -23,7 +23,8 @@
     </ItemGroup>
     
     <ItemGroup>
-        <ProjectReference Include="..\IgdrasilRender\IgdrasilRender.csproj" />
+        <ProjectReference Include="..\IgdrasilECS\IgdrasilECS.csproj" />
+        <ProjectReference Include="..\IgdrasilMath\IgdrasilMath.csproj" />
     </ItemGroup>
     
     <ItemGroup>

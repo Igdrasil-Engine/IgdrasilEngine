@@ -2,6 +2,7 @@
 using IgdrasilEngine.Engine.Attributes;
 using IgdrasilLogging.Engine.Logging;
 using Silk.NET.Input;
+using IgdrasilEngine.Engine.Input.Sources;
 
 namespace IgdrasilEngine.Engine.Input;
 
@@ -9,6 +10,7 @@ public class InputSystem : GameObject
 {
     private static ILogger? _logger;
     private static IInputContext _context = null!;
+    private static IInputSource? _source;
     private static readonly List<IGamepad> GamepadsList = [];
     private static readonly List<IJoystick> JoysticksList = [];
     private static readonly List<IKeyboard> KeyboardsList = [];
@@ -21,6 +23,12 @@ public class InputSystem : GameObject
     protected internal static IReadOnlyList<IMouse> Mice => MiceList;
     protected internal static IReadOnlyList<IInputDevice> OtherDevices => OtherDevicesList;
     protected internal static event Action? Update;
+    /// <summary>Raised in source order for backend-neutral input events.</summary>
+    public static event Action<InputEvent>? EventReceived;
+    /// <summary>Logical client area used by normalized pointer bindings.</summary>
+    public static int ClientWidth { get; private set; } = 1280;
+    /// <summary>Logical client area used by normalized pointer bindings.</summary>
+    public static int ClientHeight { get; private set; } = 720;
     private static InputSystem? _activeInputSystem;
     
     public static event Action<IInputDevice>? DeviceConnected;
@@ -41,20 +49,32 @@ public class InputSystem : GameObject
     public static event Action<InputSystem?>? InputSystemChangingStarted;
     public static event Action<InputSystem?>? InputSystemChangingCompleted;
 
-    public static void Initialize()
+    /// <summary>Attaches a backend-neutral event source to the input update phase.</summary>
+    public static void Initialize(IInputSource source)
     {
-        if (Igdrasil.Window == null)
-            throw new NullReferenceException("Engine not initialized!");
-        
-        Igdrasil.Window.OnLoad += () =>
-        {
-            _context = Igdrasil.Window.Window.CreateInput();
-            _context.ConnectionChanged += OnConnectionChanged;
-        };
-        Igdrasil.OnUpdate += UpdateSystem;
-        _logger = Igdrasil.GetLogger("Input System");
+        _source = source ?? throw new ArgumentNullException(nameof(source));
     }
-    private static void UpdateSystem(float dt) => Update?.Invoke();
+    /// <summary>Detaches the specified source if it is still active, preserving a replacement installed by another owner.</summary>
+    /// <param name="source">The source whose owner is shutting down.</param>
+    public static void DetachSource(IInputSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        Interlocked.CompareExchange(ref _source,null,source);
+    }
+    /// <summary>Attaches a legacy Silk input context without depending on a renderer window.</summary>
+    public static void Initialize(IInputContext context)
+    {
+        _context = context ?? throw new ArgumentNullException(nameof(context));
+        _context.ConnectionChanged += OnConnectionChanged;
+    }
+    /// <summary>Sets the logical client size used for pointer normalization.</summary>
+    public static void SetClientSize(int width, int height) { ClientWidth = Math.Max(1, width); ClientHeight = Math.Max(1, height); }
+    /// <summary>Advances the input system once per game frame.</summary>
+    public static void UpdateSystem()
+    {
+        if (_source is not null) foreach (var input in _source.Update()) EventReceived?.Invoke(input);
+        Update?.Invoke();
+    }
 
     private static void OnConnectionChanged(IInputDevice device, bool connected)
     {

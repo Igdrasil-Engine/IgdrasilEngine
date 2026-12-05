@@ -21,6 +21,9 @@
       <EmbeddedResource Include="Engine\Graphics\Advanced\Engines\CL\st_path_tracing.cl" />
       <EmbeddedResource Include="Engine\Graphics\Advanced\Engines\CL\static_path_tracing.cl" />
       <None Remove="Engine\Graphics\Advanced\Engines\CL\path_tracing.cl" />
+    </ItemGroup>
+    
+    <ItemGroup>
       <EmbeddedResource Include="Engine\Graphics\Advanced\Engines\CL\path_tracing.cl" />
     </ItemGroup>
 </Project>

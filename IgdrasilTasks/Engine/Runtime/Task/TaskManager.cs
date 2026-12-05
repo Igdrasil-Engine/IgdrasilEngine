@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
 using IgdrasilEngine.Engine.Exceptions;
@@ -48,6 +48,9 @@ public static class TaskManager
     /// Инициализирован ли менеджер задач
     /// </summary>
     private static bool _initialized;
+
+    /// <summary>Whether a running host currently owns the task queues.</summary>
+    public static bool IsInitialized => _initialized;
     /// <summary>
     /// Рендерится ли в многопоточном режиме
     /// </summary>
@@ -355,13 +358,14 @@ public static class TaskManager
         });
 
     /// <summary>
-    /// Ожидает завершения всех активных задач
+    /// Ожидает завершения готовых и выполняющихся задач; задачи в ожидании условий или срока не удерживают барьер
     /// </summary>
     public static void WaitAll()
     {
+        RefreshWaitingTasks();
         _logger?.Debug($"WaitAll started, active tasks: {ActiveTasks.Count}");
         var pingTime = DateTime.Now;
-        while (!ActiveTasks.IsEmpty)
+        while (HasRunnableTasks(requireWait: false))
         {
             // Process render tasks in single-threaded mode to prevent deadlock
             if (!_renderMultiThreaded) RenderUpdate();
@@ -377,24 +381,31 @@ public static class TaskManager
     }
 
     /// <summary>
-    /// Ожидает завершения всех задач, требующих ожидания
+    /// Ожидает завершения готовых и выполняющихся задач с NeedWait; не ждёт наступления условий
     /// </summary>
     public static void Wait()
     {
-        while (ActiveTasks.Any(kvp => kvp.Key.NeedWait))
+        RefreshWaitingTasks();
+        while (HasRunnableTasks(requireWait: true))
+        {
+            if (!_renderMultiThreaded) RenderUpdate();
             Thread.Sleep(1);
+        }
     }
     
     /// <summary>
-    /// Ожидает завершения всех задач, требующих ожидания, с тайм-аутом
+    /// Ожидает готовые и выполняющиеся задачи с NeedWait и тайм-аутом; не ждёт наступления условий
     /// </summary>
     /// <param name="timeout">Максимальное время ожидания</param>
-    /// <returns>True, если все задачи завершились до истечения тайм-аута, иначе false</returns>
+    /// <returns>True, если готовая и выполняющаяся работа завершилась до тайм-аута; ожидание условий не учитывается</returns>
     public static bool Wait(TimeSpan timeout)
     {
+        RefreshWaitingTasks();
         var stopwatch = Stopwatch.StartNew();
-        while (ActiveTasks.Any(kvp => kvp.Key.NeedWait))
+        while (HasRunnableTasks(requireWait: true))
         {
+            if (!_renderMultiThreaded) RenderUpdate();
+            if (!HasRunnableTasks(requireWait: true)) return true;
             if (stopwatch.Elapsed >= timeout)
                 return false;
             Thread.Sleep(1);
@@ -475,7 +486,22 @@ public static class TaskManager
     /// <param name="Task">Задача</param>
     /// <param name="StartTime">Время начала выполнения</param>
     // ReSharper disable once NotAccessedPositionalProperty.Local
-    private record TaskExecutionInfo(ITask Task, DateTime StartTime);
+    private static void RefreshWaitingTasks()
+    {
+        foreach (var queue in CategoryQueues.Values) queue.RefreshConditions();
+        if (!_renderMultiThreaded) RenderUpdate();
+    }
+
+    // Scheduling state is published by the queues, so waiting never calls user predicates on another thread.
+    internal static void SetTaskWaiting(ITask task, bool waiting)
+    {
+        if (ActiveTasks.TryGetValue(task, out var info)) Volatile.Write(ref info.Waiting, waiting ? 1 : 0);
+    }
+
+    private static bool HasRunnableTasks(bool requireWait) => ActiveTasks.Any(pair =>
+        (!requireWait || pair.Key.NeedWait) && Volatile.Read(ref pair.Value.Waiting) == 0);
+
+    private record TaskExecutionInfo(ITask Task, DateTime StartTime) { public int Waiting; }
 
     /// <summary>
     /// Исключение, связанное с выполнением задачи в движке
